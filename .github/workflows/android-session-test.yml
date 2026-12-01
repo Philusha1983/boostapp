@@ -1,0 +1,76 @@
+# Builds the Android session test app (android-session-test/) and publishes the APK as a
+# PRE-release named "android-session-test". Pre-releases are ignored by GitHub's
+# "latest release", so the website's download button and the extension's update banner
+# keep pointing at the extension. Runs only for the experiment branch.
+name: Android session test APK
+
+on:
+  push:
+    branches: ["exp/android-session-test"]
+    paths:
+      - "android-session-test/**"
+      - ".github/workflows/android-session-test.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-session-test
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+
+      - name: Signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.SESSION_TEST_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/session-test.jks"
+            echo "SIGNING_KEYSTORE=$RUNNER_TEMP/session-test.jks" >> "$GITHUB_ENV"
+            echo "Signing with the fixed test key."
+          elif [ -f android-session-test/signing/session-test-only.jks ]; then
+            echo "Signing with the test-only key in android-session-test/signing/."
+          else
+            echo "::warning::No signing key: using a throwaway debug key. This APK will not install over a previous build."
+          fi
+
+      - name: Build APK
+        env:
+          SIGNING_STORE_PASSWORD: ${{ secrets.SESSION_TEST_KEYSTORE_PASSWORD }}
+        run: gradle -p android-session-test :app:assembleRelease --no-daemon --stacktrace
+
+      - name: Collect APK
+        run: |
+          APK=$(ls android-session-test/app/build/outputs/apk/release/*.apk | head -1)
+          cp "$APK" autobook-session-test.apk
+          ls -l autobook-session-test.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: autobook-session-test-${{ github.run_number }}
+          path: autobook-session-test.apk
+
+      - name: Publish pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete android-session-test --cleanup-tag --yes || true
+          gh release create android-session-test autobook-session-test.apk \
+            --prerelease --latest=false \
+            --target "$GITHUB_SHA" \
+            --title "Session Test app (Android test build ${{ github.run_number }}, not for users)" \
+            --notes "Private test build of an experiment. Not an Auto-Book release. Build ${{ github.run_number }} from ${GITHUB_SHA::7}."
