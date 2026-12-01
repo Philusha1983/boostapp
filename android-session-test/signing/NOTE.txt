@@ -1,0 +1,3 @@
+Test-only signing key for the Session Test experiment app.
+It signs nothing else and is public on purpose (Philip chose this on 2026-12-01),
+so every CI build has the same signature and installs over the previous one.
