@@ -36,6 +36,7 @@ object PhoneState {
             UsageStatsManager.STANDBY_BUCKET_WORKING_SET -> "working_set"
             UsageStatsManager.STANDBY_BUCKET_FREQUENT -> "frequent"
             UsageStatsManager.STANDBY_BUCKET_RARE -> "rare"
+            5 -> "exempted"
             45 -> "restricted"
             else -> "bucket_$b"
         }

@@ -89,8 +89,9 @@ object Scheduler {
                 slot += HOUR
             }
             setAlarm(ctx, nextFullHour(now))
-        } else if (reason in setOf("boot", "time", "permission", "update")) {
-            // Alarms are wiped on reboot and may shift on clock changes: set it again.
+        } else {
+            // Re-arm every time: alarms are wiped on reboot, may shift on clock changes, and one set
+            // before "Alarms & reminders" was allowed is only inexact. Setting it again is harmless.
             setAlarm(ctx, if (pending > now) pending else nextFullHour(now))
         }
     }

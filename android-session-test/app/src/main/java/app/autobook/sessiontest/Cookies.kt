@@ -22,6 +22,16 @@ object Cookies {
         cm.flush()
     }
 
+    /** "name (expires …; max-age …)" for each Set-Cookie header. Never includes the value. */
+    fun describeSetCookies(setCookies: List<String>): String = setCookies.joinToString(" | ") { h ->
+        val parts = h.split(";").map { it.trim() }
+        val name = parts.firstOrNull()?.substringBefore("=").orEmpty()
+        val attrs = parts.drop(1).filter {
+            it.startsWith("expires", true) || it.startsWith("max-age", true)
+        }
+        if (attrs.isEmpty()) "$name (browser session)" else "$name (${attrs.joinToString("; ")})"
+    }
+
     fun clearAll() {
         val cm = CookieManager.getInstance()
         cm.removeAllCookies(null)

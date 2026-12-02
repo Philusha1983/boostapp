@@ -37,8 +37,8 @@ object Checker {
         }
 
         // 2. Sign-in signals.
-        val (hist, auth) = client.historyProbe()
-        e.put("history", hist.summary().put("auth", auth.name))
+        val (hist, auth) = client.historyProbe(store.getUrl)
+        e.put("history", hist.summary().put("auth", auth.name).put("page", client.pageHints(hist.body)))
         val (act, apiOk, remaining) = client.clientActivities(store.companyNum, store.clientId)
         e.put("activities", act.summary().put("ok", apiOk).put("remaining", remaining ?: JSONObject.NULL))
 
@@ -58,7 +58,7 @@ object Checker {
             if (r.signedIn) {
                 signedIn = true; how = "rescued"
                 // Did the page bring the native calls back too?
-                val (_, auth2) = client.historyProbe()
+                val (_, auth2) = client.historyProbe(store.getUrl)
                 e.put("afterRescueNative", auth2.name)
             }
         }
