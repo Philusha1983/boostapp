@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Auto-Book bolt, same geometry as assets-src/icon-maskable.svg (64-unit box, bolt scaled 0.62 about the centre). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="64" android:viewportHeight="64">
+    <group android:pivotX="32" android:pivotY="32" android:scaleX="0.62" android:scaleY="0.62">
+        <path android:fillColor="#00E1A4" android:strokeColor="#00E1A4" android:strokeWidth="3"
+            android:strokeLineJoin="round"
+            android:pathData="M36,6L15,36L29,36L26,58L49,27L34,27Z" />
+    </group>
+</vector>

@@ -1,0 +1,183 @@
+/*
+ * Auto-Book for Android: phone additions to the extension's background code.
+ * Copyright (C) 2026 Philip Lesarev. GPL-3.0-or-later (see LICENSE).
+ *
+ * Loaded after background.js. Three jobs:
+ *  1. Stage 1 rule: this phone never books by itself. Automatic booking
+ *     (poll, snipe alarms, booking right after adding a slot) waits for the
+ *     9 Dec session-test verdict. "Book now", pressed by you, still works.
+ *  2. The phone has no BoostApp tab you visit, so the hourly job also loads
+ *     Home in a hidden page (registrations, subscription, sign-in proof) and
+ *     refreshes the timetable (which is also what spots studio changes).
+ *  3. A few commands only the phone UI needs (day schedule, sign-in result,
+ *     sign-out, app update check).
+ */
+(function () {
+  "use strict";
+  const H = chrome.runtime._phone;
+  const K = window.AutoBookEngine;
+  const APK_TAG = "android-app";
+
+  // ---- 1. no automatic booking in stage 1 ------------------------------------
+  let manual = 0;
+  const realAttemptBook = attemptBook;
+  // eslint-disable-next-line no-global-assign
+  attemptBook = async function (cfg, target, info) {
+    if (manual > 0) return realAttemptBook(cfg, target, info);
+    return { ok: false, kind: "phoneStage1", msg: "This phone does not book by itself yet" };
+  };
+  H.bookNow = async (msg) => {
+    manual++;
+    try { return await extDeliver(msg); } finally { manual--; }
+  };
+
+  // Hand a message to the extension's own onMessage handler (skipping ours).
+  function extDeliver(msg) {
+    return new Promise((resolve) => {
+      let done = false;
+      const respond = (v) => { if (!done) { done = true; resolve(v); } };
+      for (const l of chrome.runtime.onMessage._ls) { if (l(msg, {}, respond) === true || done) break; }
+    });
+  }
+
+  // ---- 2. the hourly phone sync --------------------------------------------------
+  let syncing = null;
+  async function phoneSync(reason) {
+    if (syncing) return syncing;
+    syncing = (async () => {
+      const cfg = await getConfig();
+      const out = { reason, at: Date.now() };
+      try { out.home = await syncHome(); } catch (e) { out.home = String(e); }
+      try { await getSchedule(cfg); out.schedule = true; } catch (e) { out.schedule = String(e); }
+      try { await pollAll(); } catch (e) {}
+      await chrome.storage.local.set({ bsab_phone_sync: out });
+      return out;
+    })();
+    try { return await syncing; } finally { syncing = null; }
+  }
+  chrome.alarms.onAlarm.addListener(async (a) => {
+    if (a && a.name === "poll") await phoneSync("hourly");
+    if (a && a.name === UPDATE_CHECK_ALARM) await phoneUpdateCheck(true);
+  });
+
+  // ---- 3. phone commands ---------------------------------------------------------
+  H.phoneSync = async () => {
+    await phoneSync("manual");
+    return extDeliver({ cmd: "getState" });
+  };
+
+  // Sign-in finished in the app's BoostApp page. The token comes from
+  // indexnew.php, BoostApp's studio-agnostic landing, so it is BoostApp's own
+  // routing and safe to adopt (the extension's self-heal rule).
+  H.signedIn = async (msg) => {
+    const now = Date.now();
+    const patch = {};
+    if (msg.companyNum) patch.companyNum = String(msg.companyNum);
+    if (msg.getUrl) { patch.getUrl = String(msg.getUrl); patch.studioConfirmed = true; }
+    const prev = await getConfig();
+    if (patch.getUrl && prev.getUrl !== patch.getUrl && prev.studioConfirmed) {
+      // A different studio: drop that studio's caches, as the extension does.
+      await chrome.storage.local.remove(["bsab_schedule", "bsab_registrations", "bsab_subscription", WINDOW_KEY]);
+    }
+    await setConfig(patch);
+    await chrome.storage.local.set({
+      bsab_client: { clientId: String(msg.clientId || ""), companyNum: patch.companyNum || prev.companyNum, name: msg.name || null, photo: msg.photo || null, syncedAt: now },
+      bsab_auth: { loggedIn: true, checkedAt: now, reason: "signed in on the phone" }
+    });
+    try { await clearAuthFail(); } catch (e) {}
+    phoneSync("signin");
+    return { ok: true };
+  };
+
+  // Sign-out keeps your slots and settings (they are yours, not the session's).
+  H.signOut = async () => {
+    await chrome.storage.local.remove(["bsab_client", "bsab_registrations", "bsab_subscription", "bsab_history"]);
+    await chrome.storage.local.set({ bsab_auth: { loggedIn: false, checkedAt: Date.now(), reason: "signed out on the phone" } });
+    return { ok: true };
+  };
+
+  // Classes on one date. Up to ~2 weeks out the studio has published them
+  // ("published"); further out we show this week's timetable for that
+  // weekday ("expected"), the same pattern getSchedule caches.
+  H.getDayClasses = async (msg) => {
+    const cfg = await getConfig();
+    const date = String(msg.date || "");
+    const today = ymd(new Date());
+    const days = Math.round((new Date(date + "T00:00:00") - new Date(today + "T00:00:00")) / 864e5);
+    let classes = [];
+    let fetched = false;
+    if (days >= -1 && days <= 16) {
+      try { classes = await fetchClassesForDate(cfg, date); fetched = true; } catch (e) {}
+    }
+    if (fetched && (classes.length || days <= 7)) {
+      return {
+        ok: true, date, source: "published",
+        classes: classes.map(c => {
+          const t = ClassTypes.of(c);
+          return {
+            time: String(c.startTime || "").slice(0, 5),
+            className: t ? t.name : c.className,
+            teacher: c.guideName || null,
+            classId: c.id || c.classId || null,
+            registered: c.clientRegister != null ? Number(c.clientRegister) : null,
+            capacity: c.maxClient != null ? Number(c.maxClient) : null
+          };
+        }).sort((a, b) => a.time.localeCompare(b.time))
+      };
+    }
+    const wd = new Date(date + "T00:00:00").getDay();
+    const { bsab_schedule } = await chrome.storage.local.get("bsab_schedule");
+    const slots = Object.values(bsab_schedule || {}).filter(s => s.weekday === wd)
+      .map(s => ({ time: s.time, className: s.className, teacher: s.teacher || null }))
+      .sort((a, b) => a.time.localeCompare(b.time));
+    return { ok: true, date, source: "expected", classes: slots };
+  };
+
+  // The app's own updates: GitHub pre-release "android-app" carries the APK.
+  async function phoneUpdateCheck(notifyIfNew) {
+    try {
+      const res = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/releases/tags/${APK_TAG}`, { headers: { Accept: "application/vnd.github+json" } });
+      if (!res.ok) return { ok: false, status: res.status };
+      const rel = await res.json();
+      const m = /build (\d+)/i.exec(rel.name || "") || /build (\d+)/i.exec(rel.body || "");
+      const apk = (rel.assets || []).find(a => /\.apk$/i.test(a.name || ""));
+      const info = {
+        ok: true, checkedAt: Date.now(),
+        build: m ? Number(m[1]) : null,
+        apkUrl: apk ? apk.browser_download_url : null,
+        page: rel.html_url, notes: rel.body || "", published: rel.published_at || null
+      };
+      const prev = (await chrome.storage.local.get("bsab_phone_update")).bsab_phone_update || {};
+      await chrome.storage.local.set({ bsab_phone_update: info });
+      const mine = Number(K.appBuild());
+      if (notifyIfNew && info.build && info.build > mine && prev.build !== info.build) {
+        K.notify("update", "Auto-Book update ready", "Build " + info.build + " is out. Open Settings to install it.");
+      }
+      return info;
+    } catch (e) { return { ok: false, error: String(e) }; }
+  }
+  H.phoneUpdateCheck = async (msg) => {
+    const { bsab_phone_update } = await chrome.storage.local.get("bsab_phone_update");
+    if (!msg.force && bsab_phone_update && Date.now() - (bsab_phone_update.checkedAt || 0) < 3600e3) return bsab_phone_update;
+    return phoneUpdateCheck(false);
+  };
+
+  // Last hourly sync, for the "Checked n min ago" line.
+  H.phoneSyncInfo = async () => (await chrome.storage.local.get("bsab_phone_sync")).bsab_phone_sync || null;
+
+  // ---- start-up --------------------------------------------------------------------
+  // In Chrome, onStartup resets the sign-in state until a BoostApp page proves
+  // it again. The phone engine starts for every background job, so it keeps the
+  // last known state and only runs the first-install setup once.
+  (async () => {
+    const { bsab_phone_init } = await chrome.storage.local.get("bsab_phone_init");
+    if (!bsab_phone_init) {
+      for (const l of chrome.runtime.onInstalled._ls) { try { await l({ reason: "install" }); } catch (e) {} }
+      await chrome.storage.local.set({ bsab_phone_init: Date.now() });
+    } else {
+      try { await migrateSchema(); } catch (e) {}
+      try { await ensurePollAlarm(); } catch (e) {}
+    }
+    K.ready();
+  })();
+})();
