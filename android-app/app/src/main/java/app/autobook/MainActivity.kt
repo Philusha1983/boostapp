@@ -37,7 +37,7 @@ class MainActivity : Activity() {
 
     private lateinit var web: WebView
     private lateinit var hidden: FrameLayout
-    private var pendingExport: String? = null
+    private var pendingExport: ByteArray? = null
     private var backCallback: Any? = null
     private var dark = false
 
@@ -146,7 +146,7 @@ class MainActivity : Activity() {
             js("__abImported&&__abImported(${if (text == null) "null" else JSONObject.quote(text)})")
         } else if (requestCode == CREATE_EXPORT) {
             val ok = resultCode == RESULT_OK && uri != null && runCatching {
-                contentResolver.openOutputStream(uri, "wt")!!.use { it.write((pendingExport ?: "").toByteArray()) }
+                contentResolver.openOutputStream(uri, "wt")!!.use { it.write(pendingExport ?: ByteArray(0)) }
             }.isSuccess
             pendingExport = null
             js("__abExported&&__abExported($ok)")
@@ -188,11 +188,15 @@ class MainActivity : Activity() {
                 .setType("*/*"), PICK_IMPORT)
         }
 
-        @JavascriptInterface fun exportFile(name: String, text: String) = runOnUiThread {
-            pendingExport = text
+        @JavascriptInterface fun exportFile(name: String, text: String) = save(name, "application/json", text.toByteArray())
+        /** Files the History page downloads (CSV, share image): base64 from a blob URL. */
+        @JavascriptInterface fun saveFile(name: String, mime: String, base64: String) =
+            save(name, mime.ifEmpty { "application/octet-stream" }, android.util.Base64.decode(base64, android.util.Base64.DEFAULT))
+        private fun save(name: String, mime: String, bytes: ByteArray) = runOnUiThread {
+            pendingExport = bytes
             @Suppress("DEPRECATION")
             startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
-                .setType("application/json").putExtra(Intent.EXTRA_TITLE, name), CREATE_EXPORT)
+                .setType(mime).putExtra(Intent.EXTRA_TITLE, name), CREATE_EXPORT)
         }
 
         @JavascriptInterface fun reloadEngineStorage() = Engine.reloadStorage()

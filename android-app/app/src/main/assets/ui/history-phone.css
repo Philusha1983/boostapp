@@ -1,0 +1,23 @@
+/*
+ * Auto-Book for Android: the extension's History page inside the phone app.
+ * Copyright (C) 2026 Philip Lesarev. GPL-3.0-or-later (see LICENSE).
+ * The app draws its own title bar above this frame, so the page's header
+ * becomes a slim toolbar: view tabs first, actions scroll sideways.
+ */
+header { background: var(--bg) !important; padding: 8px 12px !important; box-shadow: 0 1px 0 var(--line); }
+header h1, #langSelect { display: none !important; }
+header .actions { flex-wrap: nowrap !important; overflow-x: auto; width: 100%; gap: 6px !important; scrollbar-width: none; }
+header .actions::-webkit-scrollbar { display: none; }
+header .actions > * { flex: 0 0 auto; }
+header button, header select { min-height: 36px; color: var(--text); background: var(--ghost); }
+header .viewtabs { background: var(--ghost); }
+header .viewtabs button { color: var(--text); background: transparent; min-height: 32px; }
+header .viewtabs button.active { background: var(--ink); color: var(--green); }
+html[data-theme="dark"] header .viewtabs button.active { background: var(--green); color: var(--ink); }
+main { padding: 12px 12px 40px !important; }
+button, select, input { touch-action: manipulation; }
+/* Motion: cards rise in once, and nothing moves when the phone asks for less. */
+main > * { animation: ph-rise .32s cubic-bezier(.2,.8,.2,1) both; }
+main > *:nth-child(2) { animation-delay: .04s; } main > *:nth-child(3) { animation-delay: .08s; } main > *:nth-child(n+4) { animation-delay: .12s; }
+@keyframes ph-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { main > * { animation: none; } }

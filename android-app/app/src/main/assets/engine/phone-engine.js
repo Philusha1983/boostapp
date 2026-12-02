@@ -107,7 +107,13 @@
     let classes = [];
     let fetched = false;
     if (days >= -1 && days <= 16) {
-      try { classes = await fetchClassesForDate(cfg, date); fetched = true; } catch (e) {}
+      // Same call as fetchClassesForDate, but an answer without a class list
+      // (error page, signed out) falls back to the usual timetable instead of
+      // claiming the day is empty.
+      try {
+        const r = await api({ getUrl: cfg.getUrl, action: "getClassesData", start_date: date, end_date: date, sessionRequire: false, eventIds: [] });
+        if (r && r.data && Array.isArray(r.data.classes)) { classes = r.data.classes; fetched = true; }
+      } catch (e) {}
     }
     if (fetched && (classes.length || days <= 7)) {
       return {

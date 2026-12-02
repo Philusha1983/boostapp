@@ -1,0 +1,78 @@
+# Builds the Auto-Book Android app (android-app/, with the extension's engine from
+# boost-autobook/ copied in) and publishes the APK as a PRE-release tagged
+# "android-app". Pre-releases are ignored by GitHub's "latest release", so the
+# website's download button and the extension's update banner keep pointing at
+# the extension. The app's own update check reads this tag. Runs only for the
+# app branch; main, releases and the site are never touched.
+name: Android app APK
+
+on:
+  push:
+    branches: ["feat/android-app"]
+    paths:
+      - "android-app/**"
+      - "boost-autobook/**"
+      - ".github/workflows/android-app.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-app
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+
+      - name: Signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_APP_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/app.jks"
+            echo "SIGNING_KEYSTORE=$RUNNER_TEMP/app.jks" >> "$GITHUB_ENV"
+            echo "Signing with the key from repository secrets."
+          else
+            echo "Signing with the test-only key in android-app/signing/."
+          fi
+
+      - name: Build APK
+        env:
+          SIGNING_STORE_PASSWORD: ${{ secrets.ANDROID_APP_KEYSTORE_PASSWORD }}
+        run: gradle -p android-app :app:assembleRelease --no-daemon --stacktrace
+
+      - name: Collect APK
+        run: |
+          APK=$(ls android-app/app/build/outputs/apk/release/*.apk | head -1)
+          cp "$APK" auto-book-android.apk
+          ls -l auto-book-android.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: auto-book-android-${{ github.run_number }}
+          path: auto-book-android.apk
+
+      - name: Publish pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete android-app --cleanup-tag --yes || true
+          gh release create android-app auto-book-android.apk \
+            --prerelease --latest=false \
+            --target "$GITHUB_SHA" \
+            --title "Auto-Book for Android (test build ${{ github.run_number }})" \
+            --notes "Test build ${{ github.run_number }} of the Auto-Book phone app, from ${GITHUB_SHA::7}. Stage 1: shows, plans and books on tap; the laptop extension keeps auto-booking."

@@ -1,0 +1,168 @@
+/*
+ * Auto-Book for Android: runs the phone screens and the REAL engine in desktop
+ * Chromium at phone size, with fake Android bridges and invented data, so the
+ * app can be checked without a phone. BoostApp itself is never contacted:
+ * every request to it gets an empty answer.
+ *
+ *   node android-app/tools/ui-harness.js [outDir] [--lang=he] [--dark]
+ *
+ * Writes screenshots of each screen to outDir and prints console errors.
+ */
+const fs = require("fs"), path = require("path");
+const { chromium } = require("playwright");
+const ROOT = path.resolve(__dirname, "../..");
+const UI = path.join(ROOT, "android-app/app/src/main/assets/ui");
+const ENG = path.join(ROOT, "android-app/app/src/main/assets/engine");
+const EXT = path.join(ROOT, "boost-autobook");
+const args = process.argv.slice(2);
+const OUT = path.resolve(args.find(a => !a.startsWith("--")) || "harness-out");
+const LANG = (args.find(a => a.startsWith("--lang=")) || "--lang=en").slice(7);
+const DARK = args.includes("--dark");
+const FRESH = args.includes("--fresh"); // first run: welcome, then phone setup
+fs.mkdirSync(OUT, { recursive: true });
+
+const TYPES = { js: "application/javascript", css: "text/css", html: "text/html", json: "application/json", png: "image/png", svg: "image/svg+xml" };
+function file(p) {
+  if (!fs.existsSync(p) || fs.statSync(p).isDirectory()) return null;
+  let body = fs.readFileSync(p);
+  if (path.basename(p) === "history.html") // same filter as app/build.gradle.kts
+    body = Buffer.from(body.toString().replace("<head>", '<head>\n<script src="../ui/platform-ui.js"></script>\n<link rel="stylesheet" href="../ui/history-phone.css">'));
+  return { status: 200, contentType: TYPES[path.extname(p).slice(1)] || "application/octet-stream", body };
+}
+const requests = [];
+
+// ---- invented data, dated around today -------------------------------------
+const TZ = "Asia/Jerusalem";
+function studioDate(ms) { return new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(ms); }
+const NOW = Date.now(), DAY = 864e5;
+const at = (dOff, hm) => { const ds = studioDate(NOW + dOff * DAY); return { ds, ms: new Date(ds + "T" + hm + ":00+02:00").getTime(), wd: new Date(ds + "T12:00:00Z").getUTCDay() }; };
+const a = at(0, "19:00"), b = at(2, "11:00"), c = at(4, "08:30");
+const target = (o) => Object.assign({ bookedDates: [], classFilter: "", enabled: true, lastBookedActId: null, lastBookedDate: null, lastResult: null, mode: "weekly", recurrence: "weekly", skipDates: [], teacherFilter: "" }, o);
+const SEED = {
+  bsab_phone_init: 1, bsab_schema: 3, bsab_seen_version: "99.0.0", bsab_tour_done: true,
+  bsab_config: { lang: LANG, theme: DARK ? "dark" : "light", companyNum: "100000", getUrl: "demo", studioConfirmed: true, autoBook: true, pollMinutes: 60 },
+  bsab_auth: { loggedIn: true, checkedAt: NOW - 20 * 60e3, reason: "demo" },
+  bsab_client: { clientId: "demo", companyNum: "100000", name: "Demo Member", photo: null, syncedAt: NOW - 20 * 60e3 },
+  bsab_studio_window: { hours: 72, source: "schedule" },
+  bsab_targets: [
+    target({ id: "t1", classFilter: "FLEXIBILITY", time: "19:00", weekday: a.wd, bookedDates: [a.ds], lastBookedDate: a.ds,
+      info: { className: "FLEXIBILITY", resolvedDate: a.ds, startAt: a.ms, status: "booked", registered: 11, capacity: 16, teacher: "Noa", found: true } }),
+    target({ id: "t2", classFilter: "FUNCTIONAL", time: "11:00", weekday: b.wd,
+      info: { className: "FUNCTIONAL", resolvedDate: b.ds, startAt: b.ms, openAt: b.ms - 72 * 36e5, status: "open", registered: 9, capacity: 16, teacher: "Dana", found: true } }),
+    target({ id: "t3", classFilter: "STRENGTH", time: "08:30", weekday: c.wd,
+      info: { className: "STRENGTH", resolvedDate: c.ds, startAt: c.ms, openAt: c.ms - 72 * 36e5, status: "waiting", registered: 3, capacity: 14, teacher: "Lior", found: true } }),
+  ],
+  bsab_subscription: { items: [{ name: "Monthly 12", monthly: { remaining: 7, max: 12 }, isFrozen: false, endDate: studioDate(NOW + 40 * DAY) }], syncedAt: NOW - 3600e3, source: "page" },
+  bsab_registrations: { items: [{ className: "FLEXIBILITY", date: a.ds, time: "19:00", startAt: a.ms, bookingActId: 1234, teacher: "Noa", cancellation: "Can be cancelled until 18:00" }], syncedAt: NOW - 3600e3 },
+  bsab_schedule: Object.fromEntries([[a.wd, "19:00", "FLEXIBILITY", "Noa"], [a.wd, "07:00", "SPINNING", "Avi"], [b.wd, "11:00", "FUNCTIONAL", "Dana"], [c.wd, "08:30", "STRENGTH", "Lior"]]
+    .map(([weekday, time, className, teacher]) => [weekday + "|" + time + "|" + className, { weekday, time, className, teacher, lastSeen: NOW }])),
+};
+
+if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab_registrations; delete SEED.bsab_subscription; }
+(async () => {
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, colorScheme: DARK ? "dark" : "light", locale: LANG === "en" ? "en-GB" : LANG, timezoneId: TZ });
+  await ctx.route("**/*", async (route) => {
+    const u = new URL(route.request().url());
+    if (u.host === "fonts.googleapis.com" || u.host === "fonts.gstatic.com") return route.abort();
+    if (u.host === "appassets.androidplatform.net") {
+      const [, top, ...rest] = u.pathname.split("/");
+      const base = top === "ui" ? UI : top === "ext" ? EXT : null;
+      const r = base && file(path.join(base, ...rest));
+      return r ? route.fulfill(r) : route.fulfill({ status: 404, body: "" });
+    }
+    if (u.host === "app.boostapp.co.il" && u.pathname.startsWith("/__autobook/")) {
+      const [, , top, ...rest] = u.pathname.split("/");
+      const base = top === "engine" ? ENG : top === "ext" ? EXT : null;
+      const r = base && file(path.join(base, ...rest));
+      return r ? route.fulfill(r) : route.fulfill({ status: 404, body: "" });
+    }
+    if (u.host === "api.github.com") return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ name: "Auto-Book for Android (test build 3)", body: "", assets: [{ name: "auto-book-android.apk", browser_download_url: "https://example.invalid/a.apk" }] }) });
+    requests.push(route.request().method() + " " + u.host + u.pathname);
+    return route.fulfill({ status: 200, contentType: "application/json", body: "{}" });
+  });
+
+  const errors = [];
+  const engine = await ctx.newPage();
+  const ui = await ctx.newPage();
+  await ctx.exposeBinding("__h_toEngine", (src, id, json) => engine.evaluate(([i, j]) => window.__abDispatch(i, j, "{}"), [id, json]));
+  await ctx.exposeBinding("__h_reply", (src, id, json) => ui.evaluate(([i, j]) => window.__abReply && window.__abReply(i, j), [id, json]).catch(() => {}));
+  await engine.addInitScript(({ seed, manifest }) => {
+    const store = seed, alarms = {};
+    let tid = 0;
+    window.AutoBookEngine = {
+      storageAll: () => JSON.stringify(store), storageSet: (j) => Object.assign(store, JSON.parse(j)),
+      storageRemove: (j) => JSON.parse(j).forEach(k => delete store[k]), storageClear: () => Object.keys(store).forEach(k => delete store[k]),
+      manifest: () => manifest, appBuild: () => 2, ready: () => { window.__ready = true; },
+      reply: (id, json) => window.__h_reply(id, json),
+      alarmCreate: (n, when, period) => { alarms[n] = { name: n, scheduledTime: when, periodInMinutes: period || undefined }; },
+      alarmsAll: () => JSON.stringify(Object.values(alarms)), alarmClear: (n) => { const had = n in alarms; delete alarms[n]; return had; }, alarmClearAll: () => true,
+      // Hidden BoostApp pages: "load" at once; scripts run right here, where
+      // every BoostApp request gets the harness's empty answer.
+      tabCreate: (url) => { const id = ++tid; setTimeout(() => window.__abTabEvent("updated", id, '{"status":"complete"}'), 50); return JSON.stringify({ id, url, status: "loading" }); },
+      tabGet: (id) => JSON.stringify({ id, url: "https://app.boostapp.co.il/Home.php", status: "complete" }),
+      tabsAll: () => "[]", tabRemove: () => {}, tabNavigate: () => {},
+      tabExec: (tabId, cb, src, argsJson) => {
+        Promise.resolve().then(() => (0, eval)("(" + src + ")")(...JSON.parse(argsJson)))
+          .then(r => window.__abResolve(cb, JSON.stringify({ result: r === undefined ? null : r })), e => window.__abResolve(cb, JSON.stringify({ result: null, error: String(e) })));
+      },
+      notify: (id, t, b) => console.log("[notify]", t, b), notifyClear: () => {},
+      cookieGet: () => "null", oauthRedirect: () => "http://127.0.0.1:53682/", authFlow: () => {},
+    };
+  }, { seed: SEED, manifest: fs.readFileSync(path.join(EXT, "manifest.json"), "utf8") });
+  for (const [n, p] of [["engine", engine], ["ui", ui]]) {
+    p.on("pageerror", e => errors.push(n + " pageerror: " + e.message));
+    p.on("console", m => { if (m.type() === "error" && !/fonts\.g/.test(JSON.stringify(m.location()))) errors.push(n + " console: " + m.text() + " " + JSON.stringify(m.location())); });
+  }
+  await engine.goto("https://app.boostapp.co.il/__autobook/engine/engine.html");
+  await engine.waitForFunction(() => window.__ready, null, { timeout: 15000 });
+
+  await ui.addInitScript((FRESH) => {
+    if (!FRESH) localStorage.setItem("ab_setupDone", "1");
+    window.AutoBookUi = {
+      send: (id, json) => window.__h_toEngine(id, json),
+      appInfo: () => JSON.stringify({ build: 2, version: "0.1.2", device: "Pixel 10a", android: 17, animationsOff: false, signedInAt: Date.now() - 864e5 }),
+      phoneSetup: () => JSON.stringify({ notifications: true, alarms: false, battery: true }),
+      fix() {}, signIn() {}, openUrl(u) { console.log("[openUrl]", u); }, importFile() {}, exportFile() {}, saveFile() {},
+      reloadEngineStorage() {}, installUpdate() {}, canGoBack: () => false, haptic() {}, theme() {}, statusBarLight() {},
+    };
+  }, FRESH);
+  await ui.bringToFront();
+  await ui.goto("https://appassets.androidplatform.net/ui/index.html");
+  await ui.waitForTimeout(2500);
+  const shot = async (name) => { await ui.waitForTimeout(700); await ui.screenshot({ path: path.join(OUT, `${LANG}${DARK ? "-dark" : ""}-${name}.png`) }); };
+  const click = async (sel) => { const el = ui.locator(sel).first(); if (await el.count()) { await el.click(); return true; } errors.push("missing " + sel); return false; };
+  if (FRESH) {
+    await shot("00-welcome");
+    // What LoginActivity sends once BoostApp shows the member's header.
+    await engine.evaluate(() => new Promise(r => { const o = window.__h_reply; window.__h_reply = (id, j) => { if (id !== "x") return o(id, j); window.__h_reply = o; r(j); }; window.__abDispatch("x", JSON.stringify({ cmd: "signedIn", clientId: "demo", companyNum: "100000", getUrl: "demo", name: "Demo Member" }), "{}"); }));
+    await ui.reload(); await ui.waitForTimeout(2000); await shot("00-setup");
+    await click(".cont"); await ui.waitForTimeout(800);
+  }
+  await shot("01-agenda");
+  if (await click(".card")) { await shot("02-lesson-sheet"); await ui.keyboard.press("Escape"); await ui.evaluate(() => window.__abBack && window.__abBack()); }
+  await ui.waitForTimeout(500);
+  // Book now on the open lesson (BoostApp answers nothing, so this must fail politely).
+  if (!FRESH && await click(".card >> nth=1")) { await ui.waitForTimeout(500); await click(".sheet .act"); await ui.waitForTimeout(3000); await shot("02b-book-now"); }
+  // Skip a date on a weekly lesson, then undo it.
+  if (!FRESH && await click(".card >> nth=2")) { await ui.waitForTimeout(500); await ui.locator(".sheet .act", { hasText: /Skip|דילוג|Пропуст|تخط/ }).first().click(); await ui.waitForTimeout(1500); await shot("02c-skipped"); }
+  await ui.waitForTimeout(500);
+  await click('.seg [data-v="month"]'); await shot("03-month");
+  await click(".cell.today"); await shot("04-day-sheet");
+  await ui.evaluate(() => window.__abBack && window.__abBack()); await ui.waitForTimeout(400);
+  await click('.seg [data-v="agenda"]');
+  await click("#fab"); await shot("05-add"); await ui.evaluate(() => window.__abBack && window.__abBack()); await ui.waitForTimeout(400);
+  await click("#slotsBtn"); await shot("06-slots"); await ui.evaluate(() => window.__abBack && window.__abBack()); await ui.waitForTimeout(400);
+  await click('[data-tab="sub"]'); await shot("07-subscription");
+  await click('[data-tab="history"]'); await ui.waitForTimeout(2000); await shot("08-history");
+  await click('[data-tab="settings"]'); await shot("09-settings");
+  await click("#fbRow"); await shot("10-fitbit");
+  await ui.evaluate(() => window.__abBack && window.__abBack()); await ui.waitForTimeout(400);
+  await click('[data-tab="lessons"]');
+  const t0 = Date.now();
+  await ui.waitForFunction(() => !document.querySelector("#refreshBtn .spin"), null, { timeout: 120000 }).catch(() => errors.push("refresh still spinning after 120 s"));
+  console.log("Refresh finished " + Math.round((Date.now() - t0) / 1000) + " s after the last screen.");
+  console.log("BoostApp requests (mocked):", [...new Set(requests)].join("\n  "));
+  console.log(errors.length ? "ERRORS:\n" + errors.join("\n") : "No errors.");
+  await browser.close();
+})().catch(e => { console.error(e); process.exit(1); });

@@ -1,0 +1,1214 @@
+/*
+ * Auto-Book for Android: the phone screens.
+ * Copyright (C) 2026 Philip Lesarev. GPL-3.0-or-later (see LICENSE).
+ *
+ * Layout and states follow the design signed on 2 Dec 2026. All data and all
+ * actions go through the extension's own engine messages ({cmd: ...}), so the
+ * phone and the extension agree on what a slot, a plan or a booking is.
+ */
+"use strict";
+
+// ============================================================ basics
+const K = window.AutoBookUi || null;
+const SITE = "https://app.boostapp.co.il";
+const send = (msg) => chrome.runtime.sendMessage(msg);
+const $ = (s, r) => (r || document).querySelector(s);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+function h(html) { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstElementChild; }
+function on(el, sel, ev, fn) { el.addEventListener(ev, e => { const x = e.target.closest(sel); if (x && el.contains(x)) fn(e, x); }); }
+
+const ICON = {
+  bolt: '<svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>',
+  cal: '<svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+  chart: '<svg class="i" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-6"/></svg>',
+  ticket: '<svg class="i" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4z"/></svg>',
+  gear: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>',
+  plus: '<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+  repeat: '<svg class="i" viewBox="0 0 24 24"><path d="m17 1 4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="m7 23-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>',
+  refresh: '<svg class="i" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>',
+  trash: '<svg class="i" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>',
+  check: '<svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>',
+  chev: '<svg class="i chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>',
+  left: '<svg class="i chev" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg>',
+  right: '<svg class="i chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>',
+};
+
+// ============================================================ dates (studio time)
+const TZ = "Asia/Jerusalem";
+const pad = (n) => String(n).padStart(2, "0");
+function studioParts(ms) {
+  const p = {};
+  new Intl.DateTimeFormat("en-US", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false })
+    .formatToParts(new Date(ms)).forEach(x => { p[x.type] = x.value; });
+  return { date: `${p.year}-${p.month}-${p.day}`, time: `${pad(+p.hour % 24)}:${p.minute}` };
+}
+const todayStr = () => studioParts(Date.now()).date;
+function addDays(ds, n) { const d = new Date(ds + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+const wdOf = (ds) => new Date(ds + "T12:00:00Z").getUTCDay();
+const fullDate = (d) => /^\d{4}-\d{2}-\d{2}$/.test(String(d || "")) ? dm(d) + "/" + d.slice(0, 4) : String(d || "");
+const dm = (ds) => `${+ds.slice(8, 10)}/${+ds.slice(5, 7)}`;
+function studioMs(ds, time) {
+  // Wall-clock in the studio zone → epoch ms (DST-aware, as background.js does).
+  const [y, mo, d] = ds.split("-").map(Number), [hh, mi] = String(time || "00:00").split(":").map(Number);
+  const naive = Date.UTC(y, mo - 1, d, hh, mi);
+  const off = (t) => { const p = studioParts(t); const [a, b] = p.time.split(":").map(Number); const [Y, M, D] = p.date.split("-").map(Number); return Date.UTC(Y, M - 1, D, a, b) - t; };
+  return naive - off(naive - off(naive));
+}
+function ago(ms) {
+  if (!ms) return t("never");
+  const m = Math.floor((Date.now() - ms) / 60000);
+  if (m < 1) return t("justNow");
+  if (m < 60) return t("minAgo", { n: m });
+  const hh = Math.floor(m / 60);
+  if (hh < 24) return t("hoursAgo", { n: hh });
+  return t("daysAgo", { n: Math.floor(hh / 24) });
+}
+const wdName = (ds) => T.wd[wdOf(ds)];
+const wdShort = (ds) => T.wds[wdOf(ds)];
+
+// ============================================================ state
+const S = {
+  st: null,          // getState
+  plan: null,        // getPlan
+  muscle: null,      // getMuscleLessons
+  changes: [],       // getScheduleChanges
+  sync: null,        // phoneSyncInfo
+  history: null,     // getHistory records (lazy, for past days in Month)
+  schedule: null,    // getSchedule (lazy)
+  app: {},
+  tab: "lessons",
+  view: "agenda",
+  month: null,       // "YYYY-MM"
+  loading: true,
+  refreshing: false,
+  stage1: true,
+};
+const ls = { get(k, d) { try { const v = localStorage.getItem("ab_" + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+             set(k, v) { try { localStorage.setItem("ab_" + k, JSON.stringify(v)); } catch (e) {} } };
+
+// ============================================================ language + theme
+function applyLang(lang) {
+  setLang(lang);
+  document.documentElement.lang = LANG;
+  document.documentElement.dir = (LANG === "he" || LANG === "ar") ? "rtl" : "ltr";
+  if (window.MusclePanel) MusclePanel.setLang(LANG);
+}
+function applyTheme(theme) {
+  let eff = theme || "system";
+  if (eff === "system") eff = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  document.documentElement.dataset.theme = eff;
+  const bg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim() || "#f5f7f6";
+  if (K && K.theme) K.theme(eff === "dark", bg);
+}
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => applyTheme(cfg().theme));
+const cfg = () => (S.st && S.st.config) || {};
+
+// ============================================================ hooks from the app
+window.__abInsets = (top, bottom) => {
+  document.documentElement.style.setProperty("--safe-top", top + "px");
+  document.documentElement.style.setProperty("--safe-bottom", bottom + "px");
+};
+window.__abEvent = (kind) => {
+  if (kind === "resume") {
+    if (S.screen === "setup" || S.pushSetup) renderSetupInto(S.setupHost);
+    reloadState().then(() => { if (S.screen === "welcome" && signedIn()) startMain(); });
+  }
+};
+
+// ============================================================ overlays: sheets, drill-ins, back
+const stack = [];
+function syncBack() { if (K && K.canGoBack) K.canGoBack(stack.length > 0 || S.tab !== "lessons"); }
+window.__abBack = () => {
+  if (stack.length) { stack[stack.length - 1].close(); return true; }
+  if (S.tab !== "lessons" && S.screen === "main") { showTab("lessons"); return true; }
+  return false;
+};
+// Predictive back: the top layer follows the finger, then closes or springs back.
+window.__abBackProgress = (p, edge) => {
+  const top = stack[stack.length - 1]; if (!top) return;
+  top.el.classList.add("dragging");
+  if (top.kind === "sheet") top.el.style.transform = `translateY(${Math.round(p * 80)}px)`;
+  else top.el.style.transform = `translateX(${Math.round(p * 0.3 * innerWidth) * (document.dir === "rtl" ? -1 : 1)}px)`;
+};
+window.__abBackCancel = () => {
+  const top = stack[stack.length - 1]; if (!top) return;
+  top.el.classList.remove("dragging");
+  top.el.style.transition = "transform .2s var(--ease-out)"; top.el.style.transform = "";
+  setTimeout(() => { top.el.style.transition = ""; }, 220);
+};
+
+function openSheet(html, opts = {}) {
+  const scrim = h(`<div class="scrim"></div>`);
+  const el = h(`<div class="sheet" role="dialog" aria-modal="true"><div class="handle"></div><div class="sh-body"></div></div>`);
+  const body = $(".sh-body", el);
+  if (typeof html === "string") body.innerHTML = html; else if (html) body.appendChild(html);
+  document.body.append(scrim, el);
+  let closed = false;
+  const layer = {
+    kind: "sheet", el, body,
+    close(instant) {
+      if (closed) return; closed = true;
+      const i = stack.indexOf(layer); if (i >= 0) stack.splice(i, 1); syncBack();
+      const cur = el.style.transform.match(/translateY\(([-\d.]+)px\)/);
+      el.style.setProperty("--drag", (cur ? cur[1] : 0) + "px");
+      el.style.transform = "";
+      if (instant || reduced()) { scrim.remove(); el.remove(); }
+      else { el.classList.remove("dragging"); el.classList.add("closing"); scrim.classList.add("closing"); setTimeout(() => { scrim.remove(); el.remove(); }, 230); }
+      if (opts.onClose) opts.onClose();
+    },
+    set(content) { body.innerHTML = ""; if (typeof content === "string") body.innerHTML = content; else body.appendChild(content); el.scrollTop = 0; body.classList.remove("anim-x"); void body.offsetWidth; body.classList.add("anim-x"); }
+  };
+  scrim.addEventListener("click", () => layer.close());
+  dragToDismiss(el, layer);
+  stack.push(layer); syncBack();
+  return layer;
+}
+function dragToDismiss(el, layer) {
+  let y0 = null, dy = 0, t0 = 0;
+  el.addEventListener("touchstart", e => { if (el.scrollTop > 0) { y0 = null; return; } y0 = e.touches[0].clientY; dy = 0; t0 = Date.now(); }, { passive: true });
+  el.addEventListener("touchmove", e => {
+    if (y0 == null) return;
+    dy = e.touches[0].clientY - y0;
+    if (dy > 0 && el.scrollTop <= 0) { el.classList.add("dragging"); el.style.transform = `translateY(${dy}px)`; }
+  }, { passive: true });
+  el.addEventListener("touchend", () => {
+    if (y0 == null) return;
+    const v = dy / Math.max(1, Date.now() - t0);
+    if (dy > 110 || (dy > 30 && v > 0.6)) layer.close();
+    else if (dy > 0) { el.classList.remove("dragging"); el.style.transition = "transform .2s var(--ease-out)"; el.style.transform = ""; setTimeout(() => { el.style.transition = ""; }, 220); }
+    y0 = null;
+  });
+}
+const backArrow = () => document.documentElement.dir === "rtl" ? "›" : "‹";
+function openPush(title, backLabel, build) {
+  const el = h(`<div class="push"><div class="push-h"><button class="back">${backArrow()} ${esc(backLabel)}</button><div class="ttl">${esc(title)}</div></div><div class="scroll"><div class="pad" style="padding-top:12px;display:flex;flex-direction:column;gap:12px"></div></div></div>`);
+  document.body.appendChild(el);
+  let closed = false;
+  const layer = {
+    kind: "push", el,
+    close() {
+      if (closed) return; closed = true;
+      const i = stack.indexOf(layer); if (i >= 0) stack.splice(i, 1); syncBack();
+      const cur = el.style.transform.match(/translateX\(([-\d.]+)px\)/);
+      el.style.setProperty("--back", (cur ? cur[1] : 0) + "px"); el.style.transform = "";
+      if (reduced()) el.remove();
+      else { el.classList.remove("dragging"); el.classList.add("closing"); setTimeout(() => el.remove(), 250); }
+      if (layer.onClose) layer.onClose();
+    }
+  };
+  $(".back", el).onclick = () => layer.close();
+  stack.push(layer); syncBack();
+  build($(".pad", el), layer);
+  return layer;
+}
+const reduced = () => document.documentElement.classList.contains("no-motion") || matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+let toastTimer = null;
+function toast(msg) {
+  document.querySelectorAll(".toast").forEach(x => x.remove());
+  const el = h(`<div class="toast" role="status"></div>`); el.textContent = msg;
+  document.body.appendChild(el);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.classList.add("out"); setTimeout(() => el.remove(), 300); }, 2600);
+}
+function confirmSheet(title, body, okLabel, danger) {
+  return new Promise(res => {
+    let answered = false;
+    const s = openSheet(`<div class="sh-t"><b>${esc(title)}</b></div><div class="sh-sub" style="margin-bottom:14px">${esc(body)}</div>
+      <div style="display:flex;gap:8px"><button class="btn soft no" style="flex:1">${esc(t("notNow"))}</button><button class="btn ${danger ? "danger" : "primary"} yes" style="flex:1">${esc(okLabel)}</button></div>`,
+      { onClose: () => { if (!answered) res(false); } });
+    $(".no", s.el).onclick = () => s.close();
+    $(".yes", s.el).onclick = () => { answered = true; res(true); s.close(); };
+  });
+}
+
+// ============================================================ data
+async function reloadState() {
+  const st = await send({ cmd: "getState" });
+  if (st) {
+    const langChanged = !S.st || (S.st.config || {}).lang !== st.config.lang;
+    S.st = st;
+    if (langChanged) applyLang(st.config.lang || guessLang());
+    applyTheme(st.config.theme);
+  }
+  return st;
+}
+function guessLang() {
+  const l = (navigator.language || "en").slice(0, 2);
+  return ["en", "he", "ru", "uk", "ar"].includes(l) ? l : "en";
+}
+const signedIn = () => !!(S.st && S.st.client && S.st.client.clientId && S.st.auth && S.st.auth.loggedIn !== false);
+async function loadLessons() {
+  const [plan, muscle, ch, sync] = await Promise.all([
+    send({ cmd: "getPlan" }).catch(() => null),
+    send({ cmd: "getMuscleLessons" }).catch(() => null),
+    send({ cmd: "getScheduleChanges" }).catch(() => null),
+    send({ cmd: "phoneSyncInfo" }).catch(() => null),
+  ]);
+  S.plan = plan; S.muscle = muscle; S.changes = (ch && ch.changes) || []; S.sync = sync;
+  S.loading = false;
+}
+async function refreshAll(fromServer) {
+  if (fromServer) {
+    if (S.refreshing) return;
+    S.refreshing = true; renderLessonsChrome();
+    const st = await send({ cmd: "phoneSync" });
+    if (st && st.config) S.st = st;
+    S.refreshing = false;
+    S.schedule = null; S.history = null; dayCache.clear();
+  } else {
+    await reloadState();
+  }
+  await loadLessons();
+  renderCurrentTab();
+}
+
+// ---- lesson model: everything on one date, in one shape ----------------------
+const STYLE = {
+  booked:    { bg: "#1f7a55", fg: "#fff", edge: "#2fa774" },
+  will:      { bg: "#7d6200", fg: "#fff", edge: "#d0b45a" },
+  waiting:   { bg: "#9a5200", fg: "#fff", edge: "#d6a948" },
+  paused:    { bg: "#59625e", fg: "#fff", edge: "#8b9490" },
+  onboost:   { bg: "#1d64a0", fg: "#fff", edge: "#6cb6e8" },
+  open:      { bg: "#e3f8ee", fg: "#0b6a48", edge: "#2fc28a" },
+  skipped:   { bg: "#e6e9e7", fg: "#3c4642", edge: "#c3cac6" },
+  moved:     { bg: "#a34700", fg: "#fff", edge: "#d06a00" },
+  manual:    { bg: "#e6e9e7", fg: "#3c4642", edge: "#9aa5a0" },
+  full:      { bg: "#fdecea", fg: "#a02519", edge: "#e8a39a" },
+  limit:     { bg: "#efe4fa", fg: "#5b2a86", edge: "#b48ad6" },
+  limitm:    { bg: "#efe4fa", fg: "#5b2a86", edge: "#b48ad6" },
+  unpub:     { bg: "#eef1ef", fg: "#4b5560", edge: "#c3cac6" },
+  attended:  { bg: "#d6f0e3", fg: "#1f5e43", edge: "#2fa774" },
+  latecancel:{ bg: "#fbe8d4", fg: "#7a4300", edge: "#d6a948" },
+  cancelled: { bg: "#eef1ef", fg: "#4b5560", edge: "#c3cac6" },
+  noshow:    { bg: "#fdecea", fg: "#a02519", edge: "#e8a39a" },
+};
+const ruleName = (tg) => tg.classFilter || (tg.info && tg.info.className) || t("anyClass");
+const sameName = (a, b) => String(a || "").trim().toLowerCase() === String(b || "").trim().toLowerCase();
+function regsByKey() {
+  const m = new Map();
+  ((S.st && S.st.registrations && S.st.registrations.items) || []).forEach(r => {
+    if (r.startAt == null) return;
+    const p = studioParts(r.startAt);
+    m.set(p.date + " " + p.time, Object.assign({ _date: p.date, _time: p.time }, r));
+  });
+  return m;
+}
+function windowHours() { const w = S.st && S.st.studioWindow; return (w && w.hours != null) ? w.hours : 72; }
+function muscleFor(date, time, className, startAt) {
+  const L = S.muscle && S.muscle.ok && S.muscle.lessons; if (!L || !window.MusclePanel) return null;
+  const l = L.find(x => (startAt != null && x.startAt === startAt && sameName(x.className, className)) || (x.date === date && x.time === time && sameName(x.className, className)));
+  if (!l) return null;
+  muscleFor.cache = muscleFor.cache || {};
+  if (!(l.key in muscleFor.cache)) muscleFor.cache[l.key] = MusclePanel.parse(l.text, l.date);
+  return muscleFor.cache[l.key];
+}
+// Weekly-rule dates past the plan's horizon (Month view further ahead).
+function projectedRuleDates(tg, from, to) {
+  const out = [];
+  if (tg.mode !== "weekly") return out;
+  let d = from;
+  while (wdOf(d) !== Number(tg.weekday)) d = addDays(d, 1);
+  for (; d <= to; d = addDays(d, 7)) out.push(d);
+  return out;
+}
+const HSTAT = { attended: "attended", lateCancel: "latecancel", cancelled: "cancelled", noShow: "noshow" };
+
+/** All lessons from..to (studio dates), grouped by date. */
+function buildLessons(from, to) {
+  const out = {};
+  const add = (L) => { (out[L.date] = out[L.date] || []).push(L); };
+  const today = todayStr();
+  const regs = regsByKey();
+  const used = new Set();
+  const targets = ((S.st && S.st.targets) || []).filter(x => x.mode === "weekly" || x.mode === "date");
+  const plan = S.plan || {};
+  const planEnd = plan.nextPeriodEnd || plan.periodEnd || today;
+  const autoOff = cfg().autoBook === false;
+
+  targets.forEach(tg => {
+    const info = tg.info || {};
+    const occ = ((plan.byRule && plan.byRule[tg.id]) || []).slice();
+    const have = new Set(occ.map(o => o.date));
+    if (tg.mode === "date" && tg.date && !have.has(tg.date)) occ.push({ date: tg.date, time: tg.time, status: info.status === "booked" ? "booked" : "scheduled" });
+    if (tg.mode === "weekly" && tg.recurrence !== "once") {
+      // Paused rules (and dates beyond the plan) are not in the plan: draw them too.
+      const start = tg.enabled ? addDays(planEnd, 1) : today;
+      projectedRuleDates(tg, start > from ? start : from, to).forEach(d => { if (!have.has(d) && d >= today) occ.push({ date: d, time: tg.time, status: tg.enabled ? "scheduled" : "paused", projected: true }); });
+    } else if (tg.mode === "weekly" && tg.recurrence === "once" && info.resolvedDate && !have.has(info.resolvedDate)) {
+      occ.push({ date: info.resolvedDate, time: tg.time, status: tg.enabled ? (info.status === "booked" ? "booked" : "scheduled") : "paused" });
+    }
+    occ.forEach(o => {
+      if (o.date < from || o.date > to) return;
+      const time = (o.time || tg.time || "").slice(0, 5);
+      const reg = regs.get(o.date + " " + time);
+      let st = { booked: "booked", skipped: "skipped", limit: "limitm", daily: "limit", paused: "paused" }[o.status] || "will";
+      if (!tg.enabled) st = "paused";
+      if (reg) { st = "booked"; used.add(o.date + " " + time); }
+      if (st === "will" && o.date === info.resolvedDate) {
+        if (info.status === "open") st = "open";
+        else if (info.status === "full") st = "full";
+        else if (info.status === "not-found" && info.movedTo && info.movedTo.length) st = "moved";
+        else if (info.status === "waiting" && info.notPublished) st = "unpub";
+        else if (info.status === "booked") st = "booked";
+      }
+      if (st === "will" && tg.lastResult && tg.lastResult.date === o.date && tg.lastResult.kind === "waitlisted") st = "waiting";
+      if (st === "will" && autoOff) st = "manual";
+      // Stage 1: the phone never books by itself, so an open window means "tap to book".
+      if (st === "will" && S.stage1 && ((o.date === info.resolvedDate && info.openAt) || (studioMs(o.date, time) - windowHours() * 3600e3)) <= Date.now()) st = "open";
+      if (o.date < today && st !== "booked") return;
+      add({
+        key: tg.id + "|" + o.date, date: o.date, time, startAt: reg ? reg.startAt : studioMs(o.date, time),
+        className: (reg && reg.className) || ruleName(tg), teacher: (reg && reg.teacher) || info.teacher || null,
+        state: st, rule: tg, reg, occ: o, weekly: tg.mode === "weekly" && tg.recurrence !== "once",
+        classId: (reg && reg.classId) || (o.date === info.resolvedDate ? info.classId : null),
+        info: o.date === info.resolvedDate ? info : null,
+      });
+    });
+  });
+  // Booked on BoostApp, not one of your slots.
+  regs.forEach((r, k) => {
+    if (used.has(k) || r._date < from || r._date > to) return;
+    add({ key: "reg|" + k, date: r._date, time: r._time, startAt: r.startAt, className: r.className || r.text || t("lesson"),
+          teacher: r.teacher || null, state: "onboost", reg: r, weekly: false, classId: r.classId || null });
+  });
+  // Past days in Month: what actually happened (History).
+  if (S.history && from < today) {
+    S.history.forEach(r => {
+      if (!r.date || r.date < from || r.date >= today || r.date > to) return;
+      const time = String(r.time || "").slice(0, 5);
+      if ((out[r.date] || []).some(x => x.time === time)) return;
+      add({ key: "h|" + r.date + time, date: r.date, time, className: r.className, teacher: r.teacher || null, state: HSTAT[r.status] || "cancelled", past: true });
+    });
+  }
+  Object.values(out).forEach(a => a.sort((x, y) => x.time.localeCompare(y.time)));
+  return out;
+}
+
+function lessonInfoLine(L) {
+  const tg = L.rule, info = L.info || {};
+  switch (L.state) {
+    case "booked": return (L.reg && L.reg.cancellation) || t("i_booked");
+    case "will": {
+      const openAt = info.openAt || (L.startAt - windowHours() * 3600e3);
+      const p = studioParts(openAt);
+      return openAt <= Date.now() ? t("i_willOpen") : t("i_will", { wd: wdShort(p.date), date: dm(p.date), time: p.time });
+    }
+    case "manual": {
+      const openAt = info.openAt || (L.startAt - windowHours() * 3600e3);
+      const p = studioParts(openAt);
+      return openAt <= Date.now() ? t("i_manualOpen") : t("i_manual", { wd: wdShort(p.date), date: dm(p.date), time: p.time });
+    }
+    case "waiting": return t("i_waiting");
+    case "paused": return t("i_paused");
+    case "onboost": return (L.reg && L.reg.cancellation) || t("i_onboost");
+    case "open": return info.registered != null && info.capacity != null ? t("i_openN", { r: info.registered, c: info.capacity }) : t("i_open");
+    case "skipped": return t("i_skipped");
+    case "moved": { const m = (info.movedTo || [])[0] || {}; return t("i_moved", { cls: L.className, to: m.time || "?", from: L.time }); }
+    case "full": return info.registered != null ? t("i_fullN", { c: info.capacity || info.registered }) : t("i_full");
+    case "limit": return t("i_limit", { n: (S.plan && S.plan.dailyMax) || 1 });
+    case "limitm": return t("i_limitm");
+    case "unpub": { const p = studioParts(info.openAt || (L.startAt - windowHours() * 3600e3)); return t("i_unpub", { wd: wdShort(p.date), date: dm(p.date) }); }
+    case "attended": return t("h_attended");
+    case "latecancel": return t("h_lateCancel");
+    case "cancelled": return t("h_cancelled");
+    case "noshow": return t("h_noShow");
+  }
+  return "";
+}
+
+// ============================================================ screens
+function logo(cls) { return `<span class="logo ${cls || ""}">${ICON.bolt}</span>`; }
+
+function renderWelcome() {
+  S.screen = "welcome";
+  const app = $("#app");
+  app.innerHTML = "";
+  const el = h(`<div class="screen anim-lift">
+    <div class="welcome">${logo("xl")}<h1>Auto-Book</h1>
+      <p style="font-size:16px;color:var(--text2)">${esc(t("w_lead"))}</p>
+      <p style="font-size:13px;color:var(--muted)">${esc(t("w_small"))}</p></div>
+    <div class="foot"><button class="btn big primary go">${esc(t("w_signin"))}</button>
+      <div class="langs">${["en", "he", "uk", "ar", "ru"].map(l => `<button data-l="${l}" class="${l === LANG ? "on" : ""}">${esc(LANGNAME[l])}</button>`).join(" · ")}</div></div>
+  </div>`);
+  app.appendChild(el);
+  $(".go", el).onclick = signIn;
+  on(el, "[data-l]", "click", async (e, b) => { await send({ cmd: "updateConfig", config: { lang: b.dataset.l } }); await reloadState(); renderWelcome(); });
+}
+function signIn() {
+  if (K) K.signIn(t("si_banner"), t("close"), document.dir);
+  else toast("Sign-in opens BoostApp's page in the app.");
+}
+
+// ---- phone setup ---------------------------------------------------------------
+const SETUP = [["notifications", "su_notif", "su_notif_why", "su_allow"], ["alarms", "su_alarm", "su_alarm_why", "su_turnon"], ["battery", "su_batt", "su_batt_why", "su_fix"]];
+function setupState() { try { return K ? JSON.parse(K.phoneSetup()) : { notifications: true, alarms: false, battery: false }; } catch (e) { return {}; } }
+function renderSetupInto(host) {
+  if (!host) return;
+  const st = setupState();
+  const left = SETUP.filter(([k]) => !st[k]).length;
+  host.innerHTML = `
+    <div class="list">${SETUP.map(([k, l, w, c]) => `<div class="li"><div class="grow"><div class="lbl">${esc(t(l))}</div><div class="why">${esc(t(w))}</div></div>
+      ${st[k] ? `<span class="ok-tick">${ICON.check}${esc(t("on"))}</span>` : `<button class="btn pos" data-fix="${k}">${esc(t(c))}</button>`}</div>`).join("")}</div>
+    <p class="muted" style="font-size:12.5px;line-height:1.45;margin:12px 2px 0">${esc(left ? t(left === 1 ? "su_left1" : "su_leftN", { n: left }) : t("su_all"))}</p>
+    <p class="muted" style="font-size:12px;line-height:1.45;margin:8px 2px 0">${esc(t("su_stage1"))}</p>`;
+  on(host, "[data-fix]", "click", (e, b) => { if (K) K.fix(b.dataset.fix); });
+}
+function renderSetupScreen() {
+  S.screen = "setup";
+  const app = $("#app"); app.innerHTML = "";
+  const el = h(`<div class="screen anim-x"><div class="scroll"><div style="padding:calc(var(--safe-top) + 32px) 20px 16px;display:flex;flex-direction:column;gap:14px">
+      <div class="page-h" style="font-size:22px">${logo()}${esc(t("su_title"))}</div>
+      <p style="margin:0;color:var(--text2);line-height:1.45;font-size:14px">${esc(t("su_lead"))}</p>
+      <div class="host"></div>
+      <div class="box2" style="display:flex;align-items:center;gap:12px"><div style="flex:1"><div style="font-weight:600;font-size:14px">${esc(t("su_import"))}</div>
+        <div class="muted" style="font-size:12.5px;margin-top:2px">${esc(t("su_import_why"))}</div></div><button class="btn soft imp">${esc(t("import"))}</button></div>
+    </div></div>
+    <div class="foot" style="padding-top:8px"><button class="btn big primary cont">${esc(t("continue"))}</button></div></div>`);
+  app.appendChild(el);
+  S.setupHost = $(".host", el);
+  renderSetupInto(S.setupHost);
+  $(".imp", el).onclick = importFlow;
+  $(".cont", el).onclick = () => { ls.set("setupDone", Date.now()); startMain(); };
+}
+
+// ---- main shell ------------------------------------------------------------------
+async function startMain() {
+  S.screen = "main";
+  const app = $("#app"); app.innerHTML = "";
+  app.appendChild(h(`<div class="screen" id="main">
+    <div id="pages" style="position:absolute;inset:0"></div>
+    <nav class="bar" role="tablist">
+      <button data-tab="lessons" role="tab"><span class="ic">${ICON.cal}</span><span class="l">${esc(t("tab_lessons"))}</span></button>
+      <button data-tab="history" role="tab"><span class="ic">${ICON.chart}</span><span class="l">${esc(t("tab_history"))}</span></button>
+      <button data-tab="sub" role="tab"><span class="ic">${ICON.ticket}</span><span class="l">${esc(t("tab_sub"))}</span></button>
+      <button data-tab="settings" role="tab"><span class="ic">${ICON.gear}</span><span class="l">${esc(t("tab_settings"))}</span></button>
+    </nav></div>`));
+  on($("#main"), "nav.bar [data-tab]", "click", (e, b) => showTab(b.dataset.tab));
+  showTab(S.tab || "lessons", true);
+  if (!S.plan) { await loadLessons(); renderCurrentTab(); }
+  // First time on this phone: pull everything fresh from BoostApp.
+  const syncedAt = S.st && S.st.registrations && S.st.registrations.syncedAt;
+  if (!syncedAt || Date.now() - syncedAt > 30 * 60e3) refreshAll(true);
+}
+const pages = {};
+function showTab(tab, first) {
+  const prev = S.tab;
+  S.tab = tab;
+  document.querySelectorAll("nav.bar [data-tab]").forEach(b => { b.classList.toggle("on", b.dataset.tab === tab); b.setAttribute("aria-selected", b.dataset.tab === tab); });
+  const host = $("#pages");
+  Object.keys(pages).forEach(k => { pages[k].hidden = k !== tab; });
+  if (!pages[tab]) { pages[tab] = h(`<div class="tabpage"></div>`); host.appendChild(pages[tab]); renderTab(tab); }
+  else if (tab !== "history") renderTab(tab);
+  if (!first && prev !== tab) { const p = pages[tab]; p.classList.remove("enter"); void p.offsetWidth; p.classList.add("enter"); }
+  if (K && K.statusBarLight) K.statusBarLight(document.documentElement.dataset.theme !== "dark");
+  syncBack();
+}
+function renderTab(tab) {
+  const p = pages[tab]; if (!p) return;
+  if (tab === "lessons") renderLessons(p);
+  else if (tab === "history") renderHistory(p);
+  else if (tab === "sub") renderSubscription(p);
+  else if (tab === "settings") renderSettings(p);
+}
+function renderCurrentTab() { if (S.screen === "main") renderTab(S.tab); }
+
+// ---- header shared by My lessons -------------------------------------------------
+function initials(name) { return String(name || "").trim().split(/\s+/).slice(0, 2).map(x => x[0] || "").join("").toUpperCase(); }
+function headerHtml() {
+  const c = (S.st && S.st.client) || {}, a = (S.st && S.st.auth) || {};
+  const out = a.loggedIn === false;
+  const dot = a.loggedIn == null ? "wait" : out ? "bad" : "ok";
+  const auto = cfg().autoBook !== false;
+  return `<header class="top"><div class="top-row"><div class="brand">${logo()}Auto-Book</div>
+      <button class="switch ${auto ? "on" : ""}" id="autoSw" role="switch" aria-checked="${auto}">${esc(t("autobook"))}<span class="track"></span></button></div>
+    <div class="who"><span class="avatar">${c.photo ? `<img alt="" referrerpolicy="no-referrer" src="${esc(c.photo)}">` : esc(initials(c.name))}</span>
+      <b>${esc(c.name || "")}</b><span class="dot ${dot}"></span>${esc(out ? t("signedOut") : a.loggedIn == null ? t("checking") : t("signedIn"))}</div></header>`;
+}
+function bannersHtml() {
+  const a = (S.st && S.st.auth) || {};
+  let b = "";
+  if (a.loggedIn === false) b += `<div class="banner bad anim-lift"><span class="grow"><b>${esc(t("so_title"))}</b><br>${esc(t("so_body"))}</span><button class="btn-x" id="soBtn">${esc(t("signin"))}</button></div>`;
+  if (cfg().autoBook === false) b += `<div class="banner warn">${esc(t("autoOffBanner"))}</div>`;
+  if (S.changes.length) {
+    b += `<div class="banner chg"><div class="chg-head"><b>${esc(t("chg_title"))}</b><button class="btn-x" id="chgOk">${esc(t("gotIt"))}</button></div>
+      ${S.changes.slice(-6).map(c => `<div class="chg-line">${esc(changeLine(c))}</div>`).join("")}</div>`;
+  }
+  if (S.stage1 && !ls.get("stage1Seen", false)) b += `<div class="banner stage"><span class="grow">${esc(t("stage1"))}</span><button class="btn-x" id="stageOk" style="background:var(--soft)">${esc(t("gotIt"))}</button></div>`;
+  return b;
+}
+function changeLine(c) {
+  const day = T.wd[c.weekday] || "";
+  if (c.kind === "moved") return t("chgMoved", { day, cls: c.className, from: c.from, to: c.to });
+  if (c.kind === "added") return t("chgAdded", { day, cls: c.className, time: c.to });
+  if (c.kind === "removed") return t("chgRemoved", { day, cls: c.className, time: c.from });
+  if (c.kind === "renamed") return t("chgRenamed", { from: c.from, cls: c.className });
+  return t("chgTeacher", { day, cls: c.className, time: c.to, from: c.from, to: c.teacher });
+}
+function wireHeader(p) {
+  const sw = $("#autoSw", p);
+  if (sw) sw.onclick = async () => {
+    const next = !(cfg().autoBook !== false);
+    sw.classList.toggle("on", next); sw.setAttribute("aria-checked", next);
+    await send({ cmd: "updateConfig", config: { autoBook: next } });
+    await reloadState(); renderLessons(p);
+    toast(next ? t("autoOnToast") : t("autoOffToast"));
+  };
+  const so = $("#soBtn", p); if (so) so.onclick = signIn;
+  const ok = $("#chgOk", p); if (ok) ok.onclick = async () => { await send({ cmd: "dismissScheduleChanges" }); S.changes = []; renderLessons(p); };
+  const st = $("#stageOk", p); if (st) st.onclick = () => { ls.set("stage1Seen", true); renderLessons(p); };
+}
+
+// ---- My lessons ------------------------------------------------------------------------
+function renderLessons(p) {
+  const keepScroll = $(".scroll", p) ? $(".scroll", p).scrollTop : 0;
+  p.innerHTML = headerHtml() + bannersHtml() + `
+    <div class="row-ctl"><div class="seg" role="tablist"><button data-v="agenda" class="${S.view === "agenda" ? "on" : ""}">${esc(t("agenda"))}</button><button data-v="month" class="${S.view === "month" ? "on" : ""}">${esc(t("month"))}</button></div>
+      <button class="btn soft small" id="slotsBtn">${ICON.repeat.replace('class="i"', 'class="i" style="width:14px;height:14px"')}${esc(t("weeklySlotsN", { n: weeklyRules().length }))}</button></div>
+    <div class="scroll" id="lessonsScroll"><div class="ptr"></div><div class="pad" id="lessonsBody"></div></div>
+    <button class="fab" id="fab">${ICON.plus.replace('class="i"', 'class="i" style="width:16px;height:16px;stroke-width:2.5"')}${esc(t("addLesson"))}</button>`;
+  wireHeader(p);
+  on(p, ".seg [data-v]", "click", (e, b) => { if (S.view === b.dataset.v) return; S.view = b.dataset.v; ls.set("view", S.view); renderLessons(p); });
+  $("#slotsBtn", p).onclick = openSlots;
+  $("#fab", p).onclick = () => openAdd();
+  const body = $("#lessonsBody", p);
+  if (S.view === "agenda") renderAgenda(body); else renderMonth(body);
+  body.firstElementChild && body.firstElementChild.classList.add("anim-lift");
+  $(".scroll", p).scrollTop = keepScroll;
+  pullToRefresh($(".scroll", p));
+}
+function renderLessonsChrome() {
+  const b = $("#refreshBtn"); if (!b) return;
+  b.disabled = S.refreshing;
+  b.innerHTML = S.refreshing ? `<span class="spin"></span>${esc(t("checkingDots"))}` : `${ICON.refresh.replace('class="i"', 'class="i" style="width:13px;height:13px"')}${esc(t("refresh"))}`;
+}
+const weeklyRules = () => ((S.st && S.st.targets) || []).filter(x => x.mode === "weekly" || x.mode === "date");
+
+function renderAgenda(body) {
+  const today = todayStr(), to = addDays(today, 13);
+  const checkedAt = Math.max((S.sync && S.sync.at) || 0, (S.st && S.st.registrations && S.st.registrations.syncedAt) || 0);
+  const wrap = h(`<div></div>`);
+  wrap.appendChild(h(`<div class="hint"><span>${esc(t("agendaHint", { ago: ago(checkedAt) }))}</span>
+    <button class="btn soft small" id="refreshBtn" aria-label="${esc(t("refresh"))}"></button></div>`));
+  if (S.loading) { wrap.insertAdjacentHTML("beforeend", `<div class="dayh"><span>&nbsp;</span></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>`); body.appendChild(wrap); renderLessonsChrome(); return; }
+  const by = buildLessons(today, to);
+  let any = false;
+  for (let d = today; d <= to; d = addDays(d, 1)) {
+    const list = by[d] || [];
+    if (!list.length && d !== today) continue;
+    any = any || list.length > 0;
+    const label = d === today ? t("today") + " · " + dm(d) : d === addDays(today, 1) ? t("tomorrow") + " · " + dm(d) : wdName(d) + " " + dm(d);
+    wrap.appendChild(h(`<div class="dayh"><span>${esc(label)}</span><button class="iconbtn" data-day="${d}" aria-label="${esc(t("addOnDay"))}">${ICON.plus}</button></div>`));
+    if (!list.length) wrap.appendChild(h(`<div class="muted" style="margin:0 2px 6px;font-size:12px">${esc(t("noneToday"))}</div>`));
+    list.forEach(L => wrap.appendChild(cardEl(L)));
+  }
+  if (!any) wrap.appendChild(h(`<div class="empty">${esc(weeklyRules().length ? t("agendaEmpty") : t("agendaEmptyNoSlots"))}</div>`));
+  body.appendChild(wrap);
+  renderLessonsChrome();
+  $("#refreshBtn").onclick = () => refreshAll(true);
+  on(wrap, "[data-day]", "click", (e, b) => openDay(b.dataset.day));
+}
+function cardEl(L) {
+  const s = STYLE[L.state] || STYLE.will;
+  const ml = (L.state === "booked" || L.state === "onboost") ? muscleFor(L.date, L.time, L.className, L.startAt) : null;
+  const soon = L.date <= addDays(todayStr(), 2);
+  const el = h(`<button class="card" style="--edge:${s.edge}">
+    <span class="t"><span>${esc(L.time + " " + String(L.className).toUpperCase())}</span><span class="pill" style="background:${s.bg};color:${s.fg}">${esc(t("st_" + L.state))}</span></span>
+    <span class="meta">${esc(wdName(L.date) + " " + dm(L.date) + (L.teacher ? " · " + L.teacher : ""))}</span>
+    <span class="meta">${esc(lessonInfoLine(L))}</span>
+    ${L.weekly ? `<span class="meta">${ICON.repeat}${esc(t("everyAt", { wd: wdName(L.date), time: L.time }))}</span>` : ""}
+  </button>`);
+  if (ml) {
+    const row = h(`<span class="musc"><span class="tx"></span><span class="go">${esc(t("planLink"))}</span></span>`);
+    row.prepend(MusclePanel.mini(ml, bodySex()));
+    $(".tx", row).textContent = MusclePanel.top(ml, 3).join(" · ");
+    el.appendChild(row);
+  } else if ((L.state === "booked" || L.state === "onboost") && soon) {
+    el.appendChild(h(`<span class="meta" style="margin-top:6px;padding-top:6px;border-top:1px dashed var(--line)">${esc(t("noPlanYet"))}</span>`));
+  }
+  el.onclick = () => openLesson(L);
+  return el;
+}
+const bodySex = () => (S.muscle && S.muscle.body && S.muscle.body.sex) || "neutral";
+
+function pullToRefresh(sc) {
+  const ptr = $(".ptr", sc); if (!ptr) return;
+  let y0 = null, dy = 0;
+  sc.addEventListener("touchstart", e => { y0 = sc.scrollTop <= 0 ? e.touches[0].clientY : null; dy = 0; }, { passive: true });
+  sc.addEventListener("touchmove", e => {
+    if (y0 == null || S.view !== "agenda") return;
+    dy = Math.max(0, e.touches[0].clientY - y0);
+    if (dy > 0) { ptr.classList.add("pulling"); ptr.style.height = Math.min(70, dy * 0.5) + "px"; ptr.textContent = dy * 0.5 > 56 ? t("releaseToRefresh") : t("pullToRefresh"); }
+  }, { passive: true });
+  sc.addEventListener("touchend", () => {
+    if (y0 == null) return;
+    ptr.classList.remove("pulling");
+    if (dy * 0.5 > 56) { ptr.innerHTML = `<span class="spin"></span>`; ptr.style.height = "40px"; refreshAll(true).finally(() => { ptr.style.height = "0"; }); }
+    else ptr.style.height = "0";
+    y0 = null;
+  });
+}
+
+// ---- Month -----------------------------------------------------------------------------
+function renderMonth(body) {
+  const today = todayStr();
+  if (!S.month) S.month = today.slice(0, 7);
+  const [y, m] = S.month.split("-").map(Number);
+  const first = `${y}-${pad(m)}-01`;
+  const startGrid = addDays(first, -wdOf(first));
+  const lastDay = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const last = `${y}-${pad(m)}-${pad(lastDay)}`;
+  const endGrid = addDays(last, 6 - wdOf(last));
+  if (startGrid < today && S.history == null) loadHistory().then(() => { if (S.view === "month" && S.tab === "lessons") renderTab("lessons"); });
+  const by = buildLessons(startGrid, endGrid);
+  const chgWd = new Set(S.changes.map(c => c.weekday));
+  const title = new Intl.DateTimeFormat(LOCALE(), { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(y, m - 1, 15)));
+  const wrap = h(`<div>
+    <div class="mhead"><b>${esc(title)}</b><span class="mnav"><button class="iconbtn" data-mv="-1" aria-label="${esc(t("prevMonth"))}">${ICON.left}</button><button class="iconbtn" data-mv="1" aria-label="${esc(t("nextMonth"))}">${ICON.right}</button></span></div>
+    <div class="mgrid-wrap"><div class="mgrid">
+      ${T.wds.map(w => `<div class="wdh">${esc(w)}</div>`).join("")}
+    </div></div>
+    <p class="muted" style="font-size:12px;margin:10px 2px">${esc(t("monthHint"))}</p></div>`);
+  const grid = $(".mgrid", wrap);
+  for (let d = startGrid; d <= endGrid; d = addDays(d, 1)) {
+    const list = by[d] || [];
+    const isChg = d >= today && chgWd.has(wdOf(d)) && d <= addDays(today, 21);
+    const cell = h(`<button class="cell ${d.slice(0, 7) !== S.month ? "other" : ""} ${d === today ? "today" : ""}" data-d="${d}" aria-label="${esc(wdName(d) + " " + dm(d))}">
+      <span class="n">${+d.slice(8)}${isChg ? `<span class="cd"></span>` : ""}</span>
+      ${list.slice(0, 3).map(L => { const s = STYLE[L.state] || STYLE.will; return `<span class="tag" style="background:${s.bg};color:${s.fg}">${esc(L.className)}</span>`; }).join("")}
+    </button>`);
+    grid.appendChild(cell);
+  }
+  body.appendChild(wrap);
+  on(wrap, "[data-mv]", "click", (e, b) => moveMonth(+b.dataset.mv));
+  on(wrap, ".cell", "click", (e, c) => openDay(c.dataset.d));
+  swipeMonths($(".mgrid-wrap", wrap), grid);
+}
+function moveMonth(n) {
+  const [y, m] = S.month.split("-").map(Number);
+  const d = new Date(Date.UTC(y, m - 1 + n, 1));
+  S.month = d.toISOString().slice(0, 7);
+  renderTab("lessons");
+  const g = $(".mgrid"); if (g && !reduced()) { g.style.setProperty("--dir", (document.dir === "rtl" ? -1 : 1) * n); g.classList.add("anim-x"); }
+}
+function swipeMonths(area, grid) {
+  let x0 = null, y0 = 0, dx = 0, lock = null;
+  area.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; lock = null; }, { passive: true });
+  area.addEventListener("touchmove", e => {
+    if (x0 == null) return;
+    dx = e.touches[0].clientX - x0; const dy = e.touches[0].clientY - y0;
+    if (!lock) lock = Math.abs(dx) > Math.abs(dy) + 6 ? "x" : (Math.abs(dy) > 10 ? "y" : null);
+    if (lock === "x") { grid.style.transition = "none"; grid.style.transform = `translateX(${dx}px)`; grid.style.opacity = String(1 - Math.min(.5, Math.abs(dx) / 600)); }
+  }, { passive: true });
+  area.addEventListener("touchend", () => {
+    if (x0 == null) return;
+    const rtl = document.dir === "rtl";
+    if (lock === "x" && Math.abs(dx) > 60) { moveMonth((dx < 0) !== rtl ? 1 : -1); }
+    else { grid.style.transition = "transform .2s var(--ease-out), opacity .2s"; grid.style.transform = ""; grid.style.opacity = ""; }
+    x0 = null;
+  });
+}
+async function loadHistory() {
+  if (S.history) return S.history;
+  if (loadHistory.p) return loadHistory.p;
+  loadHistory.p = send({ cmd: "getHistory" }).then(r => { S.history = (r && r.records) || []; loadHistory.p = null; return S.history; }).catch(() => { S.history = []; loadHistory.p = null; return []; });
+  return loadHistory.p;
+}
+
+// ---- Lesson sheet --------------------------------------------------------------------
+function openLesson(L, layer) {
+  const s = STYLE[L.state] || STYLE.will;
+  const ml = (L.state === "booked" || L.state === "onboost") ? muscleFor(L.date, L.time, L.className, L.startAt) : null;
+  const el = h(`<div>
+    <div class="sh-t"><b>${esc(L.time + " " + L.className)}</b><span class="pill" style="background:${s.bg};color:${s.fg}">${esc(t("st_" + L.state))}</span></div>
+    <div class="sh-sub">${esc(wdName(L.date) + " " + dm(L.date) + (L.teacher ? " · " + L.teacher : ""))}</div>
+    <div class="sh-sub" style="margin-bottom:6px">${esc(lessonInfoLine(L))}</div>
+    <div class="mus"></div><div class="acts"></div></div>`);
+  if (ml) {
+    const m = $(".mus", el);
+    m.appendChild(h(`<div class="sect">${esc(t("musclesAndPlan"))}</div>`));
+    const host = h(`<div></div>`); m.appendChild(host);
+    MusclePanel.panel(host, ml, { sex: bodySex(), compact: true });
+  } else if ((L.state === "booked" || L.state === "onboost") && !L.past) {
+    $(".mus", el).appendChild(h(`<div class="note">${esc(t("noPlanSheet"))}</div>`));
+  }
+  const acts = lessonActions(L);
+  const box = $(".acts", el);
+  acts.forEach(a => {
+    const b = h(`<button class="act ${a.danger ? "danger" : ""}"><span class="grow">${esc(a.label)}</span><span class="sub">${esc(a.sub || "")}</span></button>`);
+    b.onclick = () => a.run(sheet, b);
+    box.appendChild(b);
+  });
+  const sheet = layer || openSheet(el);
+  if (layer) layer.set(el);
+  return sheet;
+}
+function lessonActions(L) {
+  const tg = L.rule, info = L.info || {};
+  const A = {
+    participants: { label: t("participants"), sub: "", run: (sh) => openParticipants(L, sh) },
+    info: { label: t("lessonInfo"), sub: t("lessonInfoSub"), run: (sh) => openInfo(L, sh) },
+    slots: { label: t("weeklySlots"), sub: t("slotsSub"), run: (sh) => { sh.close(); openSlots(); } },
+    once: { label: t("onlyOnce"), sub: t("onlyOnceSub", { date: dm(L.date) }), run: (sh) => act(sh, { cmd: "setRecurrence", id: tg.id, recurrence: "once" }, t("onlyOnceToast", { cls: L.className, date: dm(L.date), wd: wdName(L.date) })) },
+    remove: { label: t("removeSlot"), sub: t("everyWd", { wd: wdName(L.date) }), danger: true, run: async (sh) => {
+      if (!(await confirmSheet(t("removeQ"), t("everyAt", { wd: wdName(L.date), time: L.time }) + " · " + L.className, t("remove"), true))) return;
+      act(sh, { cmd: "removeTarget", id: tg.id }, t("removedToast", { cls: L.className, wd: wdName(L.date) })); } },
+    cancelSite: { label: t("cancelOnSite"), sub: t("cancelOnSiteSub"), danger: true, run: () => { if (K) K.openUrl(SITE + "/Home.php?GetUrl=" + encodeURIComponent(cfg().getUrl || "")); } },
+    cancel: { label: t("cancelLesson"), sub: "", danger: true, run: async (sh, b) => {
+      if (!(await confirmSheet(t("cancelQ"), L.time + " " + L.className + " · " + wdName(L.date) + " " + dm(L.date), t("cancelLesson"), true))) return;
+      busy(b); const r = await send({ cmd: "cancelRegistration", actId: L.reg.bookingActId });
+      if (r && r.ok) { sh.close(); toast(t("cancelledToast")); refreshAll(false); } else { unbusy(b); toast("⚠️ " + ((r && r.msg) || t("failed"))); } } },
+    skip: { label: t("skipDate"), sub: t("skipDateSub"), run: (sh) => act(sh, { cmd: "skipDate", id: tg.id, date: L.date }, t("skippedToast", { wd: wdShort(L.date), date: dm(L.date) })) },
+    unskip: { label: t("unskip"), sub: t("unskipSub"), run: (sh) => act(sh, { cmd: "unskipDate", id: tg.id, date: L.date }, t("unskippedToast", { wd: wdShort(L.date), date: dm(L.date) })) },
+    resume: { label: t("resumeSlot"), sub: t("everyWd", { wd: wdName(L.date) }), run: (sh) => act(sh, { cmd: "toggleTarget", id: tg.id, enabled: true }, t("resumedToast")) },
+    move: { label: t("moveRule", { time: ((info.movedTo || [])[0] || {}).time || "" }), sub: ((info.movedTo || [])[0] || {}).teacher || "", run: (sh) => act(sh, { cmd: "moveTarget", id: tg.id, time: ((info.movedTo || [])[0] || {}).time }, t("movedToast", { wd: wdName(L.date), cls: L.className, time: ((info.movedTo || [])[0] || {}).time })) },
+    book: { label: t("bookNow"), sub: info.status === "open" ? t("regOpen") : "", run: async (sh, b) => {
+      busy(b); const r = await send({ cmd: "bookNow", id: tg.id });
+      sh.close();
+      if (r && r.ok) toast(t("bookedToast", { cls: L.className, date: dm(L.date), time: L.time }));
+      else if (r && r.kind === "waitlisted") toast(t("waitlistToast"));
+      else if (r && r.kind === "limit") toast(t("limitToast"));
+      else toast("⚠️ " + ((r && r.msg) || t("failed")));
+      refreshAll(false); } },
+    weekly: { label: t("makeWeekly"), sub: t("everyWd", { wd: wdName(L.date) }), run: (sh) => (tg && tg.recurrence === "once")
+      ? act(sh, { cmd: "setRecurrence", id: tg.id, recurrence: "weekly" }, t("weeklyToast", { cls: L.className, wd: wdName(L.date), time: L.time }))
+      : act(sh, { cmd: "addSlot", slot: { weekday: wdOf(L.date), time: L.time, className: L.className } }, t("weeklyToast", { cls: L.className, wd: wdName(L.date), time: L.time })) },
+  };
+  const canCancel = L.reg && L.reg.bookingActId;
+  const weeklyRule = tg && tg.mode === "weekly";
+  const list = {
+    booked: ["participants", "info", L.weekly ? "once" : null, tg ? "slots" : null, canCancel ? "cancel" : "cancelSite"],
+    will: ["skip", "info", L.weekly ? "once" : null, "slots", weeklyRule ? "remove" : null],
+    manual: [info.status === "open" ? "book" : null, "skip", "info", "slots"],
+    full: ["info", "slots"],
+    limit: ["skip", "info", "slots"],
+    limitm: ["info", "slots"],
+    unpub: ["skip", "info", L.weekly ? "once" : null, "slots", weeklyRule ? "remove" : null],
+    skipped: ["unskip", "info"],
+    paused: ["resume", "slots", "info"],
+    waiting: ["info", "slots"],
+    onboost: ["participants", "info", "weekly", canCancel ? "cancel" : "cancelSite"],
+    open: ["book", L.weekly ? null : "weekly", "participants", "info"],
+    moved: ["move", "info", "slots"],
+  }[L.state] || ["info"];
+  return list.filter(Boolean).map(k => A[k]).filter(a => !(a === A.participants || a === A.info) || true);
+}
+function busy(b) { if (!b) return; b.disabled = true; b.dataset.label = b.innerHTML; b.insertAdjacentHTML("beforeend", `<span class="spin"></span>`); }
+function unbusy(b) { if (!b) return; b.disabled = false; if (b.dataset.label) b.innerHTML = b.dataset.label; }
+async function act(sheet, msg, okText) {
+  const r = await send(msg);
+  if (sheet) sheet.close();
+  if (r && r.error) { toast("⚠️ " + r.error); return r; }
+  if (msg.cmd === "addSlot" && r && r.added) toast(addedToast(r.added, okText)); else toast(okText);
+  S.schedule = null;
+  await refreshAll(false);
+  return r;
+}
+function addedToast(a, fallback) {
+  if (a.kind === "already") return t("alreadyToast");
+  if (a.status === "full") return t("fullToast");
+  let m = fallback;
+  if (a.status === "waiting" && a.openAt) { const p = studioParts(a.openAt); m += " " + t("opensToast", { wd: wdShort(p.date), date: dm(p.date), time: p.time }); }
+  if (a.sameDayWarning) m += " " + t("dayNote", { n: a.dailyLimit || 1 });
+  return m;
+}
+
+// ---- Participants + Lesson info (inside the lesson sheet, with a back link) -------------
+const infoCache = new Map();
+async function classInfo(L) {
+  let id = L.classId;
+  if (!id) { // find the class at the studio that day
+    const d = await dayClasses(L.date);
+    const c = (d.classes || []).find(c => c.time === L.time && sameName(c.className, L.className)) || (d.classes || []).find(c => c.time === L.time);
+    id = c && c.classId;
+  }
+  if (!id) return null;
+  if (infoCache.has(id)) return infoCache.get(id);
+  const r = await send({ cmd: "classInfo", classId: id });
+  const v = r && r.ok ? r.info : null;
+  if (v) infoCache.set(id, v);
+  return v;
+}
+function subPage(L, sheet, title) {
+  const el = h(`<div><button class="back">${backArrow()} ${esc(L.time + " " + L.className)}</button><div class="sh-t"><b>${esc(title)}</b><span class="right muted"></span></div><div class="content"><div class="skel" style="margin-top:12px"></div></div></div>`);
+  $(".back", el).onclick = () => openLesson(L, sheet);
+  sheet.set(el);
+  return el;
+}
+async function openParticipants(L, sheet) {
+  const el = subPage(L, sheet, t("participants"));
+  const info = await classInfo(L);
+  const c = $(".content", el);
+  if (!info) { c.innerHTML = `<p class="muted">${esc(t("couldNotLoad"))}</p>`; return; }
+  const parts = info.participants || [], max = info.registered_max, reg = info.registered != null ? info.registered : parts.length;
+  $(".right", el).textContent = t("registeredN", { r: reg, m: max != null ? max : "?" });
+  const COLORS = ["#c9f3df", "#fde7c2", "#dbe9fb", "#f6d6e4", "#e6e0fa", "#d8f0f0"];
+  c.innerHTML = `<div class="meter"><i style="width:${max ? Math.min(100, reg / max * 100) : 0}%"></i></div>
+    ${parts.length ? `<div class="names">${parts.map((p, i) => `<div><span class="ini" style="background:${COLORS[i % COLORS.length]}">${esc(initials(p.name))}</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.name)}</span></div>`).join("")}</div>`
+      : `<p class="muted">${esc(t("noNames"))}</p>`}
+    ${(info.waitings || []).length ? `<div class="sect">${esc(t("waitlistN", { n: info.waitings.length }))}</div><div style="color:var(--text2)">${info.waitings.map((w, i) => esc((i + 1) + ". " + w.name)).join(" · ")}</div>` : ""}
+    <p class="muted small" style="margin:12px 0 0">${esc(t("namesNote"))}</p>`;
+}
+function sanitizeHtml(html) {
+  const doc = document.implementation.createHTMLDocument("");
+  doc.body.innerHTML = html || "";
+  doc.querySelectorAll("script, style, iframe, object, embed, form").forEach(n => n.remove());
+  doc.querySelectorAll("*").forEach(n => {
+    [...n.attributes].forEach(a => { if (/^on/i.test(a.name) || (a.name === "href" && /^\s*javascript:/i.test(a.value))) n.removeAttribute(a.name); });
+    if (n.style) ["color", "background", "background-color", "font-family", "font-size"].forEach(p => n.style.removeProperty(p));
+  });
+  return doc.body.innerHTML;
+}
+async function openInfo(L, sheet) {
+  const el = subPage(L, sheet, t("lessonInfo"));
+  const info = await classInfo(L);
+  const ml = muscleFor(L.date, L.time, L.className, L.startAt);
+  const c = $(".content", el);
+  c.innerHTML = `<div class="sh-sub" style="margin:4px 0 10px">${esc(wdName(L.date) + " " + dm(L.date) + " · " + L.time + (L.teacher ? " · " + L.teacher : ""))}</div>
+    <div class="sect">${esc(t("fromStudio"))}</div>
+    <div class="desc">${info && info.description ? sanitizeHtml(info.description) : esc(t("noDetails"))}</div>
+    <div class="sect">${esc(t("lessonPlan"))}</div>
+    <div style="color:var(--text2);line-height:1.45">${esc(ml ? t("planPosted", { n: ml.parts.length }) : t("planNotYet"))}</div>
+    ${L.reg && L.reg.cancellation ? `<div class="sect">${esc(t("cancelling"))}</div><div style="color:var(--text2);line-height:1.45">${esc(L.reg.cancellation)}</div>` : ""}`;
+  c.querySelectorAll(".desc a").forEach(a => a.addEventListener("click", e => { e.preventDefault(); if (K) K.openUrl(a.href); }));
+}
+
+// ---- Day sheet: the studio's classes on any day -------------------------------------
+const dayCache = new Map();
+async function dayClasses(date) {
+  if (dayCache.has(date)) return dayCache.get(date);
+  const r = await send({ cmd: "getDayClasses", date });
+  const v = r && r.ok ? r : { classes: [], source: "expected" };
+  dayCache.set(date, v);
+  return v;
+}
+async function openDay(date) {
+  const el = h(`<div><div class="dayh" style="margin-top:0"><span>${esc(wdName(date) + " " + dm(date))}</span><span class="src" style="letter-spacing:0;font-weight:600"></span></div>
+    <div class="exp"></div><div class="box rows"><div class="skel" style="margin:10px 0"></div><div class="skel" style="margin:10px 0"></div></div></div>`);
+  const sheet = openSheet(el);
+  const d = await dayClasses(date);
+  const src = $(".src", el);
+  src.textContent = d.source === "published" ? t("published") : t("expected");
+  src.style.color = d.source === "published" ? "var(--link)" : "var(--chg-tag)";
+  if (d.source !== "published") $(".exp", el).innerHTML = `<p class="muted" style="margin:0 2px 8px;font-size:12px;line-height:1.4">${esc(t("expectedNote"))}</p>`;
+  const mine = buildLessons(date, date)[date] || [];
+  const chg = S.changes.filter(c => c.weekday === wdOf(date));
+  const rows = $(".rows", el);
+  if (!(d.classes || []).length) { rows.outerHTML = `<p class="muted" style="margin:0 2px">${esc(t("noClassesDay"))}</p>`; return; }
+  rows.innerHTML = "";
+  d.classes.forEach(c => {
+    const L = mine.find(x => x.time === c.time && sameName(x.className, c.className)) || mine.find(x => x.time === c.time && x.state !== "onboost" && !x.rule?.classFilter);
+    const tag = chg.find(x => (x.to === c.time || x.from === c.time) && sameName(x.className, c.className));
+    const s = L && (STYLE[L.state] || STYLE.will);
+    const r = h(`<div class="lrow"><div class="grow"><div class="nm">${esc(c.time + " " + c.className)}</div>
+        <div class="sm">${esc([c.teacher, c.registered != null && c.capacity ? t("regShort", { r: c.registered, c: c.capacity }) : ""].filter(Boolean).join(" · "))}</div>
+        ${tag ? `<div class="chgtag">${esc(changeLine(tag))}</div>` : ""}</div>
+      ${L ? `<button class="pill mine" style="background:${s.bg};color:${s.fg};min-height:30px;padding:0 10px">${esc(t("st_" + L.state))}</button>`
+          : (date >= todayStr() ? `<button class="btn pos small wk">${esc(t("weekly"))}</button><button class="btn soft small once">${esc(t("once"))}</button>` : "")}</div>`);
+    if (L) $(".mine", r).onclick = () => openLesson(L, sheet);
+    else if (date >= todayStr()) {
+      $(".wk", r).onclick = () => act(sheet, { cmd: "addSlot", slot: { weekday: wdOf(date), time: c.time, className: c.className } }, t("weeklyToast", { cls: c.className, wd: wdName(date), time: c.time }));
+      $(".once", r).onclick = () => act(sheet, { cmd: "addSlot", slot: { weekday: wdOf(date), time: c.time, className: c.className, date } }, t("onceToast", { cls: c.className, date: dm(date), time: c.time }));
+    }
+    rows.appendChild(r);
+  });
+}
+
+// ---- Add a lesson (from the studio's weekly timetable) ------------------------------
+async function openAdd() {
+  const el = h(`<div><div class="sh-t"><b>${esc(t("addTitle"))}</b></div><div class="sh-sub" style="margin-bottom:6px">${esc(t("addSub"))}</div>
+    <div class="infobox">${esc(windowLine())}</div><div class="list-body"><div class="skel" style="margin-top:10px"></div><div class="skel"></div></div></div>`);
+  const sheet = openSheet(el);
+  if (!S.schedule) S.schedule = await send({ cmd: "getSchedule" });
+  const slots = (S.schedule && S.schedule.slots) || [];
+  const targets = (S.schedule && S.schedule.targets) || [];
+  const box = $(".list-body", el); box.innerHTML = "";
+  if (!slots.length) { box.innerHTML = `<p class="muted">${esc(t("noSchedule"))}</p>`; return; }
+  const today = todayStr();
+  for (let i = 0; i < 7; i++) {
+    const date = addDays(today, i), wd = wdOf(date);
+    const day = slots.filter(s => s.weekday === wd); if (!day.length) continue;
+    box.appendChild(h(`<div class="sect">${esc(wdName(date))}</div>`));
+    day.forEach(s => {
+      const has = targets.some(x => x.mode === "weekly" && Number(x.weekday) === wd && x.time === s.time && sameName(x.classFilter, s.className));
+      const row = h(`<div class="lrow"><div class="grow"><div class="nm">${esc(s.time + " " + s.className)}</div><div class="sm">${esc(s.teacher || "")}</div></div>
+        ${has ? `<span class="ok-tick">${ICON.check}${esc(t("weekly"))}</span>` : `<button class="btn pos small wk">${esc(t("weekly"))}</button><button class="btn soft small once">${esc(t("once"))}</button>`}</div>`);
+      if (!has) {
+        // "Once" books the next time this class runs.
+        let next = date; const nowP = studioParts(Date.now());
+        if (next === nowP.date && s.time <= nowP.time) next = addDays(next, 7);
+        $(".wk", row).onclick = () => act(sheet, { cmd: "addSlot", slot: { weekday: wd, time: s.time, className: s.className } }, t("weeklyToast", { cls: s.className, wd: wdName(date), time: s.time }));
+        $(".once", row).onclick = () => act(sheet, { cmd: "addSlot", slot: { weekday: wd, time: s.time, className: s.className, date: next } }, t("onceToast", { cls: s.className, date: dm(next), time: s.time }));
+      }
+      box.appendChild(row);
+    });
+  }
+}
+function windowLine() {
+  const w = S.st && S.st.studioWindow;
+  if (!w || w.hours == null) return t("winUnknown");
+  if (w.mixed) return t("winMixed", { min: w.min, max: w.max });
+  return t("winKnown", { h: w.hours });
+}
+
+// ---- Weekly slots --------------------------------------------------------------------
+function openSlots() {
+  const sheet = openSheet(slotsEl());
+  function slotsEl() {
+    const rules = weeklyRules().slice().sort((a, b) => ((a.mode === "weekly" ? +a.weekday : wdOf(a.date)) - (b.mode === "weekly" ? +b.weekday : wdOf(b.date))) || String(a.time).localeCompare(String(b.time)));
+    const el = h(`<div><div class="sh-t"><b>${esc(t("weeklySlots"))}</b></div><div class="sh-sub" style="margin-bottom:8px">${esc(t("slotsLead"))}</div><div class="rows"></div></div>`);
+    const rows = $(".rows", el);
+    if (!rules.length) rows.innerHTML = `<p class="muted">${esc(t("noSlots"))}</p>`;
+    rules.forEach(tg => {
+      const wdn = tg.mode === "weekly" ? T.wd[+tg.weekday] : wdName(tg.date);
+      const label = (tg.mode === "weekly" && tg.recurrence !== "once") ? t("everyAt", { wd: wdn, time: tg.time }) : t("onceOn", { date: tg.mode === "date" ? dm(tg.date) : wdn, time: tg.time });
+      const r = h(`<div class="lrow"><div class="grow"><div class="nm">${esc(ruleName(tg))}</div><div class="sm">${esc(label + ((tg.info && tg.info.teacher) ? " · " + tg.info.teacher : ""))}</div></div>
+        <button class="switch ${tg.enabled ? "on" : ""}" role="switch" aria-checked="${!!tg.enabled}" aria-label="${esc(t("pauseResume"))}"><span class="track"></span></button>
+        <button class="iconbtn rm" style="color:var(--danger)" aria-label="${esc(t("removeSlot"))}">${ICON.trash}</button></div>`);
+      $(".switch", r).onclick = async (e) => {
+        const sw = e.currentTarget; const next = !tg.enabled; sw.classList.toggle("on", next); tg.enabled = next;
+        await send({ cmd: "toggleTarget", id: tg.id, enabled: next });
+        toast(next ? t("resumedToast") : t("pausedToast"));
+        refreshAll(false);
+      };
+      $(".rm", r).onclick = async () => {
+        if (!(await confirmSheet(t("removeQ"), ruleName(tg) + " · " + label, t("remove"), true))) return;
+        await send({ cmd: "removeTarget", id: tg.id });
+        toast(t("removedShort")); await refreshAll(false); sheet.set(slotsEl());
+      };
+      rows.appendChild(r);
+    });
+    return el;
+  }
+}
+
+// ============================================================ Subscription
+function renderSubscription(p) {
+  const sub = (S.st && S.st.subscription) || null, plan = S.plan || {};
+  const items = (sub && sub.items) || [];
+  const monthly = items.find(s => s.monthly) || null;
+  const bonus = items.filter(s => !s.monthly && !s.isFrozen);
+  const frozen = items.find(s => s.isFrozen);
+  let html = `<header class="top"><div class="top-row"><div class="brand">${logo()}${esc(t("tab_sub"))}</div></div></header><div class="scroll"><div class="pad" style="padding-top:14px;display:flex;flex-direction:column;gap:12px">`;
+  if (!items.length) {
+    html += `<div class="empty">${esc(signedIn() ? t("noSubscription") : t("signInFirst"))}</div>`;
+  } else {
+    const today = todayStr();
+    const occ = [];
+    Object.keys(plan.byRule || {}).forEach(id => {
+      const tg = weeklyRules().find(x => x.id === id);
+      (plan.byRule[id] || []).forEach(o => { if (o.period !== "next" && o.date >= today) occ.push(Object.assign({ tg }, o)); });
+    });
+    occ.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+    const max = monthly ? monthly.monthly.max : null, rem = monthly ? monthly.monthly.remaining : null;
+    const planned = occ.filter(o => o.status === "scheduled").length;
+    const used = max != null ? max - rem : 0;
+    const regsIn = ((S.st.registrations && S.st.registrations.items) || []).filter(r => { if (r.startAt == null) return false; const d = studioParts(r.startAt).date; return d >= today && (!plan.periodEnd || d <= plan.periodEnd); }).length;
+    const attended = S.history ? S.history.filter(r => r.status === "attended" && plan.periodStart && r.date >= plan.periodStart && r.date <= (plan.periodEnd || today)).length : null;
+    if (S.history == null) loadHistory().then(() => { if (S.tab === "sub") renderTab("sub"); });
+    let lastLocked = null; occ.forEach(o => { if (o.status === "booked" || o.status === "scheduled") lastLocked = o.date; });
+    if (monthly) {
+      html += `<div class="box2 anim-lift">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><span style="font-weight:700;font-size:16px">${esc(monthly.name || monthly.title || t("subDefault"))} ${bonus.length ? `<span class="chip-gift">🎁 ${esc(t("bonusN", { n: bonus.length }))}</span>` : ""}</span>
+          <span class="muted small">${monthly.endDate ? esc(t("validUntil", { d: fullDate(monthly.endDate) })) : esc(monthly.renewText || "")}</span></div>
+        ${frozen ? `<div class="frozen">❄️ <b>${esc(t("frozenT"))}</b> ${esc(t("frozenB"))}</div>` : ""}
+        <div style="display:flex;align-items:baseline;gap:6px;margin-top:12px"><span class="big-n">${esc(rem)}</span><span style="color:var(--text2)">${esc(t("ofLeft", { m: max }))}${bonus.length ? " · " + esc(t("bonusN", { n: bonus.length })) : ""}</span></div>
+        <div class="bar2"><span style="background:var(--bar-used);width:${max ? used / max * 100 : 0}%"></span><span style="background:var(--bar-plan);width:${max ? Math.min(planned, rem) / max * 100 : 0}%"></span></div>
+        <div class="legend"><span><i style="background:var(--bar-used)"></i>${esc(t("usedN", { n: used }))}</span><span><i style="background:var(--bar-plan)"></i>${esc(t("plannedN", { n: planned }))}</span></div>
+        <div class="tiles"><div><b>${attended == null ? "…" : attended}</b><span>${esc(t("attendedSoFar"))}</span></div><div><b>${regsIn}</b><span>${esc(t("bookedComing"))}</span></div>
+          <div><b style="font-size:14px;line-height:1.45">${lastLocked ? esc(wdShort(lastLocked) + " " + dm(lastLocked)) : "—"}</b><span>${esc(t("lastLocked"))}</span></div></div>
+        ${plan.leftover > 0 ? `<div class="warnbox">${esc(t("leftoverWarn", { n: plan.leftover, date: plan.periodEnd ? dm(plan.periodEnd) : "" }))}</div>` : ""}
+        ${rem === 0 ? `<div class="warnbox">${esc(t("balanceUsed"))}</div>` : ""}
+      </div>`;
+    }
+    if (occ.length) {
+      html += `<div style="display:flex;justify-content:space-between;align-items:center;margin:4px 2px 0"><span class="sect" style="margin:0">${esc(t("planThisMonth"))}</span><span class="muted" style="font-size:11px">${esc(t("projection"))}</span></div>
+        <div class="list" style="padding:2px 14px">${occ.map((o, i) => {
+          const x = o.status === "limit" || o.status === "daily", sk = o.status === "skipped";
+          const st = { booked: t("st_booked"), skipped: t("st_skipped"), limit: t("st_limitm"), daily: t("st_limit") }[o.status] || t("scheduled");
+          const can = o.status === "scheduled" || sk;
+          return `<div class="prow ${x ? "x" : ""} ${sk ? "sk" : ""}"><span class="grow">${esc(wdShort(o.date) + " " + dm(o.date) + " · " + o.time + " " + (o.tg ? ruleName(o.tg) : ""))}</span>
+            <span class="st">${esc(st)}</span>${can && o.tg ? `<button class="btn soft small" data-i="${i}">${esc(sk ? t("unskip") : t("skip"))}</button>` : ""}</div>`;
+        }).join("")}</div>`;
+    }
+    bonus.forEach(b => {
+      html += `<div class="box2"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(b.name || b.title || t("subDefault"))}</b><span class="chip-gift">${esc(t("bonusTag"))}</span></div>
+        <div class="muted small" style="margin-top:4px">${esc([b.renewText, b.endDate ? t("validUntil", { d: fullDate(b.endDate) }) : ""].filter(Boolean).join(" · "))}</div></div>`;
+    });
+    html += `<p class="muted small" style="margin:0 2px">${esc(t("syncedAgo", { ago: ago(sub.syncedAt) }))}</p>`;
+    p.innerHTML = html + `</div></div>`;
+    on(p, "[data-i]", "click", async (e, b) => {
+      const o = occ[+b.dataset.i];
+      busy(b);
+      await send({ cmd: o.status === "skipped" ? "unskipDate" : "skipDate", id: o.tg.id, date: o.date });
+      toast(o.status === "skipped" ? t("unskippedToast", { wd: wdShort(o.date), date: dm(o.date) }) : t("skippedToast", { wd: wdShort(o.date), date: dm(o.date) }));
+      S.plan = await send({ cmd: "getPlan" }); renderTab("sub");
+    });
+    return;
+  }
+  p.innerHTML = html + `</div></div>`;
+}
+
+// ============================================================ History (the extension's own page)
+function renderHistory(p) {
+  p.innerHTML = `<header class="top"><div class="top-row"><div class="brand">${logo()}${esc(t("tab_history"))}</div></div></header><iframe id="historyFrame" title="${esc(t("tab_history"))}" src="../ext/history.html?phone=1&lang=${LANG}"></iframe>`;
+}
+
+// ============================================================ Settings
+function renderSettings(p) {
+  const c = cfg(), st = S.st || {}, client = st.client || {}, auth = st.auth || {};
+  const su = setupState(); const setupLeft = SETUP.filter(([k]) => !su[k]).length;
+  const upd = S.update;
+  const mine = S.app.build || 0;
+  p.innerHTML = `<header class="top"><div class="top-row"><div class="brand">${logo()}${esc(t("tab_settings"))}</div></div></header>
+  <div class="scroll"><div class="pad" style="padding-top:14px;display:flex;flex-direction:column;gap:12px">
+    ${upd && upd.build && upd.build > mine ? `<div class="box2 anim-lift" style="display:flex;align-items:center;gap:12px;background:var(--info-bg);border-color:var(--line)"><div style="flex:1"><b>${esc(t("updT", { n: upd.build }))}</b><div class="muted small">${esc(t("updB", { n: mine }))}</div></div><button class="btn primary" id="updBtn">${esc(t("install"))}</button></div>` : ""}
+    <div class="list">
+      <div class="li"><span class="avatar" style="width:36px;height:36px;font-size:13px;background:var(--chip-on)">${client.photo ? `<img alt="" referrerpolicy="no-referrer" src="${esc(client.photo)}">` : esc(initials(client.name))}</span>
+        <div class="grow"><div class="lbl">${esc(client.name || t("notSignedIn"))}</div><div class="why"><span class="dot ${auth.loggedIn === false ? "bad" : auth.loggedIn ? "ok" : "wait"}"></span> ${esc(auth.loggedIn === false ? t("signedOut") : auth.loggedIn ? t("signedIn") : t("checking"))}</div></div>
+        ${auth.loggedIn === false || !client.clientId ? `<button class="btn pos" id="siBtn">${esc(t("signin"))}</button>` : `<button class="btn soft" id="soBtn2">${esc(t("signOut"))}</button>`}</div>
+    </div>
+    <div class="list">
+      <button class="li" id="autoRow" role="switch" aria-checked="${c.autoBook !== false}"><div class="grow"><div class="lbl">${esc(t("autobook"))}</div><div class="why">${esc(t("autoWhy"))}</div></div><span class="switch ${c.autoBook !== false ? "on" : ""}"><span class="track"></span></span></button>
+      <div class="li"><div class="grow"><div class="lbl">${esc(t("regWindow"))}</div><div class="why">${esc(windowLine())}</div></div></div>
+      <button class="li" id="setupRow"><div class="grow"><div class="lbl">${esc(t("phoneSetup"))}</div><div class="why">${esc(setupLeft ? t(setupLeft === 1 ? "su_left1s" : "su_leftNs", { n: setupLeft }) : t("su_alls"))}</div></div>${setupLeft ? `<span class="dot bad"></span>` : `<span class="ok-tick">${ICON.check}</span>`}${ICON.chev}</button>
+      <button class="li" id="fbRow"><div class="grow"><div class="lbl">${esc(t("fitbitRow"))}</div><div class="why fbline">${esc(t("loading"))}</div></div>${ICON.chev}</button>
+    </div>
+    <div class="list">
+      <button class="li" id="langRow"><div class="grow"><div class="lbl">${esc(t("language"))}</div></div><span class="val">${esc(LANGNAME[LANG])}</span>${ICON.chev}</button>
+      <button class="li" id="themeRow"><div class="grow"><div class="lbl">${esc(t("theme"))}</div></div><span class="val">${esc(t("theme_" + (c.theme || "system")))}</span>${ICON.chev}</button>
+    </div>
+    <div class="sect" style="margin:6px 2px -4px">${esc(t("yourSlots"))}</div>
+    <div class="list">
+      <button class="li" id="impRow"><div class="grow"><div class="lbl">${esc(t("importExt"))}</div><div class="why">${esc(t("importWhy"))}</div></div>${ICON.chev}</button>
+      <button class="li" id="expRow"><div class="grow"><div class="lbl">${esc(t("export"))}</div><div class="why">${esc(t("exportWhy"))}</div></div>${ICON.chev}</button>
+      <button class="li" id="reloadHist"><div class="grow"><div class="lbl">${esc(t("reloadHistory"))}</div><div class="why">${esc(t("reloadHistoryWhy"))}</div></div>${ICON.chev}</button>
+    </div>
+    <div class="sect" style="margin:6px 2px -4px">${esc(t("help"))}</div>
+    <div class="list">
+      <button class="li" id="newRow"><div class="grow"><div class="lbl">${esc(t("whatsNew"))}</div></div>${ICON.chev}</button>
+      <button class="li" data-url="https://philusha1983.github.io/boostapp/#faq"><div class="grow"><div class="lbl">${esc(t("faq"))}</div></div>${ICON.chev}</button>
+      <button class="li" data-url="https://github.com/Philusha1983/boostapp/issues/new/choose"><div class="grow"><div class="lbl">${esc(t("feedback"))}</div></div>${ICON.chev}</button>
+      <button class="li" data-url="https://philusha1983.github.io/boostapp/${LANG === "he" ? "privacy-he.html" : "privacy.html"}"><div class="grow"><div class="lbl">${esc(t("privacy"))}</div></div>${ICON.chev}</button>
+    </div>
+    <p class="muted small" style="text-align:center;line-height:1.5;margin:4px 0 0">Auto-Book ${esc(t("buildN", { n: mine }))} · ${esc(S.app.device || "")}<br>${esc(t("unofficial"))}</p>
+  </div></div>`;
+  const $p = (s) => $(s, p);
+  if ($p("#siBtn")) $p("#siBtn").onclick = signIn;
+  if ($p("#soBtn2")) $p("#soBtn2").onclick = async () => {
+    if (!(await confirmSheet(t("signOutQ"), t("signOutB"), t("signOut"), true))) return;
+    await send({ cmd: "signOut" }); await reloadState(); renderWelcome();
+  };
+  $p("#autoRow").onclick = async () => { const next = c.autoBook === false; await send({ cmd: "updateConfig", config: { autoBook: next } }); await reloadState(); renderSettings(p); toast(next ? t("autoOnToast") : t("autoOffToast")); };
+  $p("#setupRow").onclick = () => { const l = openPush(t("phoneSetup"), t("tab_settings"), (host) => { S.setupHost = host; renderSetupInto(host); }); l.onClose = () => { S.setupHost = null; renderTab("settings"); }; };
+  $p("#fbRow").onclick = openFitbit;
+  $p("#langRow").onclick = () => pickSheet(t("language"), ["en", "he", "uk", "ar", "ru"].map(l => [l, LANGNAME[l]]), LANG, async (v) => { await send({ cmd: "updateConfig", config: { lang: v } }); await reloadState(); startMain(); showTab("settings"); });
+  $p("#themeRow").onclick = () => pickSheet(t("theme"), ["system", "light", "dark"].map(v => [v, t("theme_" + v)]), c.theme || "system", async (v) => { await send({ cmd: "updateConfig", config: { theme: v } }); await reloadState(); renderSettings(p); });
+  $p("#impRow").onclick = importFlow;
+  $p("#expRow").onclick = exportFlow;
+  $p("#reloadHist").onclick = async (e) => { const b = e.currentTarget; busy(b); await send({ cmd: "getHistory", fresh: true }); S.history = null; unbusy(b); toast(t("historyReloaded")); };
+  $p("#newRow").onclick = openWhatsNew;
+  on(p, "[data-url]", "click", (e, b) => { if (K) K.openUrl(b.dataset.url); else window.open(b.dataset.url); });
+  if ($p("#updBtn")) $p("#updBtn").onclick = () => { if (K) K.installUpdate(upd.apkUrl, upd.build); toast(t("downloading")); };
+  send({ cmd: "fitbitStatus" }).then(s => { const el = $p(".fbline"); if (el && s) el.textContent = fbLine(s) || t("fb_not"); });
+  if (!S.update) send({ cmd: "phoneUpdateCheck" }).then(u => { if (u && u.ok) { S.update = u; if (S.tab === "settings" && u.build > mine) renderSettings(p); } });
+}
+function pickSheet(title, opts, cur, cb) {
+  const el = h(`<div><div class="sh-t"><b>${esc(title)}</b></div><div style="margin-top:8px">${opts.map(([v, l]) => `<button class="act" data-v="${esc(v)}"><span class="grow">${esc(l)}</span>${v === cur ? `<span class="ok-tick">${ICON.check}</span>` : ""}</button>`).join("")}</div></div>`);
+  const s = openSheet(el);
+  on(el, "[data-v]", "click", (e, b) => { s.close(); if (b.dataset.v !== cur) cb(b.dataset.v); });
+}
+function openWhatsNew() {
+  const u = S.update;
+  openSheet(`<div class="sh-t"><b>${esc(t("whatsNew"))}</b></div><div class="sh-sub">${esc(t("buildN", { n: S.app.build || 0 }))}</div>
+    <div class="note" style="white-space:pre-line">${esc(t("whatsNewStage1"))}</div>
+    ${u && u.notes ? `<div class="sect">${esc(t("latestBuild", { n: u.build || "?" }))}</div><div class="note" style="white-space:pre-line">${esc(u.notes)}</div>` : ""}`);
+}
+
+// ---- Import / Export (the extension's own backup file) --------------------------------
+function importFlow() {
+  if (!K) { toast("Import opens Android's file picker."); return; }
+  window.__abImported = async (text) => {
+    if (text == null) return;
+    let data; try { data = JSON.parse(text); } catch (e) { toast("⚠️ " + t("importFail")); return; }
+    const r = await send({ cmd: "importState", data: data && data.data && !data.bsab_targets ? data.data : data });
+    if (r && r.ok) { toast(t("importedToast", { n: r.count != null ? r.count : "" })); await refreshAll(false); if (S.screen === "setup") renderSetupScreen(); }
+    else toast("⚠️ " + t("importFail"));
+  };
+  K.importFile();
+}
+async function exportFlow() {
+  const r = await send({ cmd: "exportState" });
+  if (!r || !r.data) { toast("⚠️ " + t("failed")); return; }
+  const name = ((S.st && S.st.client && S.st.client.name) || "").replace(/[^\p{L}\p{N} -]/gu, "").trim().replace(/\s+/g, "-");
+  const fn = "boost-autobook-backup" + (name ? "-" + name : "") + "-" + todayStr() + ".json";
+  window.__abExported = (ok) => toast(ok ? t("exportedToast") : t("exportCancelled"));
+  if (K) K.exportFile(fn, JSON.stringify(r.data, null, 2));
+}
+
+// ---- Fitbit Air & health ----------------------------------------------------------------
+function fbLine(s) {
+  if (!s) return "";
+  if (!s.connected) return s.needsReconnect ? t("fb_reconnect") : "";
+  const parts = [t("fb_connected")];
+  if (s.lastSync && s.lastSync.at) parts.push(t("fb_last", { ago: ago(s.lastSync.at), n: s.lastSync.added || 0 }));
+  if (s.lastSync && s.lastSync.deferred) parts.push(t("fb_deferred", { n: s.lastSync.deferred }));
+  if (s.lastSync && s.lastSync.error) parts.push("⚠️ " + s.lastSync.error);
+  return parts.join(" · ");
+}
+function openFitbit() {
+  openPush(t("fitbitRow"), t("tab_settings"), async (host, layer) => {
+    const draw = async (s) => {
+      s = s || await send({ cmd: "fitbitStatus" }) || {};
+      const body = (S.muscle && S.muscle.body) || {};
+      host.innerHTML = `<div class="box2"><div style="display:flex;align-items:center;gap:8px"><span class="dot ${s.connected ? "ok" : s.needsReconnect ? "bad" : ""}"></span><b>${esc(s.connected ? t("fb_connected") : s.needsReconnect ? t("fb_expired") : t("fb_not"))}</b></div>
+          <div class="muted small" style="margin-top:6px;line-height:1.45">${esc(fbLine(s))}</div>
+          ${s.connected ? `<div style="display:flex;gap:8px;margin-top:12px"><button class="btn primary" id="fbSync">${esc(t("fb_sync"))}</button><button class="btn soft" id="fbOff">${esc(t("fb_disconnect"))}</button></div>`
+            : `<div class="field"><label for="fbId">${esc(t("fb_clientId"))}</label><input id="fbId" autocomplete="off" value="${esc(s.clientId || "")}"></div>
+               <div class="field"><label for="fbSecret">${esc(t("fb_secret"))}</label><input id="fbSecret" type="password" autocomplete="off"></div>
+               <button class="btn primary" id="fbConn" style="width:100%">${esc(s.needsReconnect ? t("fb_reconnectBtn") : t("fb_connect"))}</button>
+               <p class="muted small" style="line-height:1.45;margin:10px 0 0">${esc(t("fb_redirect", { url: "\u2066" + (s.redirectUrl || "http://127.0.0.1:53682/") + "\u2069" }))}</p>`}
+        </div>
+        ${s.connected ? `<div class="list">
+          <button class="li" id="fbAuto" role="switch" aria-checked="${s.autoSync !== false}"><div class="grow"><div class="lbl">${esc(t("fb_auto"))}</div><div class="why">${esc(t("fb_autoWhy"))}</div></div><span class="switch ${s.autoSync !== false ? "on" : ""}"><span class="track"></span></span></button>
+          <div class="li"><div class="grow"><label class="lbl" for="fbDur">${esc(t("fb_len"))}</label></div><select id="fbDur" style="min-height:40px;border:1px solid var(--line);border-radius:9px;background:var(--card);padding:0 8px">${[45, 50, 55, 60, 75, 90].map(m => `<option ${+(s.durationMin || 60) === m ? "selected" : ""}>${m}</option>`).join("")}</select></div>
+          <div class="li"><div class="grow"><label class="lbl" for="fbSince">${esc(t("fb_since"))}</label><div class="why">${esc(t("fb_sinceWhy"))}</div></div><input id="fbSince" type="date" value="${esc(s.sinceDate || "")}" style="min-height:40px;border:1px solid var(--line);border-radius:9px;background:var(--card);padding:0 8px"></div>
+        </div>` : ""}
+        <div class="list">
+          <div class="li"><div class="grow"><label class="lbl" for="hrAge">${esc(t("fb_age"))}</label><div class="why">${esc(s.fittedMax ? t("fb_fitted", { n: s.fittedMax }) : t("fb_ageWhy"))}</div></div><input id="hrAge" type="number" inputmode="numeric" min="10" max="99" value="${esc(s.hrAge || "")}" style="width:72px;min-height:40px;border:1px solid var(--line);border-radius:9px;background:var(--card);padding:0 8px"></div>
+          <div class="li"><div class="grow"><label class="lbl" for="bodyPref">${esc(MusclePanel.t("body"))}</label><div class="why">${esc(MusclePanel.t("bodyHint"))}</div></div><select id="bodyPref" style="min-height:40px;border:1px solid var(--line);border-radius:9px;background:var(--card);padding:0 8px">${["auto", "male", "female", "neutral"].map(v => `<option value="${v}" ${(body.pref || "auto") === v ? "selected" : ""}>${esc(MusclePanel.t(v === "auto" ? "bodyAuto" : v))}</option>`).join("")}</select></div>
+        </div>
+        <p class="muted small" style="line-height:1.45;margin:0 2px">${esc(t("fb_note"))}</p>`;
+      const g = (id) => $("#" + id, host);
+      if (g("fbConn")) g("fbConn").onclick = async (e) => { busy(e.currentTarget); const r = await send({ cmd: "fitbitConnect", clientId: g("fbId").value.trim(), clientSecret: g("fbSecret").value.trim() }); toast(r && r.ok ? t("fb_connected") : "⚠️ " + ((r && r.error) || t("failed"))); draw(r && r.status); };
+      if (g("fbOff")) g("fbOff").onclick = async () => { const r = await send({ cmd: "fitbitDisconnect" }); draw(r && r.status); };
+      if (g("fbSync")) g("fbSync").onclick = async (e) => { busy(e.currentTarget); const r = await send({ cmd: "fitbitSyncNow" }); toast(r && r.error ? "⚠️ " + r.error : t("fb_synced", { n: (r && r.added) || 0 })); draw(r && r.status); };
+      const save = async () => { const r = await send({ cmd: "fitbitSetOpts", durationMin: +g("fbDur").value || 60, autoSync: g("fbAuto").classList.contains("on") || g("fbAuto").querySelector(".switch").classList.contains("on"), sinceDate: g("fbSince").value }); draw(r && r.status); };
+      if (g("fbAuto")) g("fbAuto").onclick = () => { const sw = g("fbAuto").querySelector(".switch"); sw.classList.toggle("on"); save(); };
+      if (g("fbDur")) g("fbDur").onchange = save;
+      if (g("fbSince")) g("fbSince").onchange = save;
+      g("hrAge").onchange = async () => { await send({ cmd: "setHrAge", age: +g("hrAge").value || null }); toast(t("saved")); };
+      g("bodyPref").onchange = async () => { await send({ cmd: "setBodyPref", pref: g("bodyPref").value }); S.muscle = await send({ cmd: "getMuscleLessons" }); toast(t("saved")); };
+    };
+    host.innerHTML = `<div class="skel"></div><div class="skel"></div>`;
+    draw();
+  });
+}
+
+// ============================================================ boot
+(async function boot() {
+  try { S.app = K ? JSON.parse(K.appInfo()) : { build: 0, device: "browser" }; } catch (e) { S.app = {}; }
+  if (S.app.animationsOff) document.documentElement.classList.add("no-motion");
+  S.view = ls.get("view", "agenda");
+  applyLang(guessLang());
+  applyTheme("system");
+  $("#app").innerHTML = `<div class="screen" style="display:grid;place-items:center"><span class="spin" style="width:28px;height:28px;color:var(--muted)"></span></div>`;
+  let st = null;
+  for (let i = 0; i < 40 && !st; i++) { st = await reloadState(); if (!st) await sleep(250); }
+  if (!st) { $("#app").innerHTML = `<div class="empty">${esc(t("engineDown"))}</div>`; return; }
+  if (!st.config.lang || !ls.get("langSet", false)) { ls.set("langSet", true); if (!st.config.lang || st.config.lang === "en") { const g = guessLang(); if (g !== "en") { await send({ cmd: "updateConfig", config: { lang: g } }); await reloadState(); } } }
+  if (!(st.client && st.client.clientId)) { renderWelcome(); return; }
+  if (!ls.get("setupDone", 0)) { renderSetupScreen(); return; }
+  startMain();
+})();
