@@ -82,8 +82,8 @@
 
 <div class="callout">
   <strong>The short version.</strong> There is no server. Everything the app
-  knows lives on your own phone. Nothing is sent to the developer, nothing is
-  sold, and there is no account to create. The app talks to your studio's own
+  knows lives on your own phone. Nothing is sent to the developer unless you send
+  a problem report yourself, nothing is sold, and there is no account to create. The app talks to your studio's own
   website as you, using the session you created by signing in there, and, only
   if you choose to connect one, to your own Fitbit / Google health account.
 </div>
@@ -114,12 +114,15 @@ this page can be checked:
     <tr><td>Health data: heart rate, heart-rate zones, calories and steps around a class</td>
         <td>Your own Fitbit / Google health account, only if you connect it</td>
         <td>The app's private storage on your phone, and back to your own health account as a workout</td></tr>
+    <tr><td>A problem report: what you write, an optional e-mail for a reply, and diagnostic info unless you switch it off</td>
+        <td>You, in Settings › Report a problem, only when you tap Send</td>
+        <td>E-mailed to the developer through Web3Forms</td></tr>
   </tbody>
 </table>
 
 <h2>What is never collected</h2>
 <ul>
-  <li>No analytics, telemetry, crash reporting or usage statistics.</li>
+  <li>No analytics, telemetry, automatic crash reporting or usage statistics. A problem report is sent only when you write one and tap Send.</li>
   <li>No account, sign-up, email address or profile with the developer.</li>
   <li>No advertising identifiers, no location, no contacts, and no data sold or shared with anyone.</li>
   <li>No passwords. You sign in on the studio's own page with a one-time code,
@@ -139,6 +142,21 @@ without it. You can disconnect at any time in Settings › Fitbit Air &amp; heal
 which cancels the app's access to your Google account. Heart-rate results already
 saved for past classes stay in the app until you clear its storage or uninstall it.</p>
 
+<h2>Problem reports</h2>
+<p>Settings › Report a problem lets you write to the developer from inside the app.
+Nothing is sent until you tap Send report. The report contains what you wrote, the
+app's language, and an e-mail address only if you give one for a reply.</p>
+<p>By default it also includes diagnostic info, which you can switch off and can read
+in full before sending (See what's included): the app build and version, Android
+version, phone model, your studio's number, whether you are signed in, whether
+auto-book is on, how many weekly, one-off and booked lessons you have, the time and
+result of the last check, and the last 50 lines of the app's log. The log can mention
+lesson names and times. E-mail addresses, phone numbers and long codes such as
+sign-in tokens are blanked out of it before it leaves the phone.</p>
+<p>The report goes through Web3Forms, a form-to-email service, to the developer's
+inbox. The developer uses it only to answer you and fix the problem, and never
+shares it. Web3Forms handles it under its own privacy policy.</p>
+
 <h2>Who else is involved</h2>
 <p>When you use the app, data moves between your phone and these parties only.
 Each is governed by its own privacy policy, not this one:</p>
@@ -155,10 +173,9 @@ Each is governed by its own privacy policy, not this one:</p>
       no personal data, but like any web request it reaches GitHub from your
       phone's internet address.</li>
   <li><strong>Google Fonts</strong>, which serves the typeface the app's screens use.</li>
-  <li><strong>GitHub Issues</strong>, only if you tap Send feedback: it opens
-      GitHub's public issue page in your browser. Anything you write there is
-      public and is posted under your own GitHub account. The app attaches nothing
-      by itself.</li>
+  <li><strong>Web3Forms</strong>, only if you send a problem report: it delivers
+      the report described above to the developer by e-mail. Like any web request,
+      it reaches Web3Forms from your phone's internet address.</li>
 </ul>
 
 <h2>Permissions, and why each one exists</h2>
@@ -206,8 +223,8 @@ is published on this page with a new effective date, and the change appears in t
 project's <a href="https://github.com/Philusha1983/boostapp/blob/main/CHANGELOG.md" target="_blank" rel="noopener">changelog</a>.</p>
 
 <h2>Contact</h2>
-<p>Questions about this policy, or about anything the app does, go to
-<a href="https://github.com/Philusha1983/boostapp/issues" target="_blank" rel="noopener">GitHub Issues</a>,
+<p>Questions about this policy, or about anything the app does: use Settings ›
+Report a problem in the app, <a href="https://github.com/Philusha1983/boostapp/issues" target="_blank" rel="noopener">GitHub Issues</a>,
 or write through the feedback form on <a href="./">this site</a>.</p>
 
 </main>

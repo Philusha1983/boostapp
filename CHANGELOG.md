@@ -13,7 +13,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/) · Versioning: [SemVer](
   backup off), the studio sign-in, Fitbit Air through Google, the daily update
   check on GitHub, every Android permission, and how to export or delete
   everything. The app's Privacy policy link now opens it, and the extension's
-  policy links to it.
+  policy links to it. It now also covers the app's in-app *Report a problem*
+  form: what it sends (your text, an optional e-mail, diagnostic info you can
+  read and switch off, with e-mails, phone numbers and tokens blanked from the
+  log), and that it goes to the developer through Web3Forms only when you tap
+  Send.
 
 ### Changed
 - **Extension privacy policy corrected** (English and Hebrew, effective
