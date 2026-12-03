@@ -1150,7 +1150,7 @@ function renderSettings(p) {
       <button class="li" id="newRow"><div class="grow"><div class="lbl">${esc(t("whatsNew"))}</div></div>${ICON.chev}</button>
       <button class="li" data-url="https://philusha1983.github.io/boostapp/#faq"><div class="grow"><div class="lbl">${esc(t("faq"))}</div></div>${ICON.chev}</button>
       <button class="li" data-url="https://github.com/Philusha1983/boostapp/issues/new/choose"><div class="grow"><div class="lbl">${esc(t("feedback"))}</div></div>${ICON.chev}</button>
-      <button class="li" data-url="https://philusha1983.github.io/boostapp/${LANG === "he" ? "privacy-he.html" : "privacy.html"}"><div class="grow"><div class="lbl">${esc(t("privacy"))}</div></div>${ICON.chev}</button>
+      <button class="li" data-url="https://philusha1983.github.io/boostapp/${LANG === "he" ? "privacy-app-he.html" : "privacy-app.html"}"><div class="grow"><div class="lbl">${esc(t("privacy"))}</div></div>${ICON.chev}</button>
     </div>
     <p class="muted small" style="text-align:center;line-height:1.5;margin:4px 0 0">Auto-Book ${esc(t("buildN", { n: mine }))} · ${esc(S.app.device || "")}<br>${esc(t("unofficial"))}</p>
   </div></div>`;
