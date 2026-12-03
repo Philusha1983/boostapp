@@ -18,6 +18,44 @@
   const K = window.AutoBookEngine;
   const APK_TAG = "android-app";
 
+  // ---- diagnostic log for "Report a problem" ---------------------------------------
+  // The last 80 engine log lines, with e-mail addresses, phone numbers and
+  // tokens blanked out. Kept in storage so a report after a restart still has them.
+  const LOG_KEY = "bsab_phone_log", LOG_MAX = 80;
+  let logBuf = [], logTimer = null;
+  chrome.storage.local.get(LOG_KEY).then(o => { logBuf = (o[LOG_KEY] || []).concat(logBuf).slice(-LOG_MAX); }).catch(() => {});
+  const scrub = (x) => String(x)
+    .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, "[email]")
+    .replace(/[A-Za-z0-9_\-]{24,}/g, "[token]")
+    .replace(/(?<!\d)(?:\+972|0)(?:[\s-]?\d){8,9}(?!\d)/g, "[number]");
+  ["log", "warn", "error"].forEach(level => {
+    const orig = console[level].bind(console);
+    console[level] = (...a) => {
+      orig(...a);
+      try {
+        const line = a.map(v => typeof v === "string" ? v : (v && v.message) || JSON.stringify(v)).join(" ").slice(0, 300);
+        const d = new Date();
+        logBuf.push(`${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")} ${d.toTimeString().slice(0, 8)} ${level === "log" ? "" : level.toUpperCase() + " "}${scrub(line)}`);
+        if (logBuf.length > LOG_MAX) logBuf = logBuf.slice(-LOG_MAX);
+        if (!logTimer) logTimer = setTimeout(() => { logTimer = null; chrome.storage.local.set({ [LOG_KEY]: logBuf }).catch(() => {}); }, 10000);
+      } catch (e) {}
+    };
+  });
+  H.diagInfo = async () => {
+    const cfg = await getConfig();
+    const o = await chrome.storage.local.get(["bsab_targets", "bsab_auth", "bsab_phone_sync", "bsab_registrations"]);
+    const targets = o.bsab_targets || [];
+    return {
+      studio: cfg.companyNum || null, lang: cfg.lang, autoBook: cfg.autoBook !== false,
+      signedIn: !!(o.bsab_auth && o.bsab_auth.loggedIn),
+      weekly: targets.filter(t => t.mode !== "date" && t.enabled !== false).length,
+      oneOff: targets.filter(t => t.mode === "date" && t.enabled !== false).length,
+      booked: ((o.bsab_registrations && o.bsab_registrations.items) || []).length,
+      lastSync: o.bsab_phone_sync || null,
+      log: logBuf.slice(-50)
+    };
+  };
+
   // ---- 1. no automatic booking in stage 1 ------------------------------------
   let manual = 0;
   const realAttemptBook = attemptBook;

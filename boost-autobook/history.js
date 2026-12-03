@@ -535,7 +535,8 @@ const CHART_HEIGHT = 110;
 let LANG = "en", CFG = { lang: "en", theme: "system" };
 let ALL_RECORDS = [], META = {}, STATE = {};
 let FILTERS = { range: "all", types: new Set(), teachers: new Set() };
-let CURRENT_VIEW = "dashboard";
+// ?view= opens a given view (the Android app shows Health and Story on their own).
+let CURRENT_VIEW = (() => { const v = new URLSearchParams(location.search).get("view"); return ["dashboard", "story", "compare", "health"].includes(v) ? v : "dashboard"; })();
 let storySlides = [], storyIndex = 0;
 
 function t(key, params) {

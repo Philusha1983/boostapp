@@ -429,7 +429,7 @@ function renderWelcome() {
     <div class="welcome">${logo("xl")}<h1>Auto-Book</h1>
       <p style="font-size:calc(16px * var(--fs));color:var(--text2)">${esc(t("w_lead"))}</p>
       <p style="font-size:calc(13px * var(--fs));color:var(--muted)">${esc(t("w_small"))}</p></div>
-    <div class="foot"><button class="btn big primary go">${esc(t("w_signin"))}</button>
+    <div class="foot">${ls.get("setupDone", 0) ? "" : onbDots(1)}<button class="btn big primary go">${esc(t("w_signin"))}</button>
       <div class="langs">${["en", "he", "uk", "ar", "ru"].map(l => `<button data-l="${l}" class="${l === LANG ? "on" : ""}">${esc(LANGNAME[l])}</button>`).join(" · ")}</div></div>
   </div>`);
   app.appendChild(el);
@@ -465,7 +465,7 @@ function renderSetupScreen() {
       <div class="box2" style="display:flex;align-items:center;gap:12px"><div style="flex:1"><div style="font-weight:600;font-size:calc(14px * var(--fs))">${esc(t("su_import"))}</div>
         <div class="muted" style="font-size:calc(12.5px * var(--fs));margin-top:2px">${esc(t("su_import_why"))}</div></div><button class="btn soft imp">${esc(t("import"))}</button></div>
     </div></div>
-    <div class="foot" style="padding-top:8px"><button class="btn big primary cont">${esc(t("continue"))}</button></div></div>`);
+    <div class="foot" style="padding-top:8px">${onbDots(2)}<button class="btn big primary cont">${esc(t("continue"))}</button></div></div>`);
   app.appendChild(el);
   S.setupHost = $(".host", el);
   renderSetupInto(S.setupHost);
@@ -491,6 +491,7 @@ async function startMain() {
   // First time on this phone: pull everything fresh from BoostApp.
   const syncedAt = S.st && S.st.registrations && S.st.registrations.syncedAt;
   if (!syncedAt || Date.now() - syncedAt > 30 * 60e3) refreshAll(true);
+  if (!startMain.once) { startMain.once = true; afterMainStart(); }
 }
 const pages = {};
 function showTab(tab, first) {
@@ -1110,10 +1111,7 @@ function renderSubscription(p) {
   p.innerHTML = html + `</div></div>`;
 }
 
-// ============================================================ History (the extension's own page)
-function renderHistory(p) {
-  p.innerHTML = `<header class="top"><div class="top-row"><div class="brand">${logo()}${esc(t("tab_history"))}</div></div></header><iframe id="historyFrame" title="${esc(t("tab_history"))}" src="../ext/history.html?phone=1&lang=${LANG}"></iframe>`;
-}
+// History: history-app.js
 
 // ============================================================ Settings
 function renderSettings(p) {
@@ -1148,8 +1146,9 @@ function renderSettings(p) {
     <div class="sect" style="margin:6px 2px -4px">${esc(t("help"))}</div>
     <div class="list">
       <button class="li" id="newRow"><div class="grow"><div class="lbl">${esc(t("whatsNew"))}</div></div>${ICON.chev}</button>
-      <button class="li" data-url="https://philusha1983.github.io/boostapp/#faq"><div class="grow"><div class="lbl">${esc(t("faq"))}</div></div>${ICON.chev}</button>
-      <button class="li" data-url="https://github.com/Philusha1983/boostapp/issues/new/choose"><div class="grow"><div class="lbl">${esc(t("feedback"))}</div></div>${ICON.chev}</button>
+      <button class="li" id="faqRow"><div class="grow"><div class="lbl">${esc(t("faq"))}</div></div>${ICON.chev}</button>
+      <button class="li" id="reportRow"><div class="grow"><div class="lbl">${esc(t("feedback"))}</div></div>${ICON.chev}</button>
+      <button class="li" id="tourRow"><div class="grow"><div class="lbl">${esc(t("tour_replay"))}</div></div>${ICON.chev}</button>
       <button class="li" data-url="https://philusha1983.github.io/boostapp/${LANG === "he" ? "privacy-app-he.html" : "privacy-app.html"}"><div class="grow"><div class="lbl">${esc(t("privacy"))}</div></div>${ICON.chev}</button>
     </div>
     <p class="muted small" style="text-align:center;line-height:1.5;margin:4px 0 0">Auto-Book ${esc(t("buildN", { n: mine }))} · ${esc(S.app.device || "")}<br>${esc(t("unofficial"))}</p>
@@ -1168,7 +1167,10 @@ function renderSettings(p) {
   $p("#impRow").onclick = importFlow;
   $p("#expRow").onclick = exportFlow;
   $p("#reloadHist").onclick = async (e) => { const b = e.currentTarget; busy(b); await send({ cmd: "getHistory", fresh: true }); S.history = null; unbusy(b); toast(t("historyReloaded")); };
-  $p("#newRow").onclick = openWhatsNew;
+  $p("#newRow").onclick = () => openWhatsNew();
+  $p("#faqRow").onclick = () => openHelp("faq");
+  $p("#reportRow").onclick = () => openHelp("form");
+  $p("#tourRow").onclick = () => { showTab("lessons"); setTimeout(startTour, reduced() ? 50 : 350); };
   on(p, "[data-url]", "click", (e, b) => { if (K) K.openUrl(b.dataset.url); else window.open(b.dataset.url); });
   if ($p("#updBtn")) $p("#updBtn").onclick = () => { if (K) K.installUpdate(upd.apkUrl, upd.build); toast(t("downloading")); };
   send({ cmd: "fitbitStatus" }).then(s => { const el = $p(".fbline"); if (el && s) el.textContent = fbLine(s) || t("fb_not"); });
@@ -1179,12 +1181,7 @@ function pickSheet(title, opts, cur, cb) {
   const s = openSheet(el);
   on(el, "[data-v]", "click", (e, b) => { s.close(); if (b.dataset.v !== cur) cb(b.dataset.v); });
 }
-function openWhatsNew() {
-  const u = S.update;
-  openSheet(`<div class="sh-t"><b>${esc(t("whatsNew"))}</b></div><div class="sh-sub">${esc(t("buildN", { n: S.app.build || 0 }))}</div>
-    <div class="note" style="white-space:pre-line">${esc(t("whatsNewStage1"))}</div>
-    ${u && u.notes ? `<div class="sect">${esc(t("latestBuild", { n: u.build || "?" }))}</div><div class="note" style="white-space:pre-line">${esc(u.notes)}</div>` : ""}`);
-}
+// What's new, Help and the tour: help-tour.js
 
 // ---- Import / Export (the extension's own backup file) --------------------------------
 function importFlow() {
@@ -1193,10 +1190,26 @@ function importFlow() {
     if (text == null) return;
     let data; try { data = JSON.parse(text); } catch (e) { toast("⚠️ " + t("importFail")); return; }
     const r = await send({ cmd: "importState", data: data && data.data && !data.bsab_targets ? data.data : data });
-    if (r && r.ok) { toast(t("importedToast", { n: r.count != null ? r.count : "" })); await refreshAll(false); if (S.screen === "setup") renderSetupScreen(); }
+    if (r && r.ok) { S.history = null; importSummary(r); await refreshAll(false); if (S.screen === "setup") renderSetupScreen(); }
     else toast("⚠️ " + t("importFail"));
   };
   K.importFile();
+}
+// What an import brought in. A "Move to phone" file (extension, version 2) also
+// carries history, saved lesson plans and heart-rate data; an older backup only
+// lessons and settings.
+function importSummary(r) {
+  const x = r.extra;
+  const rows = [t("imp_slots", { n: r.count || 0 }), t("imp_settings")];
+  if (x) {
+    if (x.history) rows.push(t("imp_history", { n: x.history }));
+    if (x.plans) rows.push(t("imp_plans", { n: x.plans }));
+    if (x.health) rows.push(t("imp_health", { n: x.health }));
+    if (x.body || x.age) rows.push(t("imp_body"));
+  }
+  openSheet(`<div class="sh-t"><b>${esc(t("imp_doneT"))}</b></div>
+    <ul class="wn-list">${rows.map(l => `<li>${esc(l)}</li>`).join("")}</ul>
+    <div class="note">${esc(t(x ? "imp_fitbit" : "imp_oldFile"))}</div>`);
 }
 async function exportFlow() {
   const r = await send({ cmd: "exportState" });
@@ -1271,7 +1284,7 @@ function openFitbit() {
   for (let i = 0; i < 40 && !st; i++) { st = await reloadState(); if (!st) await sleep(250); }
   if (!st) { $("#app").innerHTML = `<div class="empty">${esc(t("engineDown"))}</div>`; return; }
   if (!st.config.lang || !ls.get("langSet", false)) { ls.set("langSet", true); if (!st.config.lang || st.config.lang === "en") { const g = guessLang(); if (g !== "en") { await send({ cmd: "updateConfig", config: { lang: g } }); await reloadState(); } } }
-  if (!(st.client && st.client.clientId)) { renderWelcome(); return; }
+  if (!(st.client && st.client.clientId)) { if (!ls.get("introSeen", 0) && !ls.get("setupDone", 0)) renderIntro(); else renderWelcome(); return; }
   if (!ls.get("setupDone", 0)) { renderSetupScreen(); return; }
   startMain();
 })();

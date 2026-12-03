@@ -1,0 +1,282 @@
+/*
+ * Auto-Book for Android: Help (questions & answers, report a problem),
+ * What's new, and the first-run walkthrough.
+ * Copyright (C) 2026 Philip Lesarev. GPL-3.0-or-later (see LICENSE).
+ *
+ * Signed 3 Dec 2026 ("next steps" plan, items 1-4):
+ *  - Onboarding: three cards on the first run (what the app does, sign in,
+ *    phone setup), then three spotlights on the real screen. Replay from
+ *    Settings › Help › Tour.
+ *  - What's new: a card on the first open after an update, listing the builds
+ *    since the one last seen. RELEASE RULE: every app build adds its entry to
+ *    WHATS_NEW below, in all five languages.
+ *  - Report a problem: posted to Web3Forms (the service the site's feedback
+ *    form uses). Diagnostic info is on by default and can be read before
+ *    sending; e-mails, phone numbers and tokens are blanked in the log.
+ *  - Questions & answers about the app, in five languages.
+ */
+/* global S, K, LANG, t, esc, $, h, on, send, toast, ls, logo, stack, syncBack, openSheet, openPush, ICON, showTab, renderWelcome, reduced */
+"use strict";
+
+// ---------------------------------------------------------------------------- What's new
+// Keyed by app build number (the test build N in the release title). Newest first.
+const WHATS_NEW = [
+  { build: 4, go: "history", items: {
+    en: ["History opens on Health: what each lesson worked and your heart rate.", "Stats compares this month with last month. Your monthly story is a card at the top.", "Help in the app: questions and answers, and a form to report a problem.", "A short tour for new members. Replay it in Settings › Help."],
+    he: ["ההיסטוריה נפתחת בבריאות: מה כל שיעור עבד והדופק שלך.", "הסטטיסטיקה משווה את החודש לחודש שעבר. הסיפור החודשי שלך הוא כרטיס בראש המסך.", "עזרה בתוך האפליקציה: שאלות ותשובות, וטופס לדיווח על בעיה.", "סיור קצר לחברים חדשים. אפשר להפעיל שוב בהגדרות › עזרה."],
+    uk: ["Історія відкривається на «Здоров'ї»: що опрацювало кожне заняття і ваш пульс.", "Статистика порівнює цей місяць із минулим. Ваша історія місяця тепер картка вгорі.", "Допомога в застосунку: питання й відповіді та форма, щоб повідомити про проблему.", "Короткий тур для нових учасників. Повторити: Налаштування › Допомога."],
+    ru: ["История открывается на «Здоровье»: что проработало каждое занятие и ваш пульс.", "Статистика сравнивает этот месяц с прошлым. Ваша история месяца теперь карточка сверху.", "Помощь в приложении: вопросы и ответы и форма, чтобы сообщить о проблеме.", "Короткий тур для новых участников. Повторить: Настройки › Помощь."],
+    ar: ["يفتح السجل على الصحة: ما الذي عمل عليه كل درس ونبض قلبك.", "تقارن الإحصاءات هذا الشهر بالشهر الماضي. قصتك الشهرية بطاقة في الأعلى.", "مساعدة داخل التطبيق: أسئلة وأجوبة، ونموذج للإبلاغ عن مشكلة.", "جولة قصيرة للأعضاء الجدد. أعدها من الإعدادات › مساعدة."] } },
+  { build: 3, items: {
+    en: ["Tabs in a new order: My lessons, Subscription, History, Settings.", "One Add lesson button, just above the tabs. Dates in the Add lesson list.", "The lesson sheet shows the number of participants and the studio's own description."],
+    he: ["סדר לשוניות חדש: השיעורים שלי, מנוי, היסטוריה, הגדרות.", "כפתור אחד להוספת שיעור, ממש מעל הלשוניות. תאריכים ברשימת הוספת השיעור.", "דף השיעור מציג את מספר המשתתפים ואת התיאור של הסטודיו."],
+    uk: ["Новий порядок вкладок: Мої заняття, Абонемент, Історія, Налаштування.", "Одна кнопка «Додати заняття», просто над вкладками. Дати в списку додавання.", "Картка заняття показує кількість учасників і опис від студії."],
+    ru: ["Новый порядок вкладок: Мои занятия, Абонемент, История, Настройки.", "Одна кнопка «Добавить занятие», прямо над вкладками. Даты в списке добавления.", "Карточка занятия показывает число участников и описание от студии."],
+    ar: ["ترتيب جديد للتبويبات: دروسي، الاشتراك، السجل، الإعدادات.", "زر واحد لإضافة درس، فوق التبويبات مباشرة. التواريخ في قائمة إضافة الدروس.", "تعرض بطاقة الدرس عدد المشاركين ووصف الاستوديو."] } },
+  { build: 2, items: {
+    en: ["Bigger text that also follows Android's font size.", "Month view with bars and a day list.", "The lesson plan for every lesson open to book."],
+    he: ["טקסט גדול יותר שגם עוקב אחרי גודל הגופן של אנדרואיד.", "תצוגת חודש עם פסים ורשימת יום.", "תוכנית השיעור לכל שיעור שפתוח להרשמה."],
+    uk: ["Більший текст, що враховує розмір шрифту Android.", "Місяць зі смужками і списком дня.", "План заняття для кожного заняття, відкритого для запису."],
+    ru: ["Крупнее текст, учитывающий размер шрифта Android.", "Месяц с полосками и списком дня.", "План занятия для каждого занятия, открытого для записи."],
+    ar: ["نص أكبر يتبع أيضًا حجم خط أندرويد.", "عرض الشهر بأشرطة وقائمة لليوم.", "خطة الدرس لكل درس مفتوح للحجز."] } },
+  { build: 1, items: null }   // first phone build: the whatsNewStage1 text
+];
+function newsItems(e) { return e.items ? (e.items[LANG] || e.items.en) : t("whatsNewStage1").split("\n").map(x => x.replace(/^•\s*/, "")).filter(Boolean); }
+
+function openWhatsNew(sinceBuild) {
+  const mine = (S.app && S.app.build) || 0;
+  const list = WHATS_NEW.filter(e => sinceBuild == null ? true : e.build > sinceBuild && (!mine || e.build <= mine));
+  if (!list.length) return null;
+  const u = S.update;
+  const go = sinceBuild != null ? (list.find(e => e.go) || {}).go : null;
+  const el = h(`<div><div class="sh-t"><b>${esc(t("whatsNew"))}</b></div>
+    ${sinceBuild != null ? `<div class="sh-sub">${esc(t("wn_updated", { n: mine }))}</div>` : ""}
+    ${list.map(e => `${sinceBuild == null || list.length > 1 ? `<div class="sect">${esc(t("buildN", { n: e.build }))}</div>` : ""}<ul class="wn-list">${newsItems(e).map(x => `<li>${esc(x)}</li>`).join("")}</ul>`).join("")}
+    ${sinceBuild == null && u && u.notes && u.build > mine ? `<div class="sect">${esc(t("latestBuild", { n: u.build }))}</div><div class="note" style="white-space:pre-line">${esc(u.notes)}</div>` : ""}
+    ${sinceBuild != null ? `<div class="wn-btns"><button class="btn big soft" data-a="ok">${esc(t("wn_gotIt"))}</button>${go ? `<button class="btn big primary" data-a="show">${esc(t("wn_show"))}</button>` : ""}</div>` : ""}</div>`);
+  const sh = openSheet(el);
+  on(el, "[data-a]", "click", (e, b) => { sh.close(); if (b.dataset.a === "show" && go) { if (go === "help") openHelp("faq"); else showTab(go); } });
+  return sh;
+}
+// After an update: show what's new once. A fresh install starts at its own build.
+function maybeWhatsNew() {
+  const mine = (S.app && S.app.build) || 0;
+  if (!mine) return;
+  const seen = ls.get("seenBuild", 0);
+  ls.set("seenBuild", Math.max(seen, mine));
+  if (seen && seen < mine) openWhatsNew(seen);
+}
+
+// ---------------------------------------------------------------------------- first-run cards
+// Card 1 of 3 before the sign-in screen (card 2) and phone setup (card 3).
+function onbDots(i) { return `<div class="onb-dots" aria-label="${esc(t("onb_step", { i: i + 1, n: 3 }))}">${[0, 1, 2].map(k => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</div>`; }
+function renderIntro() {
+  S.screen = "intro";
+  const app = $("#app"); app.innerHTML = "";
+  const el = h(`<div class="screen anim-lift">
+    <div class="onb-skip"><button class="btn soft small" data-a="skip">${esc(t("onb_skip"))}</button></div>
+    <div class="welcome">${logo("xl")}<h1>${esc(t("onb1_t"))}</h1>
+      <p style="font-size:calc(16px * var(--fs));color:var(--text2)">${esc(t("onb1_b"))}</p>
+      <ul class="onb-points"><li>${esc(t("onb1_p1"))}</li><li>${esc(t("onb1_p2"))}</li><li>${esc(t("onb1_p3"))}</li></ul></div>
+    <div class="foot">${onbDots(0)}<button class="btn big primary" data-a="next">${esc(t("next"))}</button></div></div>`);
+  app.appendChild(el);
+  on(el, "[data-a]", "click", () => { ls.set("introSeen", Date.now()); renderWelcome(); });
+}
+
+// ---------------------------------------------------------------------------- spotlight tour
+const TOUR = [
+  { sel: "#fab", t: "tour1_t", b: "tour1_b" },
+  { sel: ".tabpage:not([hidden]) .seg", t: "tour2_t", b: "tour2_b" },
+  { sel: "nav.bar", t: "tour3_t", b: "tour3_b" }
+];
+function startTour() {
+  if (S.screen !== "main") return;
+  if (S.tab !== "lessons") showTab("lessons");
+  let i = 0, closed = false;
+  const el = h(`<div class="tour" role="dialog" aria-modal="true"><div class="tour-hole"></div><div class="tour-tip"></div></div>`);
+  document.body.appendChild(el);
+  const layer = { kind: "tour", el, close() { if (closed) return; closed = true; const k = stack.indexOf(layer); if (k >= 0) stack.splice(k, 1); syncBack(); el.remove(); ls.set("tourDone", Date.now()); } };
+  stack.push(layer); syncBack();
+  const show = () => {
+    const step = TOUR[i];
+    const target = document.querySelector(step.sel);
+    if (!target) { if (++i < TOUR.length) show(); else layer.close(); return; }
+    const r = target.getBoundingClientRect(), pad = 6, hole = $(".tour-hole", el), tip = $(".tour-tip", el);
+    Object.assign(hole.style, { top: (r.top - pad) + "px", left: (r.left - pad) + "px", width: (r.width + pad * 2) + "px", height: (r.height + pad * 2) + "px" });
+    tip.innerHTML = `<div class="lbl">${esc(t(step.t))}</div><div class="why" style="margin:4px 0 12px">${esc(t(step.b))}</div>
+      <div class="tour-row"><span class="muted small">${esc(t("onb_step", { i: i + 1, n: TOUR.length }))}</span><span class="grow"></span>
+      ${i < TOUR.length - 1 ? `<button class="btn soft small" data-a="skip">${esc(t("onb_skip"))}</button>` : ""}
+      <button class="btn primary small" data-a="next">${esc(t(i === TOUR.length - 1 ? "done" : "next"))}</button></div>`;
+    tip.style.top = tip.style.bottom = "";
+    if (r.top < window.innerHeight / 2) tip.style.top = (r.bottom + pad + 14) + "px";
+    else tip.style.bottom = (window.innerHeight - r.top + pad + 14) + "px";
+    tip.classList.remove("anim-lift"); void tip.offsetWidth; tip.classList.add("anim-lift");
+  };
+  el.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-a]"); if (!b) return;
+    if (b.dataset.a === "skip" || ++i >= TOUR.length) layer.close(); else show();
+  });
+  show();
+}
+// Called when the main screens are up: the tour once on a new phone, otherwise What's new.
+function afterMainStart() {
+  if (!ls.get("tourDone", 0)) {
+    const mine = (S.app && S.app.build) || 0;
+    if (mine) ls.set("seenBuild", Math.max(ls.get("seenBuild", 0), mine));
+    setTimeout(() => { if (!document.querySelector(".sheet, .push, .tour")) startTour(); }, 900);
+    return;
+  }
+  setTimeout(() => { if (!document.querySelector(".sheet, .push, .tour")) maybeWhatsNew(); }, 700);
+}
+
+// ---------------------------------------------------------------------------- Help
+const FAQ = {
+  en: [
+    ["Does the phone book my lessons?", "Not yet in this test version. Your laptop's extension still books automatically. On the phone, tap Book now on a lesson that's open for registration."],
+    ["Will the phone and the laptop book the same lesson twice?", "No. Both check whether you're already booked before they try."],
+    ["Why does Android ask about notifications, alarms and battery?", "So Auto-Book can wake up the moment registration opens, even with the screen off, and tell you what happened. Settings › Phone setup shows what's still missing."],
+    ["Why was I signed out?", "BoostApp ends a sign-in after a long break, or when the app's data is cleared. Sign in again from Settings; your lessons and settings stay."],
+    ["Where is my data kept?", "On this phone only. Auto-Book talks to BoostApp with your own account and has no server of its own."],
+    ["What is the lesson plan?", "The description your studio posts with every lesson that's open to book. If it carries another day's date, the app says so, because studios sometimes post a plan days ahead."],
+    ["How do I move my lessons from the extension?", "In the extension's settings, use \"Move to the phone app\" to save one file with your lessons, history and saved plans. Send it to the phone, then open Settings › Import here and pick the file. An older backup file works too, with lessons and settings only."],
+    ["How do I connect Fitbit Air?", "Settings › Fitbit Air & health. You need your own Google Cloud client ID; the screen shows the address to add to it."],
+    ["How do I update the app?", "The app checks for new test builds and shows Install in Settings. Android asks you to confirm the update."],
+    ["How do I report a problem?", "Settings › Help › Report a problem. Diagnostic info is included unless you turn it off, and you can read it before you send."]
+  ],
+  he: [
+    ["האם הטלפון רושם אותי לשיעורים?", "עדיין לא בגרסת הבדיקה הזו. התוסף במחשב עדיין רושם אוטומטית. בטלפון, הקישו \"הירשם עכשיו\" בשיעור שההרשמה אליו פתוחה."],
+    ["האם הטלפון והמחשב ירשמו לאותו שיעור פעמיים?", "לא. שניהם בודקים אם כבר נרשמתם לפני שהם מנסים."],
+    ["למה אנדרואיד מבקש הרשאות להתראות, שעונים מעוררים וסוללה?", "כדי ש-Auto-Book יתעורר ברגע שההרשמה נפתחת, גם כשהמסך כבוי, ויספר לכם מה קרה. בהגדרות › הגדרת הטלפון רואים מה עוד חסר."],
+    ["למה נותקתי מהחשבון?", "BoostApp מנתקת אחרי הפסקה ארוכה, או כשנתוני האפליקציה נמחקים. התחברו שוב מההגדרות; השיעורים וההגדרות נשמרים."],
+    ["איפה נשמרים הנתונים שלי?", "רק בטלפון הזה. Auto-Book מדבר עם BoostApp דרך החשבון שלכם ואין לו שרת משלו."],
+    ["מה זו תוכנית השיעור?", "התיאור שהסטודיו מפרסם עם כל שיעור שפתוח להרשמה. אם מופיע בו תאריך של יום אחר, האפליקציה מציינת זאת, כי סטודיו מפרסם לפעמים תוכנית כמה ימים מראש."],
+    ["איך מעבירים את השיעורים מהתוסף?", "בהגדרות התוסף, השתמשו ב\"מעבר לאפליקציה בטלפון\" כדי לשמור קובץ אחד עם השיעורים, ההיסטוריה והתוכניות השמורות. שלחו אותו לטלפון, ואז כאן פתחו הגדרות › ייבוא ובחרו את הקובץ. גם קובץ גיבוי ישן עובד, עם שיעורים והגדרות בלבד."],
+    ["איך מחברים Fitbit Air?", "הגדרות › Fitbit Air ובריאות. צריך מזהה לקוח משלכם ב-Google Cloud; המסך מראה את הכתובת שיש להוסיף לו."],
+    ["איך מעדכנים את האפליקציה?", "האפליקציה בודקת אם יש גרסת בדיקה חדשה ומציגה \"התקנה\" בהגדרות. אנדרואיד יבקש לאשר את העדכון."],
+    ["איך מדווחים על בעיה?", "הגדרות › עזרה › דיווח על בעיה. מידע אבחוני מצורף אלא אם מכבים אותו, ואפשר לקרוא אותו לפני השליחה."]
+  ],
+  uk: [
+    ["Телефон записує мене на заняття?", "Поки що ні, у цій тестовій версії. Розширення на ноутбуці й далі записує автоматично. На телефоні натисніть «Записатися зараз» на відкритому занятті."],
+    ["Чи не запишуть телефон і ноутбук на те саме заняття двічі?", "Ні. Обидва перевіряють, чи ви вже записані, перш ніж пробувати."],
+    ["Чому Android питає про сповіщення, будильники й батарею?", "Щоб Auto-Book прокидався саме тоді, коли відкривається запис, навіть з вимкненим екраном, і повідомляв, що сталося. Налаштування › Налаштування телефона показує, чого ще бракує."],
+    ["Чому мене вийшло з акаунта?", "BoostApp завершує вхід після довгої перерви або коли дані застосунку очищено. Увійдіть знову в Налаштуваннях; заняття й налаштування залишаться."],
+    ["Де зберігаються мої дані?", "Лише на цьому телефоні. Auto-Book працює з BoostApp через ваш акаунт і не має власного сервера."],
+    ["Що таке план заняття?", "Опис, який студія публікує з кожним заняттям, відкритим для запису. Якщо в ньому дата іншого дня, застосунок про це скаже: студії іноді публікують план на кілька днів наперед."],
+    ["Як перенести заняття з розширення?", "У налаштуваннях розширення скористайтеся «Перенесення в застосунок на телефоні», щоб зберегти один файл із заняттями, історією й планами. Надішліть його на телефон і відкрийте тут Налаштування › Імпорт. Старий файл резервної копії теж підійде, але лише із заняттями й налаштуваннями."],
+    ["Як підключити Fitbit Air?", "Налаштування › Fitbit Air і здоров'я. Потрібен власний client ID у Google Cloud; екран покаже адресу, яку туди треба додати."],
+    ["Як оновити застосунок?", "Застосунок перевіряє нові тестові збірки й показує «Встановити» в Налаштуваннях. Android попросить підтвердити оновлення."],
+    ["Як повідомити про проблему?", "Налаштування › Допомога › Повідомити про проблему. Діагностика додається, якщо ви її не вимкнете, і її можна прочитати перед надсиланням."]
+  ],
+  ru: [
+    ["Телефон записывает меня на занятия?", "Пока нет, в этой тестовой версии. Расширение на ноутбуке по-прежнему записывает автоматически. На телефоне нажмите «Записаться сейчас» на открытом занятии."],
+    ["Не запишут ли телефон и ноутбук на одно занятие дважды?", "Нет. Оба проверяют, записаны ли вы уже, прежде чем пробовать."],
+    ["Почему Android спрашивает про уведомления, будильники и батарею?", "Чтобы Auto-Book просыпался ровно в момент открытия записи, даже с выключенным экраном, и сообщал, что произошло. Настройки › Настройка телефона показывает, чего ещё не хватает."],
+    ["Почему я вышел из аккаунта?", "BoostApp завершает вход после долгого перерыва или когда данные приложения очищены. Войдите снова в Настройках; занятия и настройки сохранятся."],
+    ["Где хранятся мои данные?", "Только на этом телефоне. Auto-Book работает с BoostApp через ваш аккаунт и не имеет своего сервера."],
+    ["Что такое план занятия?", "Описание, которое студия публикует с каждым занятием, открытым для записи. Если в нём дата другого дня, приложение об этом скажет: студии иногда публикуют план на несколько дней вперёд."],
+    ["Как перенести занятия из расширения?", "В настройках расширения используйте «Перенос в приложение на телефоне», чтобы сохранить один файл с занятиями, историей и планами. Отправьте его на телефон и откройте здесь Настройки › Импорт. Старый файл резервной копии тоже подойдёт, но только с занятиями и настройками."],
+    ["Как подключить Fitbit Air?", "Настройки › Fitbit Air и здоровье. Нужен свой client ID в Google Cloud; экран покажет адрес, который туда нужно добавить."],
+    ["Как обновить приложение?", "Приложение проверяет новые тестовые сборки и показывает «Установить» в Настройках. Android попросит подтвердить обновление."],
+    ["Как сообщить о проблеме?", "Настройки › Помощь › Сообщить о проблеме. Диагностика прикладывается, если вы её не выключите, и её можно прочитать перед отправкой."]
+  ],
+  ar: [
+    ["هل يحجز الهاتف دروسي؟", "ليس بعد في هذه النسخة التجريبية. ما زالت الإضافة على الحاسوب تحجز تلقائيًا. على الهاتف، اضغط «احجز الآن» على درس مفتوح للتسجيل."],
+    ["هل سيحجز الهاتف والحاسوب الدرس نفسه مرتين؟", "لا. كلاهما يتحقق مما إذا كنت محجوزًا قبل المحاولة."],
+    ["لماذا يطلب أندرويد أذونات الإشعارات والمنبهات والبطارية؟", "لكي يستيقظ Auto-Book لحظة فتح التسجيل، حتى والشاشة مطفأة، ويخبرك بما حدث. تعرض الإعدادات › إعداد الهاتف ما تبقى."],
+    ["لماذا خرجت من حسابي؟", "ينهي BoostApp تسجيل الدخول بعد انقطاع طويل أو عند مسح بيانات التطبيق. سجّل الدخول مجددًا من الإعدادات؛ تبقى دروسك وإعداداتك."],
+    ["أين تُحفظ بياناتي؟", "على هذا الهاتف فقط. يتواصل Auto-Book مع BoostApp بحسابك وليس له خادم خاص."],
+    ["ما خطة الدرس؟", "الوصف الذي ينشره الاستوديو مع كل درس مفتوح للحجز. إذا حمل تاريخ يوم آخر، ينبهك التطبيق، لأن الاستوديو ينشر الخطة أحيانًا قبل أيام."],
+    ["كيف أنقل دروسي من الإضافة؟", "في إعدادات الإضافة، استخدم «الانتقال إلى تطبيق الهاتف» لحفظ ملف واحد فيه دروسك وسجلك وخططك المحفوظة. أرسله إلى الهاتف، ثم افتح هنا الإعدادات › استيراد واختر الملف. يعمل ملف النسخة الاحتياطية القديم أيضًا، بالدروس والإعدادات فقط."],
+    ["كيف أوصل Fitbit Air؟", "الإعدادات › Fitbit Air والصحة. تحتاج معرّف عميل خاصًا بك في Google Cloud؛ تعرض الشاشة العنوان الذي تضيفه إليه."],
+    ["كيف أحدّث التطبيق؟", "يتحقق التطبيق من النسخ التجريبية الجديدة ويعرض «تثبيت» في الإعدادات. يطلب أندرويد تأكيد التحديث."],
+    ["كيف أبلغ عن مشكلة؟", "الإعدادات › مساعدة › الإبلاغ عن مشكلة. تُرفق معلومات التشخيص ما لم توقفها، ويمكنك قراءتها قبل الإرسال."]
+  ]
+};
+const WEB3FORMS_KEY = "724b4878-3555-4ed7-b9cc-4f4f9fc4147a";   // public form key, same as the site's feedback form
+
+function diagText(d) {
+  const a = S.app || {};
+  const L = [`Auto-Book for Android, test build ${a.build || "?"} (${a.version || "?"})`, `Android ${a.android || "?"} · ${a.device || "?"} · ${LANG}`];
+  if (d) {
+    L.push(`Studio ${d.studio || "?"} · ${d.signedIn ? "signed in" : "signed out"} · auto-book ${d.autoBook ? "on" : "off"}`);
+    L.push(`${d.weekly} weekly, ${d.oneOff} one-off · ${d.booked} booked`);
+    if (d.lastSync) L.push(`Last check ${new Date(d.lastSync.at).toLocaleString("en-GB")} (${d.lastSync.reason}): ${["home", "schedule"].map(k => k + " " + (d.lastSync[k] === true || (d.lastSync[k] && typeof d.lastSync[k] === "object") ? "ok" : String(d.lastSync[k] || "?"))).join(", ")}`);
+    if (d.log && d.log.length) L.push("", "Recent log:", ...d.log);
+  }
+  return L.join("\n");
+}
+
+function openHelp(view) {
+  let cur = view || "faq", q = "", diagOn = true, peek = false, sending = false, sent = false, diag = null, draft = "", mail = "";
+  send({ cmd: "diagInfo" }).then(d => { diag = d; if (peek) draw(); }).catch(() => {});
+  let host;
+  const faqHtml = () => {
+    const list = (FAQ[LANG] || FAQ.en).filter(([qq, a]) => !q || (qq + " " + a).toLowerCase().includes(q.toLowerCase()));
+    return `<input class="inp" id="faqQ" type="search" placeholder="${esc(t("faq_search"))}" value="${esc(q)}" aria-label="${esc(t("faq_search"))}">
+      <div class="list faq">${list.map(([qq, a]) => `<details><summary>${esc(qq)}</summary><p>${esc(a)}</p></details>`).join("") || `<p class="muted" style="padding:12px 0">${esc(t("faq_none"))}</p>`}</div>`;
+  };
+  const formHtml = () => sent ? `<div class="box2" style="text-align:center;padding:26px 14px"><div class="ok-tick" style="justify-content:center;font-size:calc(28px * var(--fs))">${ICON.check}</div>
+      <div class="lbl" style="margin:8px 0 4px">${esc(t("rp_sentT"))}</div><div class="why">${esc(t(mail ? "rp_sentMail" : "rp_sentB"))}</div>
+      <button class="btn soft" style="margin-top:14px" data-a="again">${esc(t("rp_again"))}</button></div>` :
+    `<div class="box2 rp">
+      <label class="lbl" for="rpWhat">${esc(t("rp_what"))}</label>
+      <textarea class="inp" id="rpWhat" rows="5" placeholder="${esc(t("rp_whatPh"))}">${esc(draft)}</textarea>
+      <button class="rp-row" data-a="diag" role="switch" aria-checked="${diagOn}"><span class="grow"><span class="lbl">${esc(t("rp_diag"))}</span><span class="why">${esc(t("rp_diagWhy"))}</span></span><span class="switch ${diagOn ? "on" : ""}"><span class="track"></span></span></button>
+      ${diagOn ? `<button class="linkbtn" data-a="peek">${esc(t(peek ? "rp_hide" : "rp_see"))}</button>` : ""}
+      ${diagOn && peek ? `<pre class="diag">${esc(diagText(diag))}</pre>` : ""}
+      <label class="lbl" for="rpMail">${esc(t("rp_mail"))} <span class="muted">${esc(t("optional"))}</span></label>
+      <input class="inp" id="rpMail" type="email" inputmode="email" autocomplete="email" value="${esc(mail)}" placeholder="name@example.com">
+      <div class="rp-err muted small" id="rpErr" role="status"></div>
+      <button class="btn big primary" data-a="send" ${sending ? "disabled" : ""}>${esc(t(sending ? "rp_sending" : "rp_send"))}</button></div>`;
+  const keep = () => { const w = $("#rpWhat", host), m = $("#rpMail", host); if (w) draft = w.value; if (m) mail = m.value.trim(); };
+  const draw = () => {
+    if (!host) return;
+    keep();
+    host.innerHTML = `<div class="seg hx-seg" role="tablist"><button role="tab" data-v="faq" class="${cur === "faq" ? "on" : ""}">${esc(t("faq_tab"))}</button><button role="tab" data-v="form" class="${cur === "form" ? "on" : ""}">${esc(t("feedback"))}</button></div>
+      ${cur === "faq" ? faqHtml() : formHtml()}
+      ${cur === "faq" ? `<button class="li-btn" data-a="tour">${esc(t("tour_replay"))}</button>` : ""}`;
+    const qi = $("#faqQ", host);
+    if (qi) qi.addEventListener("input", () => { q = qi.value; const pos = qi.selectionStart; draw(); const n = $("#faqQ", host); n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} });
+  };
+  const layer = openPush(t("help"), t("tab_settings"), (el) => {
+    host = el;
+    el.addEventListener("click", async (e) => {
+      const v = e.target.closest("[data-v]"); if (v) { keep(); cur = v.dataset.v; draw(); return; }
+      const b = e.target.closest("[data-a]"); if (!b) return;
+      const a = b.dataset.a;
+      if (a === "diag") { diagOn = !diagOn; draw(); }
+      else if (a === "peek") { peek = !peek; draw(); }
+      else if (a === "again") { sent = false; draft = ""; draw(); }
+      else if (a === "tour") { layer.close(); showTab("lessons"); setTimeout(startTour, reduced() ? 50 : 350); }
+      else if (a === "send") {
+        keep();
+        const err = $("#rpErr", host);
+        if (!draft.trim()) { err.textContent = t("rp_empty"); $("#rpWhat", host).focus(); return; }
+        sending = true; draw();
+        if (diagOn && !diag) { try { diag = await send({ cmd: "diagInfo" }); } catch (x) {} }
+        try {
+          const r = await fetch("https://api.web3forms.com/submit", {
+            method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify({
+              access_key: WEB3FORMS_KEY,
+              subject: `Auto-Book Android report (test build ${(S.app && S.app.build) || "?"})`,
+              from_name: "Auto-Book for Android",
+              email: mail || undefined,
+              message: draft.trim(),
+              diagnostic: diagOn ? diagText(diag) : "not included",
+              app_language: LANG
+            })
+          });
+          const data = await r.json().catch(() => ({}));
+          if (!data.success) throw new Error("not sent");
+          sending = false; sent = true; draft = ""; draw();
+        } catch (x) {
+          sending = false; draw();
+          const e2 = $("#rpErr", host); if (e2) e2.textContent = t("rp_fail");
+        }
+      }
+    });
+    draw();
+  });
+  return layer;
+}

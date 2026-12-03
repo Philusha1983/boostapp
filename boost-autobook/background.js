@@ -122,6 +122,52 @@ async function getTargets() {
   const { bsab_targets } = await chrome.storage.local.get("bsab_targets");
   return Array.isArray(bsab_targets) ? bsab_targets : [];
 }
+// Version-2 backup ("Move to phone"): merge what only lived in the other
+// browser. Entries already here win (they're the fresher copy), except a
+// saved plan without text, which the imported one fills in. History of a
+// different member is skipped (the store guards itself on clientId too).
+async function importExtra(x) {
+  const out = { history: 0, plans: 0, health: 0, body: false, age: false };
+  const isObj = (v) => v && typeof v === "object" && !Array.isArray(v);
+  const o = await chrome.storage.local.get([BODY_KEY, "bsab_history", LP_KEY, DP_KEY, LH_KEY, LT_KEY, RH_KEY]);
+  const patch = {};
+  if (isObj(x.body) && ["auto", "male", "female", "neutral"].includes(x.body.pref)) {
+    patch[BODY_KEY] = Object.assign({}, o[BODY_KEY] || {}, { pref: x.body.pref }); out.body = true;
+  }
+  const merge = (key, src, keepLocal, count) => {
+    if (!isObj(src)) return;
+    const cur = Object.assign({}, o[key] || {});
+    let n = 0;
+    Object.keys(src).forEach(k => { if (!cur[k] || !keepLocal(cur[k])) { cur[k] = src[k]; n++; } });
+    patch[key] = cur; if (count) out[count] += n;
+  };
+  merge(LP_KEY, x.lessonPlans, (e) => !!(e && e.text), "plans");
+  merge(DP_KEY, x.dayPlans, (e) => !!(e && e.text), "plans");
+  merge(LH_KEY, x.lessonHealth, () => true, "health");
+  merge(LT_KEY, x.hrTraces, () => true, null);
+  merge(RH_KEY, x.restingHr, () => true, null);
+  const h = x.history;
+  if (isObj(h) && isObj(h.months)) {
+    const cur = o.bsab_history || { months: {}, backfillComplete: false, clientId: null };
+    if (!(cur.clientId && h.clientId && String(cur.clientId) !== String(h.clientId))) {
+      const months = Object.assign({}, cur.months || {});
+      Object.keys(h.months).forEach(m => {
+        const mine = months[m], theirs = h.months[m];
+        if (!mine || ((theirs && theirs.rows || []).length > (mine.rows || []).length)) months[m] = theirs;
+      });
+      out.history = Object.values(months).reduce((a, m) => a + ((m && m.rows) || []).length, 0);
+      patch.bsab_history = Object.assign({}, cur, { months, clientId: cur.clientId || h.clientId || null, backfillComplete: !!(cur.backfillComplete || h.backfillComplete) });
+    }
+  }
+  await chrome.storage.local.set(patch);
+  if (x.hrAge || x.durationMin) {
+    const fp = {};
+    if (Number(x.hrAge) >= 10 && Number(x.hrAge) <= 100) { fp.hrAge = Number(x.hrAge); out.age = true; }
+    if (Number(x.durationMin) >= 20 && Number(x.durationMin) <= 180) fp.durationMin = Number(x.durationMin);
+    if (Object.keys(fp).length) await setFitbitState(fp);
+  }
+  return out;
+}
 async function setTargets(targets) {
   await chrome.storage.local.set({ bsab_targets: targets });
   return targets;
@@ -1890,7 +1936,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         case "exportState": {
           const { bsab_targets } = await chrome.storage.local.get("bsab_targets");
           const c = await getConfig();
-          sendResponse({ data: {
+          const data = {
             app: "boost-autobook", version: 1, exportedAt: Date.now(),
             targets: bsab_targets || [],
             config: {
@@ -1898,7 +1944,24 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
               autoBook: c.autoBook, pollMinutes: c.pollMinutes, snipeWindowMin: c.snipeWindowMin,
               dailyLimitOverride: c.dailyLimitOverride
             }
-          }});
+          };
+          // "Move to phone" (version 2): also what only lives in this browser —
+          // history, saved lesson plans (the studio overwrites old descriptions,
+          // so they can't be fetched again), heart-rate data, body figure, age.
+          // Never the Fitbit/Google sign-in keys: the phone connects on its own.
+          if (msg.full) {
+            const o = await chrome.storage.local.get([BODY_KEY, "bsab_history", LP_KEY, DP_KEY, LH_KEY, LT_KEY, RH_KEY]);
+            const fb = await getFitbitState();
+            data.version = 2;
+            data.extra = {
+              body: o[BODY_KEY] ? { pref: o[BODY_KEY].pref || "auto" } : null,
+              hrAge: fb.hrAge || null, durationMin: fb.durationMin || null,
+              history: o.bsab_history || null,
+              lessonPlans: o[LP_KEY] || {}, dayPlans: o[DP_KEY] || {},
+              lessonHealth: o[LH_KEY] || {}, hrTraces: o[LT_KEY] || {}, restingHr: o[RH_KEY] || {}
+            };
+          }
+          sendResponse({ data });
           break;
         }
         case "importState": {
@@ -1920,7 +1983,8 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
             await setConfig(patch);
           }
           await ensurePollAlarm();
-          sendResponse({ ok: true, count: targets.length });
+          const extra = d.extra && typeof d.extra === "object" ? await importExtra(d.extra) : null;
+          sendResponse({ ok: true, count: targets.length, extra });
           break;
         }
         case "syncHome": {

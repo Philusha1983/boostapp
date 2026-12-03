@@ -100,7 +100,7 @@ const I18N = {
     lbl_lang: "Language", lbl_theme: "Theme", theme_system: "System", theme_light: "Light", theme_dark: "Dark",
     lbl_backup: "Backup / transfer slots", backup_hint: "Export your slots & settings to move them to another browser, or paste/upload a backup to import.",
     export: "Export", import: "Import", download: "Download file",
-    exportedToast: "Exported — copied to clipboard", importedToast: "Imported {n} slots", importFail: "Couldn't read that backup",
+    exportedToast: "Exported — copied to clipboard", importedToast: "Imported {n} slots", importFail: "Couldn't read that backup", move_title: "Move to the phone app", move_hint: "One file with your slots, settings, class history, saved lesson plans and heart-rate data. Send it to your phone and open Settings › Import in the app. Fitbit isn't included; connect it again on the phone.", move_btn: "Save file for the phone", move_saved: "Saved. Send the file to your phone.",
     lbl_company: "Company #", lbl_token: "Studio token (GetUrl)",
     sw_hours: "{h} hours", sw_hours_days: "{h} hours ({d} days)", sw_now: "with no advance window",
     sw_known: "⏱ Your studio opens registration {h} before each lesson.",
@@ -194,7 +194,7 @@ const I18N = {
     lbl_lang: "שפה", lbl_theme: "ערכת נושא", theme_system: "מערכת", theme_light: "בהיר", theme_dark: "כהה",
     lbl_backup: "גיבוי / העברת משבצות", backup_hint: "ייצא את המשבצות וההגדרות כדי להעביר לדפדפן אחר, או הדבק/העלה גיבוי לייבוא.",
     export: "ייצוא", import: "ייבוא", download: "הורדת קובץ",
-    exportedToast: "יוצא — הועתק ללוח", importedToast: "יובאו {n} משבצות", importFail: "לא ניתן לקרוא את הגיבוי",
+    exportedToast: "יוצא — הועתק ללוח", importedToast: "יובאו {n} משבצות", importFail: "לא ניתן לקרוא את הגיבוי", move_title: "מעבר לאפליקציה בטלפון", move_hint: "קובץ אחד עם המשבצות, ההגדרות, היסטוריית השיעורים, תוכניות השיעור השמורות ונתוני הדופק. שלחו אותו לטלפון ופתחו באפליקציה הגדרות › ייבוא. Fitbit לא נכלל; חברו אותו מחדש בטלפון.", move_btn: "שמירת קובץ לטלפון", move_saved: "נשמר. שלחו את הקובץ לטלפון.",
     lbl_company: "מספר חברה", lbl_token: "מזהה סטודיו (GetUrl)",
     sw_hours: "{h} שעות", sw_hours_days: "{h} שעות ({d} ימים)", sw_now: "ללא חלון מוקדם",
     sw_known: "⏱ ההרשמה במועדון שלך נפתחת {h} לפני כל שיעור.",
@@ -288,7 +288,7 @@ const I18N = {
     lbl_lang: "Язык", lbl_theme: "Тема", theme_system: "Системная", theme_light: "Светлая", theme_dark: "Тёмная",
     lbl_backup: "Резервная копия / перенос", backup_hint: "Экспортируйте слоты и настройки для переноса в другой браузер или вставьте/загрузите резервную копию для импорта.",
     export: "Экспорт", import: "Импорт", download: "Скачать файл",
-    exportedToast: "Экспортировано — скопировано в буфер", importedToast: "Импортировано слотов: {n}", importFail: "Не удалось прочитать резервную копию",
+    exportedToast: "Экспортировано — скопировано в буфер", importedToast: "Импортировано слотов: {n}", importFail: "Не удалось прочитать резервную копию", move_title: "Перенос в приложение на телефоне", move_hint: "Один файл со слотами, настройками, историей занятий, сохранёнными планами и данными пульса. Отправьте его на телефон и откройте в приложении Настройки › Импорт. Fitbit не входит; подключите его на телефоне заново.", move_btn: "Сохранить файл для телефона", move_saved: "Сохранено. Отправьте файл на телефон.",
     lbl_company: "Номер компании", lbl_token: "Токен студии (GetUrl)",
     sw_hours: "{h} ч.", sw_hours_days: "{h} ч. ({d} дн.)", sw_now: "без предварительного окна",
     sw_known: "⏱ Запись в вашей студии открывается за {h} до каждого занятия.",
@@ -382,7 +382,7 @@ const I18N = {
     lbl_lang: "Мова", lbl_theme: "Тема", theme_system: "Системна", theme_light: "Світла", theme_dark: "Темна",
     lbl_backup: "Резервна копія / перенесення", backup_hint: "Експортуйте слоти та налаштування для перенесення в інший браузер або вставте/завантажте резервну копію для імпорту.",
     export: "Експорт", import: "Імпорт", download: "Завантажити файл",
-    exportedToast: "Експортовано — скопійовано в буфер", importedToast: "Імпортовано слотів: {n}", importFail: "Не вдалося прочитати резервну копію",
+    exportedToast: "Експортовано — скопійовано в буфер", importedToast: "Імпортовано слотів: {n}", importFail: "Не вдалося прочитати резервну копію", move_title: "Перенесення в застосунок на телефоні", move_hint: "Один файл зі слотами, налаштуваннями, історією занять, збереженими планами й даними пульсу. Надішліть його на телефон і відкрийте в застосунку Налаштування › Імпорт. Fitbit не входить; підключіть його на телефоні знову.", move_btn: "Зберегти файл для телефона", move_saved: "Збережено. Надішліть файл на телефон.",
     lbl_company: "Номер компанії", lbl_token: "Токен студії (GetUrl)",
     sw_hours: "{h} год.", sw_hours_days: "{h} год. ({d} дн.)", sw_now: "без попереднього вікна",
     sw_known: "⏱ Запис у вашій студії відкривається за {h} до кожного заняття.",
@@ -476,7 +476,7 @@ const I18N = {
     lbl_lang: "اللغة", lbl_theme: "السمة", theme_system: "النظام", theme_light: "فاتح", theme_dark: "داكن",
     lbl_backup: "نسخ احتياطي / نقل", backup_hint: "صدّر مواعيدك وإعداداتك لنقلها إلى متصفح آخر، أو الصق/ارفع نسخة احتياطية للاستيراد.",
     export: "تصدير", import: "استيراد", download: "تنزيل ملف",
-    exportedToast: "تم التصدير — نُسخ إلى الحافظة", importedToast: "تم استيراد {n} مواعيد", importFail: "تعذّرت قراءة النسخة الاحتياطية",
+    exportedToast: "تم التصدير — نُسخ إلى الحافظة", importedToast: "تم استيراد {n} مواعيد", importFail: "تعذّرت قراءة النسخة الاحتياطية", move_title: "الانتقال إلى تطبيق الهاتف", move_hint: "ملف واحد فيه مواعيدك وإعداداتك وسجل دروسك وخطط الدروس المحفوظة وبيانات النبض. أرسله إلى هاتفك وافتح في التطبيق الإعدادات › استيراد. لا يشمل Fitbit؛ أوصله مجددًا على الهاتف.", move_btn: "احفظ ملفًا للهاتف", move_saved: "تم الحفظ. أرسل الملف إلى هاتفك.",
     lbl_company: "رقم الشركة", lbl_token: "رمز الاستوديو (GetUrl)",
     sw_hours: "{h} ساعة", sw_hours_days: "{h} ساعة ({d} أيام)", sw_now: "بدون نافذة مسبقة",
     sw_known: "⏱ يفتح التسجيل في الاستوديو الخاص بك قبل {h} من كل درس.",
@@ -1948,6 +1948,21 @@ $("btnDownload").onclick = async () => {
   a.download = "boost-autobook-backup" + (who ? "-" + who : "") + "-" + date + ".json";
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
+// "Move to phone": a version-2 file with history, saved plans and heart-rate
+// data as well, for the Android app's Settings › Import.
+$("btnMovePhone").onclick = async () => {
+  const r = await send({ cmd: "exportState", full: true });
+  if (!r || !r.data) return toast("⚠️ " + t("importFail"));
+  const d = new Date();
+  const date = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  const blob = new Blob([JSON.stringify(r.data)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "auto-book-move-to-phone-" + date + ".json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  toast(t("move_saved"));
 };
 $("btnImport").onclick = async () => {
   let data;

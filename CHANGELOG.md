@@ -6,6 +6,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/) · Versioning: [SemVer](
 
 ## [Unreleased]
 
+### Added (branch feat/android-app, not released yet)
+- **Move to the phone app.** Settings › Backup has a new "Save file for the
+  phone" button. It saves one file (backup version 2) with your slots and
+  settings plus what only lives in this browser: class history, saved lesson
+  plans, heart-rate data, body figure and age. Fitbit/Google sign-in keys are
+  never included. Importing a version-2 file merges these in; entries already
+  there are kept. Older backup files import as before.
+- History page: `?view=health` / `?view=story` opens that view directly
+  (used by the Android app).
+
 ### Changed
 - **Privacy policy: the feedback form is now listed.** The extension's Feedback
   link opens the feedback form on the project site, which sends what you write

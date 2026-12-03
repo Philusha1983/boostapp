@@ -144,10 +144,10 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
   await engine.waitForFunction(() => window.__ready, null, { timeout: 15000 });
 
   await ui.addInitScript((FRESH) => {
-    if (!FRESH) localStorage.setItem("ab_setupDone", "1");
+    if (!FRESH && !localStorage.getItem("ab_setupDone")) { localStorage.setItem("ab_setupDone", "1"); localStorage.setItem("ab_tourDone", "1"); localStorage.setItem("ab_seenBuild", "3"); }
     window.AutoBookUi = {
       send: (id, json) => window.__h_toEngine(id, json),
-      appInfo: () => JSON.stringify({ build: 2, version: "0.1.2", device: "Pixel 10a", android: 17, animationsOff: false, fontScale: 1, signedInAt: Date.now() - 864e5 }),
+      appInfo: () => JSON.stringify({ build: 4, version: "0.1.4", device: "Pixel 10a", android: 17, animationsOff: false, fontScale: 1, signedInAt: Date.now() - 864e5 }),
       phoneSetup: () => JSON.stringify({ notifications: true, alarms: false, battery: true }),
       fix() {}, signIn() {}, openUrl(u) { console.log("[openUrl]", u); }, importFile() {}, exportFile() {}, saveFile() {},
       reloadEngineStorage() {}, installUpdate() {}, canGoBack: () => false, haptic() {}, theme() {}, statusBarLight() {},
@@ -160,11 +160,16 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
     if (DUMP) fs.writeFileSync(path.join(OUT, `${LANG}-${name}.html`), await ui.evaluate(() => document.body.innerHTML)); };
   const click = async (sel) => { const el = ui.locator(sel).first(); if (await el.count()) { await el.click(); return true; } errors.push("missing " + sel); return false; };
   if (FRESH) {
+    await shot("00-intro"); await click('[data-a="next"]'); await ui.waitForTimeout(400);
     await shot("00-welcome");
     // What LoginActivity sends once BoostApp shows the member's header.
     await engine.evaluate(() => new Promise(r => { const o = window.__h_reply; window.__h_reply = (id, j) => { if (id !== "x") return o(id, j); window.__h_reply = o; r(j); }; window.__abDispatch("x", JSON.stringify({ cmd: "signedIn", clientId: "demo", companyNum: "100000", getUrl: "demo", name: "Demo Member" }), "{}"); }));
     await ui.reload(); await ui.waitForTimeout(2000); await shot("00-setup");
-    await click(".cont"); await ui.waitForTimeout(800);
+    await click(".cont"); await ui.waitForTimeout(2000);
+    for (let i = 1; i <= 3; i++) { await shot("00-tour" + i); await click('.tour [data-a="next"]'); await ui.waitForTimeout(400); }
+  } else {
+    await shot("00b-whats-new");                      // seen build 3, running build 4
+    await ui.evaluate(() => window.__abBack && window.__abBack()); await ui.waitForTimeout(400);
   }
   await shot("01-agenda");
   if (await click(".card")) { await shot("02-lesson-sheet"); await ui.keyboard.press("Escape"); await ui.evaluate(() => window.__abBack && window.__abBack()); }
@@ -182,23 +187,34 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
   await click("#slotsBtn"); await shot("06-slots"); await ui.evaluate(() => window.__abBack && window.__abBack()); await ui.waitForTimeout(400);
   await click('[data-tab="sub"]'); await shot("07-subscription");
   await click('[data-tab="history"]'); await ui.waitForTimeout(3000); await shot("08-history");
-  { const f = ui.frame({ url: /history\.html/ });
-    if (f) {
-      const m = await f.evaluate(() => { const se = document.scrollingElement; se.scrollTop = 1e6; const last = [...document.querySelectorAll("main *")].reduce((a, e) => Math.max(a, e.getBoundingClientRect().bottom), 0);
-        return { scrollTop: se.scrollTop, scrollH: se.scrollHeight, clientH: se.clientHeight, lastBottom: Math.round(last), zoom: document.documentElement.style.zoom }; });
-      console.log("history frame:", JSON.stringify(m)); await shot("08b-history-bottom");
-      // Wheel scrolls (touch gestures do not run headless): does the page keep scrolling?
-      await f.evaluate(() => { document.scrollingElement.scrollTop = 0; });
-      const tops = [];
-      for (let i = 0; i < 12; i++) {
-        await ui.mouse.move(200, 600); await ui.mouse.wheel(0, 700); await ui.waitForTimeout(300);
-        tops.push(await f.evaluate(() => Math.round(document.scrollingElement.scrollTop)));
-      }
-      console.log("swipe scrollTop:", tops.join(" "));
-      await shot("08c-history-swiped");
-    } }
+  { // Health: the frame is as tall as its page and the app's list scrolls.
+    const m = await ui.evaluate(() => { const f = document.getElementById("historyFrame"), d = f.contentDocument, sc = document.getElementById("hxScroll");
+      const main = d.getElementById("app"); return { frameH: f.offsetHeight, mainBottom: Math.round(main.getBoundingClientRect().bottom), zoom: d.documentElement.style.zoom, scrollH: sc.scrollHeight, clientH: sc.clientHeight }; });
+    console.log("history health:", JSON.stringify(m));
+    const tops = [];
+    for (let i = 0; i < 10; i++) { await ui.mouse.move(200, 600); await ui.mouse.wheel(0, 700); await ui.waitForTimeout(250); tops.push(await ui.evaluate(() => document.getElementById("hxScroll").scrollTop)); }
+    console.log("wheel scrollTop:", tops.join(" "));
+    await shot("08b-history-health-bottom");
+    await ui.evaluate(() => { document.getElementById("hxScroll").scrollTop = 0; });
+    await click("#hxMore"); await shot("08c-history-menu"); await click("#hxMore");
+    await click('[data-hv="stats"]'); await ui.waitForTimeout(600); await shot("08d-history-stats");
+    await ui.evaluate(() => { document.getElementById("hxScroll").scrollTop = 1e6; }); await shot("08e-history-stats-bottom");
+    await click("#hxStory"); await ui.waitForTimeout(2500); await shot("08f-story");
+    await ui.evaluate(() => window.__abBack && window.__abBack()); await ui.waitForTimeout(300);
+    await click('[data-hv="health"]');
+  }
   await click('[data-tab="settings"]'); await shot("09-settings");
   await click("#fbRow"); await shot("10-fitbit");
+  await ui.evaluate(() => window.__abBack && window.__abBack()); await ui.waitForTimeout(400);
+  { // "Move to phone" file (extension export v2) through the app's Import.
+    const file = await engine.evaluate(() => new Promise(r => { const o = window.__h_reply; window.__h_reply = (id, j) => { if (id !== "mv") return o(id, j); window.__h_reply = o; r(j); }; window.__abDispatch("mv", JSON.stringify({ cmd: "exportState", full: true }), "{}"); }));
+    const d = JSON.parse(file).data;
+    console.log("move file:", "version", d.version, "bytes", file.length, "extra keys", Object.keys(d.extra || {}).join(","));
+    await click("#impRow"); await ui.evaluate((j) => window.__abImported(j), JSON.stringify(d)); await ui.waitForTimeout(1500); await shot("10b-import-summary");
+    await ui.evaluate(() => window.__abBack && window.__abBack()); await ui.waitForTimeout(400);
+  }
+  await click("#faqRow"); await ui.waitForTimeout(400); await click(".faq details summary"); await shot("11-help-faq");
+  await click('.push [data-v="form"]'); await ui.locator("#rpWhat").fill("Tuesday 07:00 wasn't booked."); await click('[data-a="peek"]'); await ui.waitForTimeout(800); await shot("12-help-report");
   await ui.evaluate(() => window.__abBack && window.__abBack()); await ui.waitForTimeout(400);
   await click('[data-tab="lessons"]');
   const t0 = Date.now();
