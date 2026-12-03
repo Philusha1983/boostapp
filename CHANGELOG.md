@@ -6,6 +6,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/) · Versioning: [SemVer](
 
 ## [Unreleased]
 
+### Added
+- **Privacy policy for the Android app** (`privacy-app.html`, Hebrew
+  `privacy-app-he.html`), separate from the extension's and effective
+  3 December 2026. It covers what the app keeps on the phone (no server, cloud
+  backup off), the studio sign-in, Fitbit Air through Google, the daily update
+  check on GitHub, every Android permission, and how to export or delete
+  everything. The app's Privacy policy link now opens it, and the extension's
+  policy links to it.
+
 ### Changed
 - **Privacy policy: the feedback form is now listed.** The extension's Feedback
   link opens the feedback form on the project site, which sends what you write
