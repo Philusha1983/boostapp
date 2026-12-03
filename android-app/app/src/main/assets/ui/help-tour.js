@@ -21,7 +21,7 @@
 // ---------------------------------------------------------------------------- What's new
 // Keyed by app build number (the test build N in the release title). Newest first.
 const WHATS_NEW = [
-  { build: 4, go: "history", items: {
+  { build: 5, go: "history", items: {
     en: ["History opens on Health: what each lesson worked and your heart rate.", "Stats compares this month with last month. Your monthly story is a card at the top.", "Help in the app: questions and answers, and a form to report a problem.", "A short tour for new members. Replay it in Settings › Help."],
     he: ["ההיסטוריה נפתחת בבריאות: מה כל שיעור עבד והדופק שלך.", "הסטטיסטיקה משווה את החודש לחודש שעבר. הסיפור החודשי שלך הוא כרטיס בראש המסך.", "עזרה בתוך האפליקציה: שאלות ותשובות, וטופס לדיווח על בעיה.", "סיור קצר לחברים חדשים. אפשר להפעיל שוב בהגדרות › עזרה."],
     uk: ["Історія відкривається на «Здоров'ї»: що опрацювало кожне заняття і ваш пульс.", "Статистика порівнює цей місяць із минулим. Ваша історія місяця тепер картка вгорі.", "Допомога в застосунку: питання й відповіді та форма, щоб повідомити про проблему.", "Короткий тур для нових учасників. Повторити: Налаштування › Допомога."],
@@ -120,6 +120,10 @@ function startTour() {
 }
 // Called when the main screens are up: the tour once on a new phone, otherwise What's new.
 function afterMainStart() {
+  // Phones set up before the tour existed (build 4 and earlier) get What's new, not the tour.
+  if (!ls.get("tourDone", 0) && !ls.get("introSeen", 0) && ls.get("setupDone", 0) && !ls.get("seenBuild", 0)) {
+    ls.set("tourDone", Date.now()); ls.set("seenBuild", 3);
+  }
   if (!ls.get("tourDone", 0)) {
     const mine = (S.app && S.app.build) || 0;
     if (mine) ls.set("seenBuild", Math.max(ls.get("seenBuild", 0), mine));

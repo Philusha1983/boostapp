@@ -144,10 +144,10 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
   await engine.waitForFunction(() => window.__ready, null, { timeout: 15000 });
 
   await ui.addInitScript((FRESH) => {
-    if (!FRESH && !localStorage.getItem("ab_setupDone")) { localStorage.setItem("ab_setupDone", "1"); localStorage.setItem("ab_tourDone", "1"); localStorage.setItem("ab_seenBuild", "3"); }
+    if (!FRESH && !localStorage.getItem("ab_setupDone")) { localStorage.setItem("ab_setupDone", "1"); }   // a phone set up before the tour: gets What's new
     window.AutoBookUi = {
       send: (id, json) => window.__h_toEngine(id, json),
-      appInfo: () => JSON.stringify({ build: 4, version: "0.1.4", device: "Pixel 10a", android: 17, animationsOff: false, fontScale: 1, signedInAt: Date.now() - 864e5 }),
+      appInfo: () => JSON.stringify({ build: 5, version: "0.1.5", device: "Pixel 10a", android: 17, animationsOff: false, fontScale: 1, signedInAt: Date.now() - 864e5 }),
       phoneSetup: () => JSON.stringify({ notifications: true, alarms: false, battery: true }),
       fix() {}, signIn() {}, openUrl(u) { console.log("[openUrl]", u); }, importFile() {}, exportFile() {}, saveFile() {},
       reloadEngineStorage() {}, installUpdate() {}, canGoBack: () => false, haptic() {}, theme() {}, statusBarLight() {},
