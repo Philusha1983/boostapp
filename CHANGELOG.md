@@ -16,6 +16,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/) · Versioning: [SemVer](
   policy links to it.
 
 ### Changed
+- **Extension privacy policy corrected** (English and Hebrew, effective
+  3 December 2026). Disconnecting a tracker cancels its access but keeps the
+  heart-rate results already saved; the policy said it cleared them. Export
+  saves your slots and settings; the policy said it saved everything.
 - **Privacy policy: the feedback form is now listed.** The extension's Feedback
   link opens the feedback form on the project site, which sends what you write
   through Web3Forms, a form-to-email service. The policy said the link went to
