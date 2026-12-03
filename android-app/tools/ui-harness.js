@@ -60,6 +60,17 @@ const SEED = {
     .map(([weekday, time, className, teacher]) => [weekday + "|" + time + "|" + className, { weekday, time, className, teacher, lastSeen: NOW }])),
 };
 
+// Invented attendance history: 3 lessons a week for 5 months.
+{
+  const months = {}, names = [["FLEXIBILITY", "Noa"], ["FUNCTIONAL", "Dana"], ["STRENGTH", "Lior"]];
+  for (let i = 3; i < 150; i++) {
+    const ds = studioDate(NOW - i * DAY), wd = new Date(ds + "T12:00:00Z").getUTCDay();
+    if (![1, 3, 5].includes(wd)) continue;
+    const [cn, tch] = names[(i / 2 | 0) % 3], ym = ds.slice(0, 7);
+    (months[ym] = months[ym] || { rows: [], fetchedAt: NOW }).rows.push({ date: ds, weekday: wd, time: "19:00", className: cn, teacher: tch, studio: "Demo", status: i % 11 ? "attended" : "lateCancel", statusRaw: "", month: ym });
+  }
+  SEED.bsab_history = { months, backfillComplete: true, clientId: "demo" };
+}
 if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab_registrations; delete SEED.bsab_subscription; }
 (async () => {
   const browser = await chromium.launch();
@@ -126,7 +137,7 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
     };
   }, { seed: SEED, manifest: fs.readFileSync(path.join(EXT, "manifest.json"), "utf8") });
   for (const [n, p] of [["engine", engine], ["ui", ui]]) {
-    p.on("pageerror", e => errors.push(n + " pageerror: " + e.message));
+    p.on("pageerror", e => errors.push(n + " pageerror: " + e.message + " " + (e.stack || "").split("\n").slice(1, 3).join(" ")));
     p.on("console", m => { if (m.type() === "error" && !/fonts\.g/.test(JSON.stringify(m.location()))) errors.push(n + " console: " + m.text() + " " + JSON.stringify(m.location())); });
   }
   await engine.goto("https://app.boostapp.co.il/__autobook/engine/engine.html");
@@ -170,7 +181,22 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
   await click("#fab"); await shot("05-add"); await ui.evaluate(() => window.__abBack && window.__abBack()); await ui.waitForTimeout(400);
   await click("#slotsBtn"); await shot("06-slots"); await ui.evaluate(() => window.__abBack && window.__abBack()); await ui.waitForTimeout(400);
   await click('[data-tab="sub"]'); await shot("07-subscription");
-  await click('[data-tab="history"]'); await ui.waitForTimeout(2000); await shot("08-history");
+  await click('[data-tab="history"]'); await ui.waitForTimeout(3000); await shot("08-history");
+  { const f = ui.frame({ url: /history\.html/ });
+    if (f) {
+      const m = await f.evaluate(() => { const se = document.scrollingElement; se.scrollTop = 1e6; const last = [...document.querySelectorAll("main *")].reduce((a, e) => Math.max(a, e.getBoundingClientRect().bottom), 0);
+        return { scrollTop: se.scrollTop, scrollH: se.scrollHeight, clientH: se.clientHeight, lastBottom: Math.round(last), zoom: document.documentElement.style.zoom }; });
+      console.log("history frame:", JSON.stringify(m)); await shot("08b-history-bottom");
+      // Wheel scrolls (touch gestures do not run headless): does the page keep scrolling?
+      await f.evaluate(() => { document.scrollingElement.scrollTop = 0; });
+      const tops = [];
+      for (let i = 0; i < 12; i++) {
+        await ui.mouse.move(200, 600); await ui.mouse.wheel(0, 700); await ui.waitForTimeout(300);
+        tops.push(await f.evaluate(() => Math.round(document.scrollingElement.scrollTop)));
+      }
+      console.log("swipe scrollTop:", tops.join(" "));
+      await shot("08c-history-swiped");
+    } }
   await click('[data-tab="settings"]'); await shot("09-settings");
   await click("#fbRow"); await shot("10-fitbit");
   await ui.evaluate(() => window.__abBack && window.__abBack()); await ui.waitForTimeout(400);

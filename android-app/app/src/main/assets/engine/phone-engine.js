@@ -50,6 +50,7 @@
       try { out.home = await syncHome(); } catch (e) { out.home = String(e); }
       try { await getSchedule(cfg); out.schedule = true; } catch (e) { out.schedule = String(e); }
       try { await pollAll(); } catch (e) {}
+      try { await keepScheduledPlans(); } catch (e) {}
       await chrome.storage.local.set({ bsab_phone_sync: out });
       return out;
     })();
@@ -203,11 +204,40 @@
       const text = lpHtmlToText(r.data && r.data.description) || null;
       res = { ok: true, published, text, headerDate: text ? lpHeaderDate(text) : null, source: "studio" };
     }
+    if (res.text && (!res.headerDate || res.headerDate === date)) await keepPlan(date, time, name, classId, res);
     Object.keys(cache).forEach(k => { if (Date.now() - cache[k].at > 2 * 864e5) delete cache[k]; });
     cache[key] = { at: Date.now(), r: res };
     await chrome.storage.local.set({ [PLAN_CACHE]: cache });
     return res;
   };
+  // Health reads plans from the captured store (plans.js). The extension only
+  // captures booked and attended lessons; on the phone every plan we fetch for
+  // the lesson's own date is kept there too, so a scheduled lesson has its plan
+  // later even if it was booked elsewhere. A plan dated for another day is
+  // never kept (same rule as capturePlan). Later captures still refresh it.
+  async function keepPlan(date, time, name, classId, res) {
+    try {
+      if (!lpIsStudioClass(name)) return;
+      const plans = await getLessonPlans(), key = lpKey(date, time, name), prev = plans[key];
+      if (prev && prev.text) return;
+      plans[key] = Object.assign({ date, time, className: name, revisions: [], tries: 0 }, prev || {}, {
+        classId: classId || (prev && prev.classId) || null, text: res.text, headerDate: res.headerDate || null,
+        dateMatches: res.headerDate ? true : null, capturedAt: Date.now(), phase: "day", final: false, error: null, lastError: null
+      });
+      await chrome.storage.local.set({ [LP_KEY]: plans });
+    } catch (e) {}
+  }
+  // Scheduled lessons of today (weekly slots and one-offs, not skipped): fetch
+  // their plan on the hourly sync, so it's kept even when the app isn't opened.
+  async function keepScheduledPlans() {
+    const today = lpStudioDate(Date.now()), wd = new Date(today + "T12:00:00Z").getUTCDay();
+    for (const t of await getTargets()) {
+      if (t.enabled === false || !t.time || !t.classFilter) continue;
+      if ((t.skipDates || []).includes(today)) continue;
+      if (t.mode === "date" ? t.date !== today : Number(t.weekday) !== wd) continue;
+      try { await H.lessonPlan({ date: today, time: t.time, className: t.classFilter }); } catch (e) {}
+    }
+  }
   H.phoneSyncInfo = async () => (await chrome.storage.local.get("bsab_phone_sync")).bsab_phone_sync || null;
 
   // ---- start-up --------------------------------------------------------------------

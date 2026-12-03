@@ -481,8 +481,8 @@ async function startMain() {
     <div id="pages" style="position:absolute;inset:0"></div>
     <nav class="bar" role="tablist">
       <button data-tab="lessons" role="tab"><span class="ic">${ICON.cal}</span><span class="l">${esc(t("tab_lessons"))}</span></button>
-      <button data-tab="history" role="tab"><span class="ic">${ICON.chart}</span><span class="l">${esc(t("tab_history"))}</span></button>
       <button data-tab="sub" role="tab"><span class="ic">${ICON.ticket}</span><span class="l">${esc(t("tab_sub"))}</span></button>
+      <button data-tab="history" role="tab"><span class="ic">${ICON.chart}</span><span class="l">${esc(t("tab_history"))}</span></button>
       <button data-tab="settings" role="tab"><span class="ic">${ICON.gear}</span><span class="l">${esc(t("tab_settings"))}</span></button>
     </nav></div>`));
   on($("#main"), "nav.bar [data-tab]", "click", (e, b) => showTab(b.dataset.tab));
@@ -599,7 +599,7 @@ function renderAgenda(body) {
     if (!list.length && d !== today) continue;
     any = any || list.length > 0;
     const label = d === today ? t("today") + " · " + dm(d) : d === addDays(today, 1) ? t("tomorrow") + " · " + dm(d) : wdName(d) + " " + dm(d);
-    wrap.appendChild(h(`<div class="dayh"><span>${esc(label)}</span><button class="iconbtn" data-day="${d}" aria-label="${esc(t("addOnDay"))}">${ICON.plus}</button></div>`));
+    wrap.appendChild(h(`<div class="dayh"><span>${esc(label)}</span></div>`));
     if (!list.length) wrap.appendChild(h(`<div class="muted" style="margin:0 2px 6px;font-size:calc(12px * var(--fs))">${esc(t("noneToday"))}</div>`));
     list.forEach(L => wrap.appendChild(cardEl(L)));
   }
@@ -607,7 +607,6 @@ function renderAgenda(body) {
   body.appendChild(wrap);
   renderLessonsChrome();
   $("#refreshBtn").onclick = () => refreshAll(true);
-  on(wrap, "[data-day]", "click", (e, b) => openDay(b.dataset.day));
 }
 function cardEl(L) {
   const s = STYLE[L.state] || STYLE.will;
@@ -784,15 +783,23 @@ function openLesson(L, layer) {
       m.innerHTML = `<div class="sect">${esc(t(pm ? "musclesAndPlan" : "lessonPlan"))}</div>`;
       if (p.headerDate && p.headerDate !== L.date) m.appendChild(h(`<div class="note">${esc(t("planDated", { date: dm(p.headerDate) }))}</div>`));
       if (pm) { const host = h(`<div></div>`); m.appendChild(host); MusclePanel.panel(host, pm, { sex: bodySex(), compact: true }); }
-      const full = h(`<details class="plantext"${pm ? "" : " open"}><summary>${esc(t("planFull"))}</summary><div class="desc"></div></details>`);
-      $(".desc", full).textContent = p.text;
-      m.appendChild(full);
+      // The studio's own description (formatted, with its links) is the plan.
+      const desc = h(`<div class="desc plan-desc"></div>`);
+      desc.textContent = p.text;
+      m.appendChild(desc);
+      classInfo(L).then(info => {
+        if (!info || !info.description || !desc.isConnected) return;
+        desc.innerHTML = sanitizeHtml(info.description);
+        desc.querySelectorAll("a").forEach(a => a.addEventListener("click", e => { e.preventDefault(); if (K) K.openUrl(a.href); }));
+      });
     });
   }
   const acts = lessonActions(L);
   const box = $(".acts", el);
   acts.forEach(a => {
-    const b = h(`<button class="act ${a.danger ? "danger" : ""}"><span class="grow">${esc(a.label)}</span><span class="sub">${esc(a.sub || "")}</span></button>`);
+    const b = h(`<button class="act ${a.danger ? "danger" : ""}"><span class="grow"><span class="lb">${esc(a.label)}</span>${a.sub ? `<span class="sub">${esc(a.sub)}</span>` : ""}</span>${a.val ? `<span class="val">${esc(a.val)}</span>` : ""}</button>`);
+    if (a.count) classInfo(L).then(info => { const v = $(".val", b); if (!v) return; if (!info) { v.remove(); return; }
+      const reg = info.registered != null ? info.registered : (info.participants || []).length; v.textContent = info.registered_max != null ? reg + "/" + info.registered_max : String(reg); });
     b.onclick = () => a.run(sheet, b);
     box.appendChild(b);
   });
@@ -803,7 +810,7 @@ function openLesson(L, layer) {
 function lessonActions(L) {
   const tg = L.rule, info = L.info || {};
   const A = {
-    participants: { label: t("participants"), sub: "", run: (sh) => openParticipants(L, sh) },
+    participants: { label: t("participants"), sub: "", val: "…", count: true, run: (sh) => openParticipants(L, sh) },
     info: { label: t("lessonInfo"), sub: t("lessonInfoSub"), run: (sh) => openInfo(L, sh) },
     slots: { label: t("weeklySlots"), sub: t("slotsSub"), run: (sh) => { sh.close(); openSlots(); } },
     once: { label: t("onlyOnce"), sub: t("onlyOnceSub", { date: dm(L.date) }), run: (sh) => act(sh, { cmd: "setRecurrence", id: tg.id, recurrence: "once" }, t("onlyOnceToast", { cls: L.className, date: dm(L.date), wd: wdName(L.date) })) },
@@ -834,20 +841,20 @@ function lessonActions(L) {
   const canCancel = L.reg && L.reg.bookingActId;
   const weeklyRule = tg && tg.mode === "weekly";
   const list = {
-    booked: ["participants", "info", L.weekly ? "once" : null, tg ? "slots" : null, canCancel ? "cancel" : "cancelSite"],
-    will: ["skip", "info", L.weekly ? "once" : null, "slots", weeklyRule ? "remove" : null],
-    manual: [info.status === "open" ? "book" : null, "skip", "info", "slots"],
-    full: ["info", "slots"],
-    limit: ["skip", "info", "slots"],
-    limitm: ["info", "slots"],
-    unpub: ["skip", "info", L.weekly ? "once" : null, "slots", weeklyRule ? "remove" : null],
-    skipped: ["unskip", "info"],
-    paused: ["resume", "slots", "info"],
-    waiting: ["info", "slots"],
-    onboost: ["participants", "info", "weekly", canCancel ? "cancel" : "cancelSite"],
-    open: ["book", L.weekly ? null : "weekly", "participants", "info"],
-    moved: ["move", "info", "slots"],
-  }[L.state] || ["info"];
+    booked: ["participants", L.weekly ? "once" : null, tg ? "slots" : null, canCancel ? "cancel" : "cancelSite"],
+    will: ["skip", L.weekly ? "once" : null, "slots", weeklyRule ? "remove" : null],
+    manual: [info.status === "open" ? "book" : null, "skip", "slots"],
+    full: ["slots"],
+    limit: ["skip", "slots"],
+    limitm: ["slots"],
+    unpub: ["skip", L.weekly ? "once" : null, "slots", weeklyRule ? "remove" : null],
+    skipped: ["unskip"],
+    paused: ["resume", "slots"],
+    waiting: ["slots"],
+    onboost: ["participants", "weekly", canCancel ? "cancel" : "cancelSite"],
+    open: ["book", L.weekly ? null : "weekly", "participants"],
+    moved: ["move", "slots"],
+  }[L.state] || ["participants"];
   return list.filter(Boolean).map(k => A[k]).filter(a => !(a === A.participants || a === A.info) || true);
 }
 function busy(b) { if (!b) return; b.disabled = true; b.dataset.label = b.innerHTML; b.insertAdjacentHTML("beforeend", `<span class="spin"></span>`); }
@@ -982,7 +989,7 @@ async function openAdd() {
   for (let i = 0; i < 7; i++) {
     const date = addDays(today, i), wd = wdOf(date);
     const day = slots.filter(s => s.weekday === wd); if (!day.length) continue;
-    box.appendChild(h(`<div class="sect">${esc(wdName(date))}</div>`));
+    box.appendChild(h(`<div class="sect">${esc((i === 0 ? t("today") + " · " : i === 1 ? t("tomorrow") + " · " : "") + wdName(date) + " " + dm(date))}</div>`));
     day.forEach(s => {
       const has = targets.some(x => x.mode === "weekly" && Number(x.weekday) === wd && x.time === s.time && sameName(x.classFilter, s.className));
       const row = h(`<div class="lrow"><div class="grow"><div class="nm">${esc(s.time + " " + s.className)}</div><div class="sm">${esc(s.teacher || "")}</div></div>
@@ -1230,7 +1237,7 @@ function openFitbit() {
         </div>` : ""}
         <div class="list">
           <div class="li"><div class="grow"><label class="lbl" for="hrAge">${esc(t("fb_age"))}</label><div class="why">${esc(s.fittedMax ? t("fb_fitted", { n: s.fittedMax }) : t("fb_ageWhy"))}</div></div><input id="hrAge" type="number" inputmode="numeric" min="10" max="99" value="${esc(s.hrAge || "")}" style="width:72px;min-height:40px;border:1px solid var(--line);border-radius:9px;background:var(--card);padding:0 8px"></div>
-          <div class="li"><div class="grow"><label class="lbl" for="bodyPref">${esc(MusclePanel.t("body"))}</label><div class="why">${esc(MusclePanel.t("bodyHint"))}</div></div><select id="bodyPref" style="min-height:40px;border:1px solid var(--line);border-radius:9px;background:var(--card);padding:0 8px">${["auto", "male", "female", "neutral"].map(v => `<option value="${v}" ${(body.pref || "auto") === v ? "selected" : ""}>${esc(MusclePanel.t(v === "auto" ? "bodyAuto" : v))}</option>`).join("")}</select></div>
+          <div class="li stack"><div class="grow"><label class="lbl" for="bodyPref">${esc(MusclePanel.t("body"))}</label><div class="why">${esc(t("bodyHintPhone"))}</div></div><select id="bodyPref" style="min-height:44px;border:1px solid var(--line);border-radius:9px;background:var(--card);padding:0 8px">${["auto", "male", "female", "neutral"].map(v => `<option value="${v}" ${(body.pref || "auto") === v ? "selected" : ""}>${esc(MusclePanel.t(v === "auto" ? "bodyAuto" : v))}</option>`).join("")}</select></div>
         </div>
         <p class="muted small" style="line-height:1.45;margin:0 2px">${esc(t("fb_note"))}</p>`;
       const g = (id) => $("#" + id, host);
