@@ -13,6 +13,12 @@
   let send;
   if (inFrame) {
     send = (msg) => window.parent.__abSend(msg);
+    // History is the extension's page with its own pixel sizes: scale it as a
+    // whole to the app's text size so it matches the other tabs.
+    try {
+      const fs = parseFloat(getComputedStyle(window.parent.document.documentElement).getPropertyValue("--fs"));
+      if (fs > 0) document.documentElement.style.zoom = String(fs);
+    } catch (e) {}
   } else {
     const K = window.AutoBookUi;
     let seq = 0;

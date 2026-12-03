@@ -427,8 +427,8 @@ function renderWelcome() {
   app.innerHTML = "";
   const el = h(`<div class="screen anim-lift">
     <div class="welcome">${logo("xl")}<h1>Auto-Book</h1>
-      <p style="font-size:16px;color:var(--text2)">${esc(t("w_lead"))}</p>
-      <p style="font-size:13px;color:var(--muted)">${esc(t("w_small"))}</p></div>
+      <p style="font-size:calc(16px * var(--fs));color:var(--text2)">${esc(t("w_lead"))}</p>
+      <p style="font-size:calc(13px * var(--fs));color:var(--muted)">${esc(t("w_small"))}</p></div>
     <div class="foot"><button class="btn big primary go">${esc(t("w_signin"))}</button>
       <div class="langs">${["en", "he", "uk", "ar", "ru"].map(l => `<button data-l="${l}" class="${l === LANG ? "on" : ""}">${esc(LANGNAME[l])}</button>`).join(" · ")}</div></div>
   </div>`);
@@ -451,19 +451,19 @@ function renderSetupInto(host) {
   host.innerHTML = `
     <div class="list">${SETUP.map(([k, l, w, c]) => `<div class="li"><div class="grow"><div class="lbl">${esc(t(l))}</div><div class="why">${esc(t(w))}</div></div>
       ${st[k] ? `<span class="ok-tick">${ICON.check}${esc(t("on"))}</span>` : `<button class="btn pos" data-fix="${k}">${esc(t(c))}</button>`}</div>`).join("")}</div>
-    <p class="muted" style="font-size:12.5px;line-height:1.45;margin:12px 2px 0">${esc(left ? t(left === 1 ? "su_left1" : "su_leftN", { n: left }) : t("su_all"))}</p>
-    <p class="muted" style="font-size:12px;line-height:1.45;margin:8px 2px 0">${esc(t("su_stage1"))}</p>`;
+    <p class="muted" style="font-size:calc(12.5px * var(--fs));line-height:1.45;margin:12px 2px 0">${esc(left ? t(left === 1 ? "su_left1" : "su_leftN", { n: left }) : t("su_all"))}</p>
+    <p class="muted" style="font-size:calc(12px * var(--fs));line-height:1.45;margin:8px 2px 0">${esc(t("su_stage1"))}</p>`;
   on(host, "[data-fix]", "click", (e, b) => { if (K) K.fix(b.dataset.fix); });
 }
 function renderSetupScreen() {
   S.screen = "setup";
   const app = $("#app"); app.innerHTML = "";
   const el = h(`<div class="screen anim-x"><div class="scroll"><div style="padding:calc(var(--safe-top) + 32px) 20px 16px;display:flex;flex-direction:column;gap:14px">
-      <div class="page-h" style="font-size:22px">${logo()}${esc(t("su_title"))}</div>
-      <p style="margin:0;color:var(--text2);line-height:1.45;font-size:14px">${esc(t("su_lead"))}</p>
+      <div class="page-h" style="font-size:calc(22px * var(--fs))">${logo()}${esc(t("su_title"))}</div>
+      <p style="margin:0;color:var(--text2);line-height:1.45;font-size:calc(14px * var(--fs))">${esc(t("su_lead"))}</p>
       <div class="host"></div>
-      <div class="box2" style="display:flex;align-items:center;gap:12px"><div style="flex:1"><div style="font-weight:600;font-size:14px">${esc(t("su_import"))}</div>
-        <div class="muted" style="font-size:12.5px;margin-top:2px">${esc(t("su_import_why"))}</div></div><button class="btn soft imp">${esc(t("import"))}</button></div>
+      <div class="box2" style="display:flex;align-items:center;gap:12px"><div style="flex:1"><div style="font-weight:600;font-size:calc(14px * var(--fs))">${esc(t("su_import"))}</div>
+        <div class="muted" style="font-size:calc(12.5px * var(--fs));margin-top:2px">${esc(t("su_import_why"))}</div></div><button class="btn soft imp">${esc(t("import"))}</button></div>
     </div></div>
     <div class="foot" style="padding-top:8px"><button class="btn big primary cont">${esc(t("continue"))}</button></div></div>`);
   app.appendChild(el);
@@ -600,7 +600,7 @@ function renderAgenda(body) {
     any = any || list.length > 0;
     const label = d === today ? t("today") + " · " + dm(d) : d === addDays(today, 1) ? t("tomorrow") + " · " + dm(d) : wdName(d) + " " + dm(d);
     wrap.appendChild(h(`<div class="dayh"><span>${esc(label)}</span><button class="iconbtn" data-day="${d}" aria-label="${esc(t("addOnDay"))}">${ICON.plus}</button></div>`));
-    if (!list.length) wrap.appendChild(h(`<div class="muted" style="margin:0 2px 6px;font-size:12px">${esc(t("noneToday"))}</div>`));
+    if (!list.length) wrap.appendChild(h(`<div class="muted" style="margin:0 2px 6px;font-size:calc(12px * var(--fs))">${esc(t("noneToday"))}</div>`));
     list.forEach(L => wrap.appendChild(cardEl(L)));
   }
   if (!any) wrap.appendChild(h(`<div class="empty">${esc(weeklyRules().length ? t("agendaEmpty") : t("agendaEmptyNoSlots"))}</div>`));
@@ -611,25 +611,54 @@ function renderAgenda(body) {
 }
 function cardEl(L) {
   const s = STYLE[L.state] || STYLE.will;
-  const ml = (L.state === "booked" || L.state === "onboost") ? muscleFor(L.date, L.time, L.className, L.startAt) : null;
-  const soon = L.date <= addDays(todayStr(), 2);
   const el = h(`<button class="card" style="--edge:${s.edge}">
     <span class="t"><span>${esc(L.time + " " + String(L.className).toUpperCase())}</span><span class="pill" style="background:${s.bg};color:${s.fg}">${esc(t("st_" + L.state))}</span></span>
     <span class="meta">${esc(wdName(L.date) + " " + dm(L.date) + (L.teacher ? " · " + L.teacher : ""))}</span>
     <span class="meta">${esc(lessonInfoLine(L))}</span>
     ${L.weekly ? `<span class="meta">${ICON.repeat}${esc(t("everyAt", { wd: wdName(L.date), time: L.time }))}</span>` : ""}
   </button>`);
-  if (ml) {
+  // The plan arrives with the lesson: show it as soon as the studio has it.
+  if (!L.past) planFor(L).then(p => {
+    if (!p || !p.text || !el.isConnected) return;
+    const ml = planMuscles(L, p);
     const row = h(`<span class="musc"><span class="tx"></span><span class="go">${esc(t("planLink"))}</span></span>`);
-    row.prepend(MusclePanel.mini(ml, bodySex()));
-    $(".tx", row).textContent = MusclePanel.top(ml, 3).join(" · ");
+    if (ml) row.prepend(MusclePanel.mini(ml, bodySex()));
+    const dated = p.headerDate && p.headerDate !== L.date ? " · " + t("planDatedShort", { date: dm(p.headerDate) }) : "";
+    $(".tx", row).textContent = (ml ? MusclePanel.top(ml, 3).join(" · ") : firstLine(p.text)) + dated;
     el.appendChild(row);
-  } else if ((L.state === "booked" || L.state === "onboost") && soon) {
-    el.appendChild(h(`<span class="meta" style="margin-top:6px;padding-top:6px;border-top:1px dashed var(--line)">${esc(t("noPlanYet"))}</span>`));
-  }
+  });
   el.onclick = () => openLesson(L);
   return el;
 }
+// ---- lesson plans (the description posted with each lesson) ----------------------------
+const planCache = new Map();
+const planQueue = [];
+let planBusy = 0;
+function planFor(L) {
+  const k = L.date + " " + L.time + " " + L.className;
+  if (planCache.has(k)) return planCache.get(k);
+  const ml = muscleFor(L.date, L.time, L.className, L.startAt);
+  const cap = ml && S.muscle.lessons.find(x => x.date === L.date && x.time === L.time && sameName(x.className, L.className));
+  const pr = cap ? Promise.resolve({ ok: true, published: true, text: cap.text, headerDate: null })
+    : new Promise(res => { planQueue.push([{ cmd: "lessonPlan", date: L.date, time: L.time, className: L.className, classId: L.classId || null }, res]); pumpPlans(); });
+  pr.then(p => { if (!p || !p.ok) planCache.delete(k); });
+  planCache.set(k, pr);
+  return pr;
+}
+function pumpPlans() {
+  while (planBusy < 2 && planQueue.length) {
+    const [msg, res] = planQueue.shift(); planBusy++;
+    send(msg).then(r => res(r), () => res(null)).finally(() => { planBusy--; pumpPlans(); });
+  }
+}
+function planMuscles(L, p) {
+  if (!p || !p.text || !window.MusclePanel) return null;
+  planMuscles.c = planMuscles.c || new Map();
+  const k = L.date + "|" + p.text.length + "|" + p.text.slice(0, 40);
+  if (!planMuscles.c.has(k)) planMuscles.c.set(k, MusclePanel.parse(p.text, p.headerDate || L.date));
+  return planMuscles.c.get(k);
+}
+const firstLine = (txt) => String(txt).split("\n").map(x => x.trim()).filter(x => x && !/^\D{0,24}\d{1,2}\.\d{1,2}\.\d{2,4}\D{0,24}$/.test(x)).slice(0, 2).join(" · ").slice(0, 90);
 const bodySex = () => (S.muscle && S.muscle.body && S.muscle.body.sex) || "neutral";
 
 function pullToRefresh(sc) {
@@ -669,20 +698,41 @@ function renderMonth(body) {
     <div class="mgrid-wrap"><div class="mgrid">
       ${T.wds.map(w => `<div class="wdh">${esc(w)}</div>`).join("")}
     </div></div>
-    <p class="muted" style="font-size:12px;margin:10px 2px">${esc(t("monthHint"))}</p></div>`);
+    <div class="dayl"></div></div>`);
+  // Month A (approved 3 Dec 2026): the grid marks days with colour bars; the
+  // chosen day's lessons are listed underneath at full size.
+  if (!S.mSel || S.mSel.slice(0, 7) !== S.month) S.mSel = today.slice(0, 7) === S.month ? today : first;
   const grid = $(".mgrid", wrap);
   for (let d = startGrid; d <= endGrid; d = addDays(d, 1)) {
     const list = by[d] || [];
     const isChg = d >= today && chgWd.has(wdOf(d)) && d <= addDays(today, 21);
-    const cell = h(`<button class="cell ${d.slice(0, 7) !== S.month ? "other" : ""} ${d === today ? "today" : ""}" data-d="${d}" aria-label="${esc(wdName(d) + " " + dm(d))}">
+    const cell = h(`<button class="cell ${d.slice(0, 7) !== S.month ? "other" : ""} ${d === today ? "today" : ""} ${d === S.mSel ? "sel" : ""}" data-d="${d}" aria-label="${esc(wdName(d) + " " + dm(d))}">
       <span class="n">${+d.slice(8)}${isChg ? `<span class="cd"></span>` : ""}</span>
-      ${list.slice(0, 3).map(L => { const s = STYLE[L.state] || STYLE.will; return `<span class="tag" style="background:${s.bg};color:${s.fg}">${esc(L.className)}</span>`; }).join("")}
+      <span class="bars">${list.slice(0, 3).map(L => { const s = STYLE[L.state] || STYLE.will; return `<i style="background:${s.edge}"></i>`; }).join("")}</span>
     </button>`);
     grid.appendChild(cell);
   }
+  const drawDay = () => {
+    const d = S.mSel, list = by[d] || [], box = $(".dayl", wrap);
+    box.innerHTML = `<div class="dayl-h"><span>${esc((d === today ? t("today") + " · " : "") + wdName(d) + " " + dm(d))}</span><button class="btn soft small" data-sched>${esc(t("daySchedule"))}</button></div>`;
+    if (!list.length) box.appendChild(h(`<div class="none">${esc(t("mNone"))}</div>`));
+    list.forEach(L => {
+      const s = STYLE[L.state] || STYLE.will;
+      const row = h(`<button class="row" style="--edge:${s.edge}"><span class="grow"><b>${esc(L.time + " " + String(L.className).toUpperCase())}</b><span class="m">${esc([L.teacher, L.weekly ? t("everyWd", { wd: wdName(d) }) : ""].filter(Boolean).join(" · "))}</span></span><span class="pill" style="background:${s.bg};color:${s.fg}">${esc(t("st_" + L.state))}</span></button>`);
+      row.onclick = () => openLesson(L);
+      box.appendChild(row);
+    });
+    $("[data-sched]", box).onclick = () => openDay(d);
+  };
+  drawDay();
   body.appendChild(wrap);
   on(wrap, "[data-mv]", "click", (e, b) => moveMonth(+b.dataset.mv));
-  on(wrap, ".cell", "click", (e, c) => openDay(c.dataset.d));
+  on(wrap, ".cell", "click", (e, c) => {
+    if (c.dataset.d === S.mSel) { openDay(c.dataset.d); return; }
+    S.mSel = c.dataset.d;
+    grid.querySelectorAll(".cell.sel").forEach(x => x.classList.remove("sel")); c.classList.add("sel");
+    drawDay();
+  });
   swipeMonths($(".mgrid-wrap", wrap), grid);
 }
 function moveMonth(n) {
@@ -719,19 +769,25 @@ async function loadHistory() {
 // ---- Lesson sheet --------------------------------------------------------------------
 function openLesson(L, layer) {
   const s = STYLE[L.state] || STYLE.will;
-  const ml = (L.state === "booked" || L.state === "onboost") ? muscleFor(L.date, L.time, L.className, L.startAt) : null;
   const el = h(`<div>
     <div class="sh-t"><b>${esc(L.time + " " + L.className)}</b><span class="pill" style="background:${s.bg};color:${s.fg}">${esc(t("st_" + L.state))}</span></div>
     <div class="sh-sub">${esc(wdName(L.date) + " " + dm(L.date) + (L.teacher ? " · " + L.teacher : ""))}</div>
     <div class="sh-sub" style="margin-bottom:6px">${esc(lessonInfoLine(L))}</div>
     <div class="mus"></div><div class="acts"></div></div>`);
-  if (ml) {
+  if (!L.past) {
     const m = $(".mus", el);
-    m.appendChild(h(`<div class="sect">${esc(t("musclesAndPlan"))}</div>`));
-    const host = h(`<div></div>`); m.appendChild(host);
-    MusclePanel.panel(host, ml, { sex: bodySex(), compact: true });
-  } else if ((L.state === "booked" || L.state === "onboost") && !L.past) {
-    $(".mus", el).appendChild(h(`<div class="note">${esc(t("noPlanSheet"))}</div>`));
+    m.innerHTML = `<div class="sect">${esc(t("musclesAndPlan"))}</div><div class="skel" style="height:56px"></div>`;
+    planFor(L).then(p => {
+      if (!p || !p.ok) { m.innerHTML = `<div class="sect">${esc(t("lessonPlan"))}</div><div class="note">${esc(t("couldNotLoad"))}</div>`; return; }
+      if (!p.text) { m.innerHTML = `<div class="sect">${esc(t("lessonPlan"))}</div><div class="note">${esc(t(p.published ? "planEmpty" : "planWithLesson"))}</div>`; return; }
+      const pm = planMuscles(L, p);
+      m.innerHTML = `<div class="sect">${esc(t(pm ? "musclesAndPlan" : "lessonPlan"))}</div>`;
+      if (p.headerDate && p.headerDate !== L.date) m.appendChild(h(`<div class="note">${esc(t("planDated", { date: dm(p.headerDate) }))}</div>`));
+      if (pm) { const host = h(`<div></div>`); m.appendChild(host); MusclePanel.panel(host, pm, { sex: bodySex(), compact: true }); }
+      const full = h(`<details class="plantext"${pm ? "" : " open"}><summary>${esc(t("planFull"))}</summary><div class="desc"></div></details>`);
+      $(".desc", full).textContent = p.text;
+      m.appendChild(full);
+    });
   }
   const acts = lessonActions(L);
   const box = $(".acts", el);
@@ -863,13 +919,10 @@ function sanitizeHtml(html) {
 async function openInfo(L, sheet) {
   const el = subPage(L, sheet, t("lessonInfo"));
   const info = await classInfo(L);
-  const ml = muscleFor(L.date, L.time, L.className, L.startAt);
   const c = $(".content", el);
   c.innerHTML = `<div class="sh-sub" style="margin:4px 0 10px">${esc(wdName(L.date) + " " + dm(L.date) + " · " + L.time + (L.teacher ? " · " + L.teacher : ""))}</div>
     <div class="sect">${esc(t("fromStudio"))}</div>
     <div class="desc">${info && info.description ? sanitizeHtml(info.description) : esc(t("noDetails"))}</div>
-    <div class="sect">${esc(t("lessonPlan"))}</div>
-    <div style="color:var(--text2);line-height:1.45">${esc(ml ? t("planPosted", { n: ml.parts.length }) : t("planNotYet"))}</div>
     ${L.reg && L.reg.cancellation ? `<div class="sect">${esc(t("cancelling"))}</div><div style="color:var(--text2);line-height:1.45">${esc(L.reg.cancellation)}</div>` : ""}`;
   c.querySelectorAll(".desc a").forEach(a => a.addEventListener("click", e => { e.preventDefault(); if (K) K.openUrl(a.href); }));
 }
@@ -891,7 +944,7 @@ async function openDay(date) {
   const src = $(".src", el);
   src.textContent = d.source === "published" ? t("published") : t("expected");
   src.style.color = d.source === "published" ? "var(--link)" : "var(--chg-tag)";
-  if (d.source !== "published") $(".exp", el).innerHTML = `<p class="muted" style="margin:0 2px 8px;font-size:12px;line-height:1.4">${esc(t("expectedNote"))}</p>`;
+  if (d.source !== "published") $(".exp", el).innerHTML = `<p class="muted" style="margin:0 2px 8px;font-size:calc(12px * var(--fs));line-height:1.4">${esc(t("expectedNote"))}</p>`;
   const mine = buildLessons(date, date)[date] || [];
   const chg = S.changes.filter(c => c.weekday === wdOf(date));
   const rows = $(".rows", el);
@@ -1010,20 +1063,20 @@ function renderSubscription(p) {
     let lastLocked = null; occ.forEach(o => { if (o.status === "booked" || o.status === "scheduled") lastLocked = o.date; });
     if (monthly) {
       html += `<div class="box2 anim-lift">
-        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><span style="font-weight:700;font-size:16px">${esc(monthly.name || monthly.title || t("subDefault"))} ${bonus.length ? `<span class="chip-gift">🎁 ${esc(t("bonusN", { n: bonus.length }))}</span>` : ""}</span>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><span style="font-weight:700;font-size:calc(16px * var(--fs))">${esc(monthly.name || monthly.title || t("subDefault"))} ${bonus.length ? `<span class="chip-gift">🎁 ${esc(t("bonusN", { n: bonus.length }))}</span>` : ""}</span>
           <span class="muted small">${monthly.endDate ? esc(t("validUntil", { d: fullDate(monthly.endDate) })) : esc(monthly.renewText || "")}</span></div>
         ${frozen ? `<div class="frozen">❄️ <b>${esc(t("frozenT"))}</b> ${esc(t("frozenB"))}</div>` : ""}
         <div style="display:flex;align-items:baseline;gap:6px;margin-top:12px"><span class="big-n">${esc(rem)}</span><span style="color:var(--text2)">${esc(t("ofLeft", { m: max }))}${bonus.length ? " · " + esc(t("bonusN", { n: bonus.length })) : ""}</span></div>
         <div class="bar2"><span style="background:var(--bar-used);width:${max ? used / max * 100 : 0}%"></span><span style="background:var(--bar-plan);width:${max ? Math.min(planned, rem) / max * 100 : 0}%"></span></div>
         <div class="legend"><span><i style="background:var(--bar-used)"></i>${esc(t("usedN", { n: used }))}</span><span><i style="background:var(--bar-plan)"></i>${esc(t("plannedN", { n: planned }))}</span></div>
         <div class="tiles"><div><b>${attended == null ? "…" : attended}</b><span>${esc(t("attendedSoFar"))}</span></div><div><b>${regsIn}</b><span>${esc(t("bookedComing"))}</span></div>
-          <div><b style="font-size:14px;line-height:1.45">${lastLocked ? esc(wdShort(lastLocked) + " " + dm(lastLocked)) : "—"}</b><span>${esc(t("lastLocked"))}</span></div></div>
+          <div><b style="font-size:calc(14px * var(--fs));line-height:1.45">${lastLocked ? esc(wdShort(lastLocked) + " " + dm(lastLocked)) : "—"}</b><span>${esc(t("lastLocked"))}</span></div></div>
         ${plan.leftover > 0 ? `<div class="warnbox">${esc(t("leftoverWarn", { n: plan.leftover, date: plan.periodEnd ? dm(plan.periodEnd) : "" }))}</div>` : ""}
         ${rem === 0 ? `<div class="warnbox">${esc(t("balanceUsed"))}</div>` : ""}
       </div>`;
     }
     if (occ.length) {
-      html += `<div style="display:flex;justify-content:space-between;align-items:center;margin:4px 2px 0"><span class="sect" style="margin:0">${esc(t("planThisMonth"))}</span><span class="muted" style="font-size:11px">${esc(t("projection"))}</span></div>
+      html += `<div style="display:flex;justify-content:space-between;align-items:center;margin:4px 2px 0"><span class="sect" style="margin:0">${esc(t("planThisMonth"))}</span><span class="muted" style="font-size:calc(11px * var(--fs))">${esc(t("projection"))}</span></div>
         <div class="list" style="padding:2px 14px">${occ.map((o, i) => {
           const x = o.status === "limit" || o.status === "daily", sk = o.status === "skipped";
           const st = { booked: t("st_booked"), skipped: t("st_skipped"), limit: t("st_limitm"), daily: t("st_limit") }[o.status] || t("scheduled");
@@ -1065,7 +1118,7 @@ function renderSettings(p) {
   <div class="scroll"><div class="pad" style="padding-top:14px;display:flex;flex-direction:column;gap:12px">
     ${upd && upd.build && upd.build > mine ? `<div class="box2 anim-lift" style="display:flex;align-items:center;gap:12px;background:var(--info-bg);border-color:var(--line)"><div style="flex:1"><b>${esc(t("updT", { n: upd.build }))}</b><div class="muted small">${esc(t("updB", { n: mine }))}</div></div><button class="btn primary" id="updBtn">${esc(t("install"))}</button></div>` : ""}
     <div class="list">
-      <div class="li"><span class="avatar" style="width:36px;height:36px;font-size:13px;background:var(--chip-on)">${client.photo ? `<img alt="" referrerpolicy="no-referrer" src="${esc(client.photo)}">` : esc(initials(client.name))}</span>
+      <div class="li"><span class="avatar" style="width:36px;height:36px;font-size:calc(13px * var(--fs));background:var(--chip-on)">${client.photo ? `<img alt="" referrerpolicy="no-referrer" src="${esc(client.photo)}">` : esc(initials(client.name))}</span>
         <div class="grow"><div class="lbl">${esc(client.name || t("notSignedIn"))}</div><div class="why"><span class="dot ${auth.loggedIn === false ? "bad" : auth.loggedIn ? "ok" : "wait"}"></span> ${esc(auth.loggedIn === false ? t("signedOut") : auth.loggedIn ? t("signedIn") : t("checking"))}</div></div>
         ${auth.loggedIn === false || !client.clientId ? `<button class="btn pos" id="siBtn">${esc(t("signin"))}</button>` : `<button class="btn soft" id="soBtn2">${esc(t("signOut"))}</button>`}</div>
     </div>
@@ -1200,6 +1253,9 @@ function openFitbit() {
 (async function boot() {
   try { S.app = K ? JSON.parse(K.appInfo()) : { build: 0, device: "browser" }; } catch (e) { S.app = {}; }
   if (S.app.animationsOff) document.documentElement.classList.add("no-motion");
+  // Approved text size (×1.25), times the phone's Font size setting, capped so layouts hold.
+  const fs = 1.25 * Math.min(1.5, Math.max(0.85, +S.app.fontScale || 1));
+  document.documentElement.style.setProperty("--fs", fs.toFixed(3));
   S.view = ls.get("view", "agenda");
   applyLang(guessLang());
   applyTheme("system");

@@ -169,6 +169,45 @@
   };
 
   // Last hourly sync, for the "Checked n min ago" line.
+  // The lesson's plan = the description the studio posts with every lesson
+  // that's open to book (getClassInfo). Captured plans (plans.js) win when we
+  // have them; otherwise ask BoostApp, cached for 3 hours per lesson.
+  // Descriptions posted days ahead can still carry another day's plan
+  // (verified Sep 2026), so the plan's own date goes back with the text.
+  const PLAN_CACHE = "bsab_phone_plans", PLAN_TTL = 3 * 3600e3;
+  H.lessonPlan = async (msg) => {
+    const date = String(msg.date || ""), time = String(msg.time || "").slice(0, 5), name = String(msg.className || "");
+    const o = await chrome.storage.local.get([LP_KEY, DP_KEY, PLAN_CACHE]);
+    const e = lpPick(o[LP_KEY] || {}, date, time, name);
+    const type = lpDayType(name), d = type && lpDayPlan(o[DP_KEY] || {}, date, type);
+    const known = (e && e.text && e.dateMatches !== false && e.text) || (d && d.text) || null;
+    if (known) return { ok: true, published: true, text: known, headerDate: lpHeaderDate(known), source: "captured" };
+    const cache = o[PLAN_CACHE] || {}, key = date + " " + time + " " + (type || name);
+    const hit = cache[key];
+    if (hit && Date.now() - hit.at < PLAN_TTL && !msg.fresh) return hit.r;
+    const cfg = await getConfig();
+    let classId = msg.classId || null, published = false;
+    if (!classId) {
+      const r = await api({ getUrl: cfg.getUrl, action: "getClassesData", start_date: date, end_date: date, sessionRequire: false, eventIds: [] });
+      if (!(r && r.data && Array.isArray(r.data.classes))) return { ok: false };
+      const same = (c) => { const ct = ClassTypes.of(c); return (ct ? ct.name : c.className) === (type || name) || String(c.className || "").trim().toLowerCase() === name.trim().toLowerCase(); };
+      const c = r.data.classes.find(c => String(c.startTime || "").slice(0, 5) === time && same(c));
+      if (c) classId = c.id || c.classId;
+    }
+    let res;
+    if (!classId) res = { ok: true, published: false, text: null };
+    else {
+      const r = await api({ sessionRequire: false, action: "getClassInfo", classId: Number(classId), companyNum: Number(cfg.companyNum) });
+      if (!(r && r.success)) return { ok: false };
+      published = true;
+      const text = lpHtmlToText(r.data && r.data.description) || null;
+      res = { ok: true, published, text, headerDate: text ? lpHeaderDate(text) : null, source: "studio" };
+    }
+    Object.keys(cache).forEach(k => { if (Date.now() - cache[k].at > 2 * 864e5) delete cache[k]; });
+    cache[key] = { at: Date.now(), r: res };
+    await chrome.storage.local.set({ [PLAN_CACHE]: cache });
+    return res;
+  };
   H.phoneSyncInfo = async () => (await chrome.storage.local.get("bsab_phone_sync")).bsab_phone_sync || null;
 
   // ---- start-up --------------------------------------------------------------------

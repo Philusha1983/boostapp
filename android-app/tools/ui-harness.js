@@ -18,7 +18,9 @@ const args = process.argv.slice(2);
 const OUT = path.resolve(args.find(a => !a.startsWith("--")) || "harness-out");
 const LANG = (args.find(a => a.startsWith("--lang=")) || "--lang=en").slice(7);
 const DARK = args.includes("--dark");
-const FRESH = args.includes("--fresh"); // first run: welcome, then phone setup
+const FRESH = args.includes("--fresh");
+const HIDE_PLANS = args.includes("--noplans");
+const DUMP = args.includes("--dump"); // also save each screen's DOM, for drafts // first run: welcome, then phone setup
 fs.mkdirSync(OUT, { recursive: true });
 
 const TYPES = { js: "application/javascript", css: "text/css", html: "text/html", json: "application/json", png: "image/png", svg: "image/svg+xml" };
@@ -79,6 +81,19 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
     }
     if (u.host === "api.github.com") return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ name: "Auto-Book for Android (test build 3)", body: "", assets: [{ name: "auto-book-android.apk", browser_download_url: "https://example.invalid/a.apk" }] }) });
     requests.push(route.request().method() + " " + u.host + u.pathname);
+    // Lesson plans: published classes + their description (invented text).
+    const body = route.request().postData() || "";
+    let q = {}; try { q = JSON.parse(body); } catch (e) { try { q = Object.fromEntries(new URLSearchParams(body)); } catch (e2) {} }
+    if (q.action === "getClassesData" && q.start_date === q.end_date && !HIDE_PLANS) {
+      const ds = q.start_date, wd = new Date(ds + "T12:00:00Z").getUTCDay();
+      const cls = Object.values(SEED.bsab_schedule || {}).filter(x => x.weekday === wd && ds <= studioDate(NOW + 7 * DAY))
+        .map((x, i) => ({ id: 9000 + i + wd * 10, startDate: ds, startTime: x.time + ":00", className: x.className, guideName: x.teacher, clientRegister: 5, maxClient: 16 }));
+      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ success: true, data: { classes: cls } }) });
+    }
+    if (q.action === "getClassInfo" && !HIDE_PLANS) {
+      const today = studioDate(NOW), [y, m, d] = (Number(q.classId) % 2 ? studioDate(NOW - DAY) : today).split("-");
+      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ success: true, data: { name: "Lesson", description: `<p>${+d}.${+m}.${y}</p><p>Warm-up: 5 min easy row</p><p>Main: 4 rounds of squats, push-ups and plank</p><p>Cool-down: stretching</p>`, registered: 5, registered_max: 16, registered_list: [], registered_list_waitings: [] } }) });
+    }
     return route.fulfill({ status: 200, contentType: "application/json", body: "{}" });
   });
 
@@ -121,7 +136,7 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
     if (!FRESH) localStorage.setItem("ab_setupDone", "1");
     window.AutoBookUi = {
       send: (id, json) => window.__h_toEngine(id, json),
-      appInfo: () => JSON.stringify({ build: 2, version: "0.1.2", device: "Pixel 10a", android: 17, animationsOff: false, signedInAt: Date.now() - 864e5 }),
+      appInfo: () => JSON.stringify({ build: 2, version: "0.1.2", device: "Pixel 10a", android: 17, animationsOff: false, fontScale: 1, signedInAt: Date.now() - 864e5 }),
       phoneSetup: () => JSON.stringify({ notifications: true, alarms: false, battery: true }),
       fix() {}, signIn() {}, openUrl(u) { console.log("[openUrl]", u); }, importFile() {}, exportFile() {}, saveFile() {},
       reloadEngineStorage() {}, installUpdate() {}, canGoBack: () => false, haptic() {}, theme() {}, statusBarLight() {},
@@ -130,7 +145,8 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
   await ui.bringToFront();
   await ui.goto("https://appassets.androidplatform.net/ui/index.html");
   await ui.waitForTimeout(2500);
-  const shot = async (name) => { await ui.waitForTimeout(700); await ui.screenshot({ path: path.join(OUT, `${LANG}${DARK ? "-dark" : ""}-${name}.png`) }); };
+  const shot = async (name) => { await ui.waitForTimeout(700); await ui.screenshot({ path: path.join(OUT, `${LANG}${DARK ? "-dark" : ""}-${name}.png`) });
+    if (DUMP) fs.writeFileSync(path.join(OUT, `${LANG}-${name}.html`), await ui.evaluate(() => document.body.innerHTML)); };
   const click = async (sel) => { const el = ui.locator(sel).first(); if (await el.count()) { await el.click(); return true; } errors.push("missing " + sel); return false; };
   if (FRESH) {
     await shot("00-welcome");
@@ -148,7 +164,7 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
   if (!FRESH && await click(".card >> nth=2")) { await ui.waitForTimeout(500); await ui.locator(".sheet .act", { hasText: /Skip|דילוג|Пропуст|تخط/ }).first().click(); await ui.waitForTimeout(1500); await shot("02c-skipped"); }
   await ui.waitForTimeout(500);
   await click('.seg [data-v="month"]'); await shot("03-month");
-  await click(".cell.today"); await shot("04-day-sheet");
+  await click(".cell.sel"); await shot("04-day-sheet");
   await ui.evaluate(() => window.__abBack && window.__abBack()); await ui.waitForTimeout(400);
   await click('.seg [data-v="agenda"]');
   await click("#fab"); await shot("05-add"); await ui.evaluate(() => window.__abBack && window.__abBack()); await ui.waitForTimeout(400);

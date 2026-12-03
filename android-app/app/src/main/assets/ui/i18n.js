@@ -20,6 +20,8 @@ function LOCALE() { return { en: "en-GB", he: "he-IL", uk: "uk-UA", ar: "ar-EG",
 
 var I18N = {};
 I18N.en = {
+  daySchedule: "Studio schedule", mNone: "No lessons of yours this day.",
+  planDatedShort: "plan dated {date}", planDated: "This plan is dated {date}. The studio may still replace it with this lesson's own plan.", planWithLesson: "The plan comes with the lesson once the studio opens it for booking.", planEmpty: "The studio posted this lesson without a description.", planFull: "Full plan",
   // time
   never: "never", justNow: "just now", minAgo: "{n} min ago", hoursAgo: "{n} h ago", daysAgo: "{n} days ago",
   notNow: "Not now", anyClass: "Any class", lesson: "Lesson", close: "Close", continue: "Continue", on: "On",
@@ -67,11 +69,11 @@ I18N.en = {
   agenda: "Agenda", month: "Month", weeklySlotsN: "Weekly slots ({n})", addLesson: "Add lesson",
   agendaHint: "Next 14 days · checked {ago}", today: "Today", tomorrow: "Tomorrow", addOnDay: "Add a lesson on this day",
   noneToday: "No lessons", agendaEmpty: "Nothing in the next 14 days.", agendaEmptyNoSlots: "No lessons yet. Tap Add lesson to pick your first one.",
-  everyAt: "Every {wd} {time}", planLink: "Lesson plan", noPlanYet: "Plan not posted yet",
+  everyAt: "Every {wd} {time}", planLink: "Lesson plan", 
   releaseToRefresh: "Release to refresh", pullToRefresh: "Pull to refresh",
   prevMonth: "Previous month", nextMonth: "Next month", monthHint: "Tap a day for its schedule",
   // lesson sheet
-  musclesAndPlan: "Muscles & lesson plan", noPlanSheet: "The teacher hasn't posted a lesson plan yet. It shows here once they do.",
+  musclesAndPlan: "Muscles & lesson plan", 
   participants: "Participants", lessonInfo: "Lesson info", lessonInfoSub: "Details from the studio",
   weeklySlots: "Weekly slots", slotsSub: "See or change your regular lessons",
   onlyOnce: "Only this date", onlyOnceSub: "Stop repeating; keep {date} only", onlyOnceToast: "{cls} kept for {wd} {date} only",
@@ -89,7 +91,7 @@ I18N.en = {
   couldNotLoad: "Couldn't load this. Check your connection and try again.",
   registeredN: "{r}/{m} registered", noNames: "The studio doesn't share names for this lesson.", waitlistN: "Waitlist: {n}",
   namesNote: "Names come from the studio and stay on your phone.", fromStudio: "From the studio", noDetails: "No details for this lesson.",
-  lessonPlan: "Lesson plan", planPosted: "{n} parts posted", planNotYet: "Not posted yet", cancelling: "Cancelling…",
+  lessonPlan: "Lesson plan",   cancelling: "Cancelling…",
   // day + add
   published: "Published", expected: "Expected", expectedNote: "Not published yet. These are the usual lessons for this weekday.",
   noClassesDay: "No lessons on this day.", regShort: "{r}/{c}", weekly: "Weekly", once: "Once", onceToast: "{cls} on {date} {time} added",
@@ -129,6 +131,8 @@ I18N.en = {
 };
 
 I18N.he = {
+  daySchedule: "מערכת הסטודיו", mNone: "אין לך שיעורים ביום הזה.",
+  planDatedShort: "תוכנית מ-{date}", planDated: "התוכנית הזו מתאריך {date}. ייתכן שהסטודיו עוד יחליף אותה בתוכנית של השיעור הזה.", planWithLesson: "התוכנית מגיעה עם השיעור, כשהסטודיו פותח אותו להרשמה.", planEmpty: "הסטודיו פרסם את השיעור בלי תיאור.", planFull: "התוכנית המלאה",
   never: "אף פעם", justNow: "עכשיו", minAgo: "לפני {n} דק׳", hoursAgo: "לפני {n} שע׳", daysAgo: "לפני {n} ימים",
   notNow: "לא עכשיו", anyClass: "כל שיעור", lesson: "שיעור", close: "סגירה", continue: "המשך", on: "פעיל",
   gotIt: "הבנתי", remove: "הסרה", skip: "דילוג", install: "התקנה", import: "ייבוא", export: "ייצוא",
@@ -169,10 +173,10 @@ I18N.he = {
   agenda: "רשימה", month: "חודש", weeklySlotsN: "משבצות שבועיות ({n})", addLesson: "הוספת שיעור",
   agendaHint: "14 הימים הבאים · נבדק {ago}", today: "היום", tomorrow: "מחר", addOnDay: "הוספת שיעור ביום הזה",
   noneToday: "אין שיעורים", agendaEmpty: "אין כלום ב-14 הימים הבאים.", agendaEmptyNoSlots: "עדיין אין שיעורים. הקישו ״הוספת שיעור״ כדי לבחור את הראשון.",
-  everyAt: "כל יום {wd} {time}", planLink: "תוכנית שיעור", noPlanYet: "התוכנית עוד לא פורסמה",
+  everyAt: "כל יום {wd} {time}", planLink: "תוכנית שיעור", 
   releaseToRefresh: "שחררו לרענון", pullToRefresh: "משכו לרענון",
   prevMonth: "החודש הקודם", nextMonth: "החודש הבא", monthHint: "הקישו על יום כדי לראות את המערכת שלו",
-  musclesAndPlan: "שרירים ותוכנית שיעור", noPlanSheet: "המורה עוד לא פרסם תוכנית שיעור. היא תופיע כאן כשתפורסם.",
+  musclesAndPlan: "שרירים ותוכנית שיעור", 
   participants: "משתתפים", lessonInfo: "פרטי השיעור", lessonInfoSub: "פרטים מהסטודיו",
   weeklySlots: "משבצות שבועיות", slotsSub: "צפייה ושינוי של השיעורים הקבועים",
   onlyOnce: "רק התאריך הזה", onlyOnceSub: "בלי חזרה; רק {date}", onlyOnceToast: "{cls} נשאר רק ל-{wd} {date}",
@@ -190,7 +194,7 @@ I18N.he = {
   couldNotLoad: "לא הצלחנו לטעון. בדקו את החיבור ונסו שוב.",
   registeredN: "{r}/{m} רשומים", noNames: "הסטודיו לא משתף שמות לשיעור הזה.", waitlistN: "רשימת המתנה: {n}",
   namesNote: "השמות מגיעים מהסטודיו ונשארים בטלפון.", fromStudio: "מהסטודיו", noDetails: "אין פרטים לשיעור הזה.",
-  lessonPlan: "תוכנית שיעור", planPosted: "פורסמו {n} חלקים", planNotYet: "עוד לא פורסמה", cancelling: "מבטל…",
+  lessonPlan: "תוכנית שיעור",   cancelling: "מבטל…",
   published: "פורסם", expected: "צפוי", expectedNote: "עוד לא פורסם. אלה השיעורים הרגילים ביום הזה.",
   noClassesDay: "אין שיעורים ביום הזה.", regShort: "{r}/{c}", weekly: "שבועי", once: "פעם אחת", onceToast: "{cls} ב-{date} {time} נוסף",
   addTitle: "הוספת שיעור", addSub: "בחירה מהמערכת השבועית של הסטודיו", noSchedule: "המערכת עוד לא נטענה. משכו לרענון ב״השיעורים שלי״.",
@@ -226,6 +230,8 @@ I18N.he = {
 };
 
 I18N.uk = {
+  daySchedule: "Розклад студії", mNone: "У вас немає занять цього дня.",
+  planDatedShort: "план від {date}", planDated: "Цей план датований {date}. Студія ще може замінити його планом цього заняття.", planWithLesson: "План з'являється разом із заняттям, коли студія відкриває його для запису.", planEmpty: "Студія опублікувала це заняття без опису.", planFull: "Повний план",
   never: "ніколи", justNow: "щойно", minAgo: "{n} хв тому", hoursAgo: "{n} год тому", daysAgo: "{n} дн. тому",
   notNow: "Не зараз", anyClass: "Будь-яке заняття", lesson: "Заняття", close: "Закрити", continue: "Далі", on: "Увімкнено",
   gotIt: "Зрозуміло", remove: "Видалити", skip: "Пропустити", install: "Встановити", import: "Імпорт", export: "Експорт",
@@ -266,10 +272,10 @@ I18N.uk = {
   agenda: "Список", month: "Місяць", weeklySlotsN: "Щотижневі слоти ({n})", addLesson: "Додати заняття",
   agendaHint: "Наступні 14 днів · перевірено {ago}", today: "Сьогодні", tomorrow: "Завтра", addOnDay: "Додати заняття цього дня",
   noneToday: "Занять немає", agendaEmpty: "Нічого в найближчі 14 днів.", agendaEmptyNoSlots: "Занять ще немає. Торкніться «Додати заняття», щоб обрати перше.",
-  everyAt: "Щотижня {wd} {time}", planLink: "План заняття", noPlanYet: "План ще не опубліковано",
+  everyAt: "Щотижня {wd} {time}", planLink: "План заняття", 
   releaseToRefresh: "Відпустіть, щоб оновити", pullToRefresh: "Потягніть, щоб оновити",
   prevMonth: "Попередній місяць", nextMonth: "Наступний місяць", monthHint: "Торкніться дня, щоб побачити розклад",
-  musclesAndPlan: "М'язи та план заняття", noPlanSheet: "Тренер ще не опублікував план. Він з'явиться тут, щойно буде.",
+  musclesAndPlan: "М'язи та план заняття", 
   participants: "Учасники", lessonInfo: "Про заняття", lessonInfoSub: "Деталі від студії",
   weeklySlots: "Щотижневі слоти", slotsSub: "Переглянути чи змінити постійні заняття",
   onlyOnce: "Лише ця дата", onlyOnceSub: "Без повтору; лише {date}", onlyOnceToast: "{cls} лишається тільки на {wd} {date}",
@@ -287,7 +293,7 @@ I18N.uk = {
   couldNotLoad: "Не вдалося завантажити. Перевірте з'єднання і спробуйте ще раз.",
   registeredN: "Записано {r}/{m}", noNames: "Студія не показує імена для цього заняття.", waitlistN: "Список очікування: {n}",
   namesNote: "Імена надходять від студії й лишаються на телефоні.", fromStudio: "Від студії", noDetails: "Деталей для цього заняття немає.",
-  lessonPlan: "План заняття", planPosted: "Опубліковано частин: {n}", planNotYet: "Ще не опубліковано", cancelling: "Скасування…",
+  lessonPlan: "План заняття",   cancelling: "Скасування…",
   published: "Опубліковано", expected: "Очікувано", expectedNote: "Ще не опубліковано. Це звичайні заняття цього дня тижня.",
   noClassesDay: "Цього дня занять немає.", regShort: "{r}/{c}", weekly: "Щотижня", once: "Раз", onceToast: "{cls} {date} {time} додано",
   addTitle: "Додати заняття", addSub: "Оберіть зі щотижневого розкладу студії", noSchedule: "Розклад ще не завантажено. Потягніть для оновлення в «Мої заняття».",
@@ -323,6 +329,8 @@ I18N.uk = {
 };
 
 I18N.ru = {
+  daySchedule: "Расписание студии", mNone: "У вас нет занятий в этот день.",
+  planDatedShort: "план от {date}", planDated: "Этот план датирован {date}. Студия ещё может заменить его планом этого занятия.", planWithLesson: "План появляется вместе с занятием, когда студия открывает его для записи.", planEmpty: "Студия опубликовала это занятие без описания.", planFull: "Полный план",
   never: "никогда", justNow: "только что", minAgo: "{n} мин назад", hoursAgo: "{n} ч назад", daysAgo: "{n} дн. назад",
   notNow: "Не сейчас", anyClass: "Любое занятие", lesson: "Занятие", close: "Закрыть", continue: "Далее", on: "Включено",
   gotIt: "Понятно", remove: "Удалить", skip: "Пропустить", install: "Установить", import: "Импорт", export: "Экспорт",
@@ -363,10 +371,10 @@ I18N.ru = {
   agenda: "Список", month: "Месяц", weeklySlotsN: "Еженедельные слоты ({n})", addLesson: "Добавить занятие",
   agendaHint: "Ближайшие 14 дней · проверено {ago}", today: "Сегодня", tomorrow: "Завтра", addOnDay: "Добавить занятие в этот день",
   noneToday: "Занятий нет", agendaEmpty: "Ничего в ближайшие 14 дней.", agendaEmptyNoSlots: "Занятий пока нет. Нажмите «Добавить занятие», чтобы выбрать первое.",
-  everyAt: "Каждую неделю {wd} {time}", planLink: "План занятия", noPlanYet: "План ещё не опубликован",
+  everyAt: "Каждую неделю {wd} {time}", planLink: "План занятия", 
   releaseToRefresh: "Отпустите, чтобы обновить", pullToRefresh: "Потяните, чтобы обновить",
   prevMonth: "Предыдущий месяц", nextMonth: "Следующий месяц", monthHint: "Нажмите на день, чтобы увидеть расписание",
-  musclesAndPlan: "Мышцы и план занятия", noPlanSheet: "Тренер ещё не опубликовал план. Он появится здесь, как только будет.",
+  musclesAndPlan: "Мышцы и план занятия", 
   participants: "Участники", lessonInfo: "О занятии", lessonInfoSub: "Детали от студии",
   weeklySlots: "Еженедельные слоты", slotsSub: "Посмотреть или изменить постоянные занятия",
   onlyOnce: "Только эта дата", onlyOnceSub: "Без повтора; только {date}", onlyOnceToast: "{cls} остаётся только на {wd} {date}",
@@ -384,7 +392,7 @@ I18N.ru = {
   couldNotLoad: "Не удалось загрузить. Проверьте соединение и попробуйте снова.",
   registeredN: "Записано {r}/{m}", noNames: "Студия не показывает имена для этого занятия.", waitlistN: "Лист ожидания: {n}",
   namesNote: "Имена приходят от студии и остаются на телефоне.", fromStudio: "От студии", noDetails: "Деталей для этого занятия нет.",
-  lessonPlan: "План занятия", planPosted: "Опубликовано частей: {n}", planNotYet: "Ещё не опубликован", cancelling: "Отмена…",
+  lessonPlan: "План занятия",   cancelling: "Отмена…",
   published: "Опубликовано", expected: "Ожидается", expectedNote: "Ещё не опубликовано. Это обычные занятия этого дня недели.",
   noClassesDay: "В этот день занятий нет.", regShort: "{r}/{c}", weekly: "Еженедельно", once: "Разово", onceToast: "{cls} {date} {time} добавлено",
   addTitle: "Добавить занятие", addSub: "Выберите из недельного расписания студии", noSchedule: "Расписание ещё не загружено. Потяните для обновления в «Мои занятия».",
@@ -420,6 +428,8 @@ I18N.ru = {
 };
 
 I18N.ar = {
+  daySchedule: "جدول الاستوديو", mNone: "لا حصص لك في هذا اليوم.",
+  planDatedShort: "خطة بتاريخ {date}", planDated: "هذه الخطة بتاريخ {date}. قد يستبدلها الاستوديو بخطة هذه الحصة.", planWithLesson: "تأتي الخطة مع الحصة عندما يفتحها الاستوديو للحجز.", planEmpty: "نشر الاستوديو هذه الحصة بلا وصف.", planFull: "الخطة كاملة",
   never: "أبدًا", justNow: "الآن", minAgo: "قبل {n} د", hoursAgo: "قبل {n} س", daysAgo: "قبل {n} يوم",
   notNow: "ليس الآن", anyClass: "أي حصة", lesson: "حصة", close: "إغلاق", continue: "متابعة", on: "مفعّل",
   gotIt: "فهمت", remove: "إزالة", skip: "تخطٍّ", install: "تثبيت", import: "استيراد", export: "تصدير",
@@ -460,10 +470,10 @@ I18N.ar = {
   agenda: "قائمة", month: "شهر", weeklySlotsN: "المواعيد الأسبوعية ({n})", addLesson: "إضافة حصة",
   agendaHint: "الأيام الـ14 القادمة · فُحص {ago}", today: "اليوم", tomorrow: "غدًا", addOnDay: "إضافة حصة في هذا اليوم",
   noneToday: "لا حصص", agendaEmpty: "لا شيء في الأيام الـ14 القادمة.", agendaEmptyNoSlots: "لا حصص بعد. اضغط «إضافة حصة» لاختيار أولى حصصك.",
-  everyAt: "كل {wd} {time}", planLink: "خطة الحصة", noPlanYet: "لم تُنشر الخطة بعد",
+  everyAt: "كل {wd} {time}", planLink: "خطة الحصة", 
   releaseToRefresh: "اترك للتحديث", pullToRefresh: "اسحب للتحديث",
   prevMonth: "الشهر السابق", nextMonth: "الشهر التالي", monthHint: "اضغط على يوم لرؤية جدوله",
-  musclesAndPlan: "العضلات وخطة الحصة", noPlanSheet: "لم ينشر المدرّب خطة الحصة بعد. ستظهر هنا عند نشرها.",
+  musclesAndPlan: "العضلات وخطة الحصة", 
   participants: "المشاركون", lessonInfo: "معلومات الحصة", lessonInfoSub: "تفاصيل من الاستوديو",
   weeklySlots: "المواعيد الأسبوعية", slotsSub: "عرض أو تغيير حصصك الثابتة",
   onlyOnce: "هذا التاريخ فقط", onlyOnceSub: "بلا تكرار؛ {date} فقط", onlyOnceToast: "{cls} تبقى ليوم {wd} {date} فقط",
@@ -481,7 +491,7 @@ I18N.ar = {
   couldNotLoad: "تعذّر التحميل. تحقّق من الاتصال وحاول مجددًا.",
   registeredN: "{r}/{m} مسجّلون", noNames: "الاستوديو لا يشارك الأسماء لهذه الحصة.", waitlistN: "قائمة الانتظار: {n}",
   namesNote: "الأسماء تأتي من الاستوديو وتبقى على هاتفك.", fromStudio: "من الاستوديو", noDetails: "لا تفاصيل لهذه الحصة.",
-  lessonPlan: "خطة الحصة", planPosted: "نُشرت {n} أجزاء", planNotYet: "لم تُنشر بعد", cancelling: "جارٍ الإلغاء…",
+  lessonPlan: "خطة الحصة",   cancelling: "جارٍ الإلغاء…",
   published: "منشورة", expected: "متوقعة", expectedNote: "لم تُنشر بعد. هذه الحصص المعتادة لهذا اليوم.",
   noClassesDay: "لا حصص في هذا اليوم.", regShort: "{r}/{c}", weekly: "أسبوعيًا", once: "مرة", onceToast: "أُضيفت {cls} في {date} {time}",
   addTitle: "إضافة حصة", addSub: "اختر من جدول الاستوديو الأسبوعي", noSchedule: "لم يُحمّل الجدول بعد. اسحب للتحديث في «حصصي».",

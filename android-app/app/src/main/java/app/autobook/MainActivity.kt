@@ -170,6 +170,7 @@ class MainActivity : Activity() {
                 Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
             }.getOrDefault(false))
             .put("signedInAt", getSharedPreferences("app", 0).getLong("signedInAt", 0))
+            .put("fontScale", resources.configuration.fontScale.toDouble())
             .toString()
 
         @JavascriptInterface fun phoneSetup(): String = PhoneSetup.state(this@MainActivity).toString()
