@@ -217,6 +217,15 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
   await click('.push [data-v="form"]'); await ui.locator("#rpWhat").fill("Tuesday 07:00 wasn't booked."); await click('[data-a="peek"]'); await ui.waitForTimeout(800); await shot("12-help-report");
   await ui.evaluate(() => window.__abBack && window.__abBack()); await ui.waitForTimeout(400);
   await click('[data-tab="lessons"]');
+  { // Later the same day (20:30 studio time): lessons that ended leave the Agenda; Month still shows them.
+    await ui.evaluate(() => { const real = Date.now.bind(Date), shift = studioMs(todayStr(), "20:30") - real(); if (shift > 0) Date.now = () => real() + shift; S.view = "agenda"; renderTab("lessons"); });
+    await shot("13-agenda-evening");
+    const left = await ui.evaluate(() => [...document.querySelectorAll(".card .t")].slice(0, 3).map(e => e.textContent));
+    console.log("agenda at 20:30:", JSON.stringify(left));
+    await click('.seg [data-v="month"]'); await click(".cell.today"); await shot("14-month-evening");
+    await ui.evaluate(() => window.__abBack && window.__abBack()); await ui.waitForTimeout(400);
+    await click('.seg [data-v="agenda"]');
+  }
   const t0 = Date.now();
   await ui.waitForFunction(() => !document.querySelector("#refreshBtn .spin"), null, { timeout: 120000 }).catch(() => errors.push("refresh still spinning after 120 s"));
   console.log("Refresh finished " + Math.round((Date.now() - t0) / 1000) + " s after the last screen.");

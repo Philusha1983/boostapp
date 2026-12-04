@@ -280,6 +280,7 @@ const STYLE = {
   limitm:    { bg: "#efe4fa", fg: "#5b2a86", edge: "#b48ad6" },
   unpub:     { bg: "#eef1ef", fg: "#4b5560", edge: "#c3cac6" },
   attended:  { bg: "#d6f0e3", fg: "#1f5e43", edge: "#2fa774" },
+  ended:     { bg: "#e7ebe8", fg: "#3d4743", edge: "#9aa6a2" },
   latecancel:{ bg: "#fbe8d4", fg: "#7a4300", edge: "#d6a948" },
   cancelled: { bg: "#eef1ef", fg: "#4b5560", edge: "#c3cac6" },
   noshow:    { bg: "#fdecea", fg: "#a02519", edge: "#e8a39a" },
@@ -315,7 +316,15 @@ function projectedRuleDates(tg, from, to) {
 }
 const HSTAT = { attended: "attended", lateCancel: "latecancel", cancelled: "cancelled", noShow: "noshow" };
 
-/** All lessons from..to (studio dates), grouped by date. */
+// A lesson has ended an hour after it starts (the length Health uses too).
+const LESSON_MS = 60 * 60e3;
+const hasEnded = (date, time) => studioMs(date, time) + LESSON_MS <= Date.now();
+
+function endedToday() { const d = todayStr(); return d + ":" + ((buildLessons(d, d)[d]) || []).filter(L => L.ended).length; }
+
+/** All lessons from..to (studio dates), grouped by date. Lessons that already
+ *  ended carry ended: true; the Agenda leaves them out (they belong to History),
+ *  Month shows them as what happened. */
 function buildLessons(from, to) {
   const out = {};
   const add = (L) => { (out[L.date] = out[L.date] || []).push(L); };
@@ -357,8 +366,10 @@ function buildLessons(from, to) {
       if (st === "will" && autoOff) st = "manual";
       // Stage 1: the phone never books by itself, so an open window means "tap to book".
       if (st === "will" && S.stage1 && ((o.date === info.resolvedDate && info.openAt) || (studioMs(o.date, time) - windowHours() * 3600e3)) <= Date.now()) st = "open";
-      if (o.date < today && st !== "booked") return;
-      add({
+      const over = o.date < today || hasEnded(o.date, time);
+      if (over && st !== "booked") return;            // a lesson you didn't book is simply gone
+      if (over) st = "ended";
+      add({ ended: over,
         key: tg.id + "|" + o.date, date: o.date, time, startAt: reg ? reg.startAt : studioMs(o.date, time),
         className: (reg && reg.className) || ruleName(tg), teacher: (reg && reg.teacher) || info.teacher || null,
         state: st, rule: tg, reg, occ: o, weekly: tg.mode === "weekly" && tg.recurrence !== "once",
@@ -370,16 +381,20 @@ function buildLessons(from, to) {
   // Booked on BoostApp, not one of your slots.
   regs.forEach((r, k) => {
     if (used.has(k) || r._date < from || r._date > to) return;
+    const over = r._date < today || hasEnded(r._date, r._time);
     add({ key: "reg|" + k, date: r._date, time: r._time, startAt: r.startAt, className: r.className || r.text || t("lesson"),
-          teacher: r.teacher || null, state: "onboost", reg: r, weekly: false, classId: r.classId || null });
+          teacher: r.teacher || null, state: over ? "ended" : "onboost", ended: over, reg: r, weekly: false, classId: r.classId || null });
   });
   // Past days in Month: what actually happened (History).
-  if (S.history && from < today) {
+  if (S.history && from <= today) {
     S.history.forEach(r => {
-      if (!r.date || r.date < from || r.date >= today || r.date > to) return;
+      if (!r.date || r.date < from || r.date > today || r.date > to) return;
       const time = String(r.time || "").slice(0, 5);
-      if ((out[r.date] || []).some(x => x.time === time)) return;
-      add({ key: "h|" + r.date + time, date: r.date, time, className: r.className, teacher: r.teacher || null, state: HSTAT[r.status] || "cancelled", past: true });
+      if (r.date === today && !hasEnded(r.date, time)) return;
+      const st = HSTAT[r.status] || "cancelled";
+      const same = (out[r.date] || []).find(x => x.time === time);
+      if (same) { if (same.ended) { same.state = st; same.past = true; } return; }   // History knows what happened
+      add({ key: "h|" + r.date + time, date: r.date, time, className: r.className, teacher: r.teacher || null, state: st, past: true, ended: true });
     });
   }
   Object.values(out).forEach(a => a.sort((x, y) => x.time.localeCompare(y.time)));
@@ -410,6 +425,7 @@ function lessonInfoLine(L) {
     case "limit": return t("i_limit", { n: (S.plan && S.plan.dailyMax) || 1 });
     case "limitm": return t("i_limitm");
     case "unpub": { const p = studioParts(info.openAt || (L.startAt - windowHours() * 3600e3)); return t("i_unpub", { wd: wdShort(p.date), date: dm(p.date) }); }
+    case "ended": return t("i_ended");
     case "attended": return t("h_attended");
     case "latecancel": return t("h_lateCancel");
     case "cancelled": return t("h_cancelled");
@@ -491,7 +507,14 @@ async function startMain() {
   // First time on this phone: pull everything fresh from BoostApp.
   const syncedAt = S.st && S.st.registrations && S.st.registrations.syncedAt;
   if (!syncedAt || Date.now() - syncedAt > 30 * 60e3) refreshAll(true);
-  if (!startMain.once) { startMain.once = true; afterMainStart(); }
+  if (!startMain.once) {
+    startMain.once = true; afterMainStart();
+    // A lesson that ends while the app is open leaves the Agenda without a refresh.
+    let endedNow = endedToday();
+    const tick = () => { const n = endedToday(); if (n !== endedNow) { endedNow = n; if (S.screen === "main" && S.tab === "lessons" && !document.querySelector(".sheet")) renderTab("lessons"); } };
+    setInterval(tick, 60e3);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
+  }
 }
 const pages = {};
 function showTab(tab, first) {
@@ -596,12 +619,12 @@ function renderAgenda(body) {
   const by = buildLessons(today, to);
   let any = false;
   for (let d = today; d <= to; d = addDays(d, 1)) {
-    const list = by[d] || [];
+    const list = (by[d] || []).filter(L => !L.ended);
     if (!list.length && d !== today) continue;
     any = any || list.length > 0;
     const label = d === today ? t("today") + " · " + dm(d) : d === addDays(today, 1) ? t("tomorrow") + " · " + dm(d) : wdName(d) + " " + dm(d);
     wrap.appendChild(h(`<div class="dayh"><span>${esc(label)}</span></div>`));
-    if (!list.length) wrap.appendChild(h(`<div class="muted" style="margin:0 2px 6px;font-size:calc(12px * var(--fs))">${esc(t("noneToday"))}</div>`));
+    if (!list.length) wrap.appendChild(h(`<div class="muted" style="margin:0 2px 6px;font-size:calc(12px * var(--fs))">${esc(t((by[d] || []).length ? "noneLeftToday" : "noneToday"))}</div>`));
     list.forEach(L => wrap.appendChild(cardEl(L)));
   }
   if (!any) wrap.appendChild(h(`<div class="empty">${esc(weeklyRules().length ? t("agendaEmpty") : t("agendaEmptyNoSlots"))}</div>`));
@@ -689,7 +712,7 @@ function renderMonth(body) {
   const lastDay = new Date(Date.UTC(y, m, 0)).getUTCDate();
   const last = `${y}-${pad(m)}-${pad(lastDay)}`;
   const endGrid = addDays(last, 6 - wdOf(last));
-  if (startGrid < today && S.history == null) loadHistory().then(() => { if (S.view === "month" && S.tab === "lessons") renderTab("lessons"); });
+  if (startGrid <= today && S.history == null) loadHistory().then(() => { if (S.view === "month" && S.tab === "lessons") renderTab("lessons"); });
   const by = buildLessons(startGrid, endGrid);
   const chgWd = new Set(S.changes.map(c => c.weekday));
   const title = new Intl.DateTimeFormat(LOCALE(), { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(y, m - 1, 15)));
@@ -962,15 +985,16 @@ async function openDay(date) {
     const L = mine.find(x => x.time === c.time && sameName(x.className, c.className)) || mine.find(x => x.time === c.time && x.state !== "onboost" && !x.rule?.classFilter);
     const tag = chg.find(x => (x.to === c.time || x.from === c.time) && sameName(x.className, c.className));
     const s = L && (STYLE[L.state] || STYLE.will);
+    const started = studioMs(date, c.time) <= Date.now();   // already under way or over: only "every week" makes sense
     const r = h(`<div class="lrow"><div class="grow"><div class="nm">${esc(c.time + " " + c.className)}</div>
         <div class="sm">${esc([c.teacher, c.registered != null && c.capacity ? t("regShort", { r: c.registered, c: c.capacity }) : ""].filter(Boolean).join(" · "))}</div>
         ${tag ? `<div class="chgtag">${esc(changeLine(tag))}</div>` : ""}</div>
       ${L ? `<button class="pill mine" style="background:${s.bg};color:${s.fg};min-height:30px;padding:0 10px">${esc(t("st_" + L.state))}</button>`
-          : (date >= todayStr() ? `<button class="btn pos small wk">${esc(t("weekly"))}</button><button class="btn soft small once">${esc(t("once"))}</button>` : "")}</div>`);
+          : (date >= todayStr() ? `<button class="btn pos small wk">${esc(t("weekly"))}</button>${started ? "" : `<button class="btn soft small once">${esc(t("once"))}</button>`}` : "")}</div>`);
     if (L) $(".mine", r).onclick = () => openLesson(L, sheet);
     else if (date >= todayStr()) {
       $(".wk", r).onclick = () => act(sheet, { cmd: "addSlot", slot: { weekday: wdOf(date), time: c.time, className: c.className } }, t("weeklyToast", { cls: c.className, wd: wdName(date), time: c.time }));
-      $(".once", r).onclick = () => act(sheet, { cmd: "addSlot", slot: { weekday: wdOf(date), time: c.time, className: c.className, date } }, t("onceToast", { cls: c.className, date: dm(date), time: c.time }));
+      if (!started) $(".once", r).onclick = () => act(sheet, { cmd: "addSlot", slot: { weekday: wdOf(date), time: c.time, className: c.className, date } }, t("onceToast", { cls: c.className, date: dm(date), time: c.time }));
     }
     rows.appendChild(r);
   });
@@ -987,9 +1011,12 @@ async function openAdd() {
   const box = $(".list-body", el); box.innerHTML = "";
   if (!slots.length) { box.innerHTML = `<p class="muted">${esc(t("noSchedule"))}</p>`; return; }
   const today = todayStr();
-  for (let i = 0; i < 7; i++) {
+  // Today's lessons that already started show up a week later instead (day 8).
+  const nowP = studioParts(Date.now());
+  const startedToday = (s) => s.time <= nowP.time;
+  for (let i = 0; i < 8; i++) {
     const date = addDays(today, i), wd = wdOf(date);
-    const day = slots.filter(s => s.weekday === wd); if (!day.length) continue;
+    const day = slots.filter(s => s.weekday === wd && (i === 0 ? !startedToday(s) : i === 7 ? startedToday(s) : true)); if (!day.length) continue;
     box.appendChild(h(`<div class="sect">${esc((i === 0 ? t("today") + " · " : i === 1 ? t("tomorrow") + " · " : "") + wdName(date) + " " + dm(date))}</div>`));
     day.forEach(s => {
       const has = targets.some(x => x.mode === "weekly" && Number(x.weekday) === wd && x.time === s.time && sameName(x.classFilter, s.className));
@@ -997,8 +1024,7 @@ async function openAdd() {
         ${has ? `<span class="ok-tick">${ICON.check}${esc(t("weekly"))}</span>` : `<button class="btn pos small wk">${esc(t("weekly"))}</button><button class="btn soft small once">${esc(t("once"))}</button>`}</div>`);
       if (!has) {
         // "Once" books the next time this class runs.
-        let next = date; const nowP = studioParts(Date.now());
-        if (next === nowP.date && s.time <= nowP.time) next = addDays(next, 7);
+        const next = date;
         $(".wk", row).onclick = () => act(sheet, { cmd: "addSlot", slot: { weekday: wd, time: s.time, className: s.className } }, t("weeklyToast", { cls: s.className, wd: wdName(date), time: s.time }));
         $(".once", row).onclick = () => act(sheet, { cmd: "addSlot", slot: { weekday: wd, time: s.time, className: s.className, date: next } }, t("onceToast", { cls: s.className, date: dm(next), time: s.time }));
       }

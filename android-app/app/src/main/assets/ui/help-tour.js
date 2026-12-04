@@ -21,6 +21,12 @@
 // ---------------------------------------------------------------------------- What's new
 // Keyed by app build number (the test build N in the release title). Newest first.
 const WHATS_NEW = [
+  { build: 7, items: {
+    en: ["Lessons that are over leave My lessons. The Month view marks them Finished, then shows what History recorded.", "A lesson that has already started can only be added as weekly, not once."],
+    he: ["שיעורים שהסתיימו יוצאים מהשיעורים שלי. בתצוגת החודש הם מסומנים כהסתיימו, ואחר כך מוצג מה שנרשם בהיסטוריה.", "שיעור שכבר התחיל אפשר להוסיף רק כשבועי, לא חד-פעמי."],
+    uk: ["Завершені заняття зникають із «Моїх занять». У Місяці вони позначені «Завершено», а потім показано, що записала Історія.", "Заняття, яке вже почалося, можна додати лише щотижневим, не разовим."],
+    ru: ["Закончившиеся занятия уходят из «Моих занятий». В Месяце они отмечены «Завершено», а потом показано, что записала История.", "Занятие, которое уже началось, можно добавить только еженедельным, не разовым."],
+    ar: ["تخرج الدروس المنتهية من «دروسي». يعلّمها عرض الشهر بـ«انتهى»، ثم يعرض ما سجّله السجل.", "الدرس الذي بدأ بالفعل يمكن إضافته أسبوعيًا فقط، لا لمرة واحدة."] } },
   { build: 5, go: "history", items: {
     en: ["History opens on Health: what each lesson worked and your heart rate.", "Stats compares this month with last month. Your monthly story is a card at the top.", "Help in the app: questions and answers, and a form to report a problem.", "A short tour for new members. Replay it in Settings › Help."],
     he: ["ההיסטוריה נפתחת בבריאות: מה כל שיעור עבד והדופק שלך.", "הסטטיסטיקה משווה את החודש לחודש שעבר. הסיפור החודשי שלך הוא כרטיס בראש המסך.", "עזרה בתוך האפליקציה: שאלות ותשובות, וטופס לדיווח על בעיה.", "סיור קצר לחברים חדשים. אפשר להפעיל שוב בהגדרות › עזרה."],
