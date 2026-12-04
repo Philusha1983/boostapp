@@ -10,8 +10,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/) · Versioning: [SemVer](
 - **Move to the phone app.** Settings › Backup has a new "Save file for the
   phone" button. It saves one file (backup version 2) with your slots and
   settings plus what only lives in this browser: class history, saved lesson
-  plans, heart-rate data, body figure and age. Fitbit/Google sign-in keys are
-  never included. Importing a version-2 file merges these in; entries already
+  plans (and the plan look-ahead log), heart-rate data (per-lesson numbers,
+  curves, resting heart rate, which lessons were synced), your lesson-part
+  fix-ups, Fitbit preferences and fitted max heart rate, body figure and age.
+  Fitbit/Google client ID, secret and sign-in keys are never included. Importing a version-2 file merges these in; entries already
   there are kept. Older backup files import as before.
 - History page: `?view=health` / `?view=story` opens that view directly
   (used by the Android app).

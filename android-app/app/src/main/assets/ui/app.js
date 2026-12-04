@@ -1231,6 +1231,8 @@ function importSummary(r) {
     if (x.history) rows.push(t("imp_history", { n: x.history }));
     if (x.plans) rows.push(t("imp_plans", { n: x.plans }));
     if (x.health) rows.push(t("imp_health", { n: x.health }));
+    if (x.parts) rows.push(t("imp_parts", { n: x.parts }));
+    if (x.fitbit) rows.push(t("imp_fbset"));
     if (x.body || x.age) rows.push(t("imp_body"));
   }
   openSheet(`<div class="sh-t"><b>${esc(t("imp_doneT"))}</b></div>

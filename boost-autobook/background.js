@@ -127,9 +127,10 @@ async function getTargets() {
 // saved plan without text, which the imported one fills in. History of a
 // different member is skipped (the store guards itself on clientId too).
 async function importExtra(x) {
-  const out = { history: 0, plans: 0, health: 0, body: false, age: false };
+  const out = { history: 0, plans: 0, health: 0, parts: 0, body: false, age: false, fitbit: false };
   const isObj = (v) => v && typeof v === "object" && !Array.isArray(v);
-  const o = await chrome.storage.local.get([BODY_KEY, "bsab_history", LP_KEY, DP_KEY, LH_KEY, LT_KEY, RH_KEY]);
+  const o = await chrome.storage.local.get([BODY_KEY, "bsab_history", LP_KEY, DP_KEY, LH_KEY, LT_KEY, RH_KEY,
+    LPARTS_KEY, "bsab_fitbit_synced", LA_KEY, WINDOW_KEY]);
   const patch = {};
   if (isObj(x.body) && ["auto", "male", "female", "neutral"].includes(x.body.pref)) {
     patch[BODY_KEY] = Object.assign({}, o[BODY_KEY] || {}, { pref: x.body.pref }); out.body = true;
@@ -146,6 +147,10 @@ async function importExtra(x) {
   merge(LH_KEY, x.lessonHealth, () => true, "health");
   merge(LT_KEY, x.hrTraces, () => true, null);
   merge(RH_KEY, x.restingHr, () => true, null);
+  merge(LPARTS_KEY, x.lessonParts, () => true, "parts");
+  merge("bsab_fitbit_synced", x.fitbitSynced, () => true, null);
+  merge(LA_KEY, x.planLookahead, () => true, null);
+  if (isObj(x.studioWindow) && !o[WINDOW_KEY]) patch[WINDOW_KEY] = x.studioWindow;
   const h = x.history;
   if (isObj(h) && isObj(h.months)) {
     const cur = o.bsab_history || { months: {}, backfillComplete: false, clientId: null };
@@ -160,8 +165,13 @@ async function importExtra(x) {
     }
   }
   await chrome.storage.local.set(patch);
-  if (x.hrAge || x.durationMin) {
+  if (x.hrAge || x.durationMin || isObj(x.fitbit)) {
     const fp = {};
+    const f = isObj(x.fitbit) ? x.fitbit : {};
+    if (typeof f.sinceDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(f.sinceDate)) fp.sinceDate = f.sinceDate;
+    if (typeof f.autoSync === "boolean") fp.autoSync = f.autoSync;
+    if (isObj(f.hrMaxCal)) fp.hrMaxCal = f.hrMaxCal;
+    if (Object.keys(fp).length) out.fitbit = true;
     if (Number(x.hrAge) >= 10 && Number(x.hrAge) <= 100) { fp.hrAge = Number(x.hrAge); out.age = true; }
     if (Number(x.durationMin) >= 20 && Number(x.durationMin) <= 180) fp.durationMin = Number(x.durationMin);
     if (Object.keys(fp).length) await setFitbitState(fp);
@@ -1950,15 +1960,21 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
           // so they can't be fetched again), heart-rate data, body figure, age.
           // Never the Fitbit/Google sign-in keys: the phone connects on its own.
           if (msg.full) {
-            const o = await chrome.storage.local.get([BODY_KEY, "bsab_history", LP_KEY, DP_KEY, LH_KEY, LT_KEY, RH_KEY]);
+            const o = await chrome.storage.local.get([BODY_KEY, "bsab_history", LP_KEY, DP_KEY, LH_KEY, LT_KEY, RH_KEY,
+              LPARTS_KEY, "bsab_fitbit_synced", LA_KEY, WINDOW_KEY]);
             const fb = await getFitbitState();
             data.version = 2;
             data.extra = {
               body: o[BODY_KEY] ? { pref: o[BODY_KEY].pref || "auto" } : null,
               hrAge: fb.hrAge || null, durationMin: fb.durationMin || null,
+              // Fitbit preferences and the fitted max heart rate; never the client ID, secret or tokens.
+              fitbit: { sinceDate: fb.sinceDate || null, autoSync: fb.autoSync !== false, hrMaxCal: fb.hrMaxCal || null },
               history: o.bsab_history || null,
-              lessonPlans: o[LP_KEY] || {}, dayPlans: o[DP_KEY] || {},
-              lessonHealth: o[LH_KEY] || {}, hrTraces: o[LT_KEY] || {}, restingHr: o[RH_KEY] || {}
+              lessonPlans: o[LP_KEY] || {}, dayPlans: o[DP_KEY] || {}, planLookahead: o[LA_KEY] || {},
+              lessonHealth: o[LH_KEY] || {}, hrTraces: o[LT_KEY] || {}, restingHr: o[RH_KEY] || {},
+              fitbitSynced: o.bsab_fitbit_synced || {},
+              lessonParts: o[LPARTS_KEY] || {},          // your own warm-up/part fix-ups on heart-rate curves
+              studioWindow: o[WINDOW_KEY] || null
             };
           }
           sendResponse({ data });
