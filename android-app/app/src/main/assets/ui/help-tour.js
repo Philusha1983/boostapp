@@ -21,6 +21,12 @@
 // ---------------------------------------------------------------------------- What's new
 // Keyed by app build number (the test build N in the release title). Newest first.
 const WHATS_NEW = [
+  { build: 16, items: {
+    en: ["Muscle map: new 3D turn style, pick it in Settings › Fitbit & health."],
+    he: ["מפת השרירים: סגנון חדש של סיבוב בתלת-ממד, בוחרים אותו בהגדרות › Fitbit ובריאות."],
+    uk: ["Карта м'язів: новий стиль з 3D-поворотом, оберіть його в Налаштування › Fitbit і здоров'я."],
+    ru: ["Карта мышц: новый стиль с 3D-поворотом, выберите его в Настройки › Fitbit и здоровье."],
+    ar: ["خريطة العضلات: نمط جديد بدوران ثلاثي الأبعاد، اختره من الإعدادات › Fitbit والصحة."] } },
   { build: 15, items: {
     en: ["Lesson info shows the plan text once: under the muscle map is only the studio's own description."],
     he: ["פרטי השיעור מציגים את טקסט התוכנית פעם אחת: מתחת למפת השרירים מופיע רק התיאור של הסטודיו."],
