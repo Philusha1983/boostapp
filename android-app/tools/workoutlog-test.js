@@ -123,13 +123,54 @@ t("empty / missing plan", () => {
   assert.deepEqual(W.buildReview(P.parsePlan("")), { parts: [], keyLifts: 0 });
 });
 
+// --- the studio's real December markup: the exercise name itself is the link ---------------
+// (shape seen in the live plans of 7 Dec 2026; exercises here are made up)
+const DEC_REAL = `<p dir="ltr"><b>MONDAY 07.12 · FUNCTIONAL · WEEK 4: DELOAD</b></p>
+<p dir="ltr"><b>A · STRENGTH</b> | 3 straight sets per exercise · rest 1:30</p>
+<p dir="ltr"><b>A1.</b> 3 × (3 + 3) <a href="https://www.youtube.com/watch?v=aaaaaaaaaaa" target="_blank">Barbell Floor Press</a> + <a href="https://www.youtube.com/watch?v=bbbbbbbbbbb" target="_blank">Bench Press</a> complex: 3 floor, then 3 bench, about 15% under Week 3</p>
+<p dir="ltr"><b>A2.</b> <a href="https://www.youtube.com/shorts/ccccccccccc" target="_blank">Dual KB Reverse Lunges</a> · 6/side, Week 1's KBs</p>
+<p dir="ltr"><b>B · SKILL</b> | rest 1:00–2:00</p>
+<p dir="ltr"><b>B.</b> <a href="https://www.youtube.com/watch?v=ddddddddddd" target="_blank">Ring Tuck Front Lever</a> · negative, hold, return · 3 sets × 3 reps, lower in 3 seconds, hold 3 seconds</p>
+<p dir="ltr"><b>C · ACCESSORY</b> | 3 paired rounds · 40 sec work / 40 sec rest · 8 minutes</p>
+<p dir="ltr"><b>C1.</b> <a href="https://www.youtube.com/shorts/eeeeeeeeeee" target="_blank">Single-Leg Hip Thrust</a> · AMRAP, Week 1's DB on the hips</p>
+<p dir="ltr"><b>C2.</b> <a href="https://www.youtube.com/shorts/fffffffffff" target="_blank">Barbell Pendlay Row</a> · AMRAP, about 15% lighter</p>
+<p dir="ltr"><b>D · CONDITIONING</b> | EMOM 12 · 4 stations · 3 rounds</p>
+<p dir="ltr"><b>D1.</b> <a href="https://www.youtube.com/watch?v=ggggggggggg" target="_blank">Rower</a> · 10/8 cal (men/women), easy pace</p>
+<p dir="ltr"><b>D2.</b> <a href="https://www.youtube.com/watch?v=hhhhhhhhhhh" target="_blank">Hamstring Curls on Rower</a> · 8, heels on the seat</p>
+<p dir="ltr"><b>D3.</b> <a href="https://www.youtube.com/watch?v=iiiiiiiiiii" target="_blank">Barbell Thrusters</a> · 8, an empty bar</p>
+<p dir="ltr"><b>FLEXIBILITY</b> | 5 minutes · hold each stretch</p>
+<p dir="ltr"><a href="https://www.youtube.com/watch?v=jjjjjjjjjjj" target="_blank">Biceps Stretch</a> 45 s · <a href="https://www.youtube.com/watch?v=kkkkkkkkkkk" target="_blank">Pectoralis Stretch</a> 30 s/side · <a href="https://www.youtube.com/watch?v=lllllllllll" target="_blank">Hamstring Stretch</a> 45 s</p>`;
+
+t("real markup: every linked exercise gets its video, the complex gets both", () => {
+  const plan = P.parsePlan(DEC_REAL), r = W.buildReview(plan, W.linksFromHtml(DEC_REAL));
+  const q = {}; r.parts.forEach((p) => p.items.forEach((x) => { q[x.key] = x; }));
+  assert.equal(W.linksFromHtml(DEC_REAL).length, 12);
+  for (const [k, id] of Object.entries({ A1: "aaaaaaaaaaa", A2: "ccccccccccc", B: "ddddddddddd", C1: "eeeeeeeeeee", C2: "fffffffffff",
+    D1: "ggggggggggg", D2: "hhhhhhhhhhh", D3: "iiiiiiiiiii", F1: "jjjjjjjjjjj", F2: "kkkkkkkkkkk", F3: "lllllllllll" })) {
+    assert.ok(q[k], k + " missing"); assert.equal(W.youtubeId(q[k].video), id, k);
+  }
+  assert.deepEqual(q.A1.videos.map(W.youtubeId), ["aaaaaaaaaaa", "bbbbbbbbbbb"]);
+  assert.equal(q.A1.kind, "load"); assert.deepEqual(q.A1.reps, [6, 6, 6]); assert.equal(q.A1.kg.unit, "kg on the bar");
+  assert.equal(q.A2.kg.unit, "kg per hand");
+  assert.equal(q.B.kind, "reps"); assert.deepEqual(q.B.reps, [3, 3, 3]);         // a skill with sets × reps is counted
+  assert.equal(q.C1.kind, "max"); assert.equal(q.C1.kg.unit, "kg (dumbbell)");    // the DB is named only in the coaching text
+  assert.equal(q.C2.kind, "max"); assert.equal(q.C2.rounds, 3);
+  assert.equal(q.D1.kind, "machine"); assert.notEqual(q.D2.kind, "machine");      // "… on Rower" is not a rowing machine piece
+});
+
 // --- captured plans (optional corpus) ------------------------------------------------------
 const dir = process.argv[2];
 if (dir) {
-  const files = fs.readdirSync(dir).filter((f) => /\.txt$/.test(f)).sort();
+  const files = fs.readdirSync(dir).filter((f) => /\.(txt|html)$/.test(f)).sort();
   let parts = 0, asked = 0;
   for (const f of files) {
-    const r = W.buildReview(P.parsePlan(fs.readFileSync(path.join(dir, f), "utf8")));
+    const src = fs.readFileSync(path.join(dir, f), "utf8"), plan = P.parsePlan(src);
+    const links = /\.html$/.test(f) ? W.linksFromHtml(src) : null;
+    const r = W.buildReview(plan, links);
+    if (links) {
+      const got = new Set(); r.parts.forEach((p) => p.items.forEach((q) => (q.videos || (q.video ? [q.video] : [])).forEach((v) => got.add(v))));
+      links.forEach((l) => assert.ok(got.has(l.href), `${f}: link not on any exercise: ${l.label}`));
+    }
     assert.ok(r.parts.length >= 2, f + ": fewer than 2 parts");
     for (const p of r.parts) {
       parts++;

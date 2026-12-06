@@ -68,16 +68,21 @@
     } else if ((m = /^(\d+)(?:\s*reps?)?$/i.exec(head))) {
       out.reps = +m[1];
     }
+    if (out.reps == null && !out.repsPerSet && out.timeSec == null && out.cal == null &&
+        (m = new RegExp(`\\b(\\d+)\\s*(?:sets?\\s*)?[×x]\\s*(\\d+)(?:\\s*${DASH}\\s*(\\d+))?\\s*reps?\\b`, "i").exec(t))) {
+      out.sets = +m[1]; out.reps = +m[2]; if (m[3]) out.repsMax = +m[3];
+    }
     if (/\b(?:max(?:imum)?(?:\s+reps)?|amrap|as many as)\b/i.test(t) && out.reps == null) out.max = true;
     if ((m = /\b(\d+)\s*sets?\b/i.exec(t)) && out.sets == null) out.sets = +m[1];
-    if ((m = /\b(\d+)\s*(?:s|sec|seconds?)\b(?!\s*(?:lowering|pause|tempo|eccentric))/i.exec(t)) && out.timeSec == null && /hold/i.test(t)) out.timeSec = +m[1];
+    if ((m = /\b(\d+)\s*(?:s|sec|seconds?)\b(?!\s*(?:lowering|pause|tempo|eccentric))/i.exec(t)) && out.timeSec == null && out.reps == null && /hold/i.test(t)) out.timeSec = +m[1];
     return out;
   }
 
   // October plans already carry the numbers on the item.
   const MAX_UNITS = { max_reps: 1, amrap: 1, seconds_amrap: 1 };
   function prescriptionOf(item) {
-    const p = readPrescription(item.detail);
+    let p = readPrescription(item.detail);
+    if (item.lead && !/^(?:target|AMRAP)\s*:/i.test(item.lead)) { const q = readPrescription(item.lead); if (q.reps != null || q.repsPerSet) p = Object.assign(q, p.max ? { max: true } : {}); }
     if (item.repsPerSet && !p.repsPerSet) { p.repsPerSet = item.repsPerSet.slice(); p.reps = item.repsPerSet[0]; p.sets = p.sets || item.repsPerSet.length; }
     if (MAX_UNITS[item.unit]) { p.max = true; if (item.unit === "seconds_amrap" && item.reps) p.timeSec = item.reps; }
     else if (item.reps != null && p.reps == null && p.timeSec == null) p.reps = item.reps;
@@ -153,21 +158,23 @@
   function isStretchBlock(block) { return !!(block && (block.stretch || STRETCH_RE.test(block.label || ""))); }
 
   function classify(item, block) {
-    const name = cleanName(item.name).name, eq = equipment(item.name || ""), p = prescriptionOf(item);
+    const name = cleanName(item.name).name, p = prescriptionOf(item);
+    let eq = equipment(item.name || "");
+    if (eq.kind === "bodyweight" || eq.kind === "free") { const d = equipment(String(item.detail || "").replace(/\b(?:hands|feet|heels)\s+on\b.*$/i, "")); if (["dumbbell", "kettlebell", "plate", "barbell"].indexOf(d.kind) >= 0) eq = { kind: d.kind, perHand: false }; }
     const raw = (item.detail || "") + " " + (item.raw || "");
     if (isStretchBlock(block) || STRETCH_RE.test(name)) return { kind: "stretch", eq, p };
     if (isWarmup(block)) return { kind: "warmup", eq, p };
-    if (eq.kind === "cardio" || p.cal != null || /^calories\b/i.test(name)) return { kind: "machine", eq, p };
-    const loaded = ["barbell", "dumbbell", "kettlebell", "plate", "ball", "machine-weight", "free"].indexOf(eq.kind) >= 0;
+    if (p.cal != null || /^calories\b|\(calories\)/i.test(name) || (eq.kind === "cardio" && MACHINE_RE.test(name.split(/\s+/)[0]))) return { kind: "machine", eq, p };
+    const loaded = ["barbell", "dumbbell", "kettlebell", "plate", "ball", "machine-weight", "free"].indexOf(eq.kind) >= 0 && !/\b(?:empty bar|bodyweight)\b/i.test(item.detail || "");
     const weighted = /\bweighted\b/i.test(name);
     if (p.max || /^AMRAP\b/i.test(String(item.detail || "")) || /\bAMRAP:/i.test(raw)) return { kind: "max", eq, p, loaded: loaded || weighted };
     if (p.reps == null && !p.repsPerSet && (HOLD_RE.test(name) || /\bhold\b/i.test(raw))) return { kind: "hold", eq, p };
     if (weighted) return { kind: "bw", eq, p };
     if (loaded && (p.reps != null || p.repsPerSet || p.sets)) return { kind: "load", eq, p };
     if (BW_RE.test(name) && (p.reps != null || p.repsPerSet)) return { kind: "reps", eq, p };
+    if (p.reps != null && p.timeSec == null) return { kind: loaded ? "load" : "reps", eq, p };
     if (p.timeSec != null) return { kind: loaded ? "station-load" : "station", eq, p };
     if (loaded) return { kind: "load", eq, p };
-    if (p.reps != null) return { kind: "reps", eq, p };
     return { kind: "unknown", eq, p };
   }
 
@@ -213,7 +220,8 @@
       equipment: c.eq.kind, perHand: !!c.eq.perHand,
       presc: prescText(item),
       lastWeek: item.prevWeek && item.prevWeek.note ? { week: item.prevWeek.week, note: item.prevWeek.note } : null,
-      video: (links && links[item.key]) || null
+      video: (links && links.first && links.first[item.key]) || null,
+      videos: (links && links.all && links.all[item.key] && links.all[item.key].length > 1) ? links.all[item.key] : undefined
     };
     if (c.kind === "load" || c.kind === "bw" || (c.kind === "max" && c.loaded) || c.kind === "station-load") {
       q.kg = { unit: unitLabel(c), step: stepFor(c.eq, steps) };
@@ -238,7 +246,10 @@
   }
 
   // links: { itemKey: url } (mapLinks below) or null.
+  // links: { itemKey: url } from mapLinks, or the raw linksFromHtml list (mapped here).
   function buildReview(plan, links, steps) {
+    if (Array.isArray(links)) links = { first: mapLinks(plan, links), all: mapLinks(plan, links, true) };
+    else if (links && !links.first) links = { first: links, all: null };
     const parts = [];
     for (const b of (plan && plan.blocks) || []) {
       if (!b.items || !b.items.length) continue;
@@ -299,22 +310,40 @@
 
   // Links → { itemKey: href }: a link belongs to the item whose name is on its line
   // (or on the line just above it). One link per item; the first one wins.
-  function mapLinks(plan, links) {
-    const out = {}, items = [];
+  function mapLinks(plan, links, all) {
+    const out = {}, many = {}, items = [];
     for (const b of (plan && plan.blocks) || []) for (const it of b.items || []) items.push(it);
-    const low = (s) => String(s || "").toLowerCase();
+    const low = (s) => String(s || "").toLowerCase().replace(/\s+/g, " ").trim();
+    const nameOf = (it) => low(cleanName(it.name).name);
     for (const l of links || []) {
-      const line = low(l.line) + " " + low(l.own ? "" : l.label);
+      const label = low(l.label), line = low(l.line);
       let best = null;
-      for (const it of items) {
-        const nm = low(it.name);
-        if (!nm) continue;
-        const keyHit = new RegExp("^" + String(it.key).replace(/[^\w]/g, "") + "\\.\\s").test(low(l.line));
-        if (keyHit || line.indexOf(nm) >= 0) { if (!best || keyHit || nm.length > low(best.name).length) best = it; }
+      // 1. The link's own words name the exercise (the studio links the name itself).
+      //    Exact name first, then a name that sits on the link's own line, then the longest name.
+      if (label && !/^https?:/.test(label)) {
+        const onLine = (it) => new RegExp("^" + String(it.key).replace(/[^\w]/g, "") + "\\.\\s").test(line) ? 1 : 0;
+        let bestScore = -1;
+        for (const it of items) {
+          const nm = nameOf(it);
+          if (!nm || !(nm === label || nm.indexOf(label) >= 0 || label.indexOf(nm) >= 0)) continue;
+          const score = (nm === label ? 2000 : 0) + onLine(it) * 1000 + nm.length;
+          if (score > bestScore) { best = it; bestScore = score; }
+        }
       }
-      if (best && !out[best.key]) out[best.key] = l.href;
+      // 2. Else the item on the link's line (or the line above it): by key, then by name.
+      if (!best) {
+        for (const it of items) {
+          const nm = nameOf(it);
+          const keyHit = new RegExp("^" + String(it.key).replace(/[^\w]/g, "") + "\\.\\s").test(line);
+          if (keyHit) { best = it; break; }
+          if (nm && line.indexOf(nm) >= 0 && (!best || nm.length > nameOf(best).length)) best = it;
+        }
+      }
+      if (!best) continue;
+      if (!out[best.key]) out[best.key] = l.href;
+      (many[best.key] = many[best.key] || []).push(l.href);
     }
-    return out;
+    return all ? many : out;
   }
 
   function youtubeId(href) {

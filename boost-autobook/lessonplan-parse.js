@@ -476,7 +476,12 @@
   }
   function decItems(key, body) {
     const parts = String(body).split(/\s+[·•]\s+/);
-    const mk = (k, nm, detail) => ({ key: k, reps: null, unit: null, name: decName(nm), rpe: null, detail: detail || null });
+    const mk = (k, nm, detail) => {
+      const it = { key: k, reps: null, unit: null, name: decName(nm), rpe: null, detail: detail || null };
+      // Numbers or notes written around the name ("3 × (3 + 3) … complex: 3 Spoto, …") — the after-lesson review reads them.
+      if (String(nm).trim() !== it.name) it.lead = String(nm).trim();
+      return it;
+    };
     if (/^target\s*:/i.test(parts[0])) // EMOM pair: a target piece, then an AMRAP piece for the rest of the minute
       return parts.filter((x) => /^(?:target|AMRAP)\s*:/i.test(x)).map((x, i) => mk(i ? key + "b" : key, x, x));
     return [mk(key, parts[0], parts.slice(1).join(" · "))];
