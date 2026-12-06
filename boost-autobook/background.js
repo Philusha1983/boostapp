@@ -798,6 +798,62 @@ function diffSchedule(prev, now) {
   return changes;
 }
 
+// Which of those changes are any of this member's business. A studio
+// reshuffling classes you never go to is noise you would have to dismiss by
+// hand, so only changes that touch a lesson you're booked into, or one your
+// rules will book, are notified or shown. The full log is still stored.
+//
+// "Yours" = every enabled weekly rule (skipped dates don't matter: the rule
+// still books that slot every other week), every enabled one-date rule from
+// today on, and every booked lesson from today on (booked outside the
+// extension too). A slot is weekday + start time in the studio's timezone.
+async function myLessonSlots() {
+  const [targets, store] = await Promise.all([getTargets(), chrome.storage.local.get("bsab_registrations")]);
+  const today = studioParts(Date.now()).date;
+  const wdOf = ds => new Date(ds + "T12:00:00").getDay();
+  const slots = [];
+  targets.forEach(t => {
+    if (t.enabled === false || !t.time) return;
+    if (t.mode === "date") {
+      if (t.date && t.date >= today) slots.push({ weekday: wdOf(t.date), time: t.time, name: t.classFilter || "" });
+      return;
+    }
+    // A weekly "only once" rule that already booked its lesson is finished;
+    // the booked lesson itself is covered by the registrations below.
+    if (t.recurrence === "once" && (t.bookedDates || []).length) return;
+    slots.push({ weekday: Number(t.weekday), time: t.time, name: t.classFilter || "" });
+  });
+  const regs = (store.bsab_registrations && store.bsab_registrations.items) || [];
+  regs.forEach(r => {
+    if (!r.startAt) return;
+    const p = studioParts(r.startAt);
+    if (p.date < today) return;
+    slots.push({ weekday: wdOf(p.date), time: p.time, name: r.className || "" });
+  });
+  return slots;
+}
+
+function changeIsMine(c, slots) {
+  const norm = x => String(x || "").trim().toLowerCase();
+  const at = (time, needName) => slots.some(s => {
+    if (s.weekday !== Number(c.weekday) || s.time !== time) return false;
+    if (!needName || !s.name) return true;           // "any class at this hour" rule
+    return norm(s.name) === norm(c.className);
+  });
+  if (c.kind === "removed") return at(c.from, false);
+  // A class added at your hour only matters if it is your class (or your
+  // rule takes whatever runs then). A class moved INTO your hour, likewise.
+  if (c.kind === "added")   return at(c.to, true);
+  if (c.kind === "moved")   return at(c.from, false) || at(c.to, true);
+  return at(c.to, false);                             // renamed, teacher
+}
+
+async function filterMyChanges(changes) {
+  if (!changes.length) return changes;
+  const slots = await myLessonSlots();
+  return changes.filter(c => changeIsMine(c, slots));
+}
+
 // One notification per batch. A whole week being reshuffled should not mean
 // fifteen notifications, so past a handful it just says how many.
 function notifyScheduleChanges(cfg, changes) {
@@ -861,7 +917,8 @@ async function getSchedule(cfg) {
         .concat(changes.map(c => Object.assign({ at: now, seen: false }, c)))
         .slice(-SCHED_CHANGES_KEEP);
       out[SCHED_CHANGES_KEY] = log;
-      notifyScheduleChanges(cfg, changes);
+      const mine = await filterMyChanges(changes);
+      if (mine.length) notifyScheduleChanges(cfg, mine);
     }
     out[SCHED_SNAP_KEY] = snap;
   }
@@ -2138,7 +2195,8 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         }
         case "getScheduleChanges": {
           const o = await chrome.storage.local.get(SCHED_CHANGES_KEY);
-          sendResponse({ ok: true, changes: (o[SCHED_CHANGES_KEY] || []).filter(c => !c.seen) });
+          // Only the ones that touch your lessons; the rest stay in the log.
+          sendResponse({ ok: true, changes: await filterMyChanges((o[SCHED_CHANGES_KEY] || []).filter(c => !c.seen)) });
           break;
         }
         case "dismissScheduleChanges": {

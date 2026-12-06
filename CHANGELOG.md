@@ -7,6 +7,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/) · Versioning: [SemVer](
 ## [Unreleased]
 
 ### Changed (branch feat/android-app, not released yet)
+- **Timetable changes only for your lessons.** The "studio changed the
+  timetable" notice and notification now list only changes that touch a lesson
+  you're booked into or one your rules book (enabled weekly rules, including
+  ones with skipped dates, and one-date rules from today on). Changes to other
+  classes are still recorded but no longer shown, so there is nothing to
+  dismiss. Same in the Android app.
 - **Past Events › Health is easier to scan.** Each lesson is one compact row
   (date and time, lesson and coach, the muscles it worked, heart rate when a
   tracker is connected), grouped by month. Lesson types are rows instead of a

@@ -21,6 +21,12 @@
 // ---------------------------------------------------------------------------- What's new
 // Keyed by app build number (the test build N in the release title). Newest first.
 const WHATS_NEW = [
+  { build: 20, items: {
+    en: ["Timetable changes now show only when they touch your lessons: ones you're booked into or your weekly and one-date rules book. Changes to other classes no longer appear."],
+    he: ["שינויים במערכת השעות מוצגים עכשיו רק כשהם נוגעים לשיעורים שלך: שיעורים שנרשמת אליהם או שהכללים השבועיים והחד-פעמיים שלך מזמינים. שינויים בשיעורים אחרים כבר לא מופיעים."],
+    uk: ["Зміни розкладу тепер показуються лише тоді, коли стосуються ваших занять: тих, на які ви записані, або тих, що бронюють ваші щотижневі й разові правила. Зміни інших занять більше не з'являються."],
+    ru: ["Изменения расписания теперь показываются, только если касаются ваших занятий: тех, на которые вы записаны, или тех, что бронируют ваши еженедельные и разовые правила. Изменения других занятий больше не появляются."],
+    ar: ["تغييرات جدول الحصص تظهر الآن فقط عندما تخص دروسك: الدروس المسجّل فيها أو التي تحجزها قواعدك الأسبوعية وقواعد اليوم الواحد. تغييرات الحصص الأخرى لم تعد تظهر."] } },
   { build: 19, items: {
     en: ["YouTube links in Lesson info now play in a small floating window inside the app. Drag it to any corner, tap ⤢ to enlarge, ✕ to close. Videos whose owner blocks in-app playback show an Open in YouTube button."],
     he: ["קישורי YouTube במידע על השיעור מתנגנים עכשיו בחלון צף קטן בתוך האפליקציה. אפשר לגרור אותו לכל פינה, ⤢ להגדלה, ✕ לסגירה. סרטונים שבעליהם חוסמים ניגון בתוך אפליקציות מציגים כפתור פתח ב-YouTube."],
