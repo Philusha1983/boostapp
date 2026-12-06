@@ -196,7 +196,7 @@ function screenshot(file) { fs.writeFileSync(file, adb(["exec-out", "screencap",
 // ---------------------------------------------------------------- app + system
 function focused() { const o = sh("dumpsys window | grep -E 'mCurrentFocus|mFocusedApp'"); return (/mCurrentFocus=Window\{\S+ \S+ ([^}]+)\}/.exec(o) || [])[1] || ""; }
 function appVersion() {
-  const o = sh(`dumpsys package ${PKG} | grep -E 'versionCode|versionName|lastUpdateTime'`);
+  let o = ""; try { o = sh(`dumpsys package ${PKG} | grep -E 'versionCode|versionName|lastUpdateTime'`); } catch (e) { /* not installed */ }
   return { build: +((/versionCode=(\d+)/.exec(o) || [])[1] || 0), version: (/versionName=(\S+)/.exec(o) || [])[1] || "", updated: ((/lastUpdateTime=(.+)/.exec(o) || [])[1] || "").trim() };
 }
 function launch() { sh(`am start -n ${PKG}/app.autobook.MainActivity`); }

@@ -51,14 +51,14 @@ const log = (s) => { console.log(s); logLines.push(s); };
       A.useDevice(serial); info.device = (devs.find(d => d.serial === serial) || {}).model + " " + serial;
       info.since = A.deviceTime();
       log(`Phone: ${info.device}`);
+      // Step 1: the phone runs the newest build (the GitHub pre-release "android-app").
+      if (!flag("no-update")) await updateApp(A, info);
       // Read the app's language from its own tab bar, so text checks use the same words.
       A.launch(); await A.sleep(2500);
       const nodes = await A.dump();
       for (const l of A.LANGS) { A.setLang(l); if (A.find(nodes, { text: A.t("tab_settings") })) break; }
       info.lang = A.LANGS.find(l => { A.setLang(l); return A.find(nodes, { text: A.t("tab_settings") }); }) || "en";
       A.setLang(info.lang); log("App language: " + info.lang);
-      // Step 1: the phone runs the newest build (the GitHub pre-release "android-app").
-      if (!flag("no-update")) await updateApp(A, info);
       const v = A.appVersion(); info.build = v.build; log(`App: build ${v.build} (${v.version}), installed ${v.updated}`);
     }
   }
