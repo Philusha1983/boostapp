@@ -17,7 +17,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/) · Versioning: [SemVer](
   form: what it sends (your text, an optional e-mail, diagnostic info you can
   read and switch off, with e-mails, phone numbers and tokens blanked from the
   log), and that it goes to the developer through Web3Forms only when you tap
-  Send.
+  Send. Since 6 December 2026 it also lists the foreground service the app
+  uses while it books a lesson, and explains what the extension's "Save file
+  for the phone" file carries (history, lesson plans, heart-rate data; never
+  sign-in keys) and that it should be kept private and deleted after import.
 
 ### Changed
 - **Extension privacy policy corrected** (English and Hebrew, effective
