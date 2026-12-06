@@ -890,6 +890,8 @@ async function fitbitStatus() {
     autoSync: st.autoSync !== false,
     lastSync: st.lastSync || null,
     syncedCount: Object.keys(synced).length,
+    hrAge: st.hrAge || null,
+    fittedMax: st.hrMaxCal && st.hrMaxCal.max || null,
     redirectUrl: chrome.identity.getRedirectURL()
   };
 }

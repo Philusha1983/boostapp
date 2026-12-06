@@ -21,6 +21,12 @@
 // ---------------------------------------------------------------------------- What's new
 // Keyed by app build number (the test build N in the release title). Newest first.
 const WHATS_NEW = [
+  { build: 10, items: {
+    en: ["Settings › Fitbit Air & health now shows the age you saved, and your fitted max heart rate once there is one."],
+    he: ["הגדרות › Fitbit Air ובריאות מציג עכשיו את הגיל ששמרת, ואת הדופק המרבי המותאם שלך כשיש כזה."],
+    uk: ["Налаштування › Fitbit Air і здоров'я тепер показує збережений вік і ваш підібраний максимальний пульс, коли він є."],
+    ru: ["Настройки › Fitbit Air и здоровье теперь показывает сохранённый возраст и ваш подобранный максимальный пульс, когда он есть."],
+    ar: ["تعرض الإعدادات › Fitbit Air والصحة الآن العمر الذي حفظته، وأقصى نبض مُعايَر لك عند توفره."] } },
   { build: 9, items: {
     en: ["The phone now books by itself, at the second registration opens, even with the screen off.", "Your laptop can keep running too: both check whether you're already booked first.", "Finish Settings › Phone setup so Android wakes Auto-Book on time."],
     he: ["הטלפון רושם עכשיו לבד, ברגע שההרשמה נפתחת, גם כשהמסך כבוי.", "המחשב יכול להמשיך לפעול: שניהם בודקים קודם אם כבר נרשמתם.", "השלימו את הגדרות › הגדרת הטלפון כדי שאנדרואיד יעיר את Auto-Book בזמן."],
