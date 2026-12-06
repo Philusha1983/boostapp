@@ -29,7 +29,11 @@ use a spare Android phone instead of your own. Set it up once:
 3. Run `node android-app/qa/run.js` once. It installs the newest build from
    https://github.com/Philusha1983/boostapp/releases/tag/android-app.
 4. On the phone, open Auto-Book, sign in to BoostApp and finish Phone setup.
-5. In the app, turn **Auto-book off** on this phone (the switch at the top of
+5. Optional, for a phone used only for testing: set **Settings › Security &
+   privacy › Device unlock › Screen lock** to **None**, and turn on
+   **Developer options › Stay awake**. A restart, for example after the
+   battery runs out, then doesn't block a run.
+6. In the app, turn **Auto-book off** on this phone (the switch at the top of
    My lessons), so only your own phone books. The runner never touches that
    switch.
 
