@@ -12,7 +12,6 @@ import android.view.View
 import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.webkit.JavascriptInterface
-import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
@@ -67,7 +66,7 @@ class MainActivity : Activity() {
         web.setBackgroundColor(Color.parseColor("#f5f7f6"))
         web.overScrollMode = View.OVER_SCROLL_NEVER
         web.addJavascriptInterface(UiBridge(), "AutoBookUi")
-        web.webChromeClient = WebChromeClient()
+        web.webChromeClient = JsLogClient("ui")
         web.webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(view: WebView, req: WebResourceRequest): WebResourceResponse? =
                 Assets.serve(this@MainActivity, req.url.toString(), ORIGIN)

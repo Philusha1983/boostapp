@@ -73,6 +73,7 @@ object Engine {
             w.settings.domStorageEnabled = true
             CookieManager.getInstance().setAcceptCookie(true)
             w.addJavascriptInterface(Bridge(), "AutoBookEngine")
+            w.webChromeClient = JsLogClient("engine")
             w.webViewClient = object : WebViewClient() {
                 override fun shouldInterceptRequest(view: WebView, req: WebResourceRequest): WebResourceResponse? =
                     Assets.serve(app, req.url.toString(), BASE)

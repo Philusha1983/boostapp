@@ -602,7 +602,8 @@ function renderLessons(p) {
     <div class="scroll" id="lessonsScroll"><div class="ptr"></div><div class="pad" id="lessonsBody"></div></div>
     <button class="fab" id="fab">${ICON.plus.replace('class="i"', 'class="i" style="width:16px;height:16px;stroke-width:2.5"')}${esc(t("addLesson"))}</button>`;
   wireHeader(p);
-  on(p, ".seg [data-v]", "click", (e, b) => { if (S.view === b.dataset.v) return; S.view = b.dataset.v; ls.set("view", S.view); renderLessons(p); });
+  // A new view starts at its top (Month's title and arrows), not at the old view's scroll.
+  on(p, ".seg [data-v]", "click", (e, b) => { if (S.view === b.dataset.v) return; S.view = b.dataset.v; ls.set("view", S.view); $(".scroll", p).scrollTop = 0; renderLessons(p); });
   $("#slotsBtn", p).onclick = openSlots;
   $("#fab", p).onclick = () => openAdd();
   const body = $("#lessonsBody", p);
@@ -948,6 +949,7 @@ async function classInfo(L) {
     const c = (d.classes || []).find(c => c.time === L.time && sameName(c.className, L.className)) || (d.classes || []).find(c => c.time === L.time);
     id = c && c.classId;
   }
+  L.unpublished = !id;          // the studio hasn't put this lesson up yet
   if (!id) return null;
   if (infoCache.has(id)) return infoCache.get(id);
   const r = await send({ cmd: "classInfo", classId: id });
@@ -965,7 +967,7 @@ async function openParticipants(L, sheet) {
   const el = subPage(L, sheet, t("participants"));
   const info = await classInfo(L);
   const c = $(".content", el);
-  if (!info) { c.innerHTML = `<p class="muted">${esc(t("couldNotLoad"))}</p>`; return; }
+  if (!info) { c.innerHTML = `<p class="muted">${esc(t(L.unpublished ? "pplNotYet" : "couldNotLoad"))}</p>`; return; }
   const parts = info.participants || [], max = info.registered_max, reg = info.registered != null ? info.registered : parts.length;
   $(".right", el).textContent = t("registeredN", { r: reg, m: max != null ? max : "?" });
   const COLORS = ["#c9f3df", "#fde7c2", "#dbe9fb", "#f6d6e4", "#e6e0fa", "#d8f0f0"];
