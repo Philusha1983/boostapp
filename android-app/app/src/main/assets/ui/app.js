@@ -615,7 +615,7 @@ function renderLessons(p) {
 function renderLessonsChrome() {
   const b = $("#refreshBtn"); if (!b) return;
   b.disabled = S.refreshing;
-  b.innerHTML = S.refreshing ? `<span class="spin"></span>${esc(t("checkingDots"))}` : `${ICON.refresh.replace('class="i"', 'class="i" style="width:13px;height:13px"')}${esc(t("refresh"))}`;
+  b.innerHTML = S.refreshing ? `<span class="spin"></span>` : ICON.refresh.replace('class="i"', 'class="i" style="width:16px;height:16px"');
 }
 const weeklyRules = () => ((S.st && S.st.targets) || []).filter(x => x.mode === "weekly" || x.mode === "date");
 
@@ -623,8 +623,8 @@ function renderAgenda(body) {
   const today = todayStr(), to = addDays(today, 13);
   const checkedAt = Math.max((S.sync && S.sync.at) || 0, (S.st && S.st.registrations && S.st.registrations.syncedAt) || 0);
   const wrap = h(`<div></div>`);
-  wrap.appendChild(h(`<div class="hint"><span>${esc(t("agendaHint", { ago: ago(checkedAt) }))}</span>
-    <button class="btn soft small" id="refreshBtn" aria-label="${esc(t("refresh"))}"></button></div>`));
+  wrap.appendChild(h(`<div class="hint"><span>${esc(t("agendaChecked", { ago: ago(checkedAt) }))}</span>
+    <button class="btn soft small icon" id="refreshBtn" aria-label="${esc(t("refresh"))}"></button></div>`));
   if (S.loading) { wrap.insertAdjacentHTML("beforeend", `<div class="dayh"><span>&nbsp;</span></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>`); body.appendChild(wrap); renderLessonsChrome(); return; }
   const by = buildLessons(today, to);
   let any = false;
@@ -633,8 +633,9 @@ function renderAgenda(body) {
     if (!list.length && d !== today) continue;
     any = any || list.length > 0;
     const label = d === today ? t("today") + " · " + dm(d) : d === addDays(today, 1) ? t("tomorrow") + " · " + dm(d) : wdName(d) + " " + dm(d);
-    wrap.appendChild(h(`<div class="dayh"><span>${esc(label)}</span></div>`));
-    if (!list.length) wrap.appendChild(h(`<div class="muted" style="margin:0 2px 6px;font-size:calc(12px * var(--fs))">${esc(t((by[d] || []).length ? "noneLeftToday" : "noneToday"))}</div>`));
+    // An empty today is one line: "TODAY · 6/12 · No lessons".
+    const none = list.length ? "" : ` <span class="none">· ${esc(t((by[d] || []).length ? "noneLeftToday" : "noneToday"))}</span>`;
+    wrap.appendChild(h(`<div class="dayh"><span>${esc(label)}${none}</span></div>`));
     list.forEach(L => wrap.appendChild(cardEl(L)));
   }
   if (!any) wrap.appendChild(h(`<div class="empty">${esc(weeklyRules().length ? t("agendaEmpty") : t("agendaEmptyNoSlots"))}</div>`));
@@ -652,7 +653,7 @@ function cardEl(L) {
       <span class="t"><span>${esc(L.time + " " + String(L.className).toUpperCase())}</span><span class="pill" style="background:${s.bg};color:${s.fg}">${esc(t("st_" + L.state))}</span></span>
       ${L.teacher ? `<span class="meta">${ICON.user}<bdi>${esc(L.teacher)}</bdi></span>` : ""}
       <span class="meta">${ICON.clock}<bdi>${esc(lessonInfoLine(L))}</bdi></span>
-      <span class="meta">${L.weekly ? ICON.repeat : ICON.cal}<span>${esc(recurLine(L))}</span></span>
+      ${L.weekly ? `<span class="meta">${ICON.repeat}<span>${esc(recurLine(L))}</span></span>` : ""}
     </button>
     <div class="cacts">
       <button class="cbtn ppl">${ICON.people}<span class="n">${esc(t("participants"))}</span></button>
@@ -671,14 +672,14 @@ function cardEl(L) {
   $(".ppl", el).onclick = () => openParticipants(L, openLesson(L, null, "more"));
   return el;
 }
-// "Every Tuesday 19:00 · 1 booked · 6 scheduled · 1 ⛔" (the extension's slot
-// line), or "One time".
+// Weekly cards: "Every Tuesday 19:00", plus "· 1 ⛔" when the subscription
+// limit blocks some dates. One-time cards have no line (Philip, 6 Dec 2026:
+// less text in the Agenda; the booked and scheduled counts were dropped).
 function recurLine(L) {
   if (!L.weekly) return t("oneTime");
   const occ = (L.rule && S.plan && S.plan.byRule && S.plan.byRule[L.rule.id]) || [];
-  const b = occ.filter(o => o.status === "booked").length, sc = occ.filter(o => o.status === "scheduled").length;
   const x = occ.filter(o => o.status === "limit" || o.status === "daily").length;
-  return [t("everyAt", { wd: wdName(L.date), time: L.time }), b ? t("rollBooked", { n: b }) : "", sc ? t("rollScheduled", { n: sc }) : "", x ? x + " ⛔" : ""].filter(Boolean).join(" · ");
+  return [t("everyAt", { wd: wdName(L.date), time: L.time }), x ? x + " ⛔" : ""].filter(Boolean).join(" · ");
 }
 // Participant counts for the cards, two studio calls at a time.
 const countQueue = [];

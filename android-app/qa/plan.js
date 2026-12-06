@@ -164,15 +164,15 @@ const PLAN = [
   // ======================================================== DEVICE: My lessons
   { id: "D-10", area: "My lessons", layer: "device", safety: "read-only", since: 12, title: "Agenda cards, option B",
     steps: ["My lessons › Agenda"], expect: ["Header: Auto-Book, Auto-book switch, name, Signed in", "Agenda | Month, Weekly slots (n), Add lesson",
-      "\"Next 14 days · checked …\" and Refresh", "Each card: time CLASS, a status pill, Participants n/m, Lesson info, ⋯", "No lesson that already ended"],
+      "\"Checked …\" and a round Refresh button", "An empty today is one line: Today · date · No lessons", "Weekly cards: Every <day> <time> line; one-time cards: no repeat line", "Each card: time CLASS, a status pill, Participants n/m, Lesson info, ⋯", "No lesson that already ended"],
     async run(q) {
       await q.home();
       { const b = q.top({ text: q.t("agenda"), clickable: true }); if (b) await q.A.tap(b, 1200); await q.dump(); }
       q.check(q.has({ id: "autoSw" }), "Auto-book switch in the header");
       q.check(q.has({ id: "slotsBtn", text: q.tre("weeklySlotsN") }), "Weekly slots (n) button");
       q.check(q.has({ id: "fab" }), "Add lesson button");
-      const hint = q.first({ text: q.tre("agendaHint") });
-      q.check(hint, "\"Next 14 days · checked …\" line", "fail");
+      const hint = q.first({ text: q.tre("agendaChecked") });
+      q.check(hint, "\"Checked …\" line", "fail");
       if (hint) q.warn(!new RegExp(q.t("never")).test(hint.text) && !q.tre("daysAgo").test(hint.text), "lessons were checked recently", hint.text);
       q.check(q.has({ id: "refreshBtn" }), "Refresh button");
       const list = await collectAgenda(q); q.ctxInfo.cards = list;
