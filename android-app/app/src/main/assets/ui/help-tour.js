@@ -21,6 +21,12 @@
 // ---------------------------------------------------------------------------- What's new
 // Keyed by app build number (the test build N in the release title). Newest first.
 const WHATS_NEW = [
+  { build: 11, items: {
+    en: ["Settings finds a new test build within 10 minutes instead of an hour."],
+    he: ["ההגדרות מוצאות גרסת ניסיון חדשה תוך 10 דקות במקום שעה."],
+    uk: ["Налаштування знаходять нову тестову збірку за 10 хвилин, а не за годину."],
+    ru: ["Настройки находят новую тестовую сборку за 10 минут, а не за час."],
+    ar: ["تجد الإعدادات نسخة تجريبية جديدة خلال 10 دقائق بدلًا من ساعة."] } },
   { build: 10, items: {
     en: ["Settings › Fitbit Air & health now shows the age you saved, and your fitted max heart rate once there is one."],
     he: ["הגדרות › Fitbit Air ובריאות מציג עכשיו את הגיל ששמרת, ואת הדופק המרבי המותאם שלך כשיש כזה."],

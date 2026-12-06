@@ -236,7 +236,7 @@
   }
   H.phoneUpdateCheck = async (msg) => {
     const { bsab_phone_update } = await chrome.storage.local.get("bsab_phone_update");
-    if (!msg.force && bsab_phone_update && Date.now() - (bsab_phone_update.checkedAt || 0) < 3600e3) return bsab_phone_update;
+    if (!msg.force && bsab_phone_update && Date.now() - (bsab_phone_update.checkedAt || 0) < 600e3) return bsab_phone_update;
     return phoneUpdateCheck(false);
   };
 
