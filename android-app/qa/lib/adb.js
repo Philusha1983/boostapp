@@ -199,7 +199,13 @@ function appVersion() {
   let o = ""; try { o = sh(`dumpsys package ${PKG} | grep -E 'versionCode|versionName|lastUpdateTime'`); } catch (e) { /* not installed */ }
   return { build: +((/versionCode=(\d+)/.exec(o) || [])[1] || 0), version: (/versionName=(\S+)/.exec(o) || [])[1] || "", updated: ((/lastUpdateTime=(.+)/.exec(o) || [])[1] || "").trim() };
 }
-function launch() { sh(`am start -n ${PKG}/app.autobook.MainActivity`); }
+function launch() {
+  try { sh(`am start -n ${PKG}/app.autobook.MainActivity`); }
+  catch (e) {
+    const locked = /ceDataInode=0\b/.test(sh(`dumpsys package ${PKG} | grep ceDataInode || true`));
+    throw new Error(locked ? "the phone hasn't been unlocked since it restarted: unlock it once, then run again" : "the app won't start: " + String(e.stderr || e.message).trim());
+  }
+}
 function pid() { try { return sh(`pidof ${PKG}`).trim(); } catch (e) { return ""; } }
 /** The app's own exact booking alarms (SnipeReceiver), as epoch ms. */
 function snipeAlarms() {
