@@ -840,7 +840,7 @@ function openLesson(L, layer, mode) {
       const pm = planMuscles(L, p);
       m.innerHTML = `<div class="sect">${esc(t(pm ? "musclesAndPlan" : "lessonPlan"))}</div>`;
       if (p.headerDate && p.headerDate !== L.date) m.appendChild(h(`<div class="note">${esc(t("planDated", { date: dm(p.headerDate) }))}</div>`));
-      if (pm) { const host = h(`<div></div>`); m.appendChild(host); MusclePanel.panel(host, pm, { sex: bodySex(), compact: true }); }
+      if (pm) { const host = h(`<div></div>`); m.appendChild(host); MusclePanel.panel(host, pm, { sex: bodySex(), compact: true, list: false }); }
       // The studio's own description (formatted, with its links) is the plan.
       const desc = h(`<div class="desc plan-desc"></div>`);
       desc.textContent = p.text;

@@ -21,6 +21,12 @@
 // ---------------------------------------------------------------------------- What's new
 // Keyed by app build number (the test build N in the release title). Newest first.
 const WHATS_NEW = [
+  { build: 15, items: {
+    en: ["Lesson info shows the plan text once: under the muscle map is only the studio's own description."],
+    he: ["פרטי השיעור מציגים את טקסט התוכנית פעם אחת: מתחת למפת השרירים מופיע רק התיאור של הסטודיו."],
+    uk: ["«Про заняття» показує текст плану один раз: під картою м'язів лише опис від студії."],
+    ru: ["«О занятии» показывает текст плана один раз: под картой мышц только описание от студии."],
+    ar: ["تعرض معلومات الحصة نص الخطة مرة واحدة: تحت خريطة العضلات وصف الاستوديو فقط."] } },
   { build: 14, items: {
     en: ["Lesson info shows the muscle map again: Auto-Book now reads the studio's new December plan layout."],
     he: ["פרטי השיעור מציגים שוב את מפת השרירים: Auto-Book קורא עכשיו את מבנה התוכנית החדש של הסטודיו מדצמבר."],
