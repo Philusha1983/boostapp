@@ -186,6 +186,9 @@ Each is governed by its own privacy policy, not this one:</p>
       a failed booking, being signed out, or a new app build.</li>
   <li><strong>Alarms and reminders</strong> (exact alarms): wake the app at the
       moment a registration window opens.</li>
+  <li><strong>Foreground service</strong>: keep the app awake for up to a few
+      minutes while it books a lesson, with a "Booking your lesson" notification
+      showing the whole time.</li>
   <li><strong>Run at startup</strong>: set those alarms again after the phone restarts.</li>
   <li><strong>Ignore battery optimisation</strong> (you are asked first): so Android
       does not put the app to sleep before a booking.</li>
@@ -196,7 +199,11 @@ Each is governed by its own privacy policy, not this one:</p>
 <h2>Your data, your control</h2>
 <ul>
   <li><strong>Export</strong>: Settings › Export saves your slots and settings to a file you choose.</li>
-  <li><strong>Import</strong>: Settings › Import brings in a file exported from the extension or the app.</li>
+  <li><strong>Import</strong>: Settings › Import brings in a file exported from the extension or the app.
+      The extension's "Save file for the phone" file also carries your class history,
+      saved lesson plans and heart-rate data, so the app can show them. It never
+      contains your studio sign-in or your Fitbit / Google sign-in keys. The file
+      itself is not encrypted: keep it private, and delete it once it is imported.</li>
   <li><strong>Sign out</strong>: Settings › Sign out ends the studio session on the phone
       and clears your bookings, subscription and history from the app.</li>
   <li><strong>Delete everything</strong>: uninstalling the app, or Android Settings › Apps ›
