@@ -457,7 +457,7 @@ const PLAN = [
       } else q.check(!banner, "no update banner (up to date)", "fail", banner && banner.text);
     } },
   { id: "D-42", area: "Settings", layer: "device", safety: "read-only", since: 10, title: "Fitbit Air & health screen (nothing tapped)",
-    steps: ["Settings › Fitbit Air & health"], expect: ["Connected: Sync now, Disconnect (neither tapped)", "Sync after each lesson, Lesson length, Sync from",
+    steps: ["Settings › Fitbit Air & health"], expect: ["Connected: Sync now, Disconnect (neither tapped), then Sync after each lesson, Lesson length, Sync from", "Not connected: Client ID, Client secret and Connect (not tapped)",
       "Age with \"Max heart rate from your workouts: n\" once fitted", "Body figure and Muscle map selects", "Back"],
     async run(q) {
       await q.home(); await q.tab("tab_settings");
@@ -465,7 +465,8 @@ const PLAN = [
       const connected = q.has({ id: "fbOff" });
       q.note(connected ? "Fitbit connected" : "Fitbit not connected");
       if (connected) { q.check(q.has({ id: "fbSync" }), "Sync now present (not tapped)"); }
-      q.check(q.has({ id: "fbAuto" }) && q.has({ id: "fbDur" }) && q.has({ id: "fbSince" }), "auto-sync, lesson length, sync-from fields");
+      if (connected) q.check(q.has({ id: "fbAuto" }) && q.has({ id: "fbDur" }) && q.has({ id: "fbSince" }), "auto-sync, lesson length, sync-from fields");
+      else q.check(q.has({ id: "fbId" }) && q.has({ id: "fbConn" }), "Connect form: Client ID and Connect (not tapped)");
       const age = q.first({ id: "hrAge" }); q.check(age, "Age field", "fail");
       q.note("age: " + (age ? age.text || "(empty)" : "-") + "; " + ((q.first({ text: q.tre("fb_fitted") }) || {}).text || "no fitted max yet"));
       for (let i = 0; i < 2; i++) await q.scrollDown(500);
