@@ -9,6 +9,10 @@
  *   node android-app/qa/run.js --only=D-12,D-43   just these cases
  *   node android-app/qa/run.js --plan          print the plan as Markdown
  *   node android-app/qa/run.js --serial=XYZ    pick a phone when several are attached
+ *   node android-app/qa/run.js --no-update     test the build that's on the phone now
+ *
+ * Step 1 of every device run: if GitHub has a newer test build than the phone,
+ * it's downloaded and installed with adb install -r (the app keeps its data).
  *
  * Writes android-app/qa/out/<date-time>/report.md, results.json and screenshots.
  * Exit code 1 when a check failed.
@@ -53,6 +57,8 @@ const log = (s) => { console.log(s); logLines.push(s); };
       for (const l of A.LANGS) { A.setLang(l); if (A.find(nodes, { text: A.t("tab_settings") })) break; }
       info.lang = A.LANGS.find(l => { A.setLang(l); return A.find(nodes, { text: A.t("tab_settings") }); }) || "en";
       A.setLang(info.lang); log("App language: " + info.lang);
+      // Step 1: the phone runs the newest build (the GitHub pre-release "android-app").
+      if (!flag("no-update")) await updateApp(A, info);
       const v = A.appVersion(); info.build = v.build; log(`App: build ${v.build} (${v.version}), installed ${v.updated}`);
     }
   }
@@ -91,6 +97,27 @@ const log = (s) => { console.log(s); logLines.push(s); };
   log(`\n${n("pass")} passed, ${n("warn")} with warnings, ${n("fail")} failed, ${n("skip")} skipped → ${path.relative(process.cwd(), path.join(OUT, "report.md"))}`);
   process.exit(n("fail") ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(2); });
+
+/** Install the newest test build if the phone has an older one (adb install -r keeps the app's data). */
+async function updateApp(A, info) {
+  let rel = null;
+  try { const r = await fetch("https://api.github.com/repos/Philusha1983/boostapp/releases/tags/android-app", { headers: { Accept: "application/vnd.github+json" } }); rel = await r.json(); } catch (e) {}
+  const latest = rel && +((/build (\d+)/i.exec(rel.name || "") || [])[1] || 0);
+  const apk = rel && (rel.assets || []).find(a => /\.apk$/i.test(a.name || ""));
+  const have = A.appVersion().build;
+  if (!latest || !apk) { log("Couldn't read the newest build from GitHub; testing build " + have); return; }
+  if (have >= latest) { log(`Phone has the newest build (${have}).`); return; }
+  log(`Installing build ${latest} over build ${have || "none"}…`);
+  const file = path.join(OUT, apk.name);
+  const res = await fetch(apk.browser_download_url);
+  fs.writeFileSync(file, Buffer.from(await res.arrayBuffer()));
+  const out = A.adb(["install", "-r", file], { timeout: 180000 });
+  const now = A.appVersion().build;
+  log(/Success/.test(out) && now === latest ? `Installed build ${now}.` : "Install didn't work: " + out.trim());
+  info.updatedFrom = have;
+  A.launch(); await A.sleep(5000);
+  if (!have) log("First install on this phone: sign in to BoostApp in the app, then run again.");
+}
 
 function staticCtx(checks) {
   return {
