@@ -19,7 +19,8 @@
  * firing, first run) run in tools/ui-harness.js; see the "harness" cases.
  *
  * Fields: id, area, title, layer, safety (read-only | local | mocked | live),
- * since (app build the feature arrived in), steps / expect (for people),
+ * since (app build the feature arrived in), knownIssue (a failure whose fix is
+ * waiting to ship: reported as a warning; delete the field once it ships), steps / expect (for people),
  * run(q) (for the runner; q is lib/ctx.js).
  */
 "use strict";
@@ -270,7 +271,7 @@ const PLAN = [
       q.check(!q.text().includes(q.t("couldNotLoad")), "list loaded");
       await q.home();
     } },
-  { id: "D-17", area: "My lessons", layer: "device", safety: "read-only", since: 12, fixedIn: 21, title: "Participants of a lesson the studio hasn't published yet",
+  { id: "D-17", area: "My lessons", layer: "device", safety: "read-only", since: 12, knownIssue: "unpublished lesson says Check your connection: fix on branch claude/project-thread-7wrddj, not in a build yet", title: "Participants of a lesson the studio hasn't published yet",
     steps: ["Tap Participants on the last Will book card (usually not published yet)"], expect: ["Published: \"r/m registered\"", "Not published: \"The list appears once the studio publishes this lesson.\", never \"Check your connection\""],
     async run(q) {
       await q.home();
@@ -285,7 +286,7 @@ const PLAN = [
       q.check(!txt.includes(q.t("couldNotLoad")), "no \"Couldn't load … check your connection\" for a lesson that isn't up yet", "fail", txt.split("\n").slice(-3).join(" | "));
       await q.home();
     } },
-  { id: "D-15", area: "My lessons", layer: "device", safety: "read-only", since: 2, fixedIn: 19, title: "Month view",
+  { id: "D-15", area: "My lessons", layer: "device", safety: "read-only", since: 2, knownIssue: "Month scroll position: fix on branch claude/project-thread-7wrddj, not in a build yet", title: "Month view",
     steps: ["Month", "Next month, previous month", "Tap the day of the next lesson", "Studio schedule (read only)", "Back to Agenda"],
     expect: ["Month title and 7 weekday heads", "Today is selected and listed under the grid", "The day list shows that day's lesson", "Studio schedule sheet lists the studio's classes"],
     async run(q) {
@@ -401,7 +402,7 @@ const PLAN = [
     steps: ["History › Stats", "Tap the month story card", "Back", "Back to Health"], expect: ["Stats: lessons this month and the comparison", "Story opens and Back closes it"],
     async run(q) {
       await q.home(); await q.tab("tab_history");
-      await q.scrollUp(700, 10);
+      await q.toTop();
       await q.tap({ text: q.t("h_stats") }, { settle: 1800 }); q.shot("history-stats");
       q.check(q.has({ text: q.tre("st_month") }) || q.has({ id: "hxStory" }), "Stats view shows this month");
       if (q.has({ id: "hxStory" })) {

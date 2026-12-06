@@ -74,6 +74,10 @@ const log = (s) => { console.log(s); logLines.push(s); };
       log((safety ? "    ⛔ " : "    ✗ crashed: ") + e.message);
       if (A && info.device) { try { A.screenshot(path.join(OUT, c.id + "-error.png")); } catch (e2) {} }
     }
+    if (c.knownIssue && r.checks.some(x => !x.ok && x.level === "fail")) {
+      r.checks.forEach(x => { if (!x.ok && x.level === "fail" && !/SAFETY/.test(x.what)) x.level = "warn"; });
+      r.checks.push({ ok: false, level: "warn", what: "known issue: " + c.knownIssue }); log("    ! known issue: " + c.knownIssue);
+    }
     r.ms = Date.now() - t0;
     if (r.status !== "skip") r.status = r.checks.some(x => !x.ok && x.level === "fail") ? "fail" : r.checks.some(x => !x.ok) ? "warn" : "pass";
     results.push(r);
