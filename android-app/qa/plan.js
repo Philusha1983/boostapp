@@ -271,7 +271,7 @@ const PLAN = [
       q.check(!q.text().includes(q.t("couldNotLoad")), "list loaded");
       await q.home();
     } },
-  { id: "D-17", area: "My lessons", layer: "device", safety: "read-only", since: 12, knownIssue: "unpublished lesson says Check your connection: fix on branch claude/project-thread-7wrddj, not in a build yet", title: "Participants of a lesson the studio hasn't published yet",
+  { id: "D-17", area: "My lessons", layer: "device", safety: "read-only", since: 12, fixedIn: 22, title: "Participants of a lesson the studio hasn't published yet",
     steps: ["Tap Participants on the last Will book card (usually not published yet)"], expect: ["Published: \"r/m registered\"", "Not published: \"The list appears once the studio publishes this lesson.\", never \"Check your connection\""],
     async run(q) {
       await q.home();
@@ -286,7 +286,7 @@ const PLAN = [
       q.check(!txt.includes(q.t("couldNotLoad")), "no \"Couldn't load … check your connection\" for a lesson that isn't up yet", "fail", txt.split("\n").slice(-3).join(" | "));
       await q.home();
     } },
-  { id: "D-15", area: "My lessons", layer: "device", safety: "read-only", since: 2, knownIssue: "Month scroll position: fix on branch claude/project-thread-7wrddj, not in a build yet", title: "Month view",
+  { id: "D-15", area: "My lessons", layer: "device", safety: "read-only", since: 2, fixedIn: 22, title: "Month view",
     steps: ["Month", "Next month, previous month", "Tap the day of the next lesson", "Studio schedule (read only)", "Back to Agenda"],
     expect: ["Month title and 7 weekday heads", "Today is selected and listed under the grid", "The day list shows that day's lesson", "Studio schedule sheet lists the studio's classes"],
     async run(q) {
