@@ -1,0 +1,202 @@
+/*
+ * Auto-Book for Android: the after-lesson review (signed 6 Dec 2026).
+ * Copyright (C) 2026 Philip Lesarev. GPL-3.0-or-later (see LICENSE).
+ *
+ * Loaded after phone-engine.js. About 77 minutes after a booked lesson starts
+ * (2 minutes after plans.js saves the final copy of its plan) the phone asks
+ * "How did FUNCTIONAL go?". The notification opens a review built from that
+ * lesson's own plan (workoutlog.js turns the plan into questions); its
+ * buttons are Log now, Later (one more reminder, at 20:00) and I wasn't there.
+ *
+ * Everything stays on the phone, in bsab_workout_log:
+ *   { "<date> <time> <className>": {
+ *       date, time, className, startAt,
+ *       status: "pending" | "partial" | "done" | "absent",
+ *       askedAt, remindedAt, savedAt, keyLifts,
+ *       items: { "A1": { ex, name, st: "done"|"changed"|"skipped", kg, reps[], cal, holdSec, totalReps, sub, reason } },
+ *       parts: { "C": "done"|"partly"|"skipped" },
+ *       effort (1-10), hurt: { areas[], level, during } | null, notes } }
+ * Nothing is sent anywhere.
+ */
+(function () {
+  "use strict";
+  const H = chrome.runtime._phone;
+  const K = window.AutoBookEngine;
+  const W = window.WorkoutLog, P = window.LessonPlanParser;
+  const LOG_KEY = "bsab_workout_log", QUEUE_KEY = "bsab_review_queue";
+  const PREFIX = "review:", LATER = "reviewLater:";
+  const AFTER_START_MS = 77 * 60e3;          // plans.js final capture runs at +75
+  const NIGHT_FROM = 22, NIGHT_TO = 7, MORNING = "08:00", EVENING = "20:00";
+  const KEEP_PENDING_DAYS = 3;
+
+  const WORDS = {
+    en: { title: "How did {cls} go?", again: "Still want to log {cls}?", plan: "{day} · {n} key lifts to log · about 30 seconds", plan1: "{day} · 1 key lift to log · about 30 seconds",
+          noPlan: "{day} · effort and notes · about 10 seconds", log: "Log now", later: "Later", absent: "I wasn't there", today: "Today {time}", yday: "Yesterday {time}" },
+    he: { title: "איך היה {cls}?", again: "עדיין רוצה לתעד את {cls}?", plan: "{day} · {n} תרגילי מפתח לתעד · כחצי דקה", plan1: "{day} · תרגיל מפתח אחד לתעד · כחצי דקה",
+          noPlan: "{day} · מאמץ והערות · כעשר שניות", log: "לתעד עכשיו", later: "אחר כך", absent: "לא הייתי", today: "היום {time}", yday: "אתמול {time}" },
+    uk: { title: "Як пройшло {cls}?", again: "Ще хочете записати {cls}?", plan: "{day} · {n} ключових вправ · близько 30 секунд", plan1: "{day} · 1 ключова вправа · близько 30 секунд",
+          noPlan: "{day} · зусилля й нотатки · близько 10 секунд", log: "Записати", later: "Пізніше", absent: "Мене не було", today: "Сьогодні {time}", yday: "Учора {time}" },
+    ru: { title: "Как прошло {cls}?", again: "Ещё хотите записать {cls}?", plan: "{day} · {n} ключевых упражнений · около 30 секунд", plan1: "{day} · 1 ключевое упражнение · около 30 секунд",
+          noPlan: "{day} · усилие и заметки · около 10 секунд", log: "Записать", later: "Позже", absent: "Меня не было", today: "Сегодня {time}", yday: "Вчера {time}" },
+    ar: { title: "كيف كان {cls}؟", again: "هل ما زلت تريد تسجيل {cls}؟", plan: "{day} · {n} تمارين أساسية للتسجيل · نحو 30 ثانية", plan1: "{day} · تمرين أساسي واحد للتسجيل · نحو 30 ثانية",
+          noPlan: "{day} · الجهد والملاحظات · نحو 10 ثوانٍ", log: "سجّل الآن", later: "لاحقًا", absent: "لم أحضر", today: "اليوم {time}", yday: "أمس {time}" }
+  };
+  const fill = (s, p) => String(s).replace(/\{(\w+)\}/g, (m, k) => p[k] != null ? p[k] : m);
+
+  const studioHour = (ms) => Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Jerusalem", hour: "2-digit", hourCycle: "h23" }).format(ms));
+  const keyOf = (q) => lpKey(q.date, q.time, q.className);
+
+  async function getLog() { return (await chrome.storage.local.get(LOG_KEY))[LOG_KEY] || {}; }
+  async function putEntry(key, patch) {
+    const log = await getLog();
+    log[key] = Object.assign({}, log[key] || {}, patch);
+    await chrome.storage.local.set({ [LOG_KEY]: log });
+    return log[key];
+  }
+  const enabled = async () => (await getConfig()).workoutReview !== false;
+
+  // ---- 1. one alarm per booked lesson ------------------------------------------------
+  // Booked = in BoostApp's registrations (synced hourly and after every booking).
+  // A future lesson that leaves the list was cancelled: its alarm goes too.
+  async function armReviews() {
+    try {
+      const o = await chrome.storage.local.get(["bsab_registrations", QUEUE_KEY]);
+      const regs = o.bsab_registrations || {}, items = regs.items || [], queue = o[QUEUE_KEY] || {};
+      const now = Date.now(), on = await enabled();
+      const have = new Set((await chrome.alarms.getAll()).filter(a => a.name.startsWith(PREFIX)).map(a => a.name));
+      const booked = new Set();
+      if (on) items.forEach(r => {
+        if (!r.startAt || !r.time || !r.className) return;
+        const when = r.startAt + AFTER_START_MS;
+        if (when < now - 6 * 3600e3) return;
+        booked.add(String(r.startAt));
+        queue[r.startAt] = { date: r.date || lpStudioDate(r.startAt), time: String(r.time).slice(0, 5), className: r.className, startAt: r.startAt };
+        if (when > now && !have.has(PREFIX + r.startAt)) chrome.alarms.create(PREFIX + r.startAt, { when });
+      });
+      for (const s of Object.keys(queue)) {
+        const startAt = Number(s), synced = regs.syncedAt || 0;
+        const cancelled = !booked.has(s) && synced > 0 && synced < startAt;   // list fetched before the lesson, lesson not on it
+        if (!on || cancelled || startAt + KEEP_PENDING_DAYS * 864e5 < now) {
+          delete queue[s];
+          if (have.has(PREFIX + s)) await chrome.alarms.clear(PREFIX + s);
+        }
+      }
+      await chrome.storage.local.set({ [QUEUE_KEY]: queue });
+    } catch (e) { console.log("[Auto-Book] armReviews failed:", String(e && e.message || e)); }
+  }
+
+  // ---- 2. the lesson's plan, as questions ------------------------------------------
+  async function planFor(q) {
+    const o = await chrome.storage.local.get([LP_KEY, DP_KEY]);
+    let e = lpPick(o[LP_KEY] || {}, q.date, q.time, q.className);
+    if ((!e || !e.text || !e.final) && lpIsStudioClass(q.className) && Date.now() > q.startAt + 65 * 60e3) {
+      try { e = await capturePlan({ date: q.date, time: q.time, className: q.className, startAt: q.startAt }, "final"); } catch (x) {}
+    }
+    if (e && e.text && e.dateMatches !== false) return { text: e.text, links: e.links || [] };
+    const type = lpDayType(q.className), d = type && lpDayPlan(o[DP_KEY] || {}, q.date, type);
+    return d && d.text ? { text: d.text, links: d.links || [] } : { text: null, links: [] };
+  }
+  function keyLiftsOf(plan) {
+    try { return plan.text ? W.buildReview(P.parsePlan(plan.text, { date: null }), plan.links).keyLifts : 0; } catch (e) { return 0; }
+  }
+
+  // ---- 3. the notification ---------------------------------------------------------
+  async function ask(q, again) {
+    const key = keyOf(q), log = await getLog(), cur = log[key];
+    if (cur && cur.status && cur.status !== "pending") return;     // logged, partly logged or "wasn't there"
+    const cfg = await getConfig(), w = WORDS[cfg.lang] || WORDS.en;
+    const plan = await planFor(q), n = keyLiftsOf(plan);
+    const today = lpStudioDate(Date.now()) === q.date;
+    const day = fill(today ? w.today : w.yday, { time: q.time });
+    const body = fill(n === 1 ? w.plan1 : n ? w.plan : w.noPlan, { day, n });
+    await putEntry(key, Object.assign({ date: q.date, time: q.time, className: q.className, startAt: q.startAt, status: "pending", keyLifts: n },
+      again ? { remindedAt: Date.now() } : { askedAt: Date.now() }));
+    const actions = [{ id: "log", label: w.log }].concat(again ? [] : [{ id: "later", label: w.later }], [{ id: "absent", label: w.absent }]);
+    const title = fill(again ? w.again : w.title, { cls: q.className });
+    if (K.notifyReview) K.notifyReview(PREFIX + q.startAt, title, body, key, JSON.stringify(actions));
+    else K.notify(PREFIX + q.startAt, title, body);
+    console.log("[Auto-Book] review asked", key, again ? "(reminder)" : "", n + " key lifts");
+  }
+
+  // Never at night: a lesson that ends late is asked about at 08:00.
+  function quietUntil(ms) {
+    const hr = studioHour(ms);
+    if (hr >= NIGHT_FROM || hr < NIGHT_TO) {
+      const ds = lpStudioDate(hr >= NIGHT_FROM ? ms + 12 * 3600e3 : ms);
+      return studioTimeMs(ds, MORNING);
+    }
+    return null;
+  }
+
+  chrome.alarms.onAlarm.addListener(async (a) => {
+    if (!a || !a.name) return;
+    if (a.name === "poll") { await armReviews(); return; }
+    const later = a.name.startsWith(LATER);
+    if (!later && !a.name.startsWith(PREFIX)) return;
+    if (!(await enabled())) return;
+    const s = a.name.slice(later ? LATER.length : PREFIX.length);
+    const q = ((await chrome.storage.local.get(QUEUE_KEY))[QUEUE_KEY] || {})[s];
+    if (!q) return;
+    const quiet = quietUntil(Date.now());
+    if (quiet) { chrome.alarms.create(a.name, { when: quiet }); return; }
+    await ask(q, later);
+  });
+
+  // Notification buttons (Kotlin ReviewActionReceiver) and the review screen.
+  H.workoutAction = async (msg) => {
+    const key = String(msg.key || ""), log = await getLog(), e = log[key];
+    if (!e) return { ok: false };
+    if (K.notifyClear) K.notifyClear(PREFIX + e.startAt);
+    if (msg.action === "absent") { await putEntry(key, { status: "absent", savedAt: Date.now() }); return { ok: true }; }
+    if (msg.action === "later") {
+      const now = Date.now();
+      let when = Math.max(studioTimeMs(lpStudioDate(now), EVENING), now + 60 * 60e3);
+      const quiet = quietUntil(when); if (quiet) when = quiet;
+      chrome.alarms.create(LATER + e.startAt, { when });
+      await putEntry(key, { laterAt: when });
+      return { ok: true, at: when };
+    }
+    return { ok: false };
+  };
+
+  // Reviews still waiting for an answer (newest first): the Lessons tab shows them.
+  H.workoutPending = async () => {
+    const log = await getLog(), now = Date.now();
+    return Object.entries(log)
+      .filter(([, e]) => (e.status === "pending" || e.status === "partial") && e.startAt && now - e.startAt < KEEP_PENDING_DAYS * 864e5)
+      .map(([key, e]) => ({ key, date: e.date, time: e.time, className: e.className, status: e.status, keyLifts: e.keyLifts || 0 }))
+      .sort((x, y) => y.date.localeCompare(x.date) || y.time.localeCompare(x.time));
+  };
+  // One review: the saved answers, the plan (text + video links) and the rest of the log (for "Last time").
+  H.workoutGet = async (msg) => {
+    const key = String(msg.key || ""), log = await getLog(), e = log[key];
+    if (!e) return { ok: false };
+    const plan = await planFor(e);
+    const cfg = await getConfig();
+    const others = {};
+    Object.keys(log).forEach(k => { if (k !== key && log[k].items && log[k].date <= e.date) others[k] = log[k]; });
+    return { ok: true, key, entry: e, plan, log: others, steps: cfg.workoutSteps || null };
+  };
+  // Save (partly or done). Answers are merged into the entry; status says which.
+  H.workoutSave = async (msg) => {
+    const key = String(msg.key || ""), log = await getLog();
+    if (!log[key]) return { ok: false };
+    const d = msg.data || {}, patch = { savedAt: Date.now(), status: msg.final ? "done" : "partial" };
+    ["items", "parts", "effort", "hurt", "notes"].forEach(f => { if (f in d) patch[f] = d[f]; });
+    const e = await putEntry(key, patch);
+    if (K.notifyClear) K.notifyClear(PREFIX + e.startAt);
+    await chrome.alarms.clear(LATER + e.startAt);
+    return { ok: true, entry: e };
+  };
+
+  // Re-arm whenever the bookings change (a booking from the app, the hourly sync).
+  // (The phone's storage has no onChanged events, so watch the writes.)
+  const local = chrome.storage.local, realSet = local.set;
+  let armTimer = null;
+  local.set = function (obj, cb) {
+    const r = realSet.call(local, obj, cb);
+    if (obj && obj.bsab_registrations) { clearTimeout(armTimer); armTimer = setTimeout(armReviews, 500); }
+    return r;
+  };
+  armReviews();
+})();

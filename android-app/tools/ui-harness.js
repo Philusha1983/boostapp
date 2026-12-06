@@ -132,7 +132,8 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
         Promise.resolve().then(() => (0, eval)("(" + src + ")")(...JSON.parse(argsJson)))
           .then(r => window.__abResolve(cb, JSON.stringify({ result: r === undefined ? null : r })), e => window.__abResolve(cb, JSON.stringify({ result: null, error: String(e) })));
       },
-      notify: (id, t, b) => console.log("[notify]", t, b), notifyClear: () => {},
+      notify: (id, t, b) => console.log("[notify]", t, b), notifyClear: (id) => { (window.__cleared = window.__cleared || []).push(id); },
+      notifyReview: (id, t, b, key, actions) => { (window.__reviews = window.__reviews || []).push({ id, t, b, key, actions: JSON.parse(actions) }); console.log("[notify review]", t, "|", b); },
       cookieGet: () => "null", oauthRedirect: () => "http://127.0.0.1:53682/", authFlow: () => {},
     };
   }, { seed: SEED, manifest: fs.readFileSync(path.join(EXT, "manifest.json"), "utf8") });
@@ -255,6 +256,68 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
     await click('.seg [data-v="month"]'); await click(".cell.today"); await shot("14-month-evening");
     await ui.evaluate(() => window.__abBack && window.__abBack()); await ui.waitForTimeout(400);
     await click('.seg [data-v="agenda"]');
+  }
+  { // After-lesson review: a FUNCTIONAL lesson that started 70 minutes ago, with a December-style plan.
+    const REVIEW_HTML = (head) => `<p><b>${head} · FUNCTIONAL · WEEK 4: DELOAD</b></p>
+<p><b>A · STRENGTH</b> | 3 straight sets per exercise · rest 1:30</p>
+<p><b>A1.</b> <a href="https://www.youtube.com/watch?v=aaaaaaaaaaa">Barbell Deficit Deadlift</a> · 5–5–5, about 15% under Week 3</p>
+<p><b>A2.</b> <a href="https://www.youtube.com/shorts/ccccccccccc">Weighted Ring Dips</a> · 6–8</p>
+<p><b>B · ACCESSORY</b> | 3 paired rounds · rest 60 seconds</p>
+<p><b>B1.</b> <a href="https://www.youtube.com/watch?v=ddddddddddd">Dual DB Step-Ups</a> · 8/side</p>
+<p><b>B2.</b> Pull-Ups · AMRAP</p>
+<p><b>C · CONDITIONING</b> | 4 stations × 2:30 · 12 minutes</p>
+<p><b>C1.</b> <a href="https://www.youtube.com/watch?v=eeeeeeeeeee">Bike</a> · 2:30, easy pace</p><p><b>C2.</b> Sit-Ups · 2:30, slow</p>
+<p><b>FLEXIBILITY</b> | 5 minutes · hold each stretch</p>
+<p><a href="https://www.youtube.com/watch?v=fffffffffff">Pectoralis Stretch</a> 45 s · Hamstring Stretch 45 s</p>`;
+    const key = await engine.evaluate(async (tpl) => {
+      const startAt = Date.now() - 70 * 60e3, date = lpStudioDate(startAt);
+      const time = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Jerusalem", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(startAt);
+      const head = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"][new Date(date + "T12:00:00Z").getUTCDay()] + " " + date.slice(8, 10) + "." + date.slice(5, 7);
+      const html = tpl.replace("${head}", head), text = lpHtmlToText(html);
+      const plans = await getLessonPlans();
+      plans[lpKey(date, time, "FUNCTIONAL")] = { date, time, className: "FUNCTIONAL", text, links: lpLinks(html), final: true, dateMatches: true, headerDate: date, capturedAt: Date.now() };
+      // An earlier FUNCTIONAL, logged: "Last time" and past swaps come from it.
+      const prev = lpStudioDate(startAt - 7 * 864e5);
+      await chrome.storage.local.set({ [LP_KEY]: plans, bsab_workout_log: { [prev + " " + time + " FUNCTIONAL"]: { date: prev, time, className: "FUNCTIONAL", startAt: startAt - 7 * 864e5, status: "done",
+        items: { A1: { ex: WorkoutLog.exKey("Barbell Deficit Deadlift"), name: "Barbell Deficit Deadlift", st: "changed", kg: 80, reps: [5, 5, 5] },
+                 B2: { ex: WorkoutLog.exKey("Pull-Ups"), name: "Pull-Ups", st: "done", reps: [9, 7, 6] },
+                 A2: { ex: WorkoutLog.exKey("Weighted Ring Dips"), name: "Weighted Ring Dips", st: "skipped", sub: "Bench Dips", reason: "busy" } } } } });
+      const regs = (await chrome.storage.local.get("bsab_registrations")).bsab_registrations;
+      regs.items.push({ className: "FUNCTIONAL", date, time, startAt, bookingActId: 99 });
+      await chrome.storage.local.set({ bsab_registrations: regs });
+      await new Promise(r => setTimeout(r, 900));
+      return { key: lpKey(date, time, "FUNCTIONAL"), alarm: "review:" + startAt };
+    }, REVIEW_HTML("${head}")).then(r => { globalThis.__rvAlarm = r.alarm; return r.key; });
+    const armed = await engine.evaluate(() => JSON.parse(window.AutoBookEngine.alarmsAll()).filter(a => a.name.startsWith("review:")).map(a => Math.round((a.scheduledTime - Date.now()) / 60e3) + " min from now"));
+    console.log("review alarm:", armed.join(", ") || "NONE");
+    if (!armed.length) errors.push("no review alarm armed");
+    await engine.evaluate((name) => new Promise(r => { const al = JSON.parse(window.AutoBookEngine.alarmsAll()).find(a => a.name === name); if (!al) return r();
+      const o = window.__h_reply; window.__h_reply = (id, j) => { if (id !== "rv") return o(id, j); window.__h_reply = o; r(); }; window.__abFireAlarm("rv", JSON.stringify(al)); }), globalThis.__rvAlarm);
+    const asked = await engine.evaluate(() => window.__reviews || []);
+    console.log("review notification:", JSON.stringify(asked.map(x => [x.t, x.b, x.actions.map(a => a.label).join("/")])));
+    if (!asked.length) errors.push("review notification not shown (quiet hours 22-07 Israel time defer it)");
+    await ui.evaluate(async () => { await loadReviews(); renderCurrentTab(); }); await shot("15-review-banner");
+    await click('[data-review]'); await ui.waitForTimeout(800); await shot("16-review-part-a");
+    await click('.rv-card >> nth=0 >> [data-d="1"]'); await click('.rv-card >> nth=0 >> [data-d="1"]');
+    await click('.rv-card >> nth=1 >> [data-st="skipped"]'); await ui.waitForTimeout(500); await shot("17-review-skip-sheet");
+    await click('.sheet [data-sub]'); await click('.sheet [data-why="busy"]'); await click('.sheet [data-x="save"]'); await ui.waitForTimeout(400); await shot("18-review-part-a-done");
+    await click('.rv-foot [data-a="next"]'); await ui.waitForTimeout(400);
+    await ui.locator('.rv-card >> nth=1 >> .rv-boxes input >> nth=0').fill("10"); await ui.locator('.rv-card >> nth=1 >> .rv-boxes input >> nth=0').dispatchEvent("change");
+    await shot("19-review-part-b");
+    await click('.rv-foot [data-a="next"]'); await ui.waitForTimeout(400); await shot("20-review-other");
+    await click('.rv-foot [data-a="next"]'); await ui.waitForTimeout(400);
+    await click('[data-eff="7"]'); await click('[data-h="yes"]'); await click('[data-area="lower"]'); await ui.locator(".rv-card textarea").fill("Grip gave out on the last set."); await shot("21-review-finish");
+    await click('.rv-foot [data-a="next"]'); await ui.waitForTimeout(800); await shot("22-review-saved");
+    const saved = await engine.evaluate((k) => chrome.storage.local.get("bsab_workout_log").then(o => o.bsab_workout_log[k]), key);
+    console.log("review saved:", JSON.stringify({ status: saved.status, effort: saved.effort, hurt: saved.hurt, A1: saved.items.A1, A2: saved.items.A2, B2: saved.items.B2, parts: saved.parts }));
+    if (saved.status !== "done" || saved.items.A1.kg !== 85 || saved.items.A2.st !== "skipped" || saved.items.B2.reps[0] !== 10 || saved.effort !== 7) errors.push("review not saved as expected");
+    await click('[data-a2="close"]'); await ui.waitForTimeout(400);
+    if (await ui.evaluate(() => !!document.querySelector(".rvb"))) errors.push("review banner still shown after saving");
+    // "Later" and "I wasn't there" from the notification buttons.
+    const act = (a) => engine.evaluate(([k, a]) => new Promise(r => { const o = window.__h_reply; window.__h_reply = (id, j) => { if (id !== "wa") return o(id, j); window.__h_reply = o; r(j); };
+      window.__abDispatch("wa", JSON.stringify({ cmd: "workoutAction", key: k, action: a }), "{}"); }), [key, a]);
+    await engine.evaluate((k) => chrome.storage.local.get("bsab_workout_log").then(o => { o.bsab_workout_log[k].status = "pending"; return chrome.storage.local.set(o); }), key);
+    console.log("later:", await act("later"), "absent:", await act("absent"));
   }
   const t0 = Date.now();
   await ui.waitForFunction(() => !document.querySelector("#refreshBtn .spin"), null, { timeout: 120000 }).catch(() => errors.push("refresh still spinning after 120 s"));

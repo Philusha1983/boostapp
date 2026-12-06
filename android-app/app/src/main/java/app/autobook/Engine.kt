@@ -264,6 +264,8 @@ object Engine {
         @JavascriptInterface fun notify(id: String, title: String, message: String): String =
             Notifier.show(app, id, title, message)
         @JavascriptInterface fun notifyClear(id: String) = Notifier.clear(app, id)
+        @JavascriptInterface fun notifyReview(id: String, title: String, message: String, key: String, actionsJson: String): String =
+            Notifier.showReview(app, id, title, message, key, actionsJson)
 
         @JavascriptInterface fun cookieGet(url: String, name: String): String? {
             val all = CookieManager.getInstance().getCookie(url) ?: return null

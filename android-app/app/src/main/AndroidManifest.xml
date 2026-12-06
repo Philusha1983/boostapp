@@ -39,6 +39,7 @@
         <service android:name=".BookingService" android:exported="false"
             android:foregroundServiceType="shortService" />
         <receiver android:name=".SnipeReceiver" android:exported="false" />
+        <receiver android:name=".ReviewActionReceiver" android:exported="false" />
 
         <receiver android:name=".SystemReceiver" android:exported="true">
             <intent-filter>

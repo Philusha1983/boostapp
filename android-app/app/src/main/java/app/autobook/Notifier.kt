@@ -10,6 +10,8 @@ import android.content.Intent
 object Notifier {
     const val CHANNEL = "lessons"
     const val CHANNEL_WORK = "booking"
+    const val CHANNEL_REVIEW = "review"
+    const val EXTRA_REVIEW = "review"
 
     fun channels(ctx: Context) {
         val nm = ctx.getSystemService(NotificationManager::class.java) ?: return
@@ -20,6 +22,10 @@ object Notifier {
         nm.createNotificationChannel(NotificationChannel(CHANNEL_WORK, "Booking in progress",
             NotificationManager.IMPORTANCE_LOW).apply {
             description = "Shown for a minute while Auto-Book books at the moment registration opens"
+        })
+        nm.createNotificationChannel(NotificationChannel(CHANNEL_REVIEW, "After-lesson review",
+            NotificationManager.IMPORTANCE_DEFAULT).apply {
+            description = "How did your lesson go? Asked about 75 minutes after a booked lesson starts"
         })
     }
 
@@ -42,7 +48,56 @@ object Notifier {
         return key
     }
 
+    /**
+     * The after-lesson question. Tapping it, or its "log" button, opens the
+     * review screen for [key]; the other buttons (later, absent) are answered
+     * by [ReviewActionReceiver] without opening the app.
+     */
+    fun showReview(ctx: Context, id: String, title: String, message: String, key: String, actionsJson: String): String {
+        val nm = ctx.getSystemService(NotificationManager::class.java) ?: return id
+        val code = id.hashCode()
+        fun openIntent(req: Int) = PendingIntent.getActivity(ctx, req,
+            Intent(ctx, MainActivity::class.java).putExtra(EXTRA_REVIEW, key)
+                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val b = Notification.Builder(ctx, CHANNEL_REVIEW)
+            .setSmallIcon(R.drawable.ic_stat)
+            .setContentTitle(title)
+            .setContentText(message)
+            .setStyle(Notification.BigTextStyle().bigText(message))
+            .setContentIntent(openIntent(code))
+            .setAutoCancel(true)
+        val actions = runCatching { org.json.JSONArray(actionsJson) }.getOrDefault(org.json.JSONArray())
+        for (i in 0 until actions.length()) {
+            val a = actions.optJSONObject(i) ?: continue
+            val act = a.optString("id"); val label = a.optString("label")
+            val pi = if (act == "log") openIntent(code + 1) else PendingIntent.getBroadcast(ctx, code + 2 + i,
+                Intent(ctx, ReviewActionReceiver::class.java).putExtra("key", key).putExtra("action", act).putExtra("nid", id),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+            @Suppress("DEPRECATION") b.addAction(Notification.Action.Builder(null, label, pi).build())
+        }
+        runCatching { nm.notify(code, b.build()) }
+        return id
+    }
+
     fun clear(ctx: Context, id: String) {
         ctx.getSystemService(NotificationManager::class.java)?.cancel(id.hashCode())
+    }
+}
+
+/** "Later" and "I wasn't there" on the after-lesson notification: answered by the engine, app stays closed. */
+class ReviewActionReceiver : android.content.BroadcastReceiver() {
+    override fun onReceive(ctx: Context, intent: Intent) {
+        val key = intent.getStringExtra("key") ?: return
+        val action = intent.getStringExtra("action") ?: return
+        Notifier.clear(ctx, intent.getStringExtra("nid") ?: "")
+        val pending = goAsync()
+        val main = android.os.Handler(android.os.Looper.getMainLooper())
+        var done = false
+        val finish = { if (!done) { done = true; runCatching { pending.finish() } } }
+        main.postDelayed({ finish() }, 9_000)          // a receiver gets about 10 s
+        Engine.ensure(ctx)
+        val msg = org.json.JSONObject().put("cmd", "workoutAction").put("key", key).put("action", action)
+        Engine.send(msg.toString()) { finish() }
     }
 }

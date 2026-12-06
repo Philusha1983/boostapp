@@ -82,6 +82,22 @@ class MainActivity : Activity() {
         }
         root.setOnApplyWindowInsetsListener { v, insets -> lastInsets = insets; pushInsets(); insets }
         web.loadUrl(ORIGIN + "ui/index.html")
+        takeReview(intent)
+    }
+
+    // ------------------------------------------------------------------ after-lesson review
+    // The notification opens the app with the review's key; the UI asks for it
+    // (takeOpenReview) once its main screen is up, and again on every resume.
+    @Volatile private var openReview: String? = null
+    private fun takeReview(i: Intent?) {
+        val k = i?.getStringExtra(Notifier.EXTRA_REVIEW) ?: return
+        openReview = k
+        i.removeExtra(Notifier.EXTRA_REVIEW)
+    }
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        takeReview(intent)
     }
 
     private var lastInsets: WindowInsets? = null
@@ -176,6 +192,8 @@ class MainActivity : Activity() {
             .put("signedInAt", getSharedPreferences("app", 0).getLong("signedInAt", 0))
             .put("fontScale", resources.configuration.fontScale.toDouble())
             .toString()
+
+        @JavascriptInterface fun takeOpenReview(): String { val k = openReview ?: ""; openReview = null; return k }
 
         @JavascriptInterface fun phoneSetup(): String = PhoneSetup.state(this@MainActivity).toString()
         @JavascriptInterface fun fix(which: String) = runOnUiThread { PhoneSetup.fix(this@MainActivity, which) }

@@ -118,6 +118,7 @@ window.__abEvent = (kind) => {
   if (kind === "resume") {
     if (S.screen === "setup" || S.pushSetup) renderSetupInto(S.setupHost);
     reloadState().then(() => { if (S.screen === "welcome" && signedIn()) startMain(); });
+    if (S.screen === "main" && typeof loadReviews === "function") { checkOpenReview(); loadReviews().then(renderCurrentTab); }
   }
 };
 
@@ -514,6 +515,8 @@ async function startMain() {
   if (!syncedAt || Date.now() - syncedAt > 30 * 60e3) refreshAll(true);
   if (!startMain.once) {
     startMain.once = true; afterMainStart();
+    // After-lesson review (review.js): open the one the notification asked for, list the rest.
+    if (typeof loadReviews === "function") { checkOpenReview(); loadReviews().then(renderCurrentTab); }
     // A lesson that ends while the app is open leaves the Agenda without a refresh.
     let endedNow = endedToday();
     const tick = () => { const n = endedToday(); if (n !== endedNow) { endedNow = n; if (S.screen === "main" && S.tab === "lessons" && !document.querySelector(".sheet")) renderTab("lessons"); } };
@@ -557,7 +560,7 @@ function headerHtml() {
 }
 function bannersHtml() {
   const a = (S.st && S.st.auth) || {};
-  let b = "";
+  let b = typeof reviewBannersHtml === "function" ? reviewBannersHtml() : "";
   if (a.loggedIn === false) b += `<div class="banner bad anim-lift"><span class="grow"><b>${esc(t("so_title"))}</b><br>${esc(t("so_body"))}</span><button class="btn-x" id="soBtn">${esc(t("signin"))}</button></div>`;
   if (cfg().autoBook === false) b += `<div class="banner warn">${esc(t("autoOffBanner"))}</div>`;
   if (S.changes.length) {
@@ -587,6 +590,7 @@ function wireHeader(p) {
   const so = $("#soBtn", p); if (so) so.onclick = signIn;
   const ok = $("#chgOk", p); if (ok) ok.onclick = async () => { await send({ cmd: "dismissScheduleChanges" }); S.changes = []; renderLessons(p); };
   const st = $("#stageOk", p); if (st) st.onclick = () => { ls.set("stage1Seen", true); renderLessons(p); };
+  if (typeof wireReviewBanners === "function") wireReviewBanners(p);
 }
 
 // ---- My lessons ------------------------------------------------------------------------
