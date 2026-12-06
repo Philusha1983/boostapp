@@ -193,11 +193,13 @@ const PLAN = [
     } },
   { id: "D-11", area: "Booking alarm", layer: "device", safety: "read-only", since: 17, title: "The next \"Will book\" lesson of every slot has its exact alarm",
     steps: ["My lessons › Agenda", "adb shell dumpsys alarm"], expect: ["For each slot (class, weekday, time), its first Will book card has an exact SnipeReceiver alarm 20 s before the open time on the card",
-      "Later dates of a slot get theirs after the earlier lesson (the hourly sync re-arms)", "No alarm without a Will book lesson (warning)"],
+      "Later dates of a slot get theirs after the earlier lesson (the hourly sync re-arms)", "No alarm without a Will book lesson (warning)", "Auto-book off: no booking alarms at all"],
     async run(q) {
       const list = q.ctxInfo.cards || (await q.home(), await collectAgenda(q));
       const alarms = q.A.snipeAlarms();
       q.note("booking alarms: " + (alarms.map(a => new Date(a).toLocaleString("en-GB", { timeZone: TZ })).join(", ") || "none"));
+      await q.home(); const autoOff = q.has({ text: q.tre("autoOffBanner") });
+      if (autoOff) { q.note("Auto-book is off on this phone"); q.check(!alarms.length, "no booking alarm while Auto-book is off", "fail", alarms.map(x => new Date(x).toISOString()).join(", ")); return; }
       const firstOfSlot = new Map();
       for (const c of list) { const k = c.cls + "|" + new Date(c.date + "T12:00:00Z").getUTCDay() + "|" + c.time; if (!firstOfSlot.has(k)) firstOfSlot.set(k, c); }
       const matched = new Set();
