@@ -84,6 +84,13 @@ function lpHtmlToText(html) {
 //   Aug 2026: "22.08.26, Saturday, Functional Strength Training - Week 4: Build"
 //   Sep 2026: "Wednesday · 23.09.2026 | Functional Strength Training — Week 1: Build"
 // (sometimes after a cycle title line) → look for DD.MM.YY(YY) in the first 3 lines.
+// The plan's links (YouTube demos) with the line each sits on. The saved text
+// has no links and BoostApp overwrites the description, so they are kept now
+// (after-lesson review shows each exercise's video). workoutlog.js does the work.
+function lpLinks(html) {
+  try { return (typeof WorkoutLog !== "undefined" && html) ? WorkoutLog.linksFromHtml(html) : []; } catch (e) { return []; }
+}
+
 function lpHeaderDate(text) {
   const head = String(text || "").split("\n").slice(0, 3).join("\n");
   const m = /(\d{1,2})\.(\d{1,2})\.(\d{4}|\d{2})(?!\d)/.exec(head);
@@ -121,6 +128,7 @@ async function capturePlan(lesson, phase) {
     const d = (r && r.data) || {};
     const text = lpHtmlToText(d.description);
     if (!text) throw new Error("empty description");
+    const links = lpLinks(d.description);
     const hd = lpHeaderDate(text);
     // Verified 2026-09-23: a class's description is overwritten with the
     // CURRENT day's plan (the 14.09 class returned 23.09's plan), and ahead of
@@ -136,6 +144,7 @@ async function capturePlan(lesson, phase) {
     Object.assign(entry, {
       classId, coach: d.coach || coach || null,
       text, headerDate: hd, dateMatches: hd ? hd === lesson.date : null,
+      links: links.length ? links : (prev.text === text ? prev.links || [] : []),
       capturedAt: Date.now(), phase,
       final: phase === "final" || !!prev.final,
       error: null, lastError: null
@@ -285,10 +294,11 @@ async function dayPlanTick() {
         const cls = classes.filter(c => ClassTypes.of(c) && ClassTypes.of(c).name === t.type)
           .sort((a, b) => String(a.startTime).localeCompare(String(b.startTime)))[0];
         if (!cls) continue;
-        let text = "";
+        let text = "", links = [];
         try {
           const r = await api({ sessionRequire: false, action: "getClassInfo", classId: Number(cls.id), companyNum: Number(cfg.companyNum) });
           text = lpHtmlToText(r && r.data && r.data.description);
+          links = lpLinks(r && r.data && r.data.description);
         } catch (e) { continue; }                       // offline — try next run
         const key = date + "|" + t.type;
         const hd = text ? lpHeaderDate(text) : null, hash = text ? lpHash(text) : null;
@@ -315,9 +325,9 @@ async function dayPlanTick() {
         // for the day itself lost 06.10 (laptop asleep until the roll-over).
         if (hd === date) {
           const prev = dayPlans[key];
-          const entry = { date, type: t.type, classId: cls.id, text, headerDate: hd, capturedAt: now, revisions: (prev && prev.revisions) || [] };
+          const entry = { date, type: t.type, classId: cls.id, text, links, headerDate: hd, capturedAt: now, revisions: (prev && prev.revisions) || [] };
           if (prev && prev.text && prev.text !== text) entry.revisions = entry.revisions.concat([{ text: prev.text, capturedAt: prev.capturedAt }]).slice(-5);
-          if (!prev || prev.text !== text) dayPlans[key] = entry;
+          if (!prev || prev.text !== text || (links.length && !(prev.links || []).length)) dayPlans[key] = entry;
         }
       }
     }
@@ -343,7 +353,7 @@ async function applyDayPlansToLessons(dayPlans) {
     const e = plans[k];
     if (e && e.text) continue;
     plans[k] = Object.assign({}, e || { date: l.date, time: l.time, className: l.className, revisions: [], tries: 0 }, {
-      classId: (e && e.classId) || null, text: dp.text, headerDate: dp.headerDate, dateMatches: true,
+      classId: (e && e.classId) || null, text: dp.text, links: dp.links || [], headerDate: dp.headerDate, dateMatches: true,
       capturedAt: dp.capturedAt, phase: "day-plan", source: "day", final: false, error: null, gaveUp: false,
     });
     changed = true;

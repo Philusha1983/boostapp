@@ -34,6 +34,7 @@
 // Fitbit bridge (OAuth + lesson→activity logging) — shares this global scope.
 importScripts("classtypes.js");
 importScripts("fitbit.js");
+importScripts("workoutlog.js");
 importScripts("plans.js");
 // bsab_lesson_parts { "<date> <time> <className>": { savedAt, guess, segs:[{key,t0,t1}], auto } }
 const LPARTS_KEY = "bsab_lesson_parts";
