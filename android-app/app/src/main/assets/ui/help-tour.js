@@ -21,6 +21,12 @@
 // ---------------------------------------------------------------------------- What's new
 // Keyed by app build number (the test build N in the release title). Newest first.
 const WHATS_NEW = [
+  { build: 18, items: {
+    en: ["Health rows are shorter: heart rate fits on one line (♥ average · ▲ top · 🔥 minutes in the zone)."],
+    he: ["שורות הבריאות קצרות יותר: הדופק נכנס בשורה אחת (♥ ממוצע · ▲ שיא · 🔥 דקות באזור)."],
+    uk: ["Рядки «Здоров'я» коротші: пульс уміщується в один рядок (♥ середній · ▲ найвищий · 🔥 хвилини в зоні)."],
+    ru: ["Строки «Здоровья» короче: пульс помещается в одну строку (♥ средний · ▲ максимум · 🔥 минуты в зоне)."],
+    ar: ["صفوف الصحة أقصر: يظهر النبض في سطر واحد (♥ المتوسط · ▲ الأعلى · 🔥 دقائق في المنطقة)."] } },
   { build: 17, go: "history", items: {
     en: ["History › Health is easier to read: one short row per lesson, grouped by month, with heart rate on the row once Fitbit is connected.", "Lesson types are simple rows, and This week shows the top 5 muscles with Show all.", "The body figure is now set only in Settings › Fitbit Air & health."],
     he: ["היסטוריה › בריאות קלה יותר לקריאה: שורה קצרה לכל שיעור, מקובצת לפי חודש, עם דופק בשורה כש-Fitbit מחובר.", "סוגי השיעורים הם שורות פשוטות, והשבוע מציג את 5 השרירים המובילים עם הצג הכל.", "דמות הגוף נקבעת עכשיו רק בהגדרות › Fitbit Air ובריאות."],
