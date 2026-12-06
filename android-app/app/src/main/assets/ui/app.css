@@ -374,3 +374,18 @@ pre.diag { margin: 0; white-space: pre-wrap; word-break: break-word; background:
 .tour-tip { position: absolute; left: 16px; right: 16px; background: var(--card); color: var(--text); border-radius: 16px; padding: 14px 16px; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
 .tour-row { display: flex; align-items: center; gap: 8px; }
 @media (prefers-reduced-motion: reduce) { .tour-hole { transition: none; } }
+
+/* YouTube mini-player (floats over everything but toasts) */
+.ytmini { position: fixed; z-index: 55; width: min(260px, 66vw); background: #000; border-radius: 12px; overflow: hidden; box-shadow: 0 8px 24px rgba(0,0,0,.45); transition: left .2s var(--ease-out), top .2s var(--ease-out); }
+.ytmini.drag { transition: none; }
+.ytmini.big { width: 100vw; border-radius: 0; }
+.ytbar { display: flex; align-items: center; gap: 4px; height: 40px; padding: 0 4px 0 8px; background: #111; color: #fff; touch-action: none; }
+.ytmini.big .ytbar { touch-action: auto; }
+.ytgrip { width: 18px; height: 10px; flex: none; background: repeating-linear-gradient(#777 0 2px, transparent 2px 4px); border-radius: 1px; }
+.ytmini.big .ytgrip { display: none; }
+.yttitle { flex: 1; min-width: 0; font-size: calc(11px * var(--fs)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #ccc; }
+.ytb { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; color: #fff; flex: none; }
+.ytb svg.i { width: 18px; height: 18px; }
+.ytvid { position: relative; aspect-ratio: 16 / 9; }
+.ytvid iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.ytblock { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 10px; text-align: center; color: #eee; font-size: calc(11.5px * var(--fs)); }

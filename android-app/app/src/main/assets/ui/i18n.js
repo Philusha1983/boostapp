@@ -20,6 +20,7 @@ function LOCALE() { return { en: "en-GB", he: "he-IL", uk: "uk-UA", ar: "ar-EG",
 
 var I18N = {};
 I18N.en = {
+  ytVideo: "Exercise video", ytClose: "Close video", ytBigger: "Enlarge video", ytSmaller: "Make video small", ytOpen: "Open in YouTube", ytBlocked: "This video's owner doesn't allow playing it inside apps.", 
   daySchedule: "Studio schedule", mNone: "No lessons of yours this day.",
   planDatedShort: "plan dated {date}", planDated: "This plan is dated {date}. The studio may still replace it with this lesson's own plan.", planWithLesson: "The plan comes with the lesson once the studio opens it for booking.", planEmpty: "The studio posted this lesson without a description.", planFull: "Full plan",
   // time
@@ -215,6 +216,7 @@ I18N.en = {
 };
 
 I18N.he = {
+  ytVideo: "סרטון תרגיל", ytClose: "סגירת הסרטון", ytBigger: "הגדלת הסרטון", ytSmaller: "הקטנת הסרטון", ytOpen: "פתיחה ב-YouTube", ytBlocked: "בעלי הסרטון לא מאפשרים לנגן אותו בתוך אפליקציות.", 
   daySchedule: "מערכת הסטודיו", mNone: "אין לך שיעורים ביום הזה.",
   planDatedShort: "תוכנית מ-{date}", planDated: "התוכנית הזו מתאריך {date}. ייתכן שהסטודיו עוד יחליף אותה בתוכנית של השיעור הזה.", planWithLesson: "התוכנית מגיעה עם השיעור, כשהסטודיו פותח אותו להרשמה.", planEmpty: "הסטודיו פרסם את השיעור בלי תיאור.", planFull: "התוכנית המלאה",
   never: "אף פעם", justNow: "עכשיו", minAgo: "לפני {n} דק׳", hoursAgo: "לפני {n} שע׳", daysAgo: "לפני {n} ימים",
@@ -398,6 +400,7 @@ I18N.he = {
 };
 
 I18N.uk = {
+  ytVideo: "Відео вправи", ytClose: "Закрити відео", ytBigger: "Збільшити відео", ytSmaller: "Зменшити відео", ytOpen: "Відкрити в YouTube", ytBlocked: "Власник відео не дозволяє відтворювати його в застосунках.", 
   daySchedule: "Розклад студії", mNone: "У вас немає занять цього дня.",
   planDatedShort: "план від {date}", planDated: "Цей план датований {date}. Студія ще може замінити його планом цього заняття.", planWithLesson: "План з'являється разом із заняттям, коли студія відкриває його для запису.", planEmpty: "Студія опублікувала це заняття без опису.", planFull: "Повний план",
   never: "ніколи", justNow: "щойно", minAgo: "{n} хв тому", hoursAgo: "{n} год тому", daysAgo: "{n} дн. тому",
@@ -581,6 +584,7 @@ I18N.uk = {
 };
 
 I18N.ru = {
+  ytVideo: "Видео упражнения", ytClose: "Закрыть видео", ytBigger: "Увеличить видео", ytSmaller: "Уменьшить видео", ytOpen: "Открыть в YouTube", ytBlocked: "Владелец видео не разрешает воспроизводить его в приложениях.", 
   daySchedule: "Расписание студии", mNone: "У вас нет занятий в этот день.",
   planDatedShort: "план от {date}", planDated: "Этот план датирован {date}. Студия ещё может заменить его планом этого занятия.", planWithLesson: "План появляется вместе с занятием, когда студия открывает его для записи.", planEmpty: "Студия опубликовала это занятие без описания.", planFull: "Полный план",
   never: "никогда", justNow: "только что", minAgo: "{n} мин назад", hoursAgo: "{n} ч назад", daysAgo: "{n} дн. назад",
@@ -764,6 +768,7 @@ I18N.ru = {
 };
 
 I18N.ar = {
+  ytVideo: "فيديو التمرين", ytClose: "إغلاق الفيديو", ytBigger: "تكبير الفيديو", ytSmaller: "تصغير الفيديو", ytOpen: "فتح في YouTube", ytBlocked: "لا يسمح صاحب الفيديو بتشغيله داخل التطبيقات.", 
   daySchedule: "جدول الاستوديو", mNone: "لا حصص لك في هذا اليوم.",
   planDatedShort: "خطة بتاريخ {date}", planDated: "هذه الخطة بتاريخ {date}. قد يستبدلها الاستوديو بخطة هذه الحصة.", planWithLesson: "تأتي الخطة مع الحصة عندما يفتحها الاستوديو للحجز.", planEmpty: "نشر الاستوديو هذه الحصة بلا وصف.", planFull: "الخطة كاملة",
   never: "أبدًا", justNow: "الآن", minAgo: "قبل {n} د", hoursAgo: "قبل {n} س", daysAgo: "قبل {n} يوم",

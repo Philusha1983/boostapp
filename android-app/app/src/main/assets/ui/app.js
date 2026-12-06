@@ -848,7 +848,7 @@ function openLesson(L, layer, mode) {
       classInfo(L).then(info => {
         if (!info || !info.description || !desc.isConnected) return;
         desc.innerHTML = sanitizeHtml(info.description);
-        desc.querySelectorAll("a").forEach(a => a.addEventListener("click", e => { e.preventDefault(); if (K) K.openUrl(a.href); }));
+        desc.querySelectorAll("a").forEach(a => a.addEventListener("click", e => { e.preventDefault(); openLink(a.href, a.textContent); }));
       });
     });
   }
@@ -981,6 +981,90 @@ function sanitizeHtml(html) {
   });
   return doc.body.innerHTML;
 }
+// ---- YouTube demos: floating mini-player (option B, signed 6 Dec 2026) ----------------
+// Links in a lesson's description that point at a YouTube video play in a small
+// window that floats over the app (drag it, enlarge it, close it) instead of
+// leaving for YouTube. youtube-nocookie.com embed. When the owner forbids
+// embedding (player error 101/150/153), the window says so and offers YouTube.
+function ytInfo(u) {
+  try {
+    const x = new URL(u), host = x.hostname.replace(/^(www|m)\./, "");
+    let id = null;
+    if (host === "youtu.be") id = x.pathname.slice(1).split("/")[0];
+    else if (/^(youtube\.com|youtube-nocookie\.com|music\.youtube\.com)$/.test(host)) {
+      if (x.pathname === "/watch") id = x.searchParams.get("v");
+      else { const m = /^\/(?:shorts|embed|live|v)\/([\w-]+)/.exec(x.pathname); if (m) id = m[1]; }
+    }
+    if (!id || !/^[\w-]{6,20}$/.test(id)) return null;
+    const t = x.searchParams.get("t") || x.searchParams.get("start") || "";
+    const tm = /^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/.exec(t);
+    const start = tm ? (+(tm[1] || 0)) * 3600 + (+(tm[2] || 0)) * 60 + (+(tm[3] || 0)) : 0;
+    return { id, start };
+  } catch (e) { return null; }
+}
+function openLink(href, label) {
+  const yt = ytInfo(href);
+  if (yt) { miniPlayer(yt, href, label); return; }
+  if (K) K.openUrl(href); else window.open(href, "_blank");
+}
+let mini = null;
+function miniPlayer(yt, href, label) {
+  if (mini) mini.close();
+  const src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(yt.id)}?autoplay=1&playsinline=1&fs=0&rel=0&modestbranding=1&enablejsapi=1${yt.start ? "&start=" + yt.start : ""}&origin=${encodeURIComponent(location.origin)}`;
+  const el = h(`<div class="ytmini" role="dialog" aria-label="${esc(t("ytVideo"))}">
+    <div class="ytbar"><span class="ytgrip" aria-hidden="true"></span><span class="yttitle">${esc(/^\s*(https?:|www\.)/i.test(label || "") || !String(label || "").trim() ? t("ytVideo") : String(label).trim().slice(0, 60))}</span>
+      <button class="ytb" data-y="big" aria-label="${esc(t("ytBigger"))}">${YTI.big}</button>
+      <button class="ytb" data-y="close" aria-label="${esc(t("ytClose"))}">${YTI.x}</button></div>
+    <div class="ytvid"><iframe src="${esc(src)}" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" title="${esc(t("ytVideo"))}"></iframe>
+      <div class="ytblock" hidden><span>${esc(t("ytBlocked"))}</span><button class="btn primary small" data-y="yt">${esc(t("ytOpen"))}</button></div></div></div>`);
+  document.body.appendChild(el);
+  const fr = $("iframe", el), block = $(".ytblock", el);
+  let big = false, pos = null; // pos = {x, y} of the small window's top-left, px
+  const W = () => window.innerWidth, Hh = () => window.innerHeight;
+  const safeTop = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--safe-top")) || 0;
+  const safeBot = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--safe-bottom")) || 0;
+  const place = () => {
+    el.classList.toggle("big", big);
+    $("[data-y=big]", el).innerHTML = big ? YTI.small : YTI.big;
+    $("[data-y=big]", el).setAttribute("aria-label", t(big ? "ytSmaller" : "ytBigger"));
+    if (big) { el.style.left = "0px"; el.style.top = safeTop() + "px"; return; }
+    const w = Math.min(260, W() * 0.66), hgt = w * 9 / 16 + 40;
+    if (!pos) pos = { x: W() - w - 12, y: Hh() - hgt - 84 - safeBot() };
+    pos.x = Math.max(8, Math.min(pos.x, W() - w - 8)); pos.y = Math.max(safeTop() + 8, Math.min(pos.y, Hh() - hgt - 8 - safeBot()));
+    el.style.left = pos.x + "px"; el.style.top = pos.y + "px";
+  };
+  // Drag by the bar; on release it settles at the nearest side.
+  const bar = $(".ytbar", el);
+  let d = null;
+  bar.addEventListener("pointerdown", e => { if (big || e.target.closest("button")) return; d = { x: e.clientX, y: e.clientY, ox: pos.x, oy: pos.y }; bar.setPointerCapture(e.pointerId); el.classList.add("drag"); });
+  bar.addEventListener("pointermove", e => { if (!d) return; pos = { x: d.ox + e.clientX - d.x, y: d.oy + e.clientY - d.y }; place(); });
+  const end = () => { if (!d) return; d = null; el.classList.remove("drag"); const w = Math.min(260, W() * 0.66); pos.x = pos.x + w / 2 < W() / 2 ? 12 : W() - w - 12; place(); };
+  bar.addEventListener("pointerup", end); bar.addEventListener("pointercancel", end);
+  // Player errors arrive through the embed's postMessage API.
+  const onMsg = (e) => {
+    let host = ""; try { host = new URL(e.origin).hostname; } catch (x) { return; }
+    if (e.source !== fr.contentWindow || !/youtube(-nocookie)?\.com$/.test(host)) return;
+    let m = e.data; try { if (typeof m === "string") m = JSON.parse(m); } catch (x) { return; }
+    if (m && m.event === "onError") { fr.style.visibility = "hidden"; block.hidden = false; }
+  };
+  window.addEventListener("message", onMsg);
+  fr.addEventListener("load", () => { try { fr.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "*"); } catch (e) {} });
+  const onResize = () => place();
+  window.addEventListener("resize", onResize);
+  on(el, "[data-y]", "click", (e, b) => {
+    const a = b.dataset.y;
+    if (a === "close") mini.close();
+    else if (a === "big") { big = !big; place(); }
+    else if (a === "yt") { mini.close(); if (K) K.openUrl(href); else window.open(href, "_blank"); }
+  });
+  mini = { close() { window.removeEventListener("message", onMsg); window.removeEventListener("resize", onResize); el.remove(); mini = null; } };
+  place();
+}
+const YTI = {
+  big: '<svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+  small: '<svg class="i" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>',
+  x: '<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+};
 async function openInfo(L, sheet) {
   const el = subPage(L, sheet, t("lessonInfo"));
   const info = await classInfo(L);
@@ -989,7 +1073,7 @@ async function openInfo(L, sheet) {
     <div class="sect">${esc(t("fromStudio"))}</div>
     <div class="desc">${info && info.description ? sanitizeHtml(info.description) : esc(t("noDetails"))}</div>
     ${L.reg && L.reg.cancellation ? `<div class="sect">${esc(t("cancelling"))}</div><div style="color:var(--text2);line-height:1.45">${esc(L.reg.cancellation)}</div>` : ""}`;
-  c.querySelectorAll(".desc a").forEach(a => a.addEventListener("click", e => { e.preventDefault(); if (K) K.openUrl(a.href); }));
+  c.querySelectorAll(".desc a").forEach(a => a.addEventListener("click", e => { e.preventDefault(); openLink(a.href, a.textContent); }));
 }
 
 // ---- Day sheet: the studio's classes on any day -------------------------------------

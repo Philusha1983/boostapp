@@ -103,7 +103,7 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
     }
     if (q.action === "getClassInfo" && !HIDE_PLANS) {
       const today = studioDate(NOW), [y, m, d] = (Number(q.classId) % 2 ? studioDate(NOW - DAY) : today).split("-");
-      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ success: true, data: { name: "Lesson", description: `<p>${["SUNDAY","MONDAY","TUESDAY","WEDNESDAY","THURSDAY","FRIDAY","SATURDAY"][new Date(Date.UTC(+y, +m - 1, +d)).getUTCDay()]} ${String(d).padStart(2, "0")}.${String(m).padStart(2, "0")} · FUNCTIONAL · WEEK 4: DELOAD</p><p>Week 4: the deload. Same exercises, lighter.</p><p>A · STRENGTH | 3 straight sets per exercise · rest 1:30</p><p>A1. Barbell Deficit Deadlift · 5–5–5, about 15% under Week 3</p><p>A2. Weighted Ring Dips · 6–8</p><p>B · ACCESSORY | 3 paired rounds · rest 60 seconds</p><p>B1. Dual DB Step-Ups · 8/side</p><p>B2. Tempo Pull-Ups · 4–6, 3-second lowering</p><p>C · CONDITIONING | 4 stations × 2:30 · 12 minutes</p><p>C1. Bike · 2:30, easy pace</p><p>C2. Sit-Ups · 2:30, slow</p><p>FLEXIBILITY | 5 minutes · hold each stretch</p><p>Pectoralis Stretch 45 s · Hamstring Stretch 45 s</p>`, registered: 5, registered_max: 16, registered_list: [], registered_list_waitings: [] } }) });
+      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ success: true, data: { name: "Lesson", description: `<p>${["SUNDAY","MONDAY","TUESDAY","WEDNESDAY","THURSDAY","FRIDAY","SATURDAY"][new Date(Date.UTC(+y, +m - 1, +d)).getUTCDay()]} ${String(d).padStart(2, "0")}.${String(m).padStart(2, "0")} · FUNCTIONAL · WEEK 4: DELOAD</p><p>Week 4: the deload. Same exercises, lighter.</p><p>A · STRENGTH | 3 straight sets per exercise · rest 1:30</p><p>A1. Barbell Deficit Deadlift · 5–5–5, about 15% under Week 3</p><p><a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=12s">https://www.youtube.com/watch?v=dQw4w9WgXcQ&amp;t=12s</a></p><p>A2. Weighted Ring Dips · 6–8</p><p>B · ACCESSORY | 3 paired rounds · rest 60 seconds</p><p>B1. Dual DB Step-Ups · 8/side</p><p>B2. Tempo Pull-Ups · 4–6, 3-second lowering</p><p>C · CONDITIONING | 4 stations × 2:30 · 12 minutes</p><p>C1. Bike · 2:30, easy pace</p><p>C2. Sit-Ups · 2:30, slow</p><p>FLEXIBILITY | 5 minutes · hold each stretch</p><p>Pectoralis Stretch 45 s · Hamstring Stretch 45 s</p>`, registered: 5, registered_max: 16, registered_list: [], registered_list_waitings: [] } }) });
     }
     return route.fulfill({ status: 200, contentType: "application/json", body: "{}" });
   });
@@ -172,7 +172,18 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
     await ui.evaluate(() => window.__abBack && window.__abBack()); await ui.waitForTimeout(400);
   }
   await shot("01-agenda");
-  if (await click(".card .cbody")) { await shot("02-lesson-sheet"); await ui.keyboard.press("Escape"); await ui.evaluate(() => window.__abBack && window.__abBack()); }
+  if (await click(".card .cbody")) { await shot("02-lesson-sheet");
+    // YouTube demo link → floating mini-player; then the "can't embed" fallback; drag; close.
+    if (await click('.sheet .desc a[href*="youtube"]')) {
+      await ui.waitForTimeout(600); await shot("02y-mini-player");
+      const src = await ui.evaluate(() => { const f = document.querySelector(".ytmini iframe"); return f && f.src; });
+      if (!/youtube-nocookie\.com\/embed\/dQw4w9WgXcQ\?.*start=12/.test(src || "")) throw new Error("mini-player src " + src);
+      await click(".ytmini [data-y=big]"); await ui.waitForTimeout(400); await shot("02y-mini-big"); await click(".ytmini [data-y=big]");
+      await ui.evaluate(() => { const f = document.querySelector(".ytmini iframe"); window.dispatchEvent(new MessageEvent("message", { data: JSON.stringify({ event: "onError", info: 150 }), origin: "https://www.youtube-nocookie.com", source: f.contentWindow })); });
+      await ui.waitForTimeout(300); await shot("02y-mini-blocked");
+      if (await ui.evaluate(() => document.querySelector(".ytblock").hidden)) throw new Error("embed fallback not shown");
+      await click(".ytmini [data-y=close]"); if (await ui.evaluate(() => !!document.querySelector(".ytmini"))) throw new Error("mini-player did not close");
+    } await ui.keyboard.press("Escape"); await ui.evaluate(() => window.__abBack && window.__abBack()); }
   await ui.waitForTimeout(500);
   // Book now on the open lesson (BoostApp answers nothing, so this must fail politely).
   if (!FRESH && await click(".card >> nth=1 >> .more")) { await ui.waitForTimeout(500); await click(".sheet .act"); await ui.waitForTimeout(3000); await shot("02b-book-now"); }

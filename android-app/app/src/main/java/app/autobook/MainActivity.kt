@@ -62,6 +62,8 @@ class MainActivity : Activity() {
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true
         web.settings.textZoom = 100
+        // Exercise demos (YouTube mini-player) start playing as soon as they open.
+        web.settings.mediaPlaybackRequiresUserGesture = false
         web.setBackgroundColor(Color.parseColor("#f5f7f6"))
         web.overScrollMode = View.OVER_SCROLL_NEVER
         web.addJavascriptInterface(UiBridge(), "AutoBookUi")
@@ -72,6 +74,8 @@ class MainActivity : Activity() {
             override fun shouldOverrideUrlLoading(view: WebView, req: WebResourceRequest): Boolean {
                 val u = req.url.toString()
                 if (u.startsWith(ORIGIN)) return false
+                // The YouTube mini-player's frame navigates inside itself.
+                if (!req.isForMainFrame && (req.url.host ?: "").endsWith("youtube-nocookie.com")) return false
                 Links.open(this@MainActivity, u); return true
             }
             override fun onPageFinished(view: WebView, url: String) { pushInsets() }
