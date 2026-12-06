@@ -172,12 +172,12 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
     await ui.evaluate(() => window.__abBack && window.__abBack()); await ui.waitForTimeout(400);
   }
   await shot("01-agenda");
-  if (await click(".card")) { await shot("02-lesson-sheet"); await ui.keyboard.press("Escape"); await ui.evaluate(() => window.__abBack && window.__abBack()); }
+  if (await click(".card .cbody")) { await shot("02-lesson-sheet"); await ui.keyboard.press("Escape"); await ui.evaluate(() => window.__abBack && window.__abBack()); }
   await ui.waitForTimeout(500);
   // Book now on the open lesson (BoostApp answers nothing, so this must fail politely).
-  if (!FRESH && await click(".card >> nth=1")) { await ui.waitForTimeout(500); await click(".sheet .act"); await ui.waitForTimeout(3000); await shot("02b-book-now"); }
+  if (!FRESH && await click(".card >> nth=1 >> .more")) { await ui.waitForTimeout(500); await click(".sheet .act"); await ui.waitForTimeout(3000); await shot("02b-book-now"); }
   // Skip a date on a weekly lesson, then undo it.
-  if (!FRESH && await click(".card >> nth=2")) { await ui.waitForTimeout(500); await ui.locator(".sheet .act", { hasText: /Skip|דילוג|Пропуст|تخط/ }).first().click(); await ui.waitForTimeout(1500); await shot("02c-skipped"); }
+  if (!FRESH && await click(".card >> nth=2 >> .more")) { await ui.waitForTimeout(500); await ui.locator(".sheet .act", { hasText: /Skip|דילוג|Пропуст|تخط/ }).first().click(); await ui.waitForTimeout(1500); await shot("02c-skipped"); }
   await ui.waitForTimeout(500);
   await click('.seg [data-v="month"]'); await shot("03-month");
   await click(".cell.sel"); await shot("04-day-sheet");

@@ -49,7 +49,8 @@ svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-widt
 
 /* ---------- motion (plan §7) ---------- */
 button, a, .card { transition: background-color .18s, color .18s, transform .1s, opacity .18s; }
-button:active:not(:disabled), .card:active { transform: scale(.97); }
+button:active:not(:disabled) { transform: scale(.97); }
+.card .cbody:active:not(:disabled) { transform: none; background: var(--hover); }
 @keyframes ab-up { from { transform: translateY(100%); } to { transform: none; } }
 @keyframes ab-down { from { transform: translateY(var(--drag, 0px)); } to { transform: translateY(100%); } }
 @keyframes ab-fade-in { from { opacity: 0; } to { opacity: 1; } }
@@ -128,7 +129,13 @@ html[data-theme="dark"] .dot.ok { background: #3ce0a8; }
 .hint span { flex: 1; }
 .dayh { display: flex; justify-content: space-between; align-items: center; font-size: calc(11px * var(--fs)); font-weight: 700; color: var(--muted); letter-spacing: .05em; margin: 12px 2px 6px; text-transform: uppercase; }
 html[lang="he"] .dayh, html[lang="ar"] .dayh { letter-spacing: 0; }
-.card { display: block; width: 100%; text-align: start; background: var(--card); border: 1px solid var(--line); border-inline-start: 4px solid var(--edge, var(--line)); border-radius: 10px; padding: 10px 12px; margin: 0 0 8px; }
+.card { display: block; width: 100%; background: var(--card); border: 1px solid var(--line); border-inline-start: 4px solid var(--edge, var(--line)); border-radius: 10px; margin: 0 0 8px; overflow: hidden; }
+.card .cbody { display: block; width: 100%; text-align: start; padding: 10px 12px 8px; border-radius: 0; }
+.cacts { display: flex; gap: 6px; padding: 0 12px 10px; }
+.cbtn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 10px; border-radius: 10px; background: var(--soft); color: var(--soft-text); font-weight: 600; font-size: calc(12.5px * var(--fs)); min-width: 0; }
+.cbtn svg.i { width: 16px; height: 16px; flex: none; }
+.cbtn > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cbtn.ppl { flex: 1; font-variant-numeric: tabular-nums; } .cbtn.inf { flex: 1.6; } .cbtn.more { flex: none; width: 48px; padding: 0; }
 .card .t { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 700; font-size: calc(14.5px * var(--fs)); }
 .card .t > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .meta { color: var(--muted); font-size: calc(12px * var(--fs)); margin-top: 3px; display: flex; gap: 5px; align-items: center; }

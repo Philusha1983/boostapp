@@ -32,6 +32,11 @@ const ICON = {
   chev: '<svg class="i chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>',
   left: '<svg class="i chev" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg>',
   right: '<svg class="i chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>',
+  people: '<svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18 14.8c2 .7 3.2 2.4 3.5 5.2"/></svg>',
+  doc: '<svg class="i" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>',
+  more: '<svg class="i" viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
+  user: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6 8-6s7.2 2 8 6"/></svg>',
+  clock: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
 };
 
 // ============================================================ dates (studio time)
@@ -632,26 +637,55 @@ function renderAgenda(body) {
   renderLessonsChrome();
   $("#refreshBtn").onclick = () => refreshAll(true);
 }
+// Agenda card, option B (signed 6 Dec 2026): technical details only, then
+// Participants (with count), Lesson info and ⋯. The plan text lives behind
+// Lesson info; Cancel, Skip, Make weekly and the rest live behind ⋯.
 function cardEl(L) {
   const s = STYLE[L.state] || STYLE.will;
-  const el = h(`<button class="card" style="--edge:${s.edge}">
-    <span class="t"><span>${esc(L.time + " " + String(L.className).toUpperCase())}</span><span class="pill" style="background:${s.bg};color:${s.fg}">${esc(t("st_" + L.state))}</span></span>
-    <span class="meta">${esc(wdName(L.date) + " " + dm(L.date) + (L.teacher ? " · " + L.teacher : ""))}</span>
-    <span class="meta">${esc(lessonInfoLine(L))}</span>
-    ${L.weekly ? `<span class="meta">${ICON.repeat}${esc(t("everyAt", { wd: wdName(L.date), time: L.time }))}</span>` : ""}
-  </button>`);
-  // The plan arrives with the lesson: show it as soon as the studio has it.
-  if (!L.past) planFor(L).then(p => {
-    if (!p || !p.text || !el.isConnected) return;
-    const ml = planMuscles(L, p);
-    const row = h(`<span class="musc"><span class="tx"></span><span class="go">${esc(t("planLink"))}</span></span>`);
-    if (ml) row.prepend(MusclePanel.mini(ml, bodySex()));
-    const dated = p.headerDate && p.headerDate !== L.date ? " · " + t("planDatedShort", { date: dm(p.headerDate) }) : "";
-    $(".tx", row).textContent = (ml ? MusclePanel.top(ml, 3).join(" · ") : firstLine(p.text)) + dated;
-    el.appendChild(row);
+  const el = h(`<div class="card" style="--edge:${s.edge}">
+    <button class="cbody">
+      <span class="t"><span>${esc(L.time + " " + String(L.className).toUpperCase())}</span><span class="pill" style="background:${s.bg};color:${s.fg}">${esc(t("st_" + L.state))}</span></span>
+      ${L.teacher ? `<span class="meta">${ICON.user}<bdi>${esc(L.teacher)}</bdi></span>` : ""}
+      <span class="meta">${ICON.clock}<bdi>${esc(lessonInfoLine(L))}</bdi></span>
+      <span class="meta">${L.weekly ? ICON.repeat : ICON.cal}<span>${esc(recurLine(L))}</span></span>
+    </button>
+    <div class="cacts">
+      <button class="cbtn ppl">${ICON.people}<span class="n">${esc(t("participants"))}</span></button>
+      <button class="cbtn inf">${ICON.doc}<span>${esc(t("lessonInfo"))}</span></button>
+      <button class="cbtn more" aria-label="${esc(t("moreActions"))}">${ICON.more}</button>
+    </div></div>`);
+  if (!L.past) countFor(L).then(info => {
+    if (!info || !el.isConnected) return;
+    const reg = info.registered != null ? info.registered : (info.participants || []).length;
+    $(".ppl .n", el).textContent = info.registered_max != null ? reg + "/" + info.registered_max : String(reg);
+    $(".ppl", el).setAttribute("aria-label", t("participants") + " " + $(".ppl .n", el).textContent);
   });
-  el.onclick = () => openLesson(L);
+  $(".cbody", el).onclick = () => openLesson(L, null, "info");
+  $(".inf", el).onclick = () => openLesson(L, null, "info");
+  $(".more", el).onclick = () => openLesson(L, null, "more");
+  $(".ppl", el).onclick = () => openParticipants(L, openLesson(L, null, "more"));
   return el;
+}
+// "Every Tuesday 19:00 · 1 booked · 6 scheduled · 1 ⛔" (the extension's slot
+// line), or "One time".
+function recurLine(L) {
+  if (!L.weekly) return t("oneTime");
+  const occ = (L.rule && S.plan && S.plan.byRule && S.plan.byRule[L.rule.id]) || [];
+  const b = occ.filter(o => o.status === "booked").length, sc = occ.filter(o => o.status === "scheduled").length;
+  const x = occ.filter(o => o.status === "limit" || o.status === "daily").length;
+  return [t("everyAt", { wd: wdName(L.date), time: L.time }), b ? t("rollBooked", { n: b }) : "", sc ? t("rollScheduled", { n: sc }) : "", x ? x + " ⛔" : ""].filter(Boolean).join(" · ");
+}
+// Participant counts for the cards, two studio calls at a time.
+const countQueue = [];
+let countBusy = 0;
+function countFor(L) {
+  return new Promise(res => { countQueue.push([L, res]); pumpCounts(); });
+}
+function pumpCounts() {
+  while (countBusy < 2 && countQueue.length) {
+    const [L, res] = countQueue.shift(); countBusy++;
+    classInfo(L).then(r => res(r), () => res(null)).finally(() => { countBusy--; pumpCounts(); });
+  }
 }
 // ---- lesson plans (the description posted with each lesson) ----------------------------
 const planCache = new Map();
@@ -681,7 +715,6 @@ function planMuscles(L, p) {
   if (!planMuscles.c.has(k)) planMuscles.c.set(k, MusclePanel.parse(p.text, p.headerDate || L.date));
   return planMuscles.c.get(k);
 }
-const firstLine = (txt) => String(txt).split("\n").map(x => x.trim()).filter(x => x && !/^\D{0,24}\d{1,2}\.\d{1,2}\.\d{2,4}\D{0,24}$/.test(x)).slice(0, 2).join(" · ").slice(0, 90);
 const bodySex = () => (S.muscle && S.muscle.body && S.muscle.body.sex) || "neutral";
 
 function pullToRefresh(sc) {
@@ -790,14 +823,15 @@ async function loadHistory() {
 }
 
 // ---- Lesson sheet --------------------------------------------------------------------
-function openLesson(L, layer) {
+function openLesson(L, layer, mode) {
+  mode = mode || "all"; // "info": plan only · "more": actions only · "all": both (Month)
   const s = STYLE[L.state] || STYLE.will;
   const el = h(`<div>
     <div class="sh-t"><b>${esc(L.time + " " + L.className)}</b><span class="pill" style="background:${s.bg};color:${s.fg}">${esc(t("st_" + L.state))}</span></div>
     <div class="sh-sub">${esc(wdName(L.date) + " " + dm(L.date) + (L.teacher ? " · " + L.teacher : ""))}</div>
     <div class="sh-sub" style="margin-bottom:6px">${esc(lessonInfoLine(L))}</div>
     <div class="mus"></div><div class="acts"></div></div>`);
-  if (!L.past) {
+  if (!L.past && mode !== "more") {
     const m = $(".mus", el);
     m.innerHTML = `<div class="sect">${esc(t("musclesAndPlan"))}</div><div class="skel" style="height:56px"></div>`;
     planFor(L).then(p => {
@@ -818,7 +852,7 @@ function openLesson(L, layer) {
       });
     });
   }
-  const acts = lessonActions(L);
+  const acts = mode === "info" ? [] : lessonActions(L).filter(a => !(mode === "more" && a.count));
   const box = $(".acts", el);
   acts.forEach(a => {
     const b = h(`<button class="act ${a.danger ? "danger" : ""}"><span class="grow"><span class="lb">${esc(a.label)}</span>${a.sub ? `<span class="sub">${esc(a.sub)}</span>` : ""}</span>${a.val ? `<span class="val">${esc(a.val)}</span>` : ""}</button>`);
