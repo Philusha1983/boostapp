@@ -1390,6 +1390,7 @@ function clockAdd(time, sec) {
 // Muscle map (v1.7.0): this week's coverage + per-lesson panel (musclepanel.js)
 // ---------------------------------------------------------------------------
 const mmSex = () => (MUSCLE && MUSCLE.body && MUSCLE.body.sex) || "neutral";
+const mmStyle = () => (MUSCLE && MUSCLE.mapStyle) || "classic";
 function weekItems() {
   if (!self.MusclePanel || !MUSCLE || !MUSCLE.ok) return [];
   const today = new Date(MUSCLE.today + "T12:00:00Z");
@@ -1459,7 +1460,7 @@ async function toggleTrace(row) {
 // Same MusclePanel the connected view puts under the chart.
 function renderPlanOnly(det, lesson, note) {
   det.innerHTML = `${note ? `<div class="subnote">${esc(note)}</div>` : ""}<div class="mp-host"></div>`;
-  MusclePanel.panel(det.querySelector(".mp-host"), lesson, { sex: mmSex() });
+  MusclePanel.panel(det.querySelector(".mp-host"), lesson, { sex: mmSex(), style: mmStyle() });
 }
 
 function renderTrace(det, res, time, summary, key) {
@@ -1557,7 +1558,7 @@ function renderTrace(det, res, time, summary, key) {
   });
   hit.addEventListener("mouseleave", () => { tip.hidden = true; xh.setAttribute("visibility", "hidden"); if (MP) MP.preview(null); });
   // Muscle panel under the chart; hovering a part on the chart previews its muscles.
-  const MP = ML ? MusclePanel.panel(det.querySelector(".mp-host"), ML, { sex: mmSex(), modeText: partsModeText }) : null;
+  const MP = ML ? MusclePanel.panel(det.querySelector(".mp-host"), ML, { sex: mmSex(), modeText: partsModeText, style: mmStyle() }) : null;
   if (MP && PT) hit.addEventListener("mousemove", e => {
     const px = e.clientX - svg.getBoundingClientRect().left;
     const sec = Math.max(0, Math.min(n - 1, Math.round((px - L) / (W - L - R) * (n - 1)))) * step;
