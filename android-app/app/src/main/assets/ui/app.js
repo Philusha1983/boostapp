@@ -840,7 +840,7 @@ function openLesson(L, layer, mode) {
       const pm = planMuscles(L, p);
       m.innerHTML = `<div class="sect">${esc(t(pm ? "musclesAndPlan" : "lessonPlan"))}</div>`;
       if (p.headerDate && p.headerDate !== L.date) m.appendChild(h(`<div class="note">${esc(t("planDated", { date: dm(p.headerDate) }))}</div>`));
-      if (pm) { const host = h(`<div></div>`); m.appendChild(host); MusclePanel.panel(host, pm, { sex: bodySex(), compact: true, list: false }); }
+      if (pm) { const host = h(`<div></div>`); m.appendChild(host); MusclePanel.panel(host, pm, { sex: bodySex(), compact: true, list: false, style: (S.muscle && S.muscle.mapStyle) || "classic" }); }
       // The studio's own description (formatted, with its links) is the plan.
       const desc = h(`<div class="desc plan-desc"></div>`);
       desc.textContent = p.text;
@@ -1313,6 +1313,7 @@ function openFitbit() {
         <div class="list">
           <div class="li"><div class="grow"><label class="lbl" for="hrAge">${esc(t("fb_age"))}</label><div class="why">${esc(s.fittedMax ? t("fb_fitted", { n: s.fittedMax }) : t("fb_ageWhy"))}</div></div><input id="hrAge" type="number" inputmode="numeric" min="10" max="99" value="${esc(s.hrAge || "")}" style="width:72px;min-height:40px;border:1px solid var(--line);border-radius:9px;background:var(--card);padding:0 8px"></div>
           <div class="li stack"><div class="grow"><label class="lbl" for="bodyPref">${esc(MusclePanel.t("body"))}</label><div class="why">${esc(t("bodyHintPhone"))}</div></div><select id="bodyPref" style="min-height:44px;border:1px solid var(--line);border-radius:9px;background:var(--card);padding:0 8px">${["auto", "male", "female", "neutral"].map(v => `<option value="${v}" ${(body.pref || "auto") === v ? "selected" : ""}>${esc(MusclePanel.t(v === "auto" ? "bodyAuto" : v))}</option>`).join("")}</select></div>
+          <div class="li stack"><div class="grow"><label class="lbl" for="mapStyle">${esc(MusclePanel.t("mapStyle"))}</label><div class="why">${esc(MusclePanel.t("styleHint"))}</div></div><select id="mapStyle" style="min-height:44px;border:1px solid var(--line);border-radius:9px;background:var(--card);padding:0 8px">${["classic", "turn"].map(v => `<option value="${v}" ${((S.muscle && S.muscle.mapStyle) || "classic") === v ? "selected" : ""}>${esc(MusclePanel.t(v))}</option>`).join("")}</select></div>
         </div>
         <p class="muted small" style="line-height:1.45;margin:0 2px">${esc(t("fb_note"))}</p>`;
       const g = (id) => $("#" + id, host);
@@ -1325,6 +1326,7 @@ function openFitbit() {
       if (g("fbSince")) g("fbSince").onchange = save;
       g("hrAge").onchange = async () => { await send({ cmd: "setHrAge", age: +g("hrAge").value || null }); toast(t("saved")); };
       g("bodyPref").onchange = async () => { await send({ cmd: "setBodyPref", pref: g("bodyPref").value }); S.muscle = await send({ cmd: "getMuscleLessons" }); toast(t("saved")); };
+      g("mapStyle").onchange = async () => { await send({ cmd: "setMapStyle", style: g("mapStyle").value }); S.muscle = await send({ cmd: "getMuscleLessons" }); toast(t("saved")); };
     };
     host.innerHTML = `<div class="skel"></div><div class="skel"></div>`;
     draw();

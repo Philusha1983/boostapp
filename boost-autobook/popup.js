@@ -1145,6 +1145,7 @@ function muscleLesson(e) {
   return muscleCache[l.key];
 }
 const bodySex = () => (MUSCLE && MUSCLE.body && MUSCLE.body.sex) || "neutral";
+const mapStyle = () => (MUSCLE && MUSCLE.mapStyle) || "classic";
 function renderBodyPref() {
   if (!self.MusclePanel || !$("bodyPref")) return;
   const T = MusclePanel.t;
@@ -1153,6 +1154,12 @@ function renderBodyPref() {
   const b = MUSCLE && MUSCLE.body;
   if (b) $("bodyPref").value = b.pref || "auto";
   $("bodyPrefHint").textContent = (b && b.pref === "auto" && b.checkedAt ? (b.detected ? T("found", { x: T(b.detected) }) : T("notFound")) + " · " : "") + T("bodyHint");
+  if ($("mapStyle")) {
+    $("mapStyleLbl").textContent = T("mapStyle");
+    [...$("mapStyle").options].forEach(o => { o.textContent = T(o.value); });
+    $("mapStyle").value = mapStyle();
+    $("mapStyleHint").textContent = T("styleHint");
+  }
 }
 
 function makeExpand() {
@@ -1639,7 +1646,7 @@ async function toggleInfo(classId, body, kind, lesson) {
     } else {
       const desc = info && info.description ? `<div class="lesson-desc">${sanitizeHtml(info.description)}</div>` : (lesson ? "" : `<span class="muted">${t("noDetails")}</span>`);
       inner.innerHTML = (lesson ? `<div class="mp-host"></div>` : "") + desc;
-      if (lesson) MusclePanel.panel(inner.querySelector(".mp-host"), lesson, { sex: bodySex(), compact: true });
+      if (lesson) MusclePanel.panel(inner.querySelector(".mp-host"), lesson, { sex: bodySex(), compact: true, style: mapStyle() });
     }
     body.dataset.loaded = "1";
   }
@@ -1830,6 +1837,11 @@ $("lang").onchange = async () => {
   applyLang($("lang").value);
   await send({ cmd: "updateConfig", config: { lang: $("lang").value } });
   await renderSchedule(); refresh();
+};
+if ($("mapStyle")) $("mapStyle").onchange = async () => {
+  const r = await send({ cmd: "setMapStyle", style: $("mapStyle").value });
+  if (MUSCLE && r && r.mapStyle) MUSCLE.mapStyle = r.mapStyle;
+  renderBodyPref(); renderRegistrations(lastRegistrations);
 };
 if ($("bodyPref")) $("bodyPref").onchange = async () => {
   const r = await send({ cmd: "setBodyPref", pref: $("bodyPref").value });

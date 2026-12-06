@@ -113,12 +113,21 @@
     g += head(sex, side);
     for (const [m, pts] of Object.entries(muscles)) {
       const w = ARMISH.has(m) ? wa : wb, L = pts.map(w);
-      g += `<path class="mm-m" data-m="${m}" d="${smooth(L)} ${smooth(mirror(L))}"/>`;
+      // opt.shade (3D turn style): one path per side, so each half gets its
+      // own radial-gradient highlight (class L / R picks the gradient).
+      if (opt.shade) g += `<path class="mm-m L" data-m="${m}" d="${smooth(L)}"/><path class="mm-m R" data-m="${m}" d="${smooth(mirror(L))}"/>`;
+      else g += `<path class="mm-m" data-m="${m}" d="${smooth(L)} ${smooth(mirror(L))}"/>`;
     }
     for (const ln of lines) { const L = ln.map(wb); g += `<path class="mm-ln" d="M${L.map(p => p.map(f).join(",")).join("L")}M${mirror(L).map(p => p.map(f).join(",")).join("L")}"/>`; }
     return `<svg class="mm-fig" viewBox="0 0 200 440" role="img" aria-label="${side} view"${opt.title ? ` data-title="${opt.title}"` : ""}>${g}</svg>`;
   }
-  const api = { svg, FRONT: Object.keys(FRONT), BACK: Object.keys(BACK) };
+  // silhouette(sex) → body outline only (no muscles). The 3D turn style stacks
+  // a few of these behind the front and back faces to give the figure depth.
+  function silhouette(sex) {
+    const armL = ARM.map(warpArm(sex));
+    return `<svg class="mm-fig" viewBox="0 0 200 440" aria-hidden="true"><path class="mm-body" d="${outline(sex)}"/><path class="mm-body" d="${smooth(armL)}"/><path class="mm-body" d="${smooth(mirror(armL))}"/><ellipse class="mm-body" cx="100" cy="36" rx="16.5" ry="20"/></svg>`;
+  }
+  const api = { svg, silhouette, FRONT: Object.keys(FRONT), BACK: Object.keys(BACK) };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.BodyFigure = api;
 })(typeof self !== "undefined" ? self : this);

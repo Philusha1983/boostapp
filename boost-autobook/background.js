@@ -42,6 +42,10 @@ const LPARTS_KEY = "bsab_lesson_parts";
 // content.js at most weekly); nothing found → neutral figure.
 const BODY_KEY = "bsab_body";
 async function getBody() { const o = await chrome.storage.local.get(BODY_KEY); return Object.assign({ pref: "auto", detected: null, checkedAt: 0 }, o[BODY_KEY] || {}); }
+// bsab_mapStyle "classic" | "turn" — muscle map look, per person (Settings).
+// Missing = "classic" (the flat front + back figures).
+const MAPSTYLE_KEY = "bsab_mapStyle";
+async function getMapStyle() { const o = await chrome.storage.local.get(MAPSTYLE_KEY); return o[MAPSTYLE_KEY] === "turn" ? "turn" : "classic"; }
 function bodySex(b) { return b.pref === "auto" ? (b.detected || "neutral") : (["male", "female", "neutral"].includes(b.pref) ? b.pref : "neutral"); }
 
 const API_URL = "https://app.boostapp.co.il/controllerAction/OrderClasses.php";
@@ -135,6 +139,7 @@ async function importExtra(x) {
   if (isObj(x.body) && ["auto", "male", "female", "neutral"].includes(x.body.pref)) {
     patch[BODY_KEY] = Object.assign({}, o[BODY_KEY] || {}, { pref: x.body.pref }); out.body = true;
   }
+  if (x.mapStyle === "turn" || x.mapStyle === "classic") patch[MAPSTYLE_KEY] = x.mapStyle;
   const merge = (key, src, keepLocal, count) => {
     if (!isObj(src)) return;
     const cur = Object.assign({}, o[key] || {});
@@ -1966,6 +1971,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
             data.version = 2;
             data.extra = {
               body: o[BODY_KEY] ? { pref: o[BODY_KEY].pref || "auto" } : null,
+              mapStyle: await getMapStyle(),
               hrAge: fb.hrAge || null, durationMin: fb.durationMin || null,
               // Fitbit preferences and the fitted max heart rate; never the client ID, secret or tokens.
               fitbit: { sinceDate: fb.sinceDate || null, autoSync: fb.autoSync !== false, hrMaxCal: fb.hrMaxCal || null },
@@ -2248,7 +2254,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
             return { key: k, date: l.date, time: l.time, className: l.className, startAt: l.startAt, done: (l.startAt || 0) < now, text };
           }).filter(l => l.text);
           const b = await getBody();
-          sendResponse({ ok: true, lessons, today: lpStudioDate(now), body: Object.assign({}, b, { sex: bodySex(b) }) });
+          sendResponse({ ok: true, lessons, today: lpStudioDate(now), body: Object.assign({}, b, { sex: bodySex(b) }), mapStyle: await getMapStyle() });
           break;
         }
         case "setBodyPref": {
@@ -2256,6 +2262,12 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
           if (["auto", "male", "female", "neutral"].includes(msg.pref)) b.pref = msg.pref;
           await chrome.storage.local.set({ [BODY_KEY]: b });
           sendResponse({ ok: true, body: Object.assign({}, b, { sex: bodySex(b) }) });
+          break;
+        }
+        case "setMapStyle": {
+          const v = msg.style === "turn" ? "turn" : "classic";
+          await chrome.storage.local.set({ [MAPSTYLE_KEY]: v });
+          sendResponse({ ok: true, mapStyle: v });
           break;
         }
         case "bodyCheckDue": {

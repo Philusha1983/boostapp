@@ -32,31 +32,31 @@
       week: "This week", weekSub: "Lessons done and booked, Sunday to Saturday. Dark = done, light = still booked.", notWeek: "Not worked this week",
       lessons1: "1 lesson", lessonsN: "{n} lessons", note: "Muscles are matched from the exercise names.", noPlans: "No workout plans for this week's lessons yet.",
       body: "Body figure", bodyAuto: "From my BoostApp profile", male: "Male", female: "Female", neutral: "Not specified",
-      found: "Found: {x}", notFound: "Not found in your profile — neutral figure", bodyHint: "Used for the muscle map. Stays in this browser." },
+      found: "Found: {x}", notFound: "Not found in your profile — neutral figure", bodyHint: "Used for the muscle map. Stays in this browser.", mapStyle: "Muscle map", classic: "Classic (flat)", turn: "3D turn", turnAround: "Turn around", styleHint: "Classic shows front and back side by side. 3D turn shows one shaded figure you can tilt and turn around." },
     he: { whole: "כל השיעור", main: "שרירים עיקריים", help: "עוזרים", less: "פחות", more: "יותר עבודה", front: "מלפנים", back: "מאחור",
       unmapped: "עדיין לא ממופה", cond: "מכשיר / כושר", helping: "עוזר", notPart: "לא עובד בחלק הזה", notLesson: "לא עובד בשיעור הזה",
       week: "השבוע", weekSub: "שיעורים שבוצעו ושהוזמנו, ראשון עד שבת. כהה = בוצע, בהיר = מוזמן.", notWeek: "לא עבדו השבוע",
       lessons1: "שיעור 1", lessonsN: "{n} שיעורים", note: "השרירים מותאמים לפי שמות התרגילים.", noPlans: "עדיין אין תוכניות אימון לשיעורי השבוע.",
       body: "דמות הגוף", bodyAuto: "מהפרופיל שלי ב‑BoostApp", male: "גבר", female: "אישה", neutral: "לא צוין",
-      found: "נמצא: {x}", notFound: "לא נמצא בפרופיל — דמות ניטרלית", bodyHint: "משמש למפת השרירים. נשמר רק בדפדפן הזה." },
+      found: "נמצא: {x}", notFound: "לא נמצא בפרופיל — דמות ניטרלית", bodyHint: "משמש למפת השרירים. נשמר רק בדפדפן הזה.", mapStyle: "מפת שרירים", classic: "קלאסית (שטוחה)", turn: "תלת‑ממד מסתובבת", turnAround: "סובב", styleHint: "קלאסית מציגה חזית וגב זה לצד זה. תלת‑ממד מציגה דמות אחת מוצללת שאפשר להטות ולסובב." },
     ru: { whole: "Всё занятие", main: "Основные мышцы", help: "Вспомогательные", less: "Меньше", more: "больше работы", front: "Спереди", back: "Сзади",
       unmapped: "пока не сопоставлено", cond: "тренажёр / кардио", helping: "вспомогательно", notPart: "Не работает в этой части", notLesson: "Не работает на этом занятии",
       week: "Эта неделя", weekSub: "Пройденные и забронированные занятия, с воскресенья по субботу. Тёмное = пройдено, светлое = забронировано.", notWeek: "Не нагружались на этой неделе",
       lessons1: "1 занятие", lessonsN: "занятий: {n}", note: "Мышцы определены по названиям упражнений.", noPlans: "Планов тренировок на эту неделю пока нет.",
       body: "Фигура тела", bodyAuto: "Из моего профиля BoostApp", male: "Мужская", female: "Женская", neutral: "Не указано",
-      found: "Найдено: {x}", notFound: "Не найдено в профиле — нейтральная фигура", bodyHint: "Для карты мышц. Хранится только в этом браузере." },
+      found: "Найдено: {x}", notFound: "Не найдено в профиле — нейтральная фигура", bodyHint: "Для карты мышц. Хранится только в этом браузере.", mapStyle: "Карта мышц", classic: "Классическая (плоская)", turn: "3D с поворотом", turnAround: "Повернуть", styleHint: "Классическая показывает перед и спину рядом. 3D показывает одну объёмную фигуру, которую можно наклонить и повернуть." },
     uk: { whole: "Усе заняття", main: "Основні м'язи", help: "Допоміжні", less: "Менше", more: "більше роботи", front: "Спереду", back: "Ззаду",
       unmapped: "ще не зіставлено", cond: "тренажер / кардіо", helping: "допоміжно", notPart: "Не працює в цій частині", notLesson: "Не працює на цьому занятті",
       week: "Цей тиждень", weekSub: "Пройдені й заброньовані заняття, з неділі до суботи. Темне = пройдено, світле = заброньовано.", notWeek: "Не навантажувалися цього тижня",
       lessons1: "1 заняття", lessonsN: "занять: {n}", note: "М'язи визначено за назвами вправ.", noPlans: "Планів тренувань на цей тиждень поки немає.",
       body: "Фігура тіла", bodyAuto: "З мого профілю BoostApp", male: "Чоловіча", female: "Жіноча", neutral: "Не вказано",
-      found: "Знайдено: {x}", notFound: "Не знайдено в профілі — нейтральна фігура", bodyHint: "Для карти м'язів. Зберігається лише в цьому браузері." },
+      found: "Знайдено: {x}", notFound: "Не знайдено в профілі — нейтральна фігура", bodyHint: "Для карти м'язів. Зберігається лише в цьому браузері.", mapStyle: "Карта м'язів", classic: "Класична (пласка)", turn: "3D з поворотом", turnAround: "Повернути", styleHint: "Класична показує перед і спину поруч. 3D показує одну об'ємну фігуру, яку можна нахилити й повернути." },
     ar: { whole: "الدرس كله", main: "العضلات الرئيسية", help: "مساعدة", less: "أقل", more: "عمل أكثر", front: "أمام", back: "خلف",
       unmapped: "غير مُصنّف بعد", cond: "جهاز / لياقة", helping: "مساعدة", notPart: "لا تعمل في هذا الجزء", notLesson: "لا تعمل في هذا الدرس",
       week: "هذا الأسبوع", weekSub: "الدروس المنجزة والمحجوزة، من الأحد إلى السبت. الداكن = منجز، الفاتح = محجوز.", notWeek: "لم تعمل هذا الأسبوع",
       lessons1: "درس واحد", lessonsN: "دروس: {n}", note: "العضلات مستخرجة من أسماء التمارين.", noPlans: "لا توجد خطط تمرين لدروس هذا الأسبوع بعد.",
       body: "شكل الجسم", bodyAuto: "من ملفي في BoostApp", male: "ذكر", female: "أنثى", neutral: "غير محدد",
-      found: "تم العثور: {x}", notFound: "غير موجود في الملف — شكل محايد", bodyHint: "يُستخدم لخريطة العضلات. يبقى في هذا المتصفح فقط." },
+      found: "تم العثور: {x}", notFound: "غير موجود في الملف — شكل محايد", bodyHint: "يُستخدم لخريطة العضلات. يبقى في هذا المتصفح فقط.", mapStyle: "خريطة العضلات", classic: "كلاسيكية (مسطحة)", turn: "ثلاثية الأبعاد", turnAround: "استدر", styleHint: "الكلاسيكية تعرض الأمام والخلف جنبًا إلى جنب. ثلاثية الأبعاد تعرض شكلًا واحدًا مظللًا يمكن إمالته وتدويره." },
   };
   const NAMES = {
     en: { traps: "Traps", shoulders: "Shoulders", chest: "Chest", biceps: "Biceps", triceps: "Triceps", forearms: "Forearms & grip", abs: "Abs", obliques: "Obliques", lats: "Lats", upperBack: "Upper back", lowerBack: "Lower back", glutes: "Glutes", abductors: "Outer hip", adductors: "Inner thigh", quads: "Quads", hamstrings: "Hamstrings", calves: "Calves" },
@@ -124,9 +124,119 @@
   .mp-bar i { display:block; height:100%; } .mp-bar .d { background:var(--mm-4); } .mp-bar .b { background:var(--mm-1); }
   .mp-rr .n { color:var(--muted); font-size:11px; white-space:nowrap; }
   .mp-none { margin-top:10px; font-size:12px; } .mp-none b { display:block; margin-bottom:4px; }
-  .mp-none span { display:inline-block; margin:0 4px 4px 0; padding:2px 8px; border-radius:999px; border:1px dashed var(--line); color:var(--muted); font-size:11px; }`;
+  .mp-none span { display:inline-block; margin:0 4px 4px 0; padding:2px 8px; border-radius:999px; border:1px dashed var(--line); color:var(--muted); font-size:11px; }
+  :root { --mm3-hi:40%; --mm3-lo:22%; --mm3-edge:16%; --mm3-shine:45%; --mm3-side:28%; --mm3-shadow:rgba(0,0,0,.22); }
+  html[data-theme="dark"] { --mm3-hi:18%; --mm3-lo:38%; --mm3-edge:35%; --mm3-shine:12%; --mm3-side:45%; --mm3-shadow:rgba(0,0,0,.45); }
+  .mp-stage { position:relative; height:340px; perspective:900px; touch-action:pan-y; cursor:grab; user-select:none; -webkit-user-select:none; direction:ltr; overflow:hidden; }
+  .mp-rig { position:absolute; inset:0; transform-style:preserve-3d; transition:transform .8s cubic-bezier(.2,.7,.2,1); }
+  .mp-rig.drag { transition:none; } .mp-rig .mm-m { cursor:pointer; }
+  .mp-lyr, .mp-face { position:absolute; left:50%; top:50%; width:140px; height:308px; margin:-160px 0 0 -70px; backface-visibility:hidden; -webkit-backface-visibility:hidden; }
+  .mp-lyr, .mp-face .mm-fig { width:140px; height:308px; } .mp-lyr { pointer-events:none; backface-visibility:visible; -webkit-backface-visibility:visible; }
+  .mp-lyr .mm-fig, .mp-face .mm-fig { display:block; width:100%; height:100%; }
+  .mp-lyr .mm-body { fill:color-mix(in srgb, var(--fig), #000 var(--mm3-side)); }
+  .mp-face.f { transform:translateZ(8px); } .mp-face.b { transform:rotateY(180deg) translateZ(8px); }
+  .mp-face .mm-m { stroke:color-mix(in srgb, var(--fig), #000 22%); stroke-width:.9; } .mp-face .mm-ln { stroke:color-mix(in srgb, var(--fig), #000 22%); stroke-width:1.1; }
+  .mp-face .mm-m.hov { stroke:var(--mm-hl); stroke-width:1.8; }
+  .mp-shadow { position:absolute; left:50%; bottom:6px; width:130px; height:16px; margin-left:-65px; border-radius:50%; background:radial-gradient(closest-side, var(--mm3-shadow), transparent); }
+  .mp.compact .mp-stage { height:282px; } .mp.compact .mp-lyr, .mp.compact .mp-face { width:118px; height:260px; margin:-136px 0 0 -59px; }
+  @container (max-width: 560px) { .mp-stage { height:282px; } .mp-lyr, .mp-face { width:118px; height:260px; margin:-136px 0 0 -59px; } }
+  .mp-turnbar { display:flex; justify-content:center; margin-top:6px; }
+  .mp-turn { border:1px solid var(--line); background:var(--card); color:var(--text); border-radius:999px; padding:5px 14px; font-size:12px; font-weight:600; cursor:pointer; font-family:inherit; }
+  .mp-turn:hover { background:var(--hover); }
+  .mp-face.f .mm-body { fill:url(#mm3-F-limb); }
+  .mp-face.f .mm-m.L { fill:url(#mm3-F-b-L); }
+  .mp-face.f .mm-m.L.p { fill:url(#mm3-F-p-L); }
+  .mp-face.f .mm-m.L.s { fill:url(#mm3-F-s-L); }
+  .mp-face.f .mm-m.L.h1 { fill:url(#mm3-F-h1-L); }
+  .mp-face.f .mm-m.L.h2 { fill:url(#mm3-F-h2-L); }
+  .mp-face.f .mm-m.L.h3 { fill:url(#mm3-F-h3-L); }
+  .mp-face.f .mm-m.L.h4 { fill:url(#mm3-F-h4-L); }
+  .mp-face.f .mm-m.R { fill:url(#mm3-F-b-R); }
+  .mp-face.f .mm-m.R.p { fill:url(#mm3-F-p-R); }
+  .mp-face.f .mm-m.R.s { fill:url(#mm3-F-s-R); }
+  .mp-face.f .mm-m.R.h1 { fill:url(#mm3-F-h1-R); }
+  .mp-face.f .mm-m.R.h2 { fill:url(#mm3-F-h2-R); }
+  .mp-face.f .mm-m.R.h3 { fill:url(#mm3-F-h3-R); }
+  .mp-face.f .mm-m.R.h4 { fill:url(#mm3-F-h4-R); }
+  .mp-face.b .mm-body { fill:url(#mm3-B-limb); }
+  .mp-face.b .mm-m.L { fill:url(#mm3-B-b-L); }
+  .mp-face.b .mm-m.L.p { fill:url(#mm3-B-p-L); }
+  .mp-face.b .mm-m.L.s { fill:url(#mm3-B-s-L); }
+  .mp-face.b .mm-m.L.h1 { fill:url(#mm3-B-h1-L); }
+  .mp-face.b .mm-m.L.h2 { fill:url(#mm3-B-h2-L); }
+  .mp-face.b .mm-m.L.h3 { fill:url(#mm3-B-h3-L); }
+  .mp-face.b .mm-m.L.h4 { fill:url(#mm3-B-h4-L); }
+  .mp-face.b .mm-m.R { fill:url(#mm3-B-b-R); }
+  .mp-face.b .mm-m.R.p { fill:url(#mm3-B-p-R); }
+  .mp-face.b .mm-m.R.s { fill:url(#mm3-B-s-R); }
+  .mp-face.b .mm-m.R.h1 { fill:url(#mm3-B-h1-R); }
+  .mp-face.b .mm-m.R.h2 { fill:url(#mm3-B-h2-R); }
+  .mp-face.b .mm-m.R.h3 { fill:url(#mm3-B-h3-R); }
+  .mp-face.b .mm-m.R.h4 { fill:url(#mm3-B-h4-R); }`;
   let cssDone = false;
   function ensureCss() { if (cssDone || typeof document === "undefined") return; const st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st); cssDone = true; }
+
+  // ---- 3D turn style (opt.style === "turn") ------------------------------------
+  // One shaded figure that tilts in perspective and turns around for the back.
+  // Shading = radial gradients per muscle half (L/R), one set per face, shared
+  // by every panel on the page; their colours follow the theme's CSS variables.
+  const GVAR = { b: "--fig-m", p: "--mm-p", s: "--mm-s", h1: "--mm-1", h2: "--mm-2", h3: "--mm-3", h4: "--mm-4" };
+  let defs = null;
+  function ensureDefs() {
+    if (defs || typeof document === "undefined") return;
+    const st = (c) => `style="stop-color:${c}"`;
+    let g = "";
+    for (const F of ["F", "B"]) {
+      for (const side of ["L", "R"]) for (const [k, v] of Object.entries(GVAR)) {
+        const cx = side === "L" ? .4 : .6;
+        g += `<radialGradient id="mm3-${F}-${k}-${side}" data-cx="${cx}" data-face="${F}" cx="${cx}" cy=".34" r=".75" fx="${cx}" fy=".3">` +
+          `<stop offset="0" ${st(`color-mix(in srgb, var(${v}), #fff var(--mm3-hi))`)}/><stop offset=".55" ${st(`var(${v})`)}/>` +
+          `<stop offset="1" ${st(`color-mix(in srgb, var(${v}), #000 var(--mm3-lo))`)}/></radialGradient>`;
+      }
+      const edge = st("color-mix(in srgb, var(--fig), #000 var(--mm3-edge))");
+      g += `<linearGradient id="mm3-${F}-limb" data-face="${F}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" ${edge}/><stop offset=".28" ${st("var(--fig)")}/>` +
+        `<stop offset=".48" ${st("color-mix(in srgb, var(--fig), #fff var(--mm3-shine))")}/><stop offset=".7" ${st("var(--fig)")}/><stop offset="1" ${edge}/></linearGradient>`;
+    }
+    const wrap = document.createElement("div");
+    wrap.innerHTML = `<svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false"><defs>${g}</defs></svg>`;
+    defs = wrap.firstChild; document.body.appendChild(defs);
+  }
+  // Light stays put while the figure tilts: slide the highlights the other way.
+  function light(tilt) {
+    if (!defs) return;
+    const sn = Math.sin(tilt * Math.PI / 180);
+    defs.querySelectorAll("radialGradient").forEach(el => {
+      const cx = (+el.dataset.cx + (el.dataset.face === "F" ? -sn : sn) * .28).toFixed(3);
+      el.setAttribute("cx", cx); el.setAttribute("fx", cx);
+    });
+    defs.querySelectorAll("linearGradient").forEach(el => {
+      const m = .48 + (el.dataset.face === "F" ? -sn : sn) * .25, st = el.querySelectorAll("stop");
+      st[1].setAttribute("offset", Math.max(.04, m - .2).toFixed(3)); st[2].setAttribute("offset", m.toFixed(3)); st[3].setAttribute("offset", Math.min(.96, m + .22).toFixed(3));
+    });
+  }
+  const can3d = () => { const W = root.CSS; return !!(W && W.supports && W.supports("transform-style", "preserve-3d") && W.supports("color", "color-mix(in srgb, red, blue)")); };
+  function figs3d(sex) {
+    return `<div class="mp-stage"><div class="mp-shadow"></div><div class="mp-rig">` +
+      [6, 3, 0, -3, -6].map(z => `<div class="mp-lyr" style="transform:translateZ(${z}px)">${BF().silhouette(sex)}</div>`).join("") +
+      `<div class="mp-face f">${BF().svg("front", sex, { shade: true })}</div><div class="mp-face b">${BF().svg("back", sex, { shade: true })}</div></div></div>`;
+  }
+  // Wires tilt (drag) and Turn around; returns nothing. cap = caption element.
+  function turnable(stage, btn, cap) {
+    const rig = stage.querySelector(".mp-rig");
+    let base = 0, tilt = -16, drag = null;
+    const set = () => { rig.style.transform = `rotateX(-4deg) rotateY(${base + tilt}deg)`; light(tilt); if (cap) cap.textContent = t(base ? "back" : "front"); };
+    stage.addEventListener("pointerdown", e => { drag = { x: e.clientX, t0: tilt, moved: false }; });
+    stage.addEventListener("pointermove", e => {
+      if (!drag) return; const dx = e.clientX - drag.x;
+      if (!drag.moved && Math.abs(dx) < 4) return;
+      drag.moved = true; rig.classList.add("drag");
+      tilt = Math.max(-40, Math.min(40, drag.t0 + dx * .4)); set();
+    });
+    const end = () => { if (drag && drag.moved) rig.classList.remove("drag"); drag = null; };
+    stage.addEventListener("pointerup", end); stage.addEventListener("pointerleave", end); stage.addEventListener("pointercancel", end);
+    btn.addEventListener("click", e => { e.stopPropagation(); base = base ? 0 : 180; set(); });
+    set();
+  }
 
   // ---- data --------------------------------------------------------------------
   function parse(text, date) {
@@ -167,15 +277,21 @@
   function panel(container, lesson, opt = {}) {
     ensureCss();
     const sex = opt.sex || "neutral";
+    const turn = opt.style === "turn" && can3d();
+    if (turn) ensureDefs();
     let part = "all", prev = null;
     container.classList.add("mp"); container.classList.toggle("compact", !!opt.compact); container.classList.toggle("nolist", opt.list === false);
+    const figHtml = turn
+      ? `${figs3d(sex)}<div class="mp-cap"><span class="mp-side"></span></div><div class="mp-turnbar"><button type="button" class="mp-turn">${esc(t("turnAround"))}</button></div>`
+      : `<div class="mp-figs">${figs(sex)}</div><div class="mp-cap"><span>${esc(t("front"))}</span><span>${esc(t("back"))}</span></div>`;
     container.innerHTML = `
       <div class="mp-chips">${[["all", t("whole")]].concat(lesson.parts.map(b => [b.key, b.key + " · " + b.label])).map(([k, l]) => `<button type="button" class="mp-chip" data-p="${esc(k)}">${esc(l)}</button>`).join("")}</div>
       <div class="mp-grid">
-        <div class="mp-figwrap"><div class="mp-figs">${figs(sex)}</div><div class="mp-cap"><span>${esc(t("front"))}</span><span>${esc(t("back"))}</span></div><div class="mp-legend"></div><div class="mp-tip" hidden></div></div>
+        <div class="mp-figwrap">${figHtml}<div class="mp-legend"></div><div class="mp-tip" hidden></div></div>
         <div class="mp-list"></div>
       </div>`;
-    const F = container.querySelector(".mp-figs"), list = container.querySelector(".mp-list"), tip = container.querySelector(".mp-tip"), lg = container.querySelector(".mp-legend");
+    if (turn) turnable(container.querySelector(".mp-stage"), container.querySelector(".mp-turn"), container.querySelector(".mp-side"));
+    const F = container.querySelector(turn ? ".mp-rig" : ".mp-figs"), list = container.querySelector(".mp-list"), tip = container.querySelector(".mp-tip"), lg = container.querySelector(".mp-legend");
     const cur = () => (prev || part) === "all" ? lesson.all : (lesson.parts.find(b => b.key === (prev || part)) || { items: [] }).items;
     list.innerHTML = lesson.parts.map(b => `<div class="mp-blk" data-b="${esc(b.key)}"><div class="mp-bh">${esc(b.key + " · " + b.label)} <span>${esc(opt.modeText ? opt.modeText(b) : (b.focus || ""))}</span></div><ol>${b.items.map((it, i) => {
       const m = MM().musclesFor(it.name);
