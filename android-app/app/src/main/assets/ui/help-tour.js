@@ -21,6 +21,12 @@
 // ---------------------------------------------------------------------------- What's new
 // Keyed by app build number (the test build N in the release title). Newest first.
 const WHATS_NEW = [
+  { build: 14, items: {
+    en: ["Lesson info shows the muscle map again: Auto-Book now reads the studio's new December plan layout."],
+    he: ["פרטי השיעור מציגים שוב את מפת השרירים: Auto-Book קורא עכשיו את מבנה התוכנית החדש של הסטודיו מדצמבר."],
+    uk: ["«Про заняття» знову показує карту м'язів: Auto-Book тепер читає новий грудневий формат плану студії."],
+    ru: ["«О занятии» снова показывает карту мышц: Auto-Book теперь читает новый декабрьский формат плана студии."],
+    ar: ["تعرض معلومات الحصة خريطة العضلات من جديد: يقرأ Auto-Book الآن تنسيق خطة الاستوديو الجديد لشهر ديسمبر."] } },
   { build: 13, items: {
     en: ["Subscription: the plan list shows each lesson's status as plain text again, so Skip is the only button.", "Month: an open lesson you book yourself now has an outlined bar, so it no longer looks booked.", "History: lesson type names are shown in full."],
     he: ["מנוי: רשימת התוכנית מציגה שוב את מצב כל שיעור כטקסט רגיל, כך שדלג הוא הכפתור היחיד.", "חודש: שיעור פתוח שאתם מזמינים בעצמכם מסומן עכשיו בפס עם מסגרת, כך שהוא כבר לא נראה מוזמן.", "היסטוריה: שמות סוגי השיעורים מוצגים במלואם."],

@@ -114,7 +114,33 @@
     /^([A-Za-z]+)\s*[·•]\s*(\d{1,2})\.(\d{1,2})\.(\d{4})\s*\|?\s*(.+?)\s*[—–-]\s*Week\s*(\d+)\s*:\s*(.+?)\s*$/i;
   const titleCase = (t) => /[a-z]/.test(t) ? t : String(t).toLowerCase().replace(/(^|[\s\-/(])([a-z])/g, (m, a, b) => a + b.toUpperCase());
 
-  function parseHeader(line) {
+  // Dec 2026 template: "SUNDAY 06.12 · STRENGTH · WEEK 4: DELOAD" (no year;
+  // the class name sits between the date and the week).
+  const HEADER3_RE =
+    /^([A-Za-z]+)\s+(\d{1,2})\.(\d{1,2})(?:\.(\d{2,4}))?\s*[·•]\s*(.+?)\s*[·•]\s*Week\s*(\d+)\s*:\s*(.+?)\s*$/i;
+
+  function parseHeader(line, meta) {
+    const m3 = HEADER3_RE.exec(line);
+    if (m3) {
+      const dd = m3[2].padStart(2, "0"), mm = m3[3].padStart(2, "0");
+      let yy = m3[4] ? (m3[4].length === 2 ? "20" + m3[4] : m3[4]) : null;
+      if (!yy) {
+        // No year: take the one that puts the date nearest the class (or today).
+        const ref = (meta && meta.date && /^\d{4}-\d{2}-\d{2}/.test(meta.date)) ? new Date(meta.date.slice(0, 10) + "T12:00:00Z") : new Date();
+        const y = ref.getUTCFullYear();
+        const near = [y - 1, y, y + 1].map((c) => [c, Math.abs(Date.parse(c + "-" + mm + "-" + dd + "T12:00:00Z") - ref)]).sort((a, b) => a[1] - b[1]);
+        yy = String(near[0][0]);
+      }
+      return {
+        date: yy + "-" + mm + "-" + dd,
+        dateRaw: dd + "." + mm + (m3[4] ? "." + m3[4] : ""),
+        weekday: titleCase(m3[1]),
+        program: titleCase(m3[5]),
+        weekNumber: Number(m3[6]),
+        phase: titleCase(m3[7]),
+        template: "2026-12",
+      };
+    }
     const m2 = HEADER2_RE.exec(line);
     if (m2) {
       const dd = m2[2].padStart(2, "0"), mm = m2[3].padStart(2, "0");
@@ -418,6 +444,60 @@
     return block;
   }
 
+  // --- Dec 2026 template ------------------------------------------------------
+  // Blocks:  "A · STRENGTH | 3 straight sets per exercise · rest 1:30"
+  //          "PART 2 · COMPLEMENTARY PAIR | rotation · 2a, rest 30 s, …"
+  //          "FLEXIBILITY | 5 minutes · hold each stretch, slow breathing"
+  // Items:   "A1. Barbell Deficit Deadlift · 5–5–5, on the plate, …"
+  //          "2a. Weighted Ring Dips · 6–8" · "S1. Kneeling Cable Rope Crunch · 3 × 12"
+  //          "A. Ring Tuck Back Lever · negative, hold, return · 3 sets × …"
+  //          "Barbell Deficit Deadlift · 3 × 5, …" (the one lift of a PART)
+  // Stretch lines run several stretches together: "Biceps Stretch 45 s · Pec Stretch 45 s".
+  // Returns { block } | { items } | "prose" | null.
+  const DEC_BLOCK_RE = /^(?:PART\s+(\d+)|([A-F]))\s*[·•]\s*([^|]+?)\s*\|\s*(.*)$/i;
+  const DEC_LONE_BLOCK_RE = /^([A-Z][A-Z &'/-]{2,40})\s*\|\s*(.*)$/;
+  const DEC_ITEM_RE = /^([A-F]\d?|\d[a-z]|S\d{1,2})\.\s*(.+)$/;
+  function decBlock(key, label, modeRaw) {
+    const b = { key, markerKey: null, label: titleCase(label.trim()), focus: null, mode: null, sets: null, durationMin: null,
+      work: null, rest: null, order: null, items: [], notes: [], template: "2026-12", modeRaw: modeRaw || null };
+    const mv = modeRaw ? parseModeV3(modeRaw) : null;
+    if (mv) Object.assign(b, mv);
+    if (/stretch|flexib|mobility/i.test(label)) b.stretch = true;
+    return b;
+  }
+  // "A1. 3 × (3 + 3) Spoto Press + Bench Press complex: …" → "Spoto Press + Bench Press complex".
+  // "B1. target: 8/6 cal Bike (men/women), easy · AMRAP: Russian KB Swings, light" → two items.
+  function decName(x) {
+    let n = String(x).replace(/^(?:target|AMRAP)\s*:\s*/i, "");
+    n = n.replace(/^\d+\s*[×x]\s*\([^)]*\)\s*/, "");
+    n = n.replace(/^\d+(?:\s*\/\s*\d+)?(?:\s*\/\s*side)?\s*(?:cal(?:orie)?s?|reps?)?\s+(?=[A-Za-z])/i, "");
+    n = n.split(/[:,]/)[0];
+    return n.replace(/\s+\d+\s*(?:s|sec|seconds?)(?:\s*\/\s*side)?$/i, "").trim();
+  }
+  function decItems(key, body) {
+    const parts = String(body).split(/\s+[·•]\s+/);
+    const mk = (k, nm, detail) => ({ key: k, reps: null, unit: null, name: decName(nm), rpe: null, detail: detail || null });
+    if (/^target\s*:/i.test(parts[0])) // EMOM pair: a target piece, then an AMRAP piece for the rest of the minute
+      return parts.filter((x) => /^(?:target|AMRAP)\s*:/i.test(x)).map((x, i) => mk(i ? key + "b" : key, x, x));
+    return [mk(key, parts[0], parts.slice(1).join(" · "))];
+  }
+  function decLine(line, cur) {
+    let m;
+    if ((m = DEC_BLOCK_RE.exec(line))) return { block: decBlock(m[1] || m[2].toUpperCase(), m[3], m[4]) };
+    if ((m = DEC_LONE_BLOCK_RE.exec(line))) return { block: decBlock(m[1].trim().charAt(0), m[1], m[2]) };
+    if (!cur) return "prose";
+    if ((m = DEC_ITEM_RE.exec(line))) return { items: decItems(m[1], m[2]) };
+    if (cur.stretch && /\d+\s*(?:s|sec)\b/i.test(line)) {
+      return { items: line.split(/\s*[·•]\s*/).filter((x) => /[A-Za-z]/.test(x)).map((x, i) => decItems(cur.key + (cur.items.length + i + 1), x)[0]) };
+    }
+    // The lone lift of a PART written sets-first: "3 × (2 + 3) Barbell Spoto Press + Bench Press complex: …"
+    if (/^\d+\s*[×x]\s*(?:\([^)]*\)|\d+)\s+[A-Z]/.test(line)) return { items: decItems(cur.key + (cur.items.length + 1), line) };
+    // The lone lift of a PART: "Name · sets × reps, …" — a short name before the first dot.
+    if ((m = /^([A-Z][A-Za-z0-9'’&/()+ -]{2,50}?)\s+[·•]\s+(.+)$/.exec(line)) && !/[.:;]\s/.test(m[1]) && /\d/.test(m[2]))
+      return { items: decItems(cur.key + (cur.items.length + 1), line) };
+    return "prose";
+  }
+
   // --- main ----------------------------------------------------------------
   function parsePlan(input, meta) {
     const raw = /<[a-z!/]/i.test(String(input || ""))
@@ -439,7 +519,7 @@
     let cur = null;
     for (const line of lines) {
       if (!plan.header) {
-        const h = parseHeader(line);
+        const h = parseHeader(line, meta);
         if (h) {
           plan.header = h;
           continue;
@@ -450,6 +530,13 @@
           plan.title = line;
           continue;
         }
+      }
+
+      if (plan.header && plan.header.template === "2026-12") {
+        const r = decLine(line, cur);
+        if (r === "prose") { (cur ? cur.notes : plan.prose).push(line); if (cur) plan.prose.push(line); continue; }
+        if (r && r.block) { cur = r.block; plan.blocks.push(cur); continue; }
+        if (r && r.items) { r.items.forEach((it) => cur.items.push(it)); continue; }
       }
 
       // Oct 2026 block header: "A · MAIN STRENGTH | Incline Push + Squat"
