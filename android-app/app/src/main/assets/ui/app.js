@@ -117,7 +117,8 @@ window.__abInsets = (top, bottom) => {
 window.__abEvent = (kind) => {
   if (kind === "resume") {
     if (S.screen === "setup" || S.pushSetup) renderSetupInto(S.setupHost);
-    reloadState().then(() => { if (S.screen === "welcome" && signedIn()) startMain(); });
+    // Back from signing in: Phone setup comes next on a first run, as on a cold start.
+    reloadState().then(() => { if (S.screen === "welcome" && signedIn()) { if (ls.get("setupDone", 0)) startMain(); else renderSetupScreen(); } });
     if (S.screen === "main" && typeof loadReviews === "function") { checkOpenReview(); loadReviews().then(renderCurrentTab); }
   }
 };

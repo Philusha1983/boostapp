@@ -75,6 +75,9 @@ function makeCtx(outDir, log, caseId) {
       for (let i = 0; i < 8; i++) {
         if (!A.focused().includes(A.PKG + "/app.autobook.MainActivity")) { A.launch(); await A.sleep(3000); }
         await q.dump();
+        // The first-run Phone setup screen: Continue only marks it done.
+        const cont = q.top({ text: A.t("continue"), clickable: true });
+        if (cont && q.has({ text: A.t("su_title") })) { await A.tap(cont, 2500); continue; }
         const onLessons = q.has({ id: "autoSw" });
         if (onLessons && !q.overlay()) {
           // My lessons always starts from the Agenda view.

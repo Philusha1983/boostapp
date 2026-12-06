@@ -21,6 +21,12 @@
 // ---------------------------------------------------------------------------- What's new
 // Keyed by app build number (the test build N in the release title). Newest first.
 const WHATS_NEW = [
+  { build: 24, items: {
+    en: ["After you sign in for the first time, Phone setup now comes next. Before, it could be skipped and then show up again the next time the app started."],
+    he: ["אחרי הכניסה הראשונה, הגדרת הטלפון מופיעה עכשיו מיד. קודם אפשר היה לדלג עליה, והיא חזרה בפעם הבאה שהאפליקציה נפתחה."],
+    uk: ["Після першого входу тепер одразу з'являється налаштування телефона. Раніше його можна було пропустити, і воно з'являлося знову під час наступного запуску."],
+    ru: ["После первого входа теперь сразу открывается настройка телефона. Раньше её можно было пропустить, и она появлялась снова при следующем запуске."],
+    ar: ["بعد تسجيل الدخول لأول مرة، يظهر الآن إعداد الهاتف مباشرة. سابقًا كان يمكن تخطيه ثم يعود للظهور عند فتح التطبيق في المرة التالية."] } },
   { build: 23, items: {
     en: ["Agenda shows less text, so your lessons come first: one \"Checked\" line with a round Refresh, an empty day on one line, and shorter cards (no \"One time\" line, weekly cards just say Every day and time).", "Month opens at its top when you switch to it.", "Participants of a lesson the studio hasn't published yet says the list appears once it's published."],
     he: ["ביומן יש פחות טקסט, כדי שהשיעורים שלך יופיעו קודם: שורת \"נבדק\" אחת עם כפתור רענון עגול, יום ריק בשורה אחת, וכרטיסים קצרים יותר (בלי שורת \"חד-פעמי\", ובכרטיס שבועי רק היום והשעה).", "תצוגת החודש נפתחת מלמעלה כשעוברים אליה.", "המשתתפים בשיעור שהסטודיו עוד לא פרסם: מופיעה הודעה שהרשימה תופיע אחרי הפרסום."],
