@@ -55,7 +55,8 @@ const I18N = {
     emptyNetwork: "Syncing kept timing out.", emptyNetworkHint: "Check your connection, keep a BoostApp tab open, then click Resync all history.",
     viewDashboard: "Dashboard", viewStory: "Story", viewCompare: "Compare",
     viewHealth: "Health",
-    health_type: "Your lesson types · last 90 days", health_recent: "Lesson by lesson",
+    health_type: "Lesson types · 90 days", health_recent: "Each lesson",
+    health_tCount: "{n} lessons", health_tPlans: "{n} with a plan", health_noPlanShort: "no plan", health_connectPhone: "Connect Fitbit in Settings › Fitbit Air & health to see heart rate for every lesson.", health_effort: "Effort {n}",
     health_col_lessons: "Lessons", health_col_avg: "Avg heart rate", health_col_peak: "Highest heart rate", health_col_zoneMin: "Time in the zone", health_col_azm: "Effort score",
     health_zoneMinTip: "Average minutes per lesson with your heart rate raised (Fitbit's fat-burn, cardio or peak zones).",
     health_azmTip: "Fitbit's Active Zone Minutes, averaged per lesson: 1 point per minute in fat-burn, 2 per minute in cardio or peak. The same number the Google Health app shows — it can be higher than the lesson length.",
@@ -151,7 +152,8 @@ const I18N = {
     emptyNetwork: "הסנכרון נתקל שוב ושוב בזמן המתנה שפג.", emptyNetworkHint: "בדקו את החיבור לאינטרנט, השאירו כרטיסייה של BoostApp פתוחה, ואז לחצו על סנכרון מלא מחדש.",
     viewDashboard: "לוח בקרה", viewStory: "סיפור", viewCompare: "השוואה",
     viewHealth: "בריאות",
-    health_type: "סוגי השיעורים שלך · 90 הימים האחרונים", health_recent: "שיעור אחר שיעור",
+    health_type: "סוגי שיעורים · 90 יום", health_recent: "כל שיעור",
+    health_tCount: "{n} שיעורים", health_tPlans: "{n} עם תוכנית", health_noPlanShort: "אין תוכנית", health_connectPhone: "חברו את Fitbit בהגדרות › Fitbit Air ובריאות כדי לראות דופק לכל שיעור.", health_effort: "מאמץ {n}",
     health_col_lessons: "שיעורים", health_col_avg: "דופק ממוצע", health_col_peak: "דופק הכי גבוה", health_col_zoneMin: "זמן באזור המאמץ", health_col_azm: "ציון מאמץ",
     health_zoneMinTip: "ממוצע הדקות בשיעור שבהן הדופק היה מוגבר (אזורי שריפת שומן, קרדיו או שיא של Fitbit).",
     health_azmTip: "דקות אזור פעיל של Fitbit, ממוצע לשיעור: נקודה לכל דקה בשריפת שומן, 2 לכל דקה בקרדיו או בשיא. אותו מספר שמופיע באפליקציית Google Health — הוא יכול להיות גבוה מאורך השיעור.",
@@ -247,7 +249,8 @@ const I18N = {
     emptyNetwork: "Синхронизация постоянно превышала время ожидания.", emptyNetworkHint: "Проверьте соединение, оставьте вкладку BoostApp открытой, затем нажмите «Пересинхронизировать историю».",
     viewDashboard: "Дашборд", viewStory: "История", viewCompare: "Сравнение",
     viewHealth: "Здоровье",
-    health_type: "Ваши типы занятий · последние 90 дней", health_recent: "По занятиям",
+    health_type: "Типы занятий · 90 дней", health_recent: "Каждое занятие",
+    health_tCount: "занятий: {n}", health_tPlans: "с планом: {n}", health_noPlanShort: "нет плана", health_connectPhone: "Подключите Fitbit в Настройки › Fitbit Air и здоровье, чтобы видеть пульс каждого занятия.", health_effort: "Нагрузка {n}",
     health_col_lessons: "Занятия", health_col_avg: "Средний пульс", health_col_peak: "Самый высокий пульс", health_col_zoneMin: "Время в зоне", health_col_azm: "Баллы нагрузки",
     health_zoneMinTip: "Сколько минут за занятие в среднем пульс был повышен (зоны Fitbit: жиросжигание, кардио, пик).",
     health_azmTip: "Минуты в активных зонах Fitbit в среднем за занятие: 1 балл за минуту жиросжигания, 2 — за минуту кардио или пика. То же число, что в приложении Google Health; может быть больше длительности занятия.",
@@ -343,7 +346,8 @@ const I18N = {
     emptyNetwork: "Синхронізація постійно перевищувала час очікування.", emptyNetworkHint: "Перевірте з'єднання, залиште вкладку BoostApp відкритою, потім натисніть «Пересинхронізувати історію».",
     viewDashboard: "Дашборд", viewStory: "Історія", viewCompare: "Порівняння",
     viewHealth: "Здоров'я",
-    health_type: "Ваші типи занять · останні 90 днів", health_recent: "По заняттях",
+    health_type: "Типи занять · 90 днів", health_recent: "Кожне заняття",
+    health_tCount: "занять: {n}", health_tPlans: "з планом: {n}", health_noPlanShort: "немає плану", health_connectPhone: "Підключіть Fitbit у Налаштування › Fitbit Air і здоров'я, щоб бачити пульс кожного заняття.", health_effort: "Навантаження {n}",
     health_col_lessons: "Заняття", health_col_avg: "Середній пульс", health_col_peak: "Найвищий пульс", health_col_zoneMin: "Час у зоні", health_col_azm: "Бали навантаження",
     health_zoneMinTip: "Скільки хвилин за заняття в середньому пульс був підвищений (зони Fitbit: спалювання жиру, кардіо, пік).",
     health_azmTip: "Хвилини в активних зонах Fitbit у середньому за заняття: 1 бал за хвилину спалювання жиру, 2 — за хвилину кардіо або піку. Те саме число, що в застосунку Google Health; може перевищувати тривалість заняття.",
@@ -439,7 +443,8 @@ const I18N = {
     emptyNetwork: "استمرت المزامنة في تجاوز مهلة الانتظار.", emptyNetworkHint: "تحقق من اتصالك بالإنترنت، أبقِ تبويب BoostApp مفتوحًا، ثم اضغط على إعادة مزامنة السجل بالكامل.",
     viewDashboard: "لوحة التحكم", viewStory: "القصة", viewCompare: "مقارنة",
     viewHealth: "الصحة",
-    health_type: "أنواع دروسك · آخر 90 يومًا", health_recent: "درسًا بدرس",
+    health_type: "أنواع الدروس · 90 يومًا", health_recent: "كل درس",
+    health_tCount: "دروس: {n}", health_tPlans: "مع خطة: {n}", health_noPlanShort: "بلا خطة", health_connectPhone: "اربط Fitbit من الإعدادات › Fitbit Air والصحة لترى النبض لكل درس.", health_effort: "الجهد {n}",
     health_col_lessons: "الدروس", health_col_avg: "متوسط النبض", health_col_peak: "أعلى نبض", health_col_zoneMin: "الوقت في المنطقة", health_col_azm: "نقاط الجهد",
     health_zoneMinTip: "متوسط الدقائق في كل درس التي كان فيها نبضك مرتفعًا (مناطق Fitbit: حرق الدهون، القلب، الذروة).",
     health_azmTip: "دقائق المنطقة النشطة من Fitbit، بالمتوسط لكل درس: نقطة لكل دقيقة في حرق الدهون، ونقطتان لكل دقيقة في القلب أو الذروة. نفس الرقم في تطبيق Google Health — وقد يتجاوز مدة الدرس.",
@@ -536,6 +541,7 @@ let LANG = "en", CFG = { lang: "en", theme: "system" };
 let ALL_RECORDS = [], META = {}, STATE = {};
 let FILTERS = { range: "all", types: new Set(), teachers: new Set() };
 // ?view= opens a given view (the Android app shows Health and Story on their own).
+const PHONE = new URLSearchParams(location.search).get("phone") === "1";
 let CURRENT_VIEW = (() => { const v = new URLSearchParams(location.search).get("view"); return ["dashboard", "story", "compare", "health"].includes(v) ? v : "dashboard"; })();
 let storySlides = [], storyIndex = 0;
 
@@ -1201,6 +1207,12 @@ let HEALTH = null; // { connected, health, fill, durationMin }
 let MUSCLE = null; // getMuscleLessons: { lessons:[{key,date,time,className,startAt,done,text}], today, body }
 
 function healthKey(r) { return `${r.date} ${r.time} ${r.className}`; }
+// Studio names often come in capitals ("FUNCTIONAL"); the Health list shows
+// them in normal case so the rows read calmly (signed 6 Dec 2026).
+function niceName(n) {
+  n = String(n || "");
+  return /[A-Z]/.test(n) && n === n.toUpperCase() ? n.toLowerCase().replace(/(^|[\s\-/(])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()) : n;
+}
 function healthWhen(r) {
   const d = new Date(r.date + "T00:00:00");
   const wd = (WDSHORT[LANG] || WDSHORT.en)[d.getDay()];
@@ -1271,21 +1283,8 @@ function renderHealthBody() {
     if (h.azm != null) { b.zoneSum += h.azm; b.zoneN++; }
     if (h.zoneMin != null) { b.minSum += h.zoneMin; b.minN++; }
   });
-  const types = Object.entries(byType).sort((a, b) => b[1].n - a[1].n);
-  const hrTable = types.length ? `
-    <div class="card"><div class="lh-type">
-      <div class="hd"></div><div class="hd">${esc(t("health_col_lessons"))}</div><div class="hd">${esc(t("health_col_avg"))}</div><div class="hd">${esc(t("health_col_peak"))}</div>
-      <div class="hd tip" title="${esc(t("health_zoneMinTip"))}">${esc(t("health_col_zoneMin"))} ⓘ</div><div class="hd tip" title="${esc(t("health_azmTip"))}">${esc(t("health_col_azm"))} ⓘ</div>
-      ${types.map(([name, b]) => `
-        <div class="nm" title="${esc(name)}">${esc(name)}</div>
-        <div class="v">${b.n}</div>
-        <div class="v">${Math.round(b.avgSum / b.n)} bpm</div>
-        <div class="v">${b.peak != null ? b.peak + " bpm" : "—"}</div>
-        <div class="v">${b.minN ? Math.round(b.minSum / b.minN) + " " + esc(t("health_minUnit")) : "—"}</div>
-        <div class="v">${b.zoneN ? Math.round(b.zoneSum / b.zoneN) : "—"}</div>`).join("")}
-    </div></div>` : `<div class="subnote">—</div>`;
-
-  // Without a tracker the same table carries what the plans know instead:
+  const types = Object.entries(byType);
+  // Without a tracker the rows carry what the plans know instead:
   // how often each class came up, and the muscles it works most.
   const planByType = {};
   lessons.forEach(r => {
@@ -1298,18 +1297,20 @@ function renderHealthBody() {
     MusclePanel.top(L, 4).forEach((m, i) => { b.score[m] = (b.score[m] || 0) + (4 - i); });
   });
   const planTypes = Object.entries(planByType).sort((a, b) => b[1].n - a[1].n);
-  const muscleTable = planTypes.length ? `
-    <div class="card"><div class="lh-type no-device">
-      <div class="hd"></div><div class="hd">${esc(t("health_col_lessons"))}</div><div class="hd">${esc(t("health_col_withPlan"))}</div><div class="hd">${esc(t("health_col_worksMost"))}</div>
+  // One row per lesson type (signed 6 Dec 2026): name, counts, the muscles it
+  // works most, and the heart-rate summary once a tracker is connected.
+  const hrOf = Object.fromEntries(types);
+  const typeRows = planTypes.length ? `
+    <div class="card lh-types">
       ${planTypes.map(([name, b]) => {
         const top = Object.entries(b.score).sort((x, y) => y[1] - x[1]).slice(0, 3).map(([m]) => m);
-        return `
-        <div class="nm" title="${esc(name)}">${esc(name)}</div>
-        <div class="v">${b.n}</div>
-        <div class="v">${b.planned || "—"}</div>
-        <div class="v muscles">${top.length ? esc(top.join(" · ")) : "—"}</div>`;
+        const h = connected && hrOf[name];
+        const hr = h ? [t("health_avg", { n: Math.round(h.avgSum / h.n) }), h.peak != null ? t("health_peak", { n: h.peak }) : "",
+          h.minN ? t("health_zone", { n: Math.round(h.minSum / h.minN) }) : "", h.zoneN ? t("health_effort", { n: Math.round(h.zoneSum / h.zoneN) }) : ""].filter(Boolean).join(" · ") : "";
+        return `<div class="lt"><div class="lt-hd"><b>${esc(niceName(name))}</b> <span>${esc(t("health_tCount", { n: b.n }))}${b.planned ? " · " + esc(t("health_tPlans", { n: b.planned })) : ""}</span></div>
+          ${top.length ? `<div class="lt-mu">${esc(top.join(" · "))}</div>` : ""}${hr ? `<div class="lh-hr">${esc(hr)}</div>` : ""}</div>`;
       }).join("")}
-    </div></div>` : `<div class="subnote">—</div>`;
+    </div>` : `<div class="subnote">—</div>`;
 
   const remaining = HEALTH.fill && HEALTH.fill.remaining || 0;
   const age = HEALTH.hrAge, cal = HEALTH.hrMaxCal;
@@ -1324,25 +1325,38 @@ function renderHealthBody() {
   const openable = r => (connected && hasHr(r)) || !!lessonPlan(r);
   const planCount = lessons.filter(r => lessonPlan(r)).length;
 
+  const monthFmt = new Intl.DateTimeFormat(LANG, { month: "long" }), monthYFmt = new Intl.DateTimeFormat(LANG, { month: "long", year: "numeric" });
+  const thisYear = todayStr().slice(0, 4);
+  const monthOf = r => { const d = new Date(r.date + "T12:00:00"); return (r.date.slice(0, 4) === thisYear ? monthFmt : monthYFmt).format(d); };
+  const groups = [];
+  lessons.forEach(r => { const m = monthOf(r); if (!groups.length || groups[groups.length - 1].m !== m) groups.push({ m, rows: [] }); groups[groups.length - 1].rows.push(r); });
+  const rowHtml = r => {
+    const L = lessonPlan(r), h = connected && map[healthKey(r)];
+    const mu = L ? MusclePanel.top(L, 3) : [];
+    const hr = h && h.avg != null ? [t("health_avg", { n: h.avg }), h.max != null ? t("health_peak", { n: h.max }) : "", h.zoneMin != null ? t("health_zone", { n: h.zoneMin }) : ""].filter(Boolean).join(" · ")
+      : connected ? (h ? t("health_noData") : t("health_pending")) : "";
+    return `
+        <div class="lh-row${openable(r) ? " openable" : ""}" data-key="${esc(healthKey(r))}" data-date="${esc(r.date)}" data-time="${esc(r.time)}" data-cls="${esc(r.className)}" tabindex="0" role="button" aria-expanded="false">
+          <div class="lh-when">${healthWhen(r)}</div>
+          <div class="lh-cls"><div class="c"><b>${esc(niceName(r.className))}</b>${r.teacher ? ` <span class="tch">· ${esc(r.teacher)}</span>` : ""}</div>
+            ${mu.length ? `<div class="mu">${esc(mu.join(" · "))}</div>` : `<div class="mu none">${esc(t("health_noPlanShort"))}</div>`}
+            ${hr ? `<div class="lh-hr">${esc(hr)}</div>` : ""}</div>
+          ${openable(r) ? `<span class="lh-chev" aria-hidden="true">›</span>` : ""}
+          <div class="lh-detail" hidden></div>
+        </div>`;
+  };
+
   app.innerHTML = `
-    ${connected ? ageBar : ""}
+    ${connected ? ageBar : `<div class="lh-banner">${esc(PHONE ? t("health_connectPhone") : t("health_connectInvite"))}</div>`}
     ${weekCardHtml()}
     <h2>${esc(t("health_type"))}</h2>
-    ${connected ? hrTable : muscleTable}
+    ${typeRows}
     <h2>${esc(t("health_recent"))}</h2>
     <div class="subnote" style="margin-top:-4px;">${esc(connected ? t("health_openHint") : t("health_openHintPlan"))}</div>
     ${!connected && !planCount ? `<div class="subnote nd-first">${esc(t("health_noPlansYet"))}</div>` : ""}
-    <div class="lh-list">
-      ${lessons.map(r => `
-        <div class="lh-row${openable(r) ? " openable" : ""}" data-key="${esc(healthKey(r))}" data-date="${esc(r.date)}" data-time="${esc(r.time)}" data-cls="${esc(r.className)}" tabindex="0" role="button" aria-expanded="false">
-          <div class="lh-when">${healthWhen(r)}</div>
-          <div class="lh-cls"><div class="c">${esc(r.className)}</div>${r.teacher ? `<div class="tch">${esc(r.teacher)}</div>` : ""}</div>
-          <div class="lh-chips">${connected ? healthChips(map[healthKey(r)]) : muscleChips(r)}</div>
-          <div class="lh-detail" hidden></div>
-        </div>`).join("")}
-    </div>
+    ${groups.map(g => `<div class="lh-month">${esc(g.m)}</div><div class="lh-list">${g.rows.map(rowHtml).join("")}</div>`).join("")}
     ${connected && remaining ? `<button id="lhMore" class="lh-more">${esc(t("health_more", { n: Math.min(remaining, 15) }))}</button>` : ""}
-    <div class="subnote" style="margin-top:14px;">${esc(connected ? t("health_note", { m: HEALTH.durationMin || 60 }) : t("health_connectInvite"))}</div>
+    ${connected ? `<div class="subnote" style="margin-top:14px;">${esc(t("health_note", { m: HEALTH.durationMin || 60 }))}</div>` : ""}
   `;
   wireWeekCard();
   const more = document.getElementById("lhMore");
@@ -1405,16 +1419,16 @@ function weekItems() {
 }
 function weekCardHtml() {
   if (!self.MusclePanel || !MUSCLE || !MUSCLE.ok) return "";
-  const T = MusclePanel.t, pref = (MUSCLE.body && MUSCLE.body.pref) || "auto";
-  const sel = `<label>${esc(T("body"))} <select id="mmBody">${["auto", "male", "female", "neutral"].map(v => `<option value="${v}"${v === pref ? " selected" : ""}>${esc(T(v === "auto" ? "bodyAuto" : v))}</option>`).join("")}</select></label>`;
+  // The body figure is set once in Settings (signed 6 Dec 2026), not here.
+  const T = MusclePanel.t;
   const items = weekItems();
-  return `<div class="mm-week-hd"><h2>${esc(T("week"))}</h2>${sel}</div>
+  return `<div class="mm-week-hd"><h2>${esc(T("week"))}</h2></div>
     <div class="subnote" style="margin-top:-4px;">${esc(T(items.length ? "weekSub" : "noPlans"))}</div>
     ${items.length ? `<div class="card" id="mmWeek"></div>` : ""}`;
 }
 function wireWeekCard() {
   const host = document.getElementById("mmWeek");
-  if (host) MusclePanel.week(host, weekItems(), { sex: mmSex() });
+  if (host) MusclePanel.week(host, weekItems(), { sex: mmSex(), top: 5 });
   const sel = document.getElementById("mmBody");
   if (sel) sel.addEventListener("change", async () => {
     const r = await send({ cmd: "setBodyPref", pref: sel.value });

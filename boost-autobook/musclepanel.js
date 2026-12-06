@@ -27,31 +27,31 @@
 
   // ---- strings ---------------------------------------------------------------
   const S = {
-    en: { whole: "Whole lesson", main: "Main muscles", help: "Helping", less: "Less", more: "more work", front: "Front", back: "Back",
+    en: { showAll: "Show all {n}", showFewer: "Show fewer", whole: "Whole lesson", main: "Main muscles", help: "Helping", less: "Less", more: "more work", front: "Front", back: "Back",
       unmapped: "not mapped yet", cond: "machine / conditioning", helping: "helping", notPart: "Not worked in this part", notLesson: "Not worked in this lesson",
       week: "This week", weekSub: "Lessons done and booked, Sunday to Saturday. Dark = done, light = still booked.", notWeek: "Not worked this week",
       lessons1: "1 lesson", lessonsN: "{n} lessons", note: "Muscles are matched from the exercise names.", noPlans: "No workout plans for this week's lessons yet.",
       body: "Body figure", bodyAuto: "From my BoostApp profile", male: "Male", female: "Female", neutral: "Not specified",
       found: "Found: {x}", notFound: "Not found in your profile — neutral figure", bodyHint: "Used for the muscle map. Stays in this browser.", mapStyle: "Muscle map", classic: "Classic (flat)", turn: "3D turn", turnAround: "Turn around", styleHint: "Classic shows front and back side by side. 3D turn shows one shaded figure you can tilt and turn around." },
-    he: { whole: "כל השיעור", main: "שרירים עיקריים", help: "עוזרים", less: "פחות", more: "יותר עבודה", front: "מלפנים", back: "מאחור",
+    he: { showAll: "הצג את כל ה-{n}", showFewer: "הצג פחות", whole: "כל השיעור", main: "שרירים עיקריים", help: "עוזרים", less: "פחות", more: "יותר עבודה", front: "מלפנים", back: "מאחור",
       unmapped: "עדיין לא ממופה", cond: "מכשיר / כושר", helping: "עוזר", notPart: "לא עובד בחלק הזה", notLesson: "לא עובד בשיעור הזה",
       week: "השבוע", weekSub: "שיעורים שבוצעו ושהוזמנו, ראשון עד שבת. כהה = בוצע, בהיר = מוזמן.", notWeek: "לא עבדו השבוע",
       lessons1: "שיעור 1", lessonsN: "{n} שיעורים", note: "השרירים מותאמים לפי שמות התרגילים.", noPlans: "עדיין אין תוכניות אימון לשיעורי השבוע.",
       body: "דמות הגוף", bodyAuto: "מהפרופיל שלי ב‑BoostApp", male: "גבר", female: "אישה", neutral: "לא צוין",
       found: "נמצא: {x}", notFound: "לא נמצא בפרופיל — דמות ניטרלית", bodyHint: "משמש למפת השרירים. נשמר רק בדפדפן הזה.", mapStyle: "מפת שרירים", classic: "קלאסית (שטוחה)", turn: "תלת‑ממד מסתובבת", turnAround: "סובב", styleHint: "קלאסית מציגה חזית וגב זה לצד זה. תלת‑ממד מציגה דמות אחת מוצללת שאפשר להטות ולסובב." },
-    ru: { whole: "Всё занятие", main: "Основные мышцы", help: "Вспомогательные", less: "Меньше", more: "больше работы", front: "Спереди", back: "Сзади",
+    ru: { showAll: "Показать все ({n})", showFewer: "Свернуть", whole: "Всё занятие", main: "Основные мышцы", help: "Вспомогательные", less: "Меньше", more: "больше работы", front: "Спереди", back: "Сзади",
       unmapped: "пока не сопоставлено", cond: "тренажёр / кардио", helping: "вспомогательно", notPart: "Не работает в этой части", notLesson: "Не работает на этом занятии",
       week: "Эта неделя", weekSub: "Пройденные и забронированные занятия, с воскресенья по субботу. Тёмное = пройдено, светлое = забронировано.", notWeek: "Не нагружались на этой неделе",
       lessons1: "1 занятие", lessonsN: "занятий: {n}", note: "Мышцы определены по названиям упражнений.", noPlans: "Планов тренировок на эту неделю пока нет.",
       body: "Фигура тела", bodyAuto: "Из моего профиля BoostApp", male: "Мужская", female: "Женская", neutral: "Не указано",
       found: "Найдено: {x}", notFound: "Не найдено в профиле — нейтральная фигура", bodyHint: "Для карты мышц. Хранится только в этом браузере.", mapStyle: "Карта мышц", classic: "Классическая (плоская)", turn: "3D с поворотом", turnAround: "Повернуть", styleHint: "Классическая показывает перед и спину рядом. 3D показывает одну объёмную фигуру, которую можно наклонить и повернуть." },
-    uk: { whole: "Усе заняття", main: "Основні м'язи", help: "Допоміжні", less: "Менше", more: "більше роботи", front: "Спереду", back: "Ззаду",
+    uk: { showAll: "Показати всі ({n})", showFewer: "Згорнути", whole: "Усе заняття", main: "Основні м'язи", help: "Допоміжні", less: "Менше", more: "більше роботи", front: "Спереду", back: "Ззаду",
       unmapped: "ще не зіставлено", cond: "тренажер / кардіо", helping: "допоміжно", notPart: "Не працює в цій частині", notLesson: "Не працює на цьому занятті",
       week: "Цей тиждень", weekSub: "Пройдені й заброньовані заняття, з неділі до суботи. Темне = пройдено, світле = заброньовано.", notWeek: "Не навантажувалися цього тижня",
       lessons1: "1 заняття", lessonsN: "занять: {n}", note: "М'язи визначено за назвами вправ.", noPlans: "Планів тренувань на цей тиждень поки немає.",
       body: "Фігура тіла", bodyAuto: "З мого профілю BoostApp", male: "Чоловіча", female: "Жіноча", neutral: "Не вказано",
       found: "Знайдено: {x}", notFound: "Не знайдено в профілі — нейтральна фігура", bodyHint: "Для карти м'язів. Зберігається лише в цьому браузері.", mapStyle: "Карта м'язів", classic: "Класична (пласка)", turn: "3D з поворотом", turnAround: "Повернути", styleHint: "Класична показує перед і спину поруч. 3D показує одну об'ємну фігуру, яку можна нахилити й повернути." },
-    ar: { whole: "الدرس كله", main: "العضلات الرئيسية", help: "مساعدة", less: "أقل", more: "عمل أكثر", front: "أمام", back: "خلف",
+    ar: { showAll: "عرض الكل ({n})", showFewer: "عرض أقل", whole: "الدرس كله", main: "العضلات الرئيسية", help: "مساعدة", less: "أقل", more: "عمل أكثر", front: "أمام", back: "خلف",
       unmapped: "غير مُصنّف بعد", cond: "جهاز / لياقة", helping: "مساعدة", notPart: "لا تعمل في هذا الجزء", notLesson: "لا تعمل في هذا الدرس",
       week: "هذا الأسبوع", weekSub: "الدروس المنجزة والمحجوزة، من الأحد إلى السبت. الداكن = منجز، الفاتح = محجوز.", notWeek: "لم تعمل هذا الأسبوع",
       lessons1: "درس واحد", lessonsN: "دروس: {n}", note: "العضلات مستخرجة من أسماء التمارين.", noPlans: "لا توجد خطط تمرين لدروس هذا الأسبوع بعد.",
@@ -122,6 +122,7 @@
   .mp-rr:hover, .mp-rr.hit { background:var(--ghost); }
   .mp-bar { height:8px; border-radius:4px; background:var(--ghost); overflow:hidden; display:flex; direction:ltr; }
   .mp-bar i { display:block; height:100%; } .mp-bar .d { background:var(--mm-4); } .mp-bar .b { background:var(--mm-1); }
+  .mp-all { background:none; border:0; color:var(--green-deep, #00a87a); font:inherit; font-weight:600; font-size:12.5px; padding:6px; cursor:pointer; }
   .mp-rr .n { color:var(--muted); font-size:11px; white-space:nowrap; }
   .mp-none { margin-top:10px; font-size:12px; } .mp-none b { display:block; margin-bottom:4px; }
   .mp-none span { display:inline-block; margin:0 4px 4px 0; padding:2px 8px; border-radius:999px; border:1px dashed var(--line); color:var(--muted); font-size:11px; }
@@ -342,18 +343,28 @@
     const max = Math.max(1, ...Object.values(tot));
     const rows = Object.entries(tot).sort((a, b) => b[1] - a[1]);
     const none = MM().GROUPS.filter(m => !tot[m]);
+    // opt.top: show only the top N muscles with a "Show all" button; the
+    // lesson count is left out when every muscle has the same one.
+    const topN = opt.top || 0, sameN = new Set(rows.map(([m]) => hitN[m])).size <= 1;
     container.classList.add("mp");
     container.innerHTML = `
       <div class="mp-wk-days">${items.map(x => `<span class="mp-wk-day${x.done ? " done" : ""}">${esc(x.label)}${x.done ? " ✓" : ""}</span>`).join("")}</div>
       <div class="mp-grid">
         <div><div class="mp-figs">${figs(sex)}</div><div class="mp-legend"><span>${esc(t("less"))}<span class="mp-scale"><i style="background:var(--mm-1)"></i><i style="background:var(--mm-2)"></i><i style="background:var(--mm-3)"></i><i style="background:var(--mm-4)"></i></span>${esc(t("more"))}</span></div></div>
-        <div><div class="mp-rank">${rows.map(([m]) => `<div class="mp-rr" data-m="${m}"><span>${esc(nm(m))}</span>
+        <div><div class="mp-rank">${rows.map(([m], i) => `<div class="mp-rr${topN && i >= topN ? " mp-extra" : ""}" data-m="${m}"${topN && i >= topN ? " hidden" : ""}><span>${esc(nm(m))}</span>
             <span class="mp-bar"><i class="d" style="width:${(done[m] || 0) / max * 100}%"></i><i class="b" style="width:${(booked[m] || 0) / max * 100}%"></i></span>
-            <span class="n">${esc(hitN[m] === 1 ? t("lessons1") : t("lessonsN", { n: hitN[m] }))}</span></div>`).join("")}</div>
+            ${sameN ? "" : `<span class="n">${esc(hitN[m] === 1 ? t("lessons1") : t("lessonsN", { n: hitN[m] }))}</span>`}</div>`).join("")}</div>
+          ${topN && rows.length > topN ? `<button type="button" class="mp-all">${esc(t("showAll", { n: rows.length }))}</button>` : ""}
           ${none.length ? `<div class="mp-none"><b>${esc(t("notWeek"))}</b>${none.map(m => `<span>${esc(nm(m))}</span>`).join("")}</div>` : ""}</div>
       </div>`;
     const F = container.querySelector(".mp-figs");
     paint(F, { heat: levels(tot) });
+    const all = container.querySelector(".mp-all");
+    if (all) all.addEventListener("click", () => {
+      const show = all.dataset.open !== "1"; all.dataset.open = show ? "1" : "";
+      container.querySelectorAll(".mp-extra").forEach(r => { r.hidden = !show; });
+      all.textContent = show ? t("showFewer") : t("showAll", { n: rows.length });
+    });
     const hl = m => { F.querySelectorAll(".mm-m").forEach(el => el.classList.toggle("hov", el.dataset.m === m)); container.querySelectorAll(".mp-rr").forEach(r => r.classList.toggle("hit", r.dataset.m === m)); };
     F.querySelectorAll(".mm-m").forEach(el => { el.addEventListener("mouseenter", () => hl(el.dataset.m)); el.addEventListener("mouseleave", () => hl(null)); });
     container.querySelectorAll(".mp-rr").forEach(r => { r.addEventListener("mouseenter", () => hl(r.dataset.m)); r.addEventListener("mouseleave", () => hl(null)); });

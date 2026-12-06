@@ -194,6 +194,8 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
     const tops = [];
     for (let i = 0; i < 10; i++) { await ui.mouse.move(200, 600); await ui.mouse.wheel(0, 700); await ui.waitForTimeout(250); tops.push(await ui.evaluate(() => document.getElementById("hxScroll").scrollTop)); }
     console.log("wheel scrollTop:", tops.join(" "));
+    { const y = await ui.evaluate(() => { const f = document.getElementById("historyFrame"), el = f.contentDocument.querySelector(".lh-month"); return el ? f.offsetTop + el.offsetTop * (parseFloat(f.contentDocument.documentElement.style.zoom) || 1) - 80 : null; });
+      if (y != null) { await ui.evaluate(y => { document.getElementById("hxScroll").scrollTop = y; }, y); await ui.waitForTimeout(300); await shot("08a-history-health-lessons"); } }
     await shot("08b-history-health-bottom");
     await ui.evaluate(() => { document.getElementById("hxScroll").scrollTop = 0; });
     await click("#hxMore"); await shot("08c-history-menu"); await click("#hxMore");

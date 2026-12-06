@@ -6,6 +6,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/) · Versioning: [SemVer](
 
 ## [Unreleased]
 
+### Changed (branch feat/android-app, not released yet)
+- **Past Events › Health is easier to scan.** Each lesson is one compact row
+  (date and time, lesson and coach, the muscles it worked, heart rate when a
+  tracker is connected), grouped by month. Lesson types are rows instead of a
+  table. "This week" shows the top 5 muscles with a "Show all" button. The body
+  figure is chosen in Settings only. Without a tracker, one note at the top
+  says how to add heart rate.
+
 ### Added (branch feat/android-app, not released yet)
 - **Move to the phone app.** Settings › Backup has a new "Save file for the
   phone" button. It saves one file (backup version 2) with your slots and
