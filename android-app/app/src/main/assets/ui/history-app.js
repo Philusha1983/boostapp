@@ -193,10 +193,10 @@ async function renderStats(p) {
   box.innerHTML = `
     <button class="hx-storycard" id="hxStory"><span class="grow"><b>${esc(t("st_story", { m: monthName(story) }))}</b><span class="small">${esc(t(storyN === 1 ? "st_lessons1" : "st_lessonsN", { n: storyN }))}</span></span><span class="play" aria-hidden="true">▶</span></button>
     <div class="st-grid">
-      <div class="st"><div class="st-l">${esc(t("st_month"))}</div><div class="st-v1">${D.thisN}</div>${deltaLine(D.thisN, D.lastPartN, D.pym, true)}</div>
-      <div class="st"><div class="st-l">${esc(t("st_streak"))}</div><div class="st-v1">${esc(t("st_wk", { n: D.streak }))}</div><div class="st-d ${D.streak && D.streak >= D.best ? "up" : "same"}">${esc(D.streak && D.streak >= D.best ? t("st_bestEver") : t("st_best", { n: D.best }))}</div></div>
-      <div class="st"><div class="st-l">${esc(t("st_fav"))}</div><div class="st-v1 st-txt">${esc(D.favThis ? D.favThis[0] : "—")}</div>${D.favLast ? `<div class="st-d same">${esc(t("st_favLast", { m: monthName(D.pym), x: D.favLast[0] }))}</div>` : ""}</div>
-      <div class="st"><div class="st-l">${esc(t("st_missed"))}</div><div class="st-v1">${D.missThis}</div>${deltaLine(D.missThis, D.missLast, D.pym, false)}</div>
+      <div class="st-tile"><div class="st-l">${esc(t("st_month"))}</div><div class="st-v1">${D.thisN}</div>${deltaLine(D.thisN, D.lastPartN, D.pym, true)}</div>
+      <div class="st-tile"><div class="st-l">${esc(t("st_streak"))}</div><div class="st-v1">${esc(t("st_wk", { n: D.streak }))}</div><div class="st-d ${D.streak && D.streak >= D.best ? "up" : "same"}">${esc(D.streak && D.streak >= D.best ? t("st_bestEver") : t("st_best", { n: D.best }))}</div></div>
+      <div class="st-tile"><div class="st-l">${esc(t("st_fav"))}</div><div class="st-v1 st-txt">${esc(D.favThis ? D.favThis[0] : "—")}</div>${D.favLast ? `<div class="st-d same">${esc(t("st_favLast", { m: monthName(D.pym), x: D.favLast[0] }))}</div>` : ""}</div>
+      <div class="st-tile"><div class="st-l">${esc(t("st_missed"))}</div><div class="st-v1">${D.missThis}</div>${deltaLine(D.missThis, D.missLast, D.pym, false)}</div>
     </div>
     <div class="box2"><div class="lbl st-h">${esc(t("st_months"))}</div><div class="st-cols">${D.months.map(([m, v]) => `<div class="st-col"><span class="st-cv">${v}</span><i style="height:${Math.round(v / maxM * 100)}%"></i><span class="st-cl">${esc(monthName(m, { month: "short" }))}</span></div>`).join("")}</div></div>
     ${D.teachers.length ? `<div class="box2"><div class="lbl st-h">${esc(t("st_teachers"))}</div><div class="muted small st-sub">${esc(t("st_last3"))}</div>${barRows(D.teachers.slice(0, 6), D.teachers[0][1])}</div>` : ""}

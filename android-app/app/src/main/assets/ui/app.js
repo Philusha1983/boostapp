@@ -764,7 +764,7 @@ function renderMonth(body) {
     const isChg = d >= today && chgWd.has(wdOf(d)) && d <= addDays(today, 21);
     const cell = h(`<button class="cell ${d.slice(0, 7) !== S.month ? "other" : ""} ${d === today ? "today" : ""} ${d === S.mSel ? "sel" : ""}" data-d="${d}" aria-label="${esc(wdName(d) + " " + dm(d))}">
       <span class="n">${+d.slice(8)}${isChg ? `<span class="cd"></span>` : ""}</span>
-      <span class="bars">${list.slice(0, 3).map(L => { const s = STYLE[L.state] || STYLE.will; return `<i style="background:${s.edge}"></i>`; }).join("")}</span>
+      <span class="bars">${list.slice(0, 3).map(L => { const s = STYLE[L.state] || STYLE.will; return L.state === "open" ? `<i style="box-shadow:inset 0 0 0 2px ${s.edge}"></i>` : `<i style="background:${s.edge}"></i>`; }).join("")}</span>
     </button>`);
     grid.appendChild(cell);
   }
