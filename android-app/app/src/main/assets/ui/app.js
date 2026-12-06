@@ -554,10 +554,12 @@ function headerHtml() {
   const out = a.loggedIn === false;
   const dot = a.loggedIn == null ? "wait" : out ? "bad" : "ok";
   const auto = cfg().autoBook !== false;
-  return `<header class="top"><div class="top-row"><div class="brand">${logo()}Auto-Book</div>
-      <button class="switch ${auto ? "on" : ""}" id="autoSw" role="switch" aria-checked="${auto}">${esc(t("autobook"))}<span class="track"></span></button></div>
-    <div class="who"><span class="avatar">${c.photo ? `<img alt="" referrerpolicy="no-referrer" src="${esc(c.photo)}">` : esc(initials(c.name))}</span>
-      <b>${esc(c.name || "")}</b><span class="dot ${dot}"></span>${esc(out ? t("signedOut") : a.loggedIn == null ? t("checking") : t("signedIn"))}</div></header>`;
+  // One row (Philip, 6 Dec 2026: less above the lessons): who and whether
+  // signed in on the left, the Auto-book switch on the right.
+  return `<header class="top"><div class="top-row">
+      <div class="who"><span class="avatar">${c.photo ? `<img alt="" referrerpolicy="no-referrer" src="${esc(c.photo)}">` : esc(initials(c.name))}</span>
+        <b class="nm">${esc(c.name || "Auto-Book")}</b><span class="dot ${dot}"></span><span class="st">${esc(out ? t("signedOut") : a.loggedIn == null ? t("checking") : t("signedIn"))}</span></div>
+      <button class="switch ${auto ? "on" : ""}" id="autoSw" role="switch" aria-checked="${auto}">${esc(t("autobook"))}<span class="track"></span></button></div></header>`;
 }
 function bannersHtml() {
   const a = (S.st && S.st.auth) || {};
@@ -624,9 +626,10 @@ function renderAgenda(body) {
   const today = todayStr(), to = addDays(today, 13);
   const checkedAt = Math.max((S.sync && S.sync.at) || 0, (S.st && S.st.registrations && S.st.registrations.syncedAt) || 0);
   const wrap = h(`<div></div>`);
-  wrap.appendChild(h(`<div class="hint"><span>${esc(t("agendaChecked", { ago: ago(checkedAt) }))}</span>
-    <button class="btn soft small icon" id="refreshBtn" aria-label="${esc(t("refresh"))}"></button></div>`));
-  if (S.loading) { wrap.insertAdjacentHTML("beforeend", `<div class="dayh"><span>&nbsp;</span></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>`); body.appendChild(wrap); renderLessonsChrome(); return; }
+  // "Checked n min ago" and Refresh sit at the right end of the first day's header.
+  const chk = `<span class="chk"><span>${esc(t("agendaChecked", { ago: ago(checkedAt) }))}</span><button class="btn soft small icon" id="refreshBtn" aria-label="${esc(t("refresh"))}"></button></span>`;
+  if (S.loading) wrap.appendChild(h(`<div class="dayh"><span>&nbsp;</span>${chk}</div>`));
+  if (S.loading) { wrap.insertAdjacentHTML("beforeend", `<div class="skel"></div><div class="skel"></div><div class="skel"></div>`); body.appendChild(wrap); renderLessonsChrome(); return; }
   const by = buildLessons(today, to);
   let any = false;
   for (let d = today; d <= to; d = addDays(d, 1)) {
@@ -636,7 +639,7 @@ function renderAgenda(body) {
     const label = d === today ? t("today") + " · " + dm(d) : d === addDays(today, 1) ? t("tomorrow") + " · " + dm(d) : wdName(d) + " " + dm(d);
     // An empty today is one line: "TODAY · 6/12 · No lessons".
     const none = list.length ? "" : ` <span class="none">· ${esc(t((by[d] || []).length ? "noneLeftToday" : "noneToday"))}</span>`;
-    wrap.appendChild(h(`<div class="dayh"><span>${esc(label)}${none}</span></div>`));
+    wrap.appendChild(h(`<div class="dayh"><span>${esc(label)}${none}</span>${d === today ? chk : ""}</div>`));
     list.forEach(L => wrap.appendChild(cardEl(L)));
   }
   if (!any) wrap.appendChild(h(`<div class="empty">${esc(weeklyRules().length ? t("agendaEmpty") : t("agendaEmptyNoSlots"))}</div>`));

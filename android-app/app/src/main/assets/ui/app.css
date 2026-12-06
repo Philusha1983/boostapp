@@ -77,7 +77,12 @@ header.top { background: var(--head); color: var(--head-text); padding: calc(var
 .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: calc(18px * var(--fs)); }
 .logo { width: 28px; height: 28px; border-radius: 7px; background: var(--logo-bg); color: var(--logo-fg); display: grid; place-items: center; flex: none; }
 .logo svg { width: 16px; height: 16px; fill: currentColor; }
-.who { display: flex; align-items: center; gap: 7px; font-size: calc(13px * var(--fs)); min-height: 32px; }
+.who { display: flex; align-items: center; gap: 7px; font-size: calc(13px * var(--fs)); min-height: 32px; min-width: 0; }
+.who .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.who .st { white-space: nowrap; opacity: .85; }
+header.top { padding-bottom: 6px; }
+.dayh .chk { display: flex; align-items: center; gap: 8px; font-weight: 400; text-transform: none; letter-spacing: 0; font-size: calc(12px * var(--fs)); white-space: nowrap; }
+.dayh:first-child { margin-top: 8px; }
 .avatar { width: 24px; height: 24px; border-radius: 50%; background: rgba(255,255,255,.55); color: var(--head-text); display: grid; place-items: center; font-size: calc(10px * var(--fs)); font-weight: 700; overflow: hidden; flex: none; }
 html[data-theme="dark"] .avatar { background: #1d4a3c; }
 .avatar img { width: 100%; height: 100%; object-fit: cover; }
