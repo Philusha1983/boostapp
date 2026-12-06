@@ -1,11 +1,20 @@
 package app.autobook
 
+import android.app.AlarmManager
+import android.app.Notification
+import android.app.PendingIntent
+import android.app.Service
 import android.app.job.JobInfo
 import android.app.job.JobParameters
 import android.app.job.JobScheduler
 import android.app.job.JobService
+import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.os.Build
+import android.os.IBinder
 import android.os.Handler
 import android.os.Looper
 import org.json.JSONArray
@@ -14,9 +23,11 @@ import org.json.JSONObject
 /**
  * chrome.alarms for the engine, run by Android's JobScheduler.
  *
- * Stage 1 rules (booking waits for the 9 Dec session-test verdict):
- *  - "snipe:*" alarms (booking at the open second) are not kept at all;
- *  - the extension's 1-minute "poll" becomes hourly: it is the keep-alive
+ * - "snipe:*" alarms (booking at the second registration opens) use an exact
+ *   AlarmManager alarm that starts a short foreground service, the path the
+ *   session test proved on Philip's Pixel (94 of 94 on time, Doze at most
+ *   +4.3 s, 2-6 Dec 2026). Everything else runs as JobScheduler jobs.
+ * - the extension's 1-minute "poll" becomes hourly: it is the keep-alive
  *    fetch that kept Philip's BoostApp session alive for months, and the time
  *    the phone refreshes lessons, subscription and the timetable.
  * Re-creating an alarm with the same name and period keeps its next run time
@@ -40,7 +51,6 @@ object Alarms {
     }
 
     fun create(ctx: Context, name: String, whenMs: Long, periodMinIn: Double) {
-        if (name.startsWith("snipe:")) return
         val periodMin = if (name == "poll") maxOf(periodMinIn, POLL_MIN) else periodMinIn
         synchronized(lock) {
             val all = read(ctx)
@@ -71,13 +81,19 @@ object Alarms {
     }
 
     /** Take the alarms due now and move each to its next run (or drop a one-shot). */
-    private fun takeDue(ctx: Context): List<JSONObject> = synchronized(lock) {
+    private fun isSnipe(name: String) = name.startsWith("snipe:")
+
+    /** [snipes] true: only booking alarms, false: only the rest, null: all. */
+    private fun takeDue(ctx: Context, snipes: Boolean?): List<JSONObject> = synchronized(lock) {
         val now = System.currentTimeMillis()
         val all = read(ctx)
         val due = ArrayList<JSONObject>()
         all.keys().asSequence().toList().forEach { k ->
             val a = all.getJSONObject(k)
-            if (a.optLong("scheduledTime") <= now + 30_000) {
+            if (snipes != null && isSnipe(k) != snipes) return@forEach
+            // Booking alarms are set 20 s early on purpose; never run them sooner than that.
+            val early = if (isSnipe(k)) 3_000 else 30_000
+            if (a.optLong("scheduledTime") <= now + early) {
                 due.add(JSONObject(a.toString()))
                 val p = a.optDouble("periodInMinutes", 0.0)
                 if (p > 0) a.put("scheduledTime", now + (p * 60_000).toLong()) else all.remove(k)
@@ -88,9 +104,23 @@ object Alarms {
         due.sortedBy { it.optLong("scheduledTime") }
     }
 
-    fun nextDue(ctx: Context): Long? = synchronized(lock) {
+    fun nextDue(ctx: Context, snipes: Boolean): Long? = synchronized(lock) {
         val all = read(ctx)
-        all.keys().asSequence().map { all.getJSONObject(it).optLong("scheduledTime") }.minOrNull()
+        all.keys().asSequence().filter { isSnipe(it) == snipes }.map { all.getJSONObject(it).optLong("scheduledTime") }.minOrNull()
+    }
+
+    private fun snipeIntent(ctx: Context): PendingIntent = PendingIntent.getBroadcast(ctx, 0,
+        Intent(ctx, SnipeReceiver::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+
+    /** One exact alarm for the next booking alarm (replacing any earlier one). */
+    private fun scheduleSnipe(ctx: Context) {
+        val am = ctx.getSystemService(AlarmManager::class.java) ?: return
+        val pi = snipeIntent(ctx)
+        val next = nextDue(ctx, true)
+        if (next == null) { am.cancel(pi); return }
+        val at = maxOf(next, System.currentTimeMillis() + 1_000)
+        if (PhoneSetup.exactAlarmsOn(ctx)) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
+        else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)   // permission off: late, but not lost
     }
 
     /** One job for the next due alarm, plus an hourly backstop job that needs a network. */
@@ -103,7 +133,8 @@ object Alarms {
                 .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
                 .setPersisted(true).build())
         }
-        val next = nextDue(ctx)
+        scheduleSnipe(ctx)
+        val next = nextDue(ctx, false)
         if (next == null) { js.cancel(JOB_NEXT); return }
         val delay = maxOf(0L, next - System.currentTimeMillis())
         js.schedule(JobInfo.Builder(JOB_NEXT, comp)
@@ -113,14 +144,14 @@ object Alarms {
     }
 
     /** Run every due alarm in the engine, one after another, then reschedule. */
-    fun runDue(ctx: Context, done: () -> Unit) {
-        val due = takeDue(ctx)
+    fun runDue(ctx: Context, snipes: Boolean? = false, maxMs: Long = 9 * 60_000L, done: () -> Unit) {
+        val due = takeDue(ctx, snipes)
         if (due.isEmpty()) { schedule(ctx); done(); return }
         Engine.ensure(ctx)
         val main = Handler(Looper.getMainLooper())
         var finished = false
         val finish = { if (!finished) { finished = true; schedule(ctx); done() } }
-        main.postDelayed({ finish() }, 9 * 60_000L)  // JobScheduler allows 10 minutes
+        main.postDelayed({ finish() }, maxMs)  // JobScheduler allows 10 minutes, a short service about 3
         fun step(i: Int) {
             if (i >= due.size) { finish(); return }
             Engine.fireAlarm(due[i]) { step(i + 1) }
@@ -131,8 +162,49 @@ object Alarms {
 
 class AlarmJob : JobService() {
     override fun onStartJob(params: JobParameters): Boolean {
-        Alarms.runDue(applicationContext) { jobFinished(params, false) }
+        Alarms.runDue(applicationContext, false) { jobFinished(params, false) }
         return true
     }
     override fun onStopJob(params: JobParameters): Boolean = true
+}
+
+/** The exact booking alarm: start the short foreground service that runs it. */
+class SnipeReceiver : BroadcastReceiver() {
+    override fun onReceive(ctx: Context, intent: Intent) {
+        val svc = Intent(ctx, BookingService::class.java)
+        runCatching { ctx.startForegroundService(svc) }.onFailure {
+            // Android refused the service: run it as an expedited job instead (may be a little late).
+            Alarms.runDue(ctx.applicationContext, true, 150_000L) {}
+        }
+    }
+}
+
+/**
+ * Runs the due booking alarms (the extension's snipe loop: up to 90 s of
+ * checks around the open second) while showing a quiet "Booking…" notice.
+ * Android 14+ gives a shortService about 3 minutes; we stop at 2.5.
+ */
+class BookingService : Service() {
+    @Volatile private var running = false
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        val n = Notification.Builder(this, Notifier.CHANNEL_WORK)
+            .setSmallIcon(R.drawable.ic_stat)
+            .setContentTitle(getString(R.string.booking_now))
+            .setOngoing(true)
+            .build()
+        if (Build.VERSION.SDK_INT >= 34) startForeground(7, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SHORT_SERVICE)
+        else startForeground(7, n)
+        if (running) return START_NOT_STICKY
+        running = true
+        Alarms.runDue(applicationContext, true, 150_000L) {
+            running = false
+            stopForeground(STOP_FOREGROUND_REMOVE)
+            stopSelf()
+        }
+        return START_NOT_STICKY
+    }
+
+    override fun onTimeout(startId: Int) { stopForeground(STOP_FOREGROUND_REMOVE); stopSelf() }
 }

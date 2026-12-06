@@ -14,7 +14,7 @@ class App : Application() {
     }
 }
 
-/** After a reboot or an app update, put the jobs back. */
+/** After a reboot, an app update, a clock change or the alarm permission changing, put the jobs and alarms back. */
 class SystemReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         Alarms.schedule(context.applicationContext)

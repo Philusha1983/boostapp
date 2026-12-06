@@ -3,9 +3,12 @@
  * Copyright (C) 2026 Philip Lesarev. GPL-3.0-or-later (see LICENSE).
  *
  * Loaded after background.js. Three jobs:
- *  1. Stage 1 rule: this phone never books by itself. Automatic booking
- *     (poll, snipe alarms, booking right after adding a slot) waits for the
- *     9 Dec session-test verdict. "Book now", pressed by you, still works.
+ *  1. Booking at the second registration opens. The extension arms its
+ *     "snipe" alarm only 5 minutes ahead, from a 1-minute poll; the phone polls
+ *     hourly, so it arms every rule's snipe alarm as soon as the open time is
+ *     known (Kotlin turns it into an exact alarm + short foreground service,
+ *     the path the session test proved, 2-6 Dec 2026). The booking itself is
+ *     the extension's own snipe()/attemptBook, already-booked check included.
  *  2. The phone has no BoostApp tab you visit, so the hourly job also loads
  *     Home in a hidden page (registrations, subscription, sign-in proof) and
  *     refreshes the timetable (which is also what spots studio changes).
@@ -56,18 +59,47 @@
     };
   };
 
-  // ---- 1. no automatic booking in stage 1 ------------------------------------
-  let manual = 0;
-  const realAttemptBook = attemptBook;
+  // ---- 1. booking alarms ---------------------------------------------------------
+  // 20 s early: the engine page needs a few seconds to start, then snipe()
+  // checks every 1.5 s for 90 s, so it covers the open second and 70 s after.
+  const SNIPE_LEAD_MS = 20000;
+  let armTimer = null;
+  async function armSnipes() {
+    try {
+      const cfg = await getConfig();
+      const targets = await getTargets();
+      const now = Date.now();
+      const want = new Map();
+      if (cfg.autoBook !== false) targets.forEach(t => {
+        const i = t.info || {};
+        if (t.enabled && i.found && i.status === "waiting" && i.openAt && i.openAt > now - 60e3) want.set("snipe:" + t.id, Math.max(now + 1000, i.openAt - SNIPE_LEAD_MS));
+      });
+      const have = (await chrome.alarms.getAll()).filter(a => a.name.startsWith("snipe:"));
+      for (const a of have) if (!want.has(a.name)) await chrome.alarms.clear(a.name);
+      for (const [name, when] of want) {
+        const cur = have.find(a => a.name === name);
+        if (!cur || Math.abs(cur.scheduledTime - when) > 1000) chrome.alarms.create(name, { when });
+      }
+    } catch (e) { console.log("[Auto-Book] armSnipes failed:", String(e && e.message || e)); }
+  }
+  // Any change to the rules (added, skipped, paused, booked, enriched) re-arms them.
+  const realSetTargets = setTargets;
   // eslint-disable-next-line no-global-assign
-  attemptBook = async function (cfg, target, info) {
-    if (manual > 0) return realAttemptBook(cfg, target, info);
-    return { ok: false, kind: "phoneStage1", msg: "This phone does not book by itself yet" };
+  setTargets = async function (targets) {
+    const r = await realSetTargets(targets);
+    clearTimeout(armTimer); armTimer = setTimeout(armSnipes, 500);
+    return r;
   };
-  H.bookNow = async (msg) => {
-    manual++;
-    try { return await extDeliver(msg); } finally { manual--; }
+  const realSetConfig = setConfig;               // the Auto-book switch arms or clears them too
+  // eslint-disable-next-line no-global-assign
+  setConfig = async function (patch) {
+    const r = await realSetConfig(patch);
+    if (patch && "autoBook" in patch) { clearTimeout(armTimer); armTimer = setTimeout(armSnipes, 300); }
+    return r;
   };
+  // After a booking alarm the extension's poll would catch up within a minute; here, check once more.
+  chrome.alarms.onAlarm.addListener(async (a) => { if (a && a.name.startsWith("snipe:")) setTimeout(armSnipes, 1000); });
+  H.bookNow = (msg) => extDeliver(msg);
 
   // Hand a message to the extension's own onMessage handler (skipping ours).
   function extDeliver(msg) {
@@ -89,6 +121,7 @@
       try { await getSchedule(cfg); out.schedule = true; } catch (e) { out.schedule = String(e); }
       try { await pollAll(); } catch (e) {}
       try { await keepScheduledPlans(); } catch (e) {}
+      await armSnipes();
       await chrome.storage.local.set({ bsab_phone_sync: out });
       return out;
     })();
@@ -291,6 +324,7 @@
       try { await migrateSchema(); } catch (e) {}
       try { await ensurePollAlarm(); } catch (e) {}
     }
+    armSnipes();
     K.ready();
   })();
 })();

@@ -82,7 +82,7 @@ const S = {
   month: null,       // "YYYY-MM"
   loading: true,
   refreshing: false,
-  stage1: true,
+  stage1: false,     // 6 Dec 2026: the phone books by itself
 };
 const ls = { get(k, d) { try { const v = localStorage.getItem("ab_" + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
              set(k, v) { try { localStorage.setItem("ab_" + k, JSON.stringify(v)); } catch (e) {} } };
@@ -364,8 +364,8 @@ function buildLessons(from, to) {
       }
       if (st === "will" && tg.lastResult && tg.lastResult.date === o.date && tg.lastResult.kind === "waitlisted") st = "waiting";
       if (st === "will" && autoOff) st = "manual";
-      // Stage 1: the phone never books by itself, so an open window means "tap to book".
-      if (st === "will" && S.stage1 && ((o.date === info.resolvedDate && info.openAt) || (studioMs(o.date, time) - windowHours() * 3600e3)) <= Date.now()) st = "open";
+      // Window already open and still not booked (missed, or full at the open): offer Book now.
+      if (st === "will" && ((o.date === info.resolvedDate && info.openAt) || (studioMs(o.date, time) - windowHours() * 3600e3)) <= Date.now()) st = "open";
       const over = o.date < today || hasEnded(o.date, time);
       if (over && st !== "booked") return;            // a lesson you didn't book is simply gone
       if (over) st = "ended";
@@ -468,7 +468,7 @@ function renderSetupInto(host) {
     <div class="list">${SETUP.map(([k, l, w, c]) => `<div class="li"><div class="grow"><div class="lbl">${esc(t(l))}</div><div class="why">${esc(t(w))}</div></div>
       ${st[k] ? `<span class="ok-tick">${ICON.check}${esc(t("on"))}</span>` : `<button class="btn pos" data-fix="${k}">${esc(t(c))}</button>`}</div>`).join("")}</div>
     <p class="muted" style="font-size:calc(12.5px * var(--fs));line-height:1.45;margin:12px 2px 0">${esc(left ? t(left === 1 ? "su_left1" : "su_leftN", { n: left }) : t("su_all"))}</p>
-    <p class="muted" style="font-size:calc(12px * var(--fs));line-height:1.45;margin:8px 2px 0">${esc(t("su_stage1"))}</p>`;
+    `;
   on(host, "[data-fix]", "click", (e, b) => { if (K) K.fix(b.dataset.fix); });
 }
 function renderSetupScreen() {

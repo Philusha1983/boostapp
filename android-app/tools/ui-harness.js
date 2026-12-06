@@ -217,6 +217,23 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
   await click('.push [data-v="form"]'); await ui.locator("#rpWhat").fill("Tuesday 07:00 wasn't booked."); await click('[data-a="peek"]'); await ui.waitForTimeout(800); await shot("12-help-report");
   await ui.evaluate(() => window.__abBack && window.__abBack()); await ui.waitForTimeout(400);
   await click('[data-tab="lessons"]');
+  { // Booking alarms: every waiting rule with a known open time gets one, 20 s early.
+    await engine.evaluate(() => new Promise(r => { const o = window.__h_reply; window.__h_reply = (id, j) => { if (id !== "ps") return o(id, j); window.__h_reply = o; r(j); }; window.__abDispatch("ps", JSON.stringify({ cmd: "phoneSync" }), "{}"); }));
+    // A published class that opens in 2 minutes (the mock's classes are already open or unpublished).
+    await engine.evaluate(async () => { const t = (await getTargets()).find(x => x.info && x.info.status === "waiting") || (await getTargets())[1];
+      await updateTarget(t.id, { info: Object.assign({}, t.info, { found: true, status: "waiting", openAt: Date.now() + 120e3 }) }); });
+    await engine.waitForTimeout(1500);
+    const armed = await engine.evaluate(async () => {
+      const ts = await getTargets(); const al = await chrome.alarms.getAll();
+      return ts.map(t => { const a = al.find(x => x.name === "snipe:" + t.id); const i = t.info || {};
+        return `${t.classFilter} ${t.time}: ${i.status}${i.openAt ? " opens " + new Date(i.openAt).toISOString().slice(5, 16) : ""} -> ${a ? "alarm " + Math.round((i.openAt - a.scheduledTime) / 1000) + " s early" : "no alarm"}`; }); });
+    console.log("booking alarms:\n  " + armed.join("\n  "));
+    const fired = await engine.evaluate(() => new Promise(r => { const al = JSON.parse(window.AutoBookEngine.alarmsAll()).find(a => a.name.startsWith("snipe:"));
+      if (!al) return r("no snipe alarm to fire"); const t0 = Date.now(); const o = window.__h_reply;
+      window.__h_reply = (id, j) => { if (id !== "fz") return o(id, j); window.__h_reply = o; r("snipe " + al.name + " finished in " + Math.round((Date.now() - t0) / 1000) + " s"); };
+      window.__abFireAlarm("fz", JSON.stringify(al)); }));
+    console.log(fired);
+  }
   { // Later the same day (20:30 studio time): lessons that ended leave the Agenda; Month still shows them.
     await ui.evaluate(() => { const real = Date.now.bind(Date), shift = studioMs(todayStr(), "20:30") - real(); if (shift > 0) Date.now = () => real() + shift; S.view = "agenda"; renderTab("lessons"); });
     await shot("13-agenda-evening");

@@ -9,12 +9,17 @@ import android.content.Intent
 
 object Notifier {
     const val CHANNEL = "lessons"
+    const val CHANNEL_WORK = "booking"
 
     fun channels(ctx: Context) {
         val nm = ctx.getSystemService(NotificationManager::class.java) ?: return
         nm.createNotificationChannel(NotificationChannel(CHANNEL, "Lessons and bookings",
             NotificationManager.IMPORTANCE_DEFAULT).apply {
             description = "Booked, waiting list, signed out, timetable changes"
+        })
+        nm.createNotificationChannel(NotificationChannel(CHANNEL_WORK, "Booking in progress",
+            NotificationManager.IMPORTANCE_LOW).apply {
+            description = "Shown for a minute while Auto-Book books at the moment registration opens"
         })
     }
 
