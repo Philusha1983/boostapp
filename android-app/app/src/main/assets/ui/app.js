@@ -676,14 +676,17 @@ function cardEl(L) {
   $(".ppl", el).onclick = () => openParticipants(L, openLesson(L, null, "more"));
   return el;
 }
-// Weekly cards: "Every Tuesday 19:00", plus "· 1 ⛔" when the subscription
-// limit blocks some dates. One-time cards have no line (Philip, 6 Dec 2026:
-// less text in the Agenda; the booked and scheduled counts were dropped).
+// Weekly cards: "Every Tuesday 19:00". One-time cards have no line (Philip,
+// 6-7 Dec 2026: less text in the Agenda; the counts and the ⛔ left the card,
+// the dates the plan doesn't cover show in Lesson info instead).
 function recurLine(L) {
   if (!L.weekly) return t("oneTime");
+  return t("everyAt", { wd: wdName(L.date), time: L.time });
+}
+// Later dates of this weekly slot that the subscription won't cover.
+function blockedDates(L) {
   const occ = (L.rule && S.plan && S.plan.byRule && S.plan.byRule[L.rule.id]) || [];
-  const x = occ.filter(o => o.status === "limit" || o.status === "daily").length;
-  return [t("everyAt", { wd: wdName(L.date), time: L.time }), x ? x + " ⛔" : ""].filter(Boolean).join(" · ");
+  return occ.filter(o => (o.status === "limit" || o.status === "daily") && o.date >= L.date).map(o => o.date).sort();
 }
 // Participant counts for the cards, two studio calls at a time.
 const countQueue = [];
@@ -840,6 +843,7 @@ function openLesson(L, layer, mode) {
     <div class="sh-t"><b>${esc(L.time + " " + L.className)}</b><span class="pill" style="background:${s.bg};color:${s.fg}">${esc(t("st_" + L.state))}</span></div>
     <div class="sh-sub">${esc(wdName(L.date) + " " + dm(L.date) + (L.teacher ? " · " + L.teacher : ""))}</div>
     <div class="sh-sub" style="margin-bottom:6px">${esc(lessonInfoLine(L))}</div>
+    ${L.weekly && blockedDates(L).length ? `<div class="warnbox" style="margin:4px 0 8px">⛔ ${esc(t("slotBlocked", { dates: blockedDates(L).map(dm).join(", ") }))}</div>` : ""}
     <div class="mus"></div><div class="acts"></div></div>`);
   if (!L.past && mode !== "more") {
     const m = $(".mus", el);
