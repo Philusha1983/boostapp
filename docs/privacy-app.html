@@ -73,7 +73,7 @@
 <header>
   <h1>Privacy Policy: Android app</h1>
   <div class="sub">Auto-Book for Android, a free, open-source app.<br>
-  Effective 6 December 2026.
+  Effective 7 December 2026.
   This policy is also available <a href="privacy-app-he.html" hreflang="he">in Hebrew</a>.
   The Chrome extension has <a href="privacy.html">its own privacy policy</a>.</div>
 </header>
@@ -127,6 +127,11 @@ this page can be checked:
   <li>No advertising identifiers, no location, no contacts, and no data sold or shared with anyone.</li>
   <li>No passwords. You sign in on the studio's own page with a one-time code,
       and on Google's own page in your phone's browser. The app never sees either password.</li>
+  <li>No text messages. The app has no SMS permission. When the studio's sign-in code
+      arrives by SMS, Android itself asks whether Auto-Book may read that one message.
+      If you allow it, the app takes the code out of it, puts it into the studio's code
+      box on your phone, and keeps nothing: the message and the code are not stored or
+      sent anywhere. If you decline, you type the code yourself.</li>
 </ul>
 
 <h2>Health data</h2>
@@ -173,6 +178,10 @@ Each is governed by its own privacy policy, not this one:</p>
       no personal data, but like any web request it reaches GitHub from your
       phone's internet address.</li>
   <li><strong>Google Fonts</strong>, which serves the typeface the app's screens use.</li>
+  <li><strong>Google Play services</strong>, on your phone, while the studio's sign-in
+      page is open: it watches for the text with your sign-in code and shows Android's
+      "Allow Auto-Book to read this message?" prompt. The app receives only a message
+      you allowed, and nothing leaves your phone for it.</li>
   <li><strong>Web3Forms</strong>, only if you send a problem report: it delivers
       the report described above to the developer by e-mail. Like any web request,
       it reaches Web3Forms from your phone's internet address.</li>
