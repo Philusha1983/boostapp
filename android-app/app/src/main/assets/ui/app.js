@@ -558,12 +558,30 @@ function headerHtml() {
   const out = a.loggedIn === false;
   const dot = a.loggedIn == null ? "wait" : out ? "bad" : "ok";
   const auto = cfg().autoBook !== false;
-  // One row (Philip, 6 Dec 2026: less above the lessons): who and whether
-  // signed in on the left, the Auto-book switch on the right.
+  // Top bar option B (signed 7 Dec 2026): one status under the name answers
+  // "is Auto-Book OK?": signed in + when it last checked BoostApp. Green =
+  // fresh, amber = older than 2 h, red = signed out. Tapping it refreshes (or
+  // signs in). The Auto-book switch stays on the right.
   return `<header class="top"><div class="top-row">
       <div class="who"><span class="avatar">${c.photo ? `<img alt="" referrerpolicy="no-referrer" src="${esc(c.photo)}">` : esc(initials(c.name))}</span>
-        <b class="nm">${esc(c.name || "Auto-Book")}</b><span class="dot ${dot}"></span><span class="st">${esc(out ? t("signedOut") : a.loggedIn == null ? t("checking") : t("signedIn"))}</span></div>
+        <div class="who2"><b class="nm">${esc(c.name || "Auto-Book")}</b>${hdrStatusHtml()}</div></div>
       <button class="switch ${auto ? "on" : ""}" id="autoSw" role="switch" aria-checked="${auto}">${esc(t("autobook"))}<span class="track"></span></button></div></header>`;
+}
+const lastChecked = () => Math.max((S.sync && S.sync.at) || 0, (S.st && S.st.registrations && S.st.registrations.syncedAt) || 0);
+const STALE_MS = 2 * 3600e3;
+function hdrStatus() {
+  const a = (S.st && S.st.auth) || {};
+  if (S.refreshing) return { cls: "", lead: `<span class="spin"></span>`, text: t("hdrBusy") };
+  if (a.loggedIn === false) return { cls: "bad", lead: `<span class="dot bad"></span>`, text: t("hdrOut") };
+  if (a.loggedIn == null && !lastChecked()) return { cls: "", lead: `<span class="dot wait"></span>`, text: t("checking") };
+  const at = lastChecked(), old = !at || Date.now() - at > STALE_MS;
+  return old ? { cls: "old", lead: `<span class="dot old"></span>`, text: t("hdrOld", { ago: ago(at) }) }
+    : { cls: "", lead: `<span class="dot ok"></span>`, text: t("hdrOk", { ago: ago(at) }) };
+}
+// id stays "refreshBtn" (the QA runner never taps it; the harness waits on its spinner).
+function hdrStatusHtml() {
+  const s = hdrStatus();
+  return `<button class="hst ${s.cls}" id="refreshBtn" ${S.refreshing ? "disabled" : ""} aria-label="${esc(s.text)}">${s.lead}<span class="tx">${esc(s.text)}</span></button>`;
 }
 function bannersHtml() {
   const a = (S.st && S.st.auth) || {};
@@ -585,6 +603,10 @@ function changeLine(c) {
   if (c.kind === "renamed") return t("chgRenamed", { from: c.from, cls: c.className });
   return t("chgTeacher", { day, cls: c.className, time: c.to, from: c.from, to: c.teacher });
 }
+function wireStatus() {
+  const b = $("#refreshBtn"); if (!b) return;
+  b.onclick = () => (((S.st && S.st.auth) || {}).loggedIn === false ? signIn() : refreshAll(true));
+}
 function wireHeader(p) {
   const sw = $("#autoSw", p);
   if (sw) sw.onclick = async () => {
@@ -595,6 +617,7 @@ function wireHeader(p) {
     toast(next ? t("autoOnToast") : t("autoOffToast"));
   };
   const so = $("#soBtn", p); if (so) so.onclick = signIn;
+  wireStatus();
   const ok = $("#chgOk", p); if (ok) ok.onclick = async () => { await send({ cmd: "dismissScheduleChanges" }); S.changes = []; renderLessons(p); };
   const st = $("#stageOk", p); if (st) st.onclick = () => { ls.set("stage1Seen", true); renderLessons(p); };
   if (typeof wireReviewBanners === "function") wireReviewBanners(p);
@@ -605,8 +628,8 @@ function renderLessons(p) {
   const keepScroll = $(".scroll", p) ? $(".scroll", p).scrollTop : 0;
   p.innerHTML = headerHtml() + bannersHtml() + `
     <div class="row-ctl"><div class="seg" role="tablist"><button data-v="agenda" class="${S.view === "agenda" ? "on" : ""}">${esc(t("agenda"))}</button><button data-v="month" class="${S.view === "month" ? "on" : ""}">${esc(t("month"))}</button></div>
-      <span style="display:flex;gap:6px"><button class="btn soft small icon" id="inviteBtn" aria-label="${esc(ivT("sendTitle"))}">${ICON.share}</button>
-      <button class="btn soft small" id="slotsBtn">${ICON.repeat.replace('class="i"', 'class="i" style="width:14px;height:14px"')}${esc(t("weeklySlotsN", { n: weeklyRules().length }))}</button></span></div>
+      <span class="tb-acts"><button class="btn soft small" id="slotsBtn" aria-label="${esc(t("weeklySlotsN", { n: weeklyRules().length }))}">${ICON.repeat.replace('class="i"', 'class="i" style="width:16px;height:16px"')}<span>${esc(t("slotsShort"))}</span><span class="cnt">${weeklyRules().length}</span></button>
+      <button class="btn soft small icon" id="inviteBtn" aria-label="${esc(ivT("sendTitle"))}">${ICON.share}</button></span></div>
     <div class="scroll" id="lessonsScroll"><div class="ptr"></div><div class="pad" id="lessonsBody"></div></div>
     <button class="fab" id="fab">${ICON.plus.replace('class="i"', 'class="i" style="width:16px;height:16px;stroke-width:2.5"')}${esc(t("addLesson"))}</button>`;
   wireHeader(p);
@@ -621,21 +644,20 @@ function renderLessons(p) {
   $(".scroll", p).scrollTop = keepScroll;
   pullToRefresh($(".scroll", p));
 }
+// Repaints only the header status (refresh start/end, and once a minute for "n min ago").
 function renderLessonsChrome() {
   const b = $("#refreshBtn"); if (!b) return;
-  b.disabled = S.refreshing;
-  b.innerHTML = S.refreshing ? `<span class="spin"></span>` : ICON.refresh.replace('class="i"', 'class="i" style="width:16px;height:16px"');
+  const w = document.createElement("div"); w.innerHTML = hdrStatusHtml();
+  b.replaceWith(w.firstElementChild); wireStatus();
 }
+setInterval(() => { if (!S.refreshing) renderLessonsChrome(); }, 60e3);
 const weeklyRules = () => ((S.st && S.st.targets) || []).filter(x => x.mode === "weekly" || x.mode === "date");
 
 function renderAgenda(body) {
   const today = todayStr(), to = addDays(today, 13);
-  const checkedAt = Math.max((S.sync && S.sync.at) || 0, (S.st && S.st.registrations && S.st.registrations.syncedAt) || 0);
   const wrap = h(`<div></div>`);
-  // "Checked n min ago" and Refresh sit at the right end of the first day's header.
-  const chk = `<span class="chk"><span>${esc(t("agendaChecked", { ago: ago(checkedAt) }))}</span><button class="btn soft small icon" id="refreshBtn" aria-label="${esc(t("refresh"))}"></button></span>`;
-  if (S.loading) wrap.appendChild(h(`<div class="dayh"><span>&nbsp;</span>${chk}</div>`));
-  if (S.loading) { wrap.insertAdjacentHTML("beforeend", `<div class="skel"></div><div class="skel"></div><div class="skel"></div>`); body.appendChild(wrap); renderLessonsChrome(); return; }
+  // Last check + refresh live in the header status (top bar option B, 7 Dec 2026).
+  if (S.loading) { wrap.insertAdjacentHTML("beforeend", `<div class="dayh"><span>&nbsp;</span></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>`); body.appendChild(wrap); return; }
   const by = buildLessons(today, to);
   let any = false;
   for (let d = today; d <= to; d = addDays(d, 1)) {
@@ -645,13 +667,11 @@ function renderAgenda(body) {
     const label = d === today ? t("today") + " · " + dm(d) : d === addDays(today, 1) ? t("tomorrow") + " · " + dm(d) : wdName(d) + " " + dm(d);
     // An empty today is one line: "TODAY · 6/12 · No lessons".
     const none = list.length ? "" : ` <span class="none">· ${esc(t((by[d] || []).length ? "noneLeftToday" : "noneToday"))}</span>`;
-    wrap.appendChild(h(`<div class="dayh"><span>${esc(label)}${none}</span>${d === today ? chk : ""}</div>`));
+    wrap.appendChild(h(`<div class="dayh"><span>${esc(label)}${none}</span></div>`));
     list.forEach(L => wrap.appendChild(cardEl(L)));
   }
   if (!any) wrap.appendChild(h(`<div class="empty">${esc(weeklyRules().length ? t("agendaEmpty") : t("agendaEmptyNoSlots"))}</div>`));
   body.appendChild(wrap);
-  renderLessonsChrome();
-  $("#refreshBtn").onclick = () => refreshAll(true);
 }
 // Agenda card, option B (signed 6 Dec 2026): technical details only, then
 // Participants (with count), Lesson info and ⋯. The plan text lives behind

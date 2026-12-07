@@ -197,18 +197,19 @@ const PLAN = [
 
   // ======================================================== DEVICE: My lessons
   { id: "D-10", area: "My lessons", layer: "device", safety: "read-only", since: 12, title: "Agenda cards, option B",
-    steps: ["My lessons › Agenda"], expect: ["Header: Auto-Book, Auto-book switch, name, Signed in", "Agenda | Month, Weekly slots (n), Add lesson",
-      "\"Checked …\" and a round Refresh button", "An empty today is one line: Today · date · No lessons", "Weekly cards: Every <day> <time> line; one-time cards: no repeat line", "Each card: time CLASS, a status pill, Participants n/m, Lesson info, ⋯", "No lesson that already ended"],
+    steps: ["My lessons › Agenda"], expect: ["Header: name with one status line under it (Up to date · … / Checked … · Refresh / Signed out), Auto-book switch", "Agenda | Month, Weekly n button, Share, Add lesson",
+      "No separate Checked/Refresh row (top bar option B, build 31)", "An empty today is one line: Today · date · No lessons", "Weekly cards: Every <day> <time> line; one-time cards: no repeat line", "Each card: time CLASS, a status pill, Participants n/m, Lesson info, ⋯", "No lesson that already ended"],
     async run(q) {
       await q.home();
       { const b = q.top({ text: q.t("agenda"), clickable: true }); if (b) await q.A.tap(b, 1200); await q.dump(); }
       q.check(q.has({ id: "autoSw" }), "Auto-book switch in the header");
-      q.check(q.has({ id: "slotsBtn", text: q.tre("weeklySlotsN") }), "Weekly slots (n) button");
+      q.check(q.has({ id: "slotsBtn" }), "Weekly n button");
+      q.check(q.has({ id: "inviteBtn" }), "Share button");
       q.check(q.has({ id: "fab" }), "Add lesson button");
-      const hint = q.first({ text: q.tre("agendaChecked") });
-      q.check(hint, "\"Checked …\" line", "fail");
-      if (hint) q.warn(!new RegExp(q.t("never")).test(hint.text) && !q.tre("daysAgo").test(hint.text), "lessons were checked recently", hint.text);
-      q.check(q.has({ id: "refreshBtn" }), "Refresh button");
+      const hint = q.first({ id: "refreshBtn" });
+      q.check(hint, "header status line (tap = refresh)", "fail");
+      if (hint) q.warn(q.tre("hdrOk").test(hint.text), "status says Up to date (checked in the last 2 h)", hint.text);
+      q.check(!q.has({ text: q.tre("agendaChecked") }), "no separate \"Checked …\" row", "fail");
       const list = await collectAgenda(q); q.ctxInfo.cards = list;
       q.note(list.length + " cards: " + list.map(c => `${c.dm} ${c.time} ${c.cls} [${c.state}]`).join("; "));
       for (const c of list) q.check(c.state, `${c.dm} ${c.time} ${c.cls}: has a known status pill`, "fail", c.text);
@@ -363,7 +364,7 @@ const PLAN = [
     steps: ["Weekly slots (n)", "Back", "Add lesson", "Back"], expect: ["Weekly slots lists n slots with the registration-window line", "Add lesson lists the studio's timetable"],
     async run(q) {
       await q.home();
-      const btn = q.first({ id: "slotsBtn" }); const n = +((/\((\d+)\)/.exec(btn ? btn.text : "") || [])[1] || -1);
+      const btn = q.first({ id: "slotsBtn" }); const n = +((/(\d+)/.exec(btn ? btn.text : "") || [])[1] || -1);
       await q.tap({ id: "slotsBtn" }, { anywhere: true, settle: 1800 }); q.shot("weekly-slots");
       q.check(q.overlay(), "Weekly slots sheet opens");
       q.note(`Weekly slots (${n}); sheet: ` + q.text().split(q.t("tab_settings")).pop().replace(/\n/g, " | ").slice(0, 300));

@@ -21,6 +21,12 @@
 // ---------------------------------------------------------------------------- What's new
 // Keyed by app build number (the test build N in the release title). Newest first.
 const WHATS_NEW = [
+  { build: 31, items: {
+    en: ["A tidier top of My lessons: one line under your name tells you everything is fine (green), getting old (amber) or signed out (red), with when Auto-Book last checked BoostApp. Tap it to check again. Weekly slots is now a short button next to Share."],
+    he: ["ראש מסך השיעורים שלי מסודר יותר: שורה אחת מתחת לשם מראה שהכול תקין (ירוק), ישן (כתום) או מנותק (אדום), ומתי Auto-Book בדק לאחרונה מול BoostApp. הקישו עליה לבדיקה חוזרת. משבצות שבועיות הוא עכשיו כפתור קצר ליד שיתוף."],
+    uk: ["Охайніший верх Моїх занять: один рядок під іменем показує, що все гаразд (зелений), дані старі (жовтий) чи ви вийшли (червоний), і коли Auto-Book востаннє перевіряв BoostApp. Торкніться, щоб перевірити знову. Щотижневі слоти тепер коротка кнопка поруч із «поділитися»."],
+    ru: ["Аккуратнее верх Моих занятий: одна строка под именем показывает, что всё в порядке (зелёный), данные устарели (жёлтый) или вы вышли (красный), и когда Auto-Book последний раз проверял BoostApp. Нажмите, чтобы проверить снова. Еженедельные слоты теперь короткая кнопка рядом с «поделиться»."],
+    ar: ["أعلى شاشة حصصي أكثر ترتيبًا: سطر واحد تحت اسمك يبيّن أن كل شيء على ما يرام (أخضر) أو قديم (برتقالي) أو أنك غير متصل (أحمر)، ومتى فحص Auto-Book ‏BoostApp آخر مرة. اضغط عليه للفحص من جديد. المواعيد الأسبوعية أصبحت زرًا قصيرًا بجانب المشاركة."] } },
   { build: 30, items: {
     en: ["Planned lessons in your Google Calendar: Settings › Calendar: planned lessons puts every lesson Auto-Book plans to book into a calendar of its own, \"Auto-Book · planned\". Each one disappears once BoostApp confirms the booking and adds its own event. Waitlisted or full lessons stay, marked ⏳ or ✗. Shows 14 days ahead; 4 or 8 weeks in Settings."],
     he: ["שיעורים מתוכננים ביומן Google: הגדרות › יומן: שיעורים מתוכננים מוסיף כל שיעור ש‑Auto-Book מתכנן לרשום ליומן נפרד, „Auto-Book · planned”. כל אחד נעלם ברגע ש‑BoostApp מאשר את ההרשמה ומוסיף אירוע משלו. שיעור ברשימת המתנה או מלא נשאר, מסומן ⏳ או ✗. מוצג 14 יום קדימה; 4 או 8 שבועות בהגדרות."],
