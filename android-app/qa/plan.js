@@ -186,7 +186,8 @@ const PLAN = [
         const m = /(\d+)\/(\d+)$/.exec(p.desc || p.text);
         if (m) q.warn(+m[1] <= +m[2], `Participants ${m[0]}: registered within capacity`, p.desc);
       }
-      const shown = cards(q).length;
+      // Cards whose button row is fully above the tab bar (a card cut off at the bottom doesn't count).
+      const shown = cards(q).filter(c => c.node.h > 0 && c.node.y2 > 0 && c.node.y2 + 160 < q.navTop()).length;
       q.check(q.all({ text: q.t("lessonInfo"), cls: "Button" }).length >= shown, "every card on screen has Lesson info", "fail", shown);
       q.check(q.all({ desc: q.t("moreActions") }).length >= shown, "every card on screen has ⋯", "fail", shown);
       q.check(ppl.length >= shown, "every card on screen has Participants", "fail", ppl.length + " of " + shown);
