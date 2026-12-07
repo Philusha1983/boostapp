@@ -7,6 +7,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/) · Versioning: [SemVer](
 ## [Unreleased]
 
 ### Changed (branch feat/android-app, not released yet)
+- **Planned lessons in Google Calendar (placeholders).** Optional, in
+  Settings › Calendar: planned lessons (extension and Android app). Auto-Book
+  creates its own calendar, "Auto-Book · planned", in your Google account and
+  adds every lesson a rule will book in the next 14 days (4 or 8 weeks in
+  Settings). Once BoostApp confirms the booking (and adds its own event) the
+  placeholder is deleted; waitlisted or full lessons stay, marked ⏳ or ✗,
+  until the lesson is over. Phone and laptop can both run it without
+  duplicates. Uses the Fitbit Google sign-in client with the narrow
+  `calendar.app.created` permission (only calendars Auto-Book created).
 - **Muscle map range in Past Events › Health.** Chips under "Muscles" switch
   between This week, Last week and Last 30 days. When this week has no lesson
   plans yet (say, Monday before your first lesson) it opens on Last week and

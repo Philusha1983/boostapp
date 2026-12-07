@@ -1402,6 +1402,7 @@ function renderSettings(p) {
       <div class="li"><div class="grow"><div class="lbl">${esc(t("regWindow"))}</div><div class="why">${esc(windowLine())}</div></div></div>
       <button class="li" id="setupRow"><div class="grow"><div class="lbl">${esc(t("phoneSetup"))}</div><div class="why">${esc(setupLeft ? t(setupLeft === 1 ? "su_left1s" : "su_leftNs", { n: setupLeft }) : t("su_alls"))}</div></div>${setupLeft ? `<span class="dot bad"></span>` : `<span class="ok-tick">${ICON.check}</span>`}${ICON.chev}</button>
       <button class="li" id="fbRow"><div class="grow"><div class="lbl">${esc(t("fitbitRow"))}</div><div class="why fbline">${esc(t("loading"))}</div></div>${ICON.chev}</button>
+      <button class="li" id="calRow"><div class="grow"><div class="lbl">${esc(t("calRow"))}</div><div class="why calline">${esc(t("loading"))}</div></div>${ICON.chev}</button>
     </div>
     <div class="list">
       <button class="li" id="langRow"><div class="grow"><div class="lbl">${esc(t("language"))}</div></div><span class="val">${esc(LANGNAME[LANG])}</span>${ICON.chev}</button>
@@ -1432,6 +1433,7 @@ function renderSettings(p) {
   $p("#autoRow").onclick = async () => { const next = c.autoBook === false; await send({ cmd: "updateConfig", config: { autoBook: next } }); await reloadState(); renderSettings(p); toast(next ? t("autoOnToast") : t("autoOffToast")); };
   $p("#setupRow").onclick = () => { const l = openPush(t("phoneSetup"), t("tab_settings"), (host) => { S.setupHost = host; renderSetupInto(host); }); l.onClose = () => { S.setupHost = null; renderTab("settings"); }; };
   $p("#fbRow").onclick = openFitbit;
+  $p("#calRow").onclick = openCalendar;
   $p("#langRow").onclick = () => pickSheet(t("language"), ["en", "he", "uk", "ar", "ru"].map(l => [l, LANGNAME[l]]), LANG, async (v) => { await send({ cmd: "updateConfig", config: { lang: v } }); await reloadState(); startMain(); showTab("settings"); });
   $p("#themeRow").onclick = () => pickSheet(t("theme"), ["system", "light", "dark"].map(v => [v, t("theme_" + v)]), c.theme || "system", async (v) => { await send({ cmd: "updateConfig", config: { theme: v } }); await reloadState(); renderSettings(p); });
   $p("#impRow").onclick = importFlow;
@@ -1444,6 +1446,7 @@ function renderSettings(p) {
   on(p, "[data-url]", "click", (e, b) => { if (K) K.openUrl(b.dataset.url); else window.open(b.dataset.url); });
   if ($p("#updBtn")) $p("#updBtn").onclick = () => { if (K) K.installUpdate(upd.apkUrl, upd.build); toast(t("downloading")); };
   send({ cmd: "fitbitStatus" }).then(s => { const el = $p(".fbline"); if (el && s) el.textContent = fbLine(s) || t("fb_not"); });
+  send({ cmd: "calStatus" }).then(s => { const el = $p(".calline"); if (el && s) el.textContent = s.connected ? t("cal_connected") + " · " + calLine(s) : calLine(s); });
   if (!S.update) send({ cmd: "phoneUpdateCheck" }).then(u => { if (u && u.ok) { S.update = u; if (S.tab === "settings" && u.build > mine) renderSettings(p); } });
 }
 function pickSheet(title, opts, cur, cb) {
@@ -1490,6 +1493,54 @@ async function exportFlow() {
   const fn = "boost-autobook-backup" + (name ? "-" + name : "") + "-" + todayStr() + ".json";
   window.__abExported = (ok) => toast(ok ? t("exportedToast") : t("exportCancelled"));
   if (K) K.exportFile(fn, JSON.stringify(r.data, null, 2));
+}
+
+// ---- Calendar placeholders (calendar.js, signed 7 Dec 2026) ------------------------------
+function calLine(s) {
+  if (!s) return "";
+  if (!s.connected) return s.needsReconnect ? t("cal_reconnect") : t("cal_not");
+  if (!s.enabled || !s.horizonDays) return t("cal_offShort");
+  const parts = [t("cal_d" + s.horizonDays)];
+  if (s.lastSync && s.lastSync.at) parts.push(t("cal_last", { ago: ago(s.lastSync.at) }));
+  if (s.lastSync && s.lastSync.error) parts.push("⚠️ " + s.lastSync.error);
+  return parts.join(" · ");
+}
+function openCalendar() {
+  openPush(t("calRow"), t("tab_settings"), async (host) => {
+    const draw = async (s) => {
+      s = s || await send({ cmd: "calStatus" }) || {};
+      const fb = (!s.connected && !s.hasClient) ? (await send({ cmd: "fitbitStatus" }) || {}) : {};
+      const on = s.enabled && s.horizonDays > 0;
+      host.innerHTML = `<div class="box2"><div style="display:flex;align-items:center;gap:8px"><span class="dot ${s.connected ? "ok" : s.needsReconnect ? "bad" : ""}"></span><b>${esc(s.connected ? t("cal_connected") : s.needsReconnect ? t("cal_reconnect") : t("cal_not"))}</b></div>
+          <div class="muted small" style="margin-top:6px;line-height:1.45">${esc(s.connected ? calLine(s) : t("cal_why"))}</div>
+          ${s.connected ? `<div style="display:flex;gap:8px;margin-top:12px"><button class="btn primary" id="calSync">${esc(t("cal_sync"))}</button><button class="btn soft" id="calOff">${esc(t("cal_disconnect"))}</button></div>`
+            : `${s.hasClient ? "" : `<p class="muted small" style="line-height:1.45;margin:10px 0 0">${esc(t("cal_needClient"))}</p>
+               <div class="field"><label for="calId">${esc(t("fb_clientId"))}</label><input id="calId" autocomplete="off" value="${esc(fb.clientId || "")}"></div>
+               <div class="field"><label for="calSecret">${esc(t("fb_secret"))}</label><input id="calSecret" type="password" autocomplete="off"></div>`}
+               <button class="btn primary" id="calConn" style="width:100%;margin-top:12px">${esc(s.needsReconnect ? t("fb_reconnectBtn") : t("cal_connect"))}</button>`}
+        </div>
+        ${s.connected ? `<div class="list">
+          <button class="li" id="calOn" role="switch" aria-checked="${on}"><div class="grow"><div class="lbl">${esc(t("cal_on"))}</div><div class="why">${esc(t("cal_onWhy"))}</div></div><span class="switch ${on ? "on" : ""}"><span class="track"></span></span></button>
+          <div class="li"><div class="grow"><label class="lbl" for="calAhead">${esc(t("cal_ahead"))}</label></div><select id="calAhead" ${on ? "" : "disabled"} style="min-height:40px;border:1px solid var(--line);border-radius:9px;background:var(--card);padding:0 8px">${[14, 28, 56].map(d => `<option value="${d}" ${(s.horizonDays || 14) === d ? "selected" : ""}>${esc(t("cal_d" + d))}</option>`).join("")}</select></div>
+        </div>` : ""}
+        <p class="muted small" style="line-height:1.45;margin:0 2px">${esc(t("cal_note"))}</p>`;
+      const g = (id) => $("#" + id, host);
+      if (g("calConn")) g("calConn").onclick = async (e) => {
+        busy(e.currentTarget);
+        const r = await send({ cmd: "calConnect", clientId: g("calId") ? g("calId").value.trim() : "", clientSecret: g("calSecret") ? g("calSecret").value.trim() : "" });
+        toast(r && r.ok ? t("cal_connected") : "⚠️ " + ((r && r.error) || t("failed"))); draw(r && r.status);
+      };
+      if (g("calOff")) g("calOff").onclick = async () => {
+        if (!(await confirmSheet(t("cal_discQ"), t("cal_discB"), t("cal_disconnect"), true))) return;
+        const r = await send({ cmd: "calDisconnect" }); draw(r && r.status);
+      };
+      if (g("calSync")) g("calSync").onclick = async (e) => { busy(e.currentTarget); const r = await send({ cmd: "calSyncNow" }); toast(r && r.error ? "⚠️ " + r.error : t("cal_synced")); draw(r && r.status); };
+      if (g("calOn")) g("calOn").onclick = async () => { const r = await send({ cmd: "calSetOpts", enabled: !on, horizonDays: on ? undefined : (s.horizonDays || 14) }); draw(r && r.status); };
+      if (g("calAhead")) g("calAhead").onchange = async () => { const r = await send({ cmd: "calSetOpts", horizonDays: +g("calAhead").value }); toast(t("saved")); draw(r && r.status); };
+    };
+    host.innerHTML = `<div class="skel"></div><div class="skel"></div>`;
+    draw();
+  });
 }
 
 // ---- Fitbit Air & health ----------------------------------------------------------------

@@ -73,8 +73,9 @@
 <header>
   <h1>Privacy Policy</h1>
   <div class="sub">Auto-Book — a free, open-source Chrome extension.<br>
-  Effective 17 November 2026.
-  This policy is also available <a href="privacy-he.html" hreflang="he">in Hebrew</a>.</div>
+  Effective 3 December 2026.
+  This policy is also available <a href="privacy-he.html" hreflang="he">in Hebrew</a>.
+  The Android app has <a href="privacy-app.html">its own privacy policy</a>.</div>
 </header>
 
 <main>
@@ -140,8 +141,25 @@ developer, and it is never used for anything other than showing you your own
 classes.</p>
 <p>Connecting a tracker is entirely optional, and the extension's other
 features — including the muscle map — work without one. You can disconnect at
-any time in the extension's settings, which removes its access and clears the
-stored health data.</p>
+any time in the extension's settings, which cancels its access to your tracker
+account. Heart-rate results already saved for past classes stay in your browser
+until you remove the extension.</p>
+
+<h2>Calendar placeholders</h2>
+<p>Optional, off until you connect it. If you connect Google Calendar in the extension's settings, the extension creates one
+calendar in your own Google account, "Auto-Book · planned", and adds an entry for each
+lesson a rule of yours will book: the lesson name, date and time, when registration
+opens, and whether you ended up on a waiting list or the lesson was full. Each entry is
+removed once the booking is confirmed (BoostApp then adds its own event) and after the
+lesson has passed.</p>
+<p>The permission asked for (<code>calendar.app.created</code>) only lets the extension see and
+change calendars it created itself. It cannot read your other calendars, BoostApp's
+calendar or anyone else's. The entries go straight from your browser to your Google account and
+are never sent to the developer; the sign-in token stays on your browser. Disconnecting in
+the extension's settings deletes the "Auto-Book · planned" calendar with everything in it and cancels the
+access. Auto-Book's use of information received from Google APIs adheres to the
+<a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>,
+including the Limited Use requirements.</p>
 
 <h2>Who else is involved</h2>
 <p>When you use the extension, data moves between your browser and these parties
@@ -154,6 +172,8 @@ only. Each is governed by its own privacy policy, not this one:</p>
   <li><strong>Your fitness tracker provider</strong>, only if you connect one —
       you authorise access yourself through that provider's own sign-in screen,
       and the extension never sees your password for it.</li>
+  <li><strong>Google Calendar</strong>, only if you connect it: for the sign-in and
+      for the "Auto-Book · planned" calendar described above.</li>
   <li><strong>GitHub</strong>, which hosts this page and the extension's
       downloads, and which receives a request when your browser checks for a new
       version.</li>
@@ -174,13 +194,13 @@ only. Each is governed by its own privacy policy, not this one:</p>
   <li><code>notifications</code> — tells you a class was booked, you were put on a waiting list, a booking failed, or you have been signed out.</li>
   <li><code>cookies</code> — checks only whether your existing session for the studio site is still valid, so auto-booking can pause instead of failing silently. Cookie values are never stored or transmitted.</li>
   <li><code>scripting</code> and <code>tabs</code> — read the studio's own rendered pages for your bookings and balance, and open the history dashboard.</li>
-  <li><code>identity</code> — runs the sign-in flow for the tracker you choose to connect. Unused otherwise.</li>
+  <li><code>identity</code> — runs the Google sign-in for the tracker or calendar you choose to connect. Unused otherwise.</li>
 </ul>
 
 <h2>Your data, your control</h2>
 <ul>
-  <li><strong>See it:</strong> Settings → Export writes everything the extension stores to a file you can read.</li>
-  <li><strong>Delete it:</strong> uninstalling the extension removes all of it. Disconnecting a tracker clears the health data on its own.</li>
+  <li><strong>Back it up:</strong> Settings → Export writes your slots and settings to a file you can read.</li>
+  <li><strong>Delete it:</strong> uninstalling the extension removes all of it, including saved health data. Disconnecting a tracker stops any new health data from being read.</li>
   <li><strong>Move it:</strong> Settings → Import restores an exported file on another computer.</li>
 </ul>
 <p>Because nothing is stored on a server, there is no account for the developer

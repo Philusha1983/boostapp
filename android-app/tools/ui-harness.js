@@ -256,6 +256,13 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
   await click('[data-tab="settings"]'); await shot("09-settings");
   await click("#fbRow"); await shot("10-fitbit");
   await ui.evaluate(() => window.__abBack && window.__abBack()); await ui.waitForTimeout(400);
+  { // Calendar placeholders: not connected, then connected (token faked; Google itself is never called).
+    await click("#calRow"); await shot("10c-calendar");
+    await ui.evaluate(() => window.__abBack && window.__abBack()); await ui.waitForTimeout(300);
+    await engine.evaluate(() => setGcalState({ refreshToken: "demo", accessToken: "demo", expiresAt: Date.now() + 36e5, connectedAt: Date.now(), enabled: true, horizonDays: 14, calendarId: "demo", lastSync: { at: Date.now() - 4 * 60e3, created: 3, updated: 0, deleted: 1, error: null } }));
+    await click("#calRow"); await shot("10d-calendar-connected");
+    await ui.evaluate(() => window.__abBack && window.__abBack()); await ui.waitForTimeout(400);
+  }
   { // "Move to phone" file (extension export v2) through the app's Import.
     const file = await engine.evaluate(() => new Promise(r => { const o = window.__h_reply; window.__h_reply = (id, j) => { if (id !== "mv") return o(id, j); window.__h_reply = o; r(j); }; window.__abDispatch("mv", JSON.stringify({ cmd: "exportState", full: true }), "{}"); }));
     const d = JSON.parse(file).data;

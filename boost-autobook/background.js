@@ -34,6 +34,7 @@
 // Fitbit bridge (OAuth + lesson→activity logging) — shares this global scope.
 importScripts("classtypes.js");
 importScripts("fitbit.js");
+importScripts("calendar.js");
 importScripts("workoutlog.js");
 importScripts("plans.js");
 importScripts("invite.js");
@@ -158,6 +159,12 @@ async function importExtra(x) {
   merge("bsab_fitbit_synced", x.fitbitSynced, () => true, null);
   merge(LA_KEY, x.planLookahead, () => true, null);
   if (isObj(x.studioWindow) && !o[WINDOW_KEY]) patch[WINDOW_KEY] = x.studioWindow;
+  if (isObj(x.calendar)) {
+    const g = await getGcalState(), gp = {};
+    if (GCAL_HORIZONS.includes(Number(x.calendar.horizonDays))) gp.horizonDays = Number(x.calendar.horizonDays);
+    if (typeof x.calendar.calendarId === "string" && !g.calendarId) gp.calendarId = x.calendar.calendarId;
+    if (Object.keys(gp).length) await setGcalState(gp);
+  }
   const h = x.history;
   if (isObj(h) && isObj(h.months)) {
     const cur = o.bsab_history || { months: {}, backfillComplete: false, clientId: null };
@@ -187,6 +194,7 @@ async function importExtra(x) {
 }
 async function setTargets(targets) {
   await chrome.storage.local.set({ bsab_targets: targets });
+  gcalKick();   // rules, skips and bookings all pass through here: refresh calendar placeholders
   return targets;
 }
 async function updateTarget(id, patch) {
@@ -1764,6 +1772,7 @@ async function snipe(targetId) {
       if (r.kind === "auth") return; // signed out — retrying can't help; stop the loop
     } else if (info.status === "full") {
       // No spots at the open moment. Stop sniping; periodic poll keeps watching.
+      if (info.resolvedDate) await gcalMarkOutcome(info.resolvedDate, target.time, "full");
       notify("⚠️ Class full at open", `${info.className} · ${target.time} is full (${info.registered}/${info.capacity}).`);
       return;
     } else if (["passed", "not-found", "done", "none"].includes(info.status)) {
@@ -1793,6 +1802,10 @@ async function pollAll() {
     catch (e) { continue; }
 
     if (!info.found) continue;
+
+    if (info.status === "full" && info.resolvedDate && info.openAt && Date.now() >= info.openAt) {
+      await gcalMarkOutcome(info.resolvedDate, target.time, "full");
+    }
 
     // schedule a precise one-shot alarm just before the open moment
     if (info.status === "waiting" && info.openAt) {
@@ -1833,6 +1846,7 @@ async function ensurePollAlarm() {
   // Fitbit lesson sync backstop: every 6h catches anything the per-lesson
   // alarms missed (attendance marked very late, browser closed at T+65, …).
   chrome.alarms.create("fitbitSync", { periodInMinutes: 6 * 60, delayInMinutes: 5 });
+  chrome.alarms.create(GCAL_ALARM, { periodInMinutes: 60, delayInMinutes: 3 });   // calendar placeholders
   // Primary path: one-shot alarms ~5min after each booked lesson ends.
   scheduleFitbitLessonAlarms();
   // Lesson plan capture (plans.js): 3-hourly backstop + per-lesson alarms.
@@ -1923,6 +1937,8 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
     await schedulePlanAlarms();
   } else if (alarm.name.startsWith("snipe:")) {
     await snipe(alarm.name.slice("snipe:".length));
+  } else if (alarm.name === GCAL_ALARM || alarm.name === GCAL_SOON_ALARM) {
+    await gcalSync();
   }
 });
 
@@ -2191,6 +2207,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
             await chrome.storage.local.set({ bsab_registrations: { items: p.events.items || [], empty: !!p.events.empty, syncedAt: p.syncedAt, source: "page" } });
             scheduleFitbitLessonAlarms(); // fresh bookings → (re)plan post-lesson syncs
             schedulePlanAlarms().then(planCaptureTick); // and plan captures
+            gcalKick();                   // booked elsewhere (staff, by hand) → drop its placeholder
           }
           if (p.subscriptions) {
             await chrome.storage.local.set({ bsab_subscription: { items: p.subscriptions, syncedAt: p.syncedAt, source: "page" } });
@@ -2263,7 +2280,10 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
               lessonHealth: o[LH_KEY] || {}, hrTraces: o[LT_KEY] || {}, restingHr: o[RH_KEY] || {},
               fitbitSynced: o.bsab_fitbit_synced || {},
               lessonParts: o[LPARTS_KEY] || {},          // your own warm-up/part fix-ups on heart-rate curves
-              studioWindow: o[WINDOW_KEY] || null
+              studioWindow: o[WINDOW_KEY] || null,
+              // Calendar placeholders: preferences and the calendar's id (so the
+              // phone writes into the same calendar); never the sign-in token.
+              calendar: await (async () => { const g = await getGcalState(); return { horizonDays: g.horizonDays, calendarId: g.calendarId || null }; })()
             };
           }
           sendResponse({ data });
@@ -2566,6 +2586,41 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         }
         case "fitbitStatus": {
           sendResponse(await fitbitStatus());
+          break;
+        }
+        // ---- calendar placeholders (calendar.js) ----
+        case "calStatus": {
+          sendResponse(await gcalStatus());
+          break;
+        }
+        case "calConnect": {
+          try {
+            await gcalConnect(msg.clientId, msg.clientSecret);
+            sendResponse({ ok: true, status: await gcalStatus() });
+          } catch (e) {
+            sendResponse({ ok: false, error: String(e && e.message || e), status: await gcalStatus() });
+          }
+          break;
+        }
+        case "calDisconnect": {
+          await gcalDisconnect();
+          sendResponse({ ok: true, status: await gcalStatus() });
+          break;
+        }
+        case "calSetOpts": {
+          const patch = {};
+          if (msg.horizonDays != null && GCAL_HORIZONS.includes(Number(msg.horizonDays))) patch.horizonDays = Number(msg.horizonDays);
+          if (msg.enabled != null) patch.enabled = !!msg.enabled;
+          await setGcalState(patch);
+          // Off (or a shorter horizon) clears what no longer belongs, right away.
+          const st = await getGcalState();
+          const r = gcalConnected(st) ? await gcalSync() : null;
+          sendResponse({ ok: true, sync: r, status: await gcalStatus() });
+          break;
+        }
+        case "calSyncNow": {
+          const r = await gcalSync();
+          sendResponse({ ok: !(r && r.error), error: r && r.error, sync: r, status: await gcalStatus() });
           break;
         }
         case "fitbitConnect": {

@@ -66,6 +66,7 @@ const I18N = {
   en: {
     tab_upcoming: "Upcoming", tab_schedule: "Weekly schedule", tab_slots: "My weekly slots",
     tab_subscription: "Subscription", tab_settings: "Settings",
+    cal_title: "Calendar: planned lessons", cal_hint: "Puts lessons Auto-Book plans to book into your Google Calendar, in its own calendar \"Auto-Book · planned\". Each one disappears once BoostApp confirms the booking and adds its own event. Uses the same Google sign-in as Fitbit.", cal_need_client: "Set up the Google Client ID and Secret in the Fitbit card above first (Fitbit itself doesn't need to be connected).", cal_connect: "Connect Google Calendar", cal_on: "Show planned lessons", cal_ahead: "How far ahead", cal_d14: "14 days", cal_d28: "4 weeks", cal_d56: "8 weeks", cal_sync: "Update now", cal_disconnect: "Disconnect", cal_note: "Auto-Book can only see and change the calendar it created. It never reads or changes BoostApp's calendar or your own. Turning it off here stops this browser adding placeholders and removes the ones it added.", cal_not: "Not connected", cal_reconnect: "Sign-in expired. Connect again.", cal_connected: "Connected", cal_off: "Off", cal_last: "updated {when}", cal_synced: "Calendar updated", cal_disc_q: "Disconnect Google Calendar? This deletes the \"Auto-Book · planned\" calendar with every placeholder in it, on all your devices. BoostApp's own events stay.",
     fb_title: "Fitbit sync",
     fb_hint: "Logs attended lessons to Fitbit as workouts — automatically, a few minutes after each lesson ends. Fitbit pairs them with your tracker's heart-rate data and syncs them to Health Connect. The date below only limits how far back to backfill.",
     fb_client: "Google OAuth Client ID", fb_secret: "Client Secret",
@@ -160,6 +161,7 @@ const I18N = {
   he: {
     tab_upcoming: "שיעורים קרובים", tab_schedule: "מערכת שבועית", tab_slots: "השיעורים השבועיים שלי",
     tab_subscription: "המנוי שלי", tab_settings: "הגדרות",
+    cal_title: "יומן: שיעורים מתוכננים", cal_hint: "מוסיף ליומן Google, ביומן נפרד בשם \"Auto-Book · planned\", את השיעורים ש-Auto-Book מתכנן לרשום. כל אחד נעלם ברגע ש-BoostApp מאשר את ההרשמה ומוסיף אירוע משלו. משתמש באותה התחברות Google כמו Fitbit.", cal_need_client: "הגדירו קודם Client ID ו-Secret של Google בכרטיס Fitbit שלמעלה (אין צורך לחבר את Fitbit עצמו).", cal_connect: "חיבור ליומן Google", cal_on: "הצגת שיעורים מתוכננים", cal_ahead: "כמה זמן קדימה", cal_d14: "14 ימים", cal_d28: "4 שבועות", cal_d56: "8 שבועות", cal_sync: "עדכון עכשיו", cal_disconnect: "ניתוק", cal_note: "Auto-Book רואה ומשנה רק את היומן שהוא יצר. הוא אף פעם לא קורא או משנה את היומן של BoostApp או את היומן שלך. כיבוי כאן מפסיק את ההוספה מהדפדפן הזה ומסיר את מה שהוא הוסיף.", cal_not: "לא מחובר", cal_reconnect: "החיבור פג. התחברו מחדש.", cal_connected: "מחובר", cal_off: "כבוי", cal_last: "עודכן {when}", cal_synced: "היומן עודכן", cal_disc_q: "לנתק את יומן Google? היומן \"Auto-Book · planned\" יימחק עם כל השיעורים המתוכננים בו, בכל המכשירים. האירועים של BoostApp נשארים.",
     fb_title: "סנכרון Fitbit",
     fb_hint: "רושם שיעורים שהשתתפתם בהם כאימונים ב‑Fitbit — אוטומטית, דקות ספורות אחרי סיום השיעור. Fitbit מצמיד את נתוני הדופק מהשעון ומסנכרן ל‑Health Connect. התאריך למטה קובע רק כמה אחורה למלא היסטוריה.",
     fb_client: "Google OAuth Client ID", fb_secret: "Client Secret",
@@ -254,6 +256,7 @@ const I18N = {
   ru: {
     tab_upcoming: "Ближайшие", tab_schedule: "Расписание", tab_slots: "Мои недельные слоты",
     tab_subscription: "Абонемент", tab_settings: "Настройки",
+    cal_title: "Календарь: запланированные занятия", cal_hint: "Добавляет в Google Календарь, в отдельный календарь \"Auto-Book · planned\", занятия, на которые Auto-Book планирует записать. Каждое исчезает, как только BoostApp подтвердит запись и добавит своё событие. Использует тот же вход Google, что и Fitbit.", cal_need_client: "Сначала укажите Google Client ID и Secret в карточке Fitbit выше (подключать сам Fitbit не нужно).", cal_connect: "Подключить Google Календарь", cal_on: "Показывать запланированные занятия", cal_ahead: "На сколько вперёд", cal_d14: "14 дней", cal_d28: "4 недели", cal_d56: "8 недель", cal_sync: "Обновить сейчас", cal_disconnect: "Отключить", cal_note: "Auto-Book видит и меняет только созданный им календарь. Он никогда не читает и не меняет календарь BoostApp или ваш собственный. Выключение здесь останавливает добавление из этого браузера и удаляет добавленные им записи.", cal_not: "Не подключено", cal_reconnect: "Вход устарел. Подключитесь снова.", cal_connected: "Подключено", cal_off: "Выключено", cal_last: "обновлено {when}", cal_synced: "Календарь обновлён", cal_disc_q: "Отключить Google Календарь? Календарь \"Auto-Book · planned\" будет удалён со всеми записями, на всех устройствах. События BoostApp останутся.",
     fb_title: "Синхронизация с Fitbit",
     fb_hint: "Записывает посещённые занятия в Fitbit как тренировки — автоматически, через несколько минут после конца занятия. Fitbit добавляет пульс с трекера и синхронизирует в Health Connect. Дата ниже задаёт только глубину заполнения истории.",
     fb_client: "Google OAuth Client ID", fb_secret: "Client Secret",
@@ -348,6 +351,7 @@ const I18N = {
   uk: {
     tab_upcoming: "Найближчі", tab_schedule: "Розклад", tab_slots: "Мої тижневі слоти",
     tab_subscription: "Абонемент", tab_settings: "Налаштування",
+    cal_title: "Календар: заплановані заняття", cal_hint: "Додає до Google Календаря, в окремий календар \"Auto-Book · planned\", заняття, на які Auto-Book планує записати. Кожне зникає, щойно BoostApp підтвердить запис і додасть свою подію. Використовує той самий вхід Google, що й Fitbit.", cal_need_client: "Спершу вкажіть Google Client ID і Secret у картці Fitbit вище (підключати сам Fitbit не потрібно).", cal_connect: "Підключити Google Календар", cal_on: "Показувати заплановані заняття", cal_ahead: "На скільки вперед", cal_d14: "14 днів", cal_d28: "4 тижні", cal_d56: "8 тижнів", cal_sync: "Оновити зараз", cal_disconnect: "Відключити", cal_note: "Auto-Book бачить і змінює лише створений ним календар. Він ніколи не читає і не змінює календар BoostApp чи ваш власний. Вимкнення тут зупиняє додавання з цього браузера і видаляє додані ним записи.", cal_not: "Не підключено", cal_reconnect: "Вхід застарів. Підключіться знову.", cal_connected: "Підключено", cal_off: "Вимкнено", cal_last: "оновлено {when}", cal_synced: "Календар оновлено", cal_disc_q: "Відключити Google Календар? Календар \"Auto-Book · planned\" буде видалено з усіма записами, на всіх пристроях. Події BoostApp залишаться.",
     fb_title: "Синхронізація з Fitbit",
     fb_hint: "Записує відвідані заняття у Fitbit як тренування — автоматично, за кілька хвилин після завершення заняття. Fitbit додає пульс із трекера й синхронізує в Health Connect. Дата нижче визначає лише глибину заповнення історії.",
     fb_client: "Google OAuth Client ID", fb_secret: "Client Secret",
@@ -442,6 +446,7 @@ const I18N = {
   ar: {
     tab_upcoming: "القادمة", tab_schedule: "الجدول الأسبوعي", tab_slots: "مواعيدي الأسبوعية",
     tab_subscription: "اشتراكي", tab_settings: "الإعدادات",
+    cal_title: "التقويم: الدروس المخططة", cal_hint: "يضيف إلى تقويم Google، في تقويم خاص باسم \"Auto-Book · planned\"، الدروس التي يخطط Auto-Book لحجزها. يختفي كل منها بمجرد أن يؤكد BoostApp الحجز ويضيف حدثه الخاص. يستخدم نفس تسجيل دخول Google الخاص بـ Fitbit.", cal_need_client: "أدخل أولًا Client ID و Secret الخاصين بـ Google في بطاقة Fitbit أعلاه (لا حاجة لربط Fitbit نفسه).", cal_connect: "ربط تقويم Google", cal_on: "إظهار الدروس المخططة", cal_ahead: "إلى أي مدى مسبقًا", cal_d14: "14 يومًا", cal_d28: "4 أسابيع", cal_d56: "8 أسابيع", cal_sync: "تحديث الآن", cal_disconnect: "فصل", cal_note: "يرى Auto-Book ويغيّر فقط التقويم الذي أنشأه. لا يقرأ ولا يغيّر أبدًا تقويم BoostApp أو تقويمك. الإيقاف هنا يوقف الإضافة من هذا المتصفح ويزيل ما أضافه.", cal_not: "غير مربوط", cal_reconnect: "انتهت صلاحية الدخول. أعد الربط.", cal_connected: "مربوط", cal_off: "متوقف", cal_last: "تم التحديث {when}", cal_synced: "تم تحديث التقويم", cal_disc_q: "فصل تقويم Google؟ سيُحذف تقويم \"Auto-Book · planned\" مع كل الإدخالات فيه، على كل أجهزتك. تبقى أحداث BoostApp.",
     fb_title: "مزامنة Fitbit",
     fb_hint: "يسجّل الدروس التي حضرتها كتمارين في Fitbit — تلقائيًا بعد دقائق من انتهاء الدرس. يضيف Fitbit نبض القلب من الساعة ويزامن إلى Health Connect. التاريخ أدناه يحدّد فقط مدى الرجوع في السجل.",
     fb_client: "Google OAuth Client ID", fb_secret: "Client Secret",
@@ -1802,6 +1807,7 @@ async function refresh() {
   const plan = await getPlan();   // month-plan rollup for the chips (storage-only, cheap)
   renderTargets(targets || [], plan);
   renderFitbit();                 // fire-and-forget — settings card only
+  renderCalendar();               // fire-and-forget — settings card only
 }
 
 $("checkNow").onclick = async () => { $("checkNow").textContent = t("checking"); await send({ cmd: "checkNow" }); $("checkNow").textContent = t("checkNow"); refresh(); };
@@ -1922,6 +1928,7 @@ if ($("fitbitCard")) {
     const r = await send({ cmd: "fitbitConnect", clientId, clientSecret });
     if (r && r.ok) toast(t("fb_connected")); else toast("⚠️ " + ((r && r.error) || "failed"));
     renderFitbit(r && r.status);
+    renderCalendar();   // same Google client: the calendar card can connect now
   };
   $("fbDisconnect").onclick = async () => {
     const r = await send({ cmd: "fitbitDisconnect" });
@@ -1943,6 +1950,50 @@ if ($("fitbitCard")) {
   $("fbDuration").onchange = fbSaveOpts;
   $("fbSince").onchange = fbSaveOpts;
   $("fbAutoSync").onchange = fbSaveOpts;
+}
+
+// calendar placeholders (calendar.js, signed 7 Dec 2026)
+async function renderCalendar(status) {
+  if (!$("calCard")) return;
+  const s = status || await send({ cmd: "calStatus" });
+  if (!s) return;
+  const on = s.enabled && s.horizonDays > 0;
+  let line = s.connected ? t("cal_connected") + " · " + (on ? t("cal_d" + s.horizonDays) : t("cal_off")) : (s.needsReconnect ? t("cal_reconnect") : t("cal_not"));
+  if (s.connected && s.lastSync && s.lastSync.at) line += " · " + t("cal_last", { when: fmtClock(s.lastSync.at) });
+  if (s.connected && s.lastSync && s.lastSync.error) line += " · ⚠️ " + s.lastSync.error;
+  $("calStatusLine").textContent = line;
+  $("calSetup").style.display = s.connected ? "none" : "";
+  $("calControls").style.display = s.connected ? "" : "none";
+  $("calNeedClient").style.display = (!s.connected && !s.hasClient) ? "" : "none";
+  $("calConnect").disabled = !s.connected && !s.hasClient;
+  $("calOn").checked = on;
+  $("calAhead").value = String(s.horizonDays || 14);
+  $("calAhead").disabled = !on;
+}
+if ($("calCard")) {
+  $("calConnect").onclick = async () => {
+    const r = await send({ cmd: "calConnect" });
+    if (r && r.ok) toast(t("cal_connected")); else toast("⚠️ " + ((r && r.error) || "failed"));
+    renderCalendar(r && r.status);
+  };
+  $("calDisconnect").onclick = async () => {
+    if (!confirm(t("cal_disc_q"))) return;
+    const r = await send({ cmd: "calDisconnect" });
+    renderCalendar(r && r.status);
+  };
+  $("calSyncNow").onclick = async () => {
+    const r = await send({ cmd: "calSyncNow" });
+    toast(r && r.error ? "⚠️ " + r.error : t("cal_synced"));
+    renderCalendar(r && r.status);
+  };
+  $("calOn").onchange = async () => {
+    const r = await send({ cmd: "calSetOpts", enabled: $("calOn").checked, horizonDays: Number($("calAhead").value) || 14 });
+    renderCalendar(r && r.status);
+  };
+  $("calAhead").onchange = async () => {
+    const r = await send({ cmd: "calSetOpts", horizonDays: Number($("calAhead").value) || 14 });
+    renderCalendar(r && r.status);
+  };
 }
 
 // backup / transfer

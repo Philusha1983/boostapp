@@ -490,6 +490,30 @@
         </div>
       </div>
 
+      <div class="card" id="calCard">
+        <label data-i18n="cal_title">Calendar: planned lessons</label>
+        <p class="muted" style="margin:2px 0 8px;" data-i18n="cal_hint">Puts lessons Auto-Book plans to book into your Google Calendar, in its own calendar "Auto-Book · planned". Each one disappears once BoostApp confirms the booking and adds its own event. Uses the same Google sign-in as Fitbit.</p>
+        <div id="calStatusLine" class="muted" style="margin-bottom:8px;">—</div>
+        <div id="calSetup">
+          <p class="muted" style="margin:0 0 8px;display:none;" id="calNeedClient" data-i18n="cal_need_client">Set up the Google Client ID and Secret in the Fitbit card above first (Fitbit itself doesn't need to be connected).</p>
+          <button id="calConnect" data-i18n="cal_connect">Connect Google Calendar</button>
+        </div>
+        <div id="calControls" style="display:none;">
+          <label style="display:flex; align-items:center; gap:6px; font-weight:normal;">
+            <input id="calOn" type="checkbox" style="width:auto;"> <span data-i18n="cal_on">Show planned lessons</span>
+          </label>
+          <div class="row" style="margin-top:8px;">
+            <div><label data-i18n="cal_ahead">How far ahead</label>
+              <select id="calAhead"><option value="14" data-i18n="cal_d14">14 days</option><option value="28" data-i18n="cal_d28">4 weeks</option><option value="56" data-i18n="cal_d56">8 weeks</option></select></div>
+          </div>
+          <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+            <button id="calSyncNow" data-i18n="cal_sync">Update now</button>
+            <button id="calDisconnect" class="ghost" data-i18n="cal_disconnect">Disconnect</button>
+          </div>
+          <p class="muted" style="margin:8px 0 0;" data-i18n="cal_note">Auto-Book can only see and change the calendar it created. It never reads or changes BoostApp's calendar or your own. Turning it off here stops this browser adding placeholders and removes the ones it added.</p>
+        </div>
+      </div>
+
       <div class="card">
         <label data-i18n="lbl_backup">Backup / transfer slots</label>
         <p class="muted" style="margin:2px 0 8px;" data-i18n="backup_hint">Export your slots &amp; settings to move them to another browser, or paste/upload a backup to import.</p>
