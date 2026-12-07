@@ -526,3 +526,13 @@ html[data-theme="dark"] .rv-sc { background: rgba(255,255,255,.1); }
 /* ---------- invite a friend (signed 7 Dec 2026; screens in ext/invite-ui.js) ---------- */
 .card .meta.friend { color: var(--iv-friend-text); }
 .card .meta.friend span { background: var(--iv-friend); border-radius: 8px; padding: 0 6px; }
+
+/* Add lesson: open lessons show who's in (option A, signed 7 Dec 2026) */
+.lrow .addsm { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; margin-top: 2px; }
+.addcnt { display: inline-flex; align-items: center; gap: 4px; min-height: 30px; padding: 0 8px; border-radius: 8px; font-size: calc(12px * var(--fs)); font-weight: 600; font-variant-numeric: tabular-nums; background: var(--chip-on); color: var(--chip-on-text); }
+.addcnt svg.i { width: 14px; height: 14px; }
+.addcnt.few { background: var(--warn-bg); color: var(--warn-text); }
+.addcnt.full { background: var(--danger-bg); color: var(--danger); }
+.lrow .addsm .soon { color: var(--chg-tag); font-weight: 500; }
+.lrow .addsm .opens { color: var(--muted); }
+.lrow .btn.small { flex: none; }

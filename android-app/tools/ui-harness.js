@@ -98,7 +98,7 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
     if (q.action === "getClassesData" && q.start_date === q.end_date && !HIDE_PLANS) {
       const ds = q.start_date, wd = new Date(ds + "T12:00:00Z").getUTCDay();
       const cls = Object.values(SEED.bsab_schedule || {}).filter(x => x.weekday === wd && ds <= studioDate(NOW + 7 * DAY))
-        .map((x, i) => ({ id: 9000 + i + wd * 10, startDate: ds, startTime: x.time + ":00", className: x.className, guideName: x.teacher, clientRegister: 5, maxClient: 16 }));
+        .map((x, i) => ({ id: 9000 + i + wd * 10, startDate: ds, startTime: x.time + ":00", className: x.className, guideName: x.teacher, clientRegister: [5, 16, 15, 9, 2, 12][(i + wd) % 6], maxClient: 16 }));
       return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ success: true, data: { classes: cls } }) });
     }
     if (q.action === "getClassInfo" && !HIDE_PLANS) {
@@ -195,7 +195,17 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
   await click(".cell.sel"); await shot("04-day-sheet");
   await ui.evaluate(() => window.__abBack && window.__abBack()); await ui.waitForTimeout(400);
   await click('.seg [data-v="agenda"]');
-  await click("#fab"); await shot("05-add"); await ui.evaluate(() => window.__abBack && window.__abBack()); await ui.waitForTimeout(400);
+  await click("#fab"); await ui.waitForTimeout(800); await shot("05-add");
+  // Open lessons in Add lesson show a count chip; it opens Participants with a way back (signed 7 Dec 2026).
+  if (!FRESH) {
+    const chips = await ui.locator(".sheet .addcnt").count();
+    if (!chips) throw new Error("Add lesson: no count chips on open lessons");
+    await click(".sheet .addcnt >> nth=0"); await ui.waitForTimeout(800); await shot("05b-add-participants");
+    if (!(await ui.locator(".sheet .names, .sheet .muted").count())) throw new Error("Add lesson: participants did not open");
+    await click(".sheet .back"); await ui.waitForTimeout(800);
+    if (!(await ui.locator(".sheet .addcnt").count())) throw new Error("Add lesson: back did not return to the list");
+  }
+  await ui.evaluate(() => window.__abBack && window.__abBack()); await ui.waitForTimeout(400);
   await click("#slotsBtn"); await shot("06-slots"); await ui.evaluate(() => window.__abBack && window.__abBack()); await ui.waitForTimeout(400);
   // Invite a friend (signed 7 Dec 2026): compose, then the friend's side.
   if (!FRESH) {

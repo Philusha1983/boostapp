@@ -390,7 +390,7 @@ const PLAN = [
       await q.tap({ text: q.t("agenda"), clickable: true }, { anywhere: true });
     } },
   { id: "D-16", area: "My lessons", layer: "device", safety: "read-only", title: "Weekly slots and Add lesson sheets (nothing tapped inside)",
-    steps: ["Weekly slots (n)", "Back", "Add lesson", "Back"], expect: ["Weekly slots lists n slots with the registration-window line", "Add lesson lists the studio's timetable"],
+    steps: ["Weekly slots (n)", "Back", "Add lesson", "Back"], expect: ["Weekly slots lists n slots with the registration-window line", "Add lesson lists the studio's timetable", "Lessons already open for registration show a count chip (r/max) and Book now; later ones say \"opens <day> <time>\" (build 34)"],
     async run(q) {
       await q.home();
       const btn = q.first({ id: "slotsBtn" }); const n = +((/(\d+)/.exec(btn ? btn.text : "") || [])[1] || -1);
@@ -401,6 +401,7 @@ const PLAN = [
       await q.tap({ id: "fab" }, { anywhere: true, settle: 3500 }); q.shot("add-lesson");
       q.check(q.overlay(), "Add lesson sheet opens");
       q.check(!q.text().includes(q.t("noSchedule")), "the studio's timetable is there", "warn");
+      q.check(/\b\d+\/\d+\b/.test(q.text()), "open lessons show a count chip (build 34)", "warn");
       await q.home();
     } },
 

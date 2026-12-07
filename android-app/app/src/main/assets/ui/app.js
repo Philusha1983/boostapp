@@ -995,14 +995,15 @@ async function classInfo(L) {
   if (v) infoCache.set(id, v);
   return v;
 }
-function subPage(L, sheet, title) {
-  const el = h(`<div><button class="back">${backArrow()} ${esc(L.time + " " + L.className)}</button><div class="sh-t"><b>${esc(title)}</b><span class="right muted"></span></div><div class="content"><div class="skel" style="margin-top:12px"></div></div></div>`);
-  $(".back", el).onclick = () => openLesson(L, sheet);
+function subPage(L, sheet, title, o = {}) {
+  const el = h(`<div><button class="back">${backArrow()} ${esc(o.backLabel || (L.time + " " + L.className))}</button><div class="sh-t"><b>${esc(title)}</b><span class="right muted"></span></div><div class="content"><div class="skel" style="margin-top:12px"></div></div></div>`);
+  $(".back", el).onclick = () => o.back ? o.back() : openLesson(L, sheet);
   sheet.set(el);
   return el;
 }
-async function openParticipants(L, sheet) {
-  const el = subPage(L, sheet, t("participants"));
+async function openParticipants(L, sheet, o = {}) {
+  const el = subPage(L, sheet, t("participants"), o);
+  if (o.back) $(".sh-t", el).insertAdjacentHTML("afterend", `<div class="sh-sub">${esc(wdName(L.date) + " " + dm(L.date) + " · " + L.time + " " + L.className + (L.teacher ? " · " + L.teacher : ""))}</div>`);
   const info = await classInfo(L);
   const c = $(".content", el);
   if (!info) { c.innerHTML = `<p class="muted">${esc(t(L.unpublished ? "pplNotYet" : "couldNotLoad"))}</p>`; return; }
@@ -1013,7 +1014,9 @@ async function openParticipants(L, sheet) {
     ${parts.length ? `<div class="names">${parts.map((p, i) => `<div><span class="ini" style="background:${COLORS[i % COLORS.length]}">${esc(initials(p.name))}</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.name)}</span></div>`).join("")}</div>`
       : `<p class="muted">${esc(t("noNames"))}</p>`}
     ${(info.waitings || []).length ? `<div class="sect">${esc(t("waitlistN", { n: info.waitings.length }))}</div><div style="color:var(--text2)">${info.waitings.map((w, i) => esc((i + 1) + ". " + w.name)).join(" · ")}</div>` : ""}
+    ${o.book && !(max != null && reg >= max) ? `<button class="btn primary big pbook" style="margin-top:14px">${esc(t("bookNow"))}</button>` : ""}
     <p class="muted small" style="margin:12px 0 0">${esc(t("namesNote"))}</p>`;
+  if ($(".pbook", c)) $(".pbook", c).onclick = (e) => o.book(e.currentTarget);
 }
 function sanitizeHtml(html) {
   const doc = document.implementation.createHTMLDocument("");
@@ -1163,36 +1166,92 @@ async function openDay(date) {
 }
 
 // ---- Add a lesson (from the studio's weekly timetable) ------------------------------
-async function openAdd() {
+// Option A (signed 7 Dec 2026): lessons already inside the registration window
+// show a count chip (green, amber when 1-2 spots are left, red when full) that
+// opens Participants, and Book now replaces Once. Full lessons offer Weekly
+// only (the app never joins a waitlist). Later lessons say when they open.
+async function openAdd(prevSheet) {
   const el = h(`<div><div class="sh-t"><b>${esc(t("addTitle"))}</b></div><div class="sh-sub" style="margin-bottom:6px">${esc(t("addSub"))}</div>
     <div class="infobox">${esc(windowLine())}</div><div class="list-body"><div class="skel" style="margin-top:10px"></div><div class="skel"></div></div></div>`);
-  const sheet = openSheet(el);
+  let sheet;
+  if (prevSheet) { sheet = prevSheet; sheet.set(el); } else sheet = openSheet(el);
   if (!S.schedule) S.schedule = await send({ cmd: "getSchedule" });
   const slots = (S.schedule && S.schedule.slots) || [];
   const targets = (S.schedule && S.schedule.targets) || [];
-  const box = $(".list-body", el); box.innerHTML = "";
+  const box = $(".list-body", el);
   if (!slots.length) { box.innerHTML = `<p class="muted">${esc(t("noSchedule"))}</p>`; return; }
   const today = todayStr();
   // Today's lessons that already started show up a week later instead (day 8).
   const nowP = studioParts(Date.now());
   const startedToday = (s) => s.time <= nowP.time;
+  const win = windowHours() * 3600e3;
+  const isOpen = (date, time) => studioMs(date, time) - win <= Date.now();
+  const regs = regsByKey();
+  // Counts for the open days: one studio call per day (cached with the day sheet).
+  const days = [];
   for (let i = 0; i < 8; i++) {
     const date = addDays(today, i), wd = wdOf(date);
-    const day = slots.filter(s => s.weekday === wd && (i === 0 ? !startedToday(s) : i === 7 ? startedToday(s) : true)); if (!day.length) continue;
+    const day = slots.filter(s => s.weekday === wd && (i === 0 ? !startedToday(s) : i === 7 ? startedToday(s) : true));
+    if (day.length) days.push({ i, date, wd, day });
+  }
+  await Promise.all(days.filter(d => d.day.some(s => isOpen(d.date, s.time))).map(d => dayClasses(d.date).then(v => { d.pub = v; }).catch(() => {})));
+  if (!el.isConnected) return;
+  box.innerHTML = "";
+  days.forEach(({ i, date, wd, day, pub }) => {
     box.appendChild(h(`<div class="sect">${esc((i === 0 ? t("today") + " · " : i === 1 ? t("tomorrow") + " · " : "") + wdName(date) + " " + dm(date))}</div>`));
     day.forEach(s => {
       const has = targets.some(x => x.mode === "weekly" && Number(x.weekday) === wd && x.time === s.time && sameName(x.classFilter, s.className));
-      const row = h(`<div class="lrow"><div class="grow"><div class="nm">${esc(s.time + " " + s.className)}</div><div class="sm">${esc(s.teacher || "")}</div></div>
-        ${has ? `<span class="ok-tick">${ICON.check}${esc(t("weekly"))}</span>` : `<button class="btn pos small wk">${esc(t("weekly"))}</button><button class="btn soft small once">${esc(t("once"))}</button>`}</div>`);
-      if (!has) {
-        // "Once" books the next time this class runs.
-        const next = date;
-        $(".wk", row).onclick = () => act(sheet, { cmd: "addSlot", slot: { weekday: wd, time: s.time, className: s.className } }, t("weeklyToast", { cls: s.className, wd: wdName(date), time: s.time }));
-        $(".once", row).onclick = () => act(sheet, { cmd: "addSlot", slot: { weekday: wd, time: s.time, className: s.className, date: next } }, t("onceToast", { cls: s.className, date: dm(next), time: s.time }));
+      const open = isOpen(date, s.time);
+      const c = open && pub && pub.source === "published" ? ((pub.classes || []).find(c => c.time === s.time && sameName(c.className, s.className)) || null) : null;
+      const booked = open && regs.has(date + " " + s.time);
+      const full = !!(c && c.capacity != null && c.registered != null && c.registered >= c.capacity);
+      const left = c && c.capacity != null && c.registered != null ? c.capacity - c.registered : null;
+      let chip = "";
+      if (c && c.registered != null && !booked) {
+        const n = c.capacity != null ? c.registered + "/" + c.capacity : String(c.registered);
+        chip = `<button class="addcnt ${full ? "full" : left != null && left <= 2 ? "few" : ""}" aria-label="${esc(t("participants") + " " + n)}">${ICON.people}<span>${esc((full ? t("st_full") + " " : "") + n)}</span></button>`;
       }
+      let when = "";
+      if (!open && S.st && S.st.studioWindow && S.st.studioWindow.hours != null) {
+        const op = studioParts(studioMs(date, s.time) - win);
+        when = `<span class="opens">· ${esc(t("addOpens", { wd: wdShort(op.date), time: op.time }))}</span>`;
+      } else if (open && i === 0) {
+        const mins = Math.round((studioMs(date, s.time) - Date.now()) / 60000);
+        if (mins <= 60) when = `<span class="soon">· ${esc(t("addInMin", { n: Math.max(1, mins) }))}</span>`;
+      }
+      const wkBtn = has ? `<span class="ok-tick">${ICON.check}${esc(t("weekly"))}</span>` : `<button class="btn pos small wk">${esc(t("weekly"))}</button>`;
+      const right = booked ? `<span class="ok-tick">${ICON.check}${esc(t("st_booked"))}</span>`
+        : open ? wkBtn + (full ? "" : `<button class="btn primary small bk">${esc(t("bookNow"))}</button>`)
+        : has ? wkBtn : wkBtn + `<button class="btn soft small once">${esc(t("once"))}</button>`;
+      const row = h(`<div class="lrow"><div class="grow"><div class="nm">${esc(s.time + " " + s.className)}</div><div class="sm addsm">${chip}<bdi>${esc(s.teacher || "")}</bdi>${when}</div></div>${right}</div>`);
+      const L = { date, time: s.time, className: s.className, teacher: s.teacher || null, classId: c ? c.classId : null };
+      if ($(".addcnt", row)) $(".addcnt", row).onclick = () => openParticipants(L, sheet, { back: () => openAdd(sheet), backLabel: t("addTitle"), book: !full && !booked ? (b) => addBookNow(sheet, b, wd, s, date) : null });
+      if ($(".wk", row)) $(".wk", row).onclick = () => act(sheet, { cmd: "addSlot", slot: { weekday: wd, time: s.time, className: s.className } }, t("weeklyToast", { cls: s.className, wd: wdName(date), time: s.time }));
+      // "Once" adds this date; the engine books it when registration opens.
+      if ($(".once", row)) $(".once", row).onclick = () => act(sheet, { cmd: "addSlot", slot: { weekday: wd, time: s.time, className: s.className, date } }, t("onceToast", { cls: s.className, date: dm(date), time: s.time }));
+      if ($(".bk", row)) $(".bk", row).onclick = (e) => addBookNow(sheet, e.currentTarget, wd, s, date);
       box.appendChild(row);
     });
+  });
+}
+// Book now from Add lesson: add a one-time slot for that date, then book it on
+// the spot (also with Auto-book off). addSlot already books when Auto-book is on.
+async function addBookNow(sheet, b, wd, s, date) {
+  busy(b);
+  const r = await send({ cmd: "addSlot", slot: { weekday: wd, time: s.time, className: s.className, date } });
+  const a = r && r.added;
+  let res = a && a.booked ? { ok: true } : a && a.kind && a.kind !== "already" ? { ok: false, kind: a.kind, msg: a.msg } : null;
+  if (!res) {
+    const tg = (r && r.targets || []).find(x => x.mode === "date" && x.date === date && x.time === s.time && sameName(x.classFilter, s.className));
+    res = tg ? await send({ cmd: "bookNow", id: tg.id }) : { ok: false, msg: (r && r.error) || t("failed") };
   }
+  sheet.close();
+  if (res && res.ok) toast(t("bookedToast", { cls: s.className, date: dm(date), time: s.time }));
+  else if (res && res.kind === "waitlisted") toast(t("waitlistToast"));
+  else if (res && res.kind === "limit") toast(t("limitToast"));
+  else toast("⚠️ " + ((res && res.msg) || t("failed")));
+  S.schedule = null; infoCache.clear(); dayCache.delete(date);
+  refreshAll(false);
 }
 function windowLine() {
   const w = S.st && S.st.studioWindow;
