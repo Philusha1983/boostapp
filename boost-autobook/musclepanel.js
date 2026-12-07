@@ -119,7 +119,7 @@
   .mp-wk-day.done { background:var(--mm-1); color:var(--text); }
   .mp-rank { display:flex; flex-direction:column; gap:2px; }
   .mp-rr { display:grid; grid-template-columns:minmax(90px, 140px) 1fr auto; gap:10px; align-items:center; font-size:12.5px; padding:3px 6px; border-radius:6px; }
-  .mp-rr:hover, .mp-rr.hit { background:var(--ghost); }
+  .mp-rr:hover, .mp-rr.hit { background:var(--ghost); } .mp-rr[hidden] { display:none; }
   .mp-bar { height:8px; border-radius:4px; background:var(--ghost); overflow:hidden; display:flex; direction:ltr; }
   .mp-bar i { display:block; height:100%; } .mp-bar .d { background:var(--mm-4); } .mp-bar .b { background:var(--mm-1); }
   .mp-all { background:none; border:0; color:var(--green-deep, #00a87a); font:inherit; font-weight:600; font-size:12.5px; padding:6px; cursor:pointer; }

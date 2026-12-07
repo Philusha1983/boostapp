@@ -21,6 +21,12 @@
 // ---------------------------------------------------------------------------- What's new
 // Keyed by app build number (the test build N in the release title). Newest first.
 const WHATS_NEW = [
+  { build: 26, items: {
+    en: ["History › Health: the week card now matches the design. Your top five muscles each show a bar under the name, and the figures fit beside them at any text size."],
+    he: ["היסטוריה › בריאות: כרטיס השבוע תואם עכשיו לעיצוב. לכל אחד מחמשת השרירים המובילים יש פס מתחת לשם, והדמויות נכנסות לידם בכל גודל טקסט."],
+    uk: ["Історія › Здоров'я: картка тижня тепер відповідає дизайну. Кожен із п'яти головних м'язів має смужку під назвою, а фігури вміщаються поруч за будь-якого розміру тексту."],
+    ru: ["История › Здоровье: карточка недели теперь соответствует дизайну. У каждой из пяти главных мышц есть полоска под названием, а фигуры помещаются рядом при любом размере текста."],
+    ar: ["السجل › الصحة: بطاقة الأسبوع تطابق التصميم الآن. لكل عضلة من أهم خمس عضلات شريط تحت اسمها، والشكلان يتسعان بجانبها بأي حجم نص."] } },
   { build: 25, items: {
     en: ["History › Health opens with the whole week at a glance: small front and back figures beside your top five muscles, a Done/Booked key beside the title, and the heart-rate zones note moved to the end of the list."],
     he: ["היסטוריה › בריאות נפתחת עם כל השבוע במבט אחד: דמויות קטנות מלפנים ומאחור ליד חמשת השרירים המובילים, מקרא בוצע/מוזמן ליד הכותרת, והסבר אזורי הדופק עבר לסוף הרשימה."],
