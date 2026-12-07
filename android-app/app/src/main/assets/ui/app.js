@@ -554,6 +554,7 @@ function showTab(tab, first) {
   Object.keys(pages).forEach(k => { pages[k].hidden = k !== tab; });
   if (!pages[tab]) { pages[tab] = h(`<div class="tabpage"></div>`); host.appendChild(pages[tab]); renderTab(tab); }
   else if (tab !== "history") renderTab(tab);
+  else if (prev !== tab && typeof historyShown === "function") historyShown(pages[tab]);
   if (!first && prev !== tab) { const p = pages[tab]; p.classList.remove("enter"); void p.offsetWidth; p.classList.add("enter"); }
   if (K && K.statusBarLight) K.statusBarLight(document.documentElement.dataset.theme !== "dark");
   syncBack();
@@ -874,7 +875,22 @@ function swipeMonths(area, grid) {
 async function loadHistory() {
   if (S.history) return S.history;
   if (loadHistory.p) return loadHistory.p;
-  loadHistory.p = send({ cmd: "getHistory" }).then(r => { S.history = (r && r.records) || []; loadHistory.p = null; return S.history; }).catch(() => { S.history = []; loadHistory.p = null; return []; });
+  // Saved history first (instant); only when nothing is saved yet, wait for BoostApp.
+  loadHistory.p = (async () => {
+    const saved = await send({ cmd: "getHistory", cachedOnly: true }).catch(() => null);
+    if (saved && Array.isArray(saved.records) && saved.records.length) {
+      // Then the newest from BoostApp in the background; redraw only if something changed.
+      const sig = (rs) => rs.map(r => `${r.date}|${r.time}|${r.className}|${r.status}`).join(";");
+      send({ cmd: "getHistory" }).then(r => {
+        if (!r || !Array.isArray(r.records) || !S.history || sig(r.records) === sig(S.history)) return;
+        S.history = r.records;
+        if (S.tab !== "history") renderCurrentTab();
+      }).catch(() => {});
+      return saved.records;
+    }
+    const r = await send({ cmd: "getHistory" }).catch(() => null);
+    return (r && r.records) || [];
+  })().then(recs => { S.history = recs; loadHistory.p = null; return recs; });
   return loadHistory.p;
 }
 

@@ -21,6 +21,12 @@
 // ---------------------------------------------------------------------------- What's new
 // Keyed by app build number (the test build N in the release title). Newest first.
 const WHATS_NEW = [
+  { build: 39, items: {
+    en: ["History opens at once with the lessons it already has, instead of loading everything again. A small \"Checking for new lessons…\" line shows while it looks for new ones, and any new lesson appears at the top with a New tag."],
+    he: ["ההיסטוריה נפתחת מיד עם השיעורים שכבר שמורים, במקום לטעון הכול מחדש. שורה קטנה \"בודק אם יש שיעורים חדשים…\" מופיעה בזמן החיפוש, ושיעור חדש מופיע למעלה עם תגית חדש."],
+    uk: ["Історія відкривається одразу з уже збереженими заняттями, а не завантажує все знову. Поки шукаються нові, видно невеликий рядок \"Перевіряємо нові заняття…\", а нове заняття з'являється вгорі з позначкою Нове."],
+    ru: ["История открывается сразу с уже сохранёнными занятиями, а не загружает всё заново. Пока ищутся новые, видна небольшая строка \"Проверяем новые занятия…\", а новое занятие появляется сверху с меткой Новое."],
+    ar: ["يفتح السجل فورًا بالحصص المحفوظة بدل تحميل كل شيء من جديد. يظهر سطر صغير \"جارٍ البحث عن حصص جديدة…\" أثناء البحث، وتظهر أي حصة جديدة في الأعلى مع وسم جديد."] } },
   { build: 38, items: {
     en: ["Subscription: a lesson you're already booked into no longer also appears as Planned, so the date your lessons run out is right again."],
     he: ["מנוי: שיעור שכבר נרשמתם אליו כבר לא מופיע גם כמתוכנן, כך שתאריך סיום השיעורים שוב נכון."],

@@ -47,6 +47,7 @@ const MONTHNAME = {
 
 const I18N = {
   en: {
+    sync_checking: "Checking for new lessons…", sync_new1: "1 new lesson added", sync_newN: "{n} new lessons added", sync_failed: "Couldn't check for new lessons. Showing saved history.", new_badge: "New",
     title: "Past Events", refresh: "↻ Refresh", refreshing: "↻ Refreshing…",
     resync: "Resync all history", resyncing: "Resyncing…",
     loading: "Loading your class history…",
@@ -144,6 +145,7 @@ const I18N = {
     noData: "Not enough data yet for this view."
   },
   he: {
+    sync_checking: "בודק אם יש שיעורים חדשים…", sync_new1: "נוסף שיעור חדש", sync_newN: "נוספו {n} שיעורים חדשים", sync_failed: "לא הצלחנו לבדוק שיעורים חדשים. מוצגת ההיסטוריה השמורה.", new_badge: "חדש",
     title: "שיעורים קודמים", refresh: "↻ רענן", refreshing: "↻ מרענן…",
     resync: "סנכרן מחדש היסטוריה", resyncing: "מסנכרן…",
     loading: "טוען היסטוריית שיעורים…",
@@ -241,6 +243,7 @@ const I18N = {
     noData: "אין עדיין מספיק נתונים לתצוגה זו."
   },
   ru: {
+    sync_checking: "Проверяем новые занятия…", sync_new1: "Добавлено 1 новое занятие", sync_newN: "Новых занятий: {n}", sync_failed: "Не удалось проверить новые занятия. Показана сохранённая история.", new_badge: "Новое",
     title: "Прошедшие занятия", refresh: "↻ Обновить", refreshing: "↻ Обновление…",
     resync: "Пересинхронизировать историю", resyncing: "Синхронизация…",
     loading: "Загрузка истории занятий…",
@@ -338,6 +341,7 @@ const I18N = {
     noData: "Пока недостаточно данных для этого вида."
   },
   uk: {
+    sync_checking: "Перевіряємо нові заняття…", sync_new1: "Додано 1 нове заняття", sync_newN: "Нових занять: {n}", sync_failed: "Не вдалося перевірити нові заняття. Показано збережену історію.", new_badge: "Нове",
     title: "Минулі заняття", refresh: "↻ Оновити", refreshing: "↻ Оновлення…",
     resync: "Пересинхронізувати історію", resyncing: "Синхронізація…",
     loading: "Завантаження історії занять…",
@@ -435,6 +439,7 @@ const I18N = {
     noData: "Поки що недостатньо даних для цього вигляду."
   },
   ar: {
+    sync_checking: "جارٍ البحث عن حصص جديدة…", sync_new1: "أُضيفت حصة جديدة", sync_newN: "أُضيفت {n} حصص جديدة", sync_failed: "تعذّر البحث عن حصص جديدة. يُعرض السجل المحفوظ.", new_badge: "جديد",
     title: "الحصص السابقة", refresh: "↻ تحديث", refreshing: "↻ جارٍ التحديث…",
     resync: "إعادة مزامنة السجل بالكامل", resyncing: "جارٍ المزامنة…",
     loading: "جارٍ تحميل سجل الحصص…",
@@ -1337,9 +1342,9 @@ function renderHealthBody() {
     const hr = h && h.avg != null ? [`♥ ${h.avg}`, h.max != null ? `▲ ${h.max}` : "", h.zoneMin != null ? `🔥 ${h.zoneMin}\u2032` : ""].filter(Boolean).join(" · ")
       : connected ? (h ? t("health_noData") : t("health_pending")) : "";
     return `
-        <div class="lh-row${openable(r) ? " openable" : ""}" data-key="${esc(healthKey(r))}" data-date="${esc(r.date)}" data-time="${esc(r.time)}" data-cls="${esc(r.className)}" tabindex="0" role="button" aria-expanded="false">
+        <div class="lh-row${openable(r) ? " openable" : ""}${SYNC.newKeys.has(recKey(r)) ? " lh-new" : ""}" data-key="${esc(healthKey(r))}" data-date="${esc(r.date)}" data-time="${esc(r.time)}" data-cls="${esc(r.className)}" tabindex="0" role="button" aria-expanded="false">
           <div class="lh-when">${healthWhen(r)}</div>
-          <div class="lh-cls"><div class="c"><b>${esc(niceName(r.className))}</b>${r.teacher ? ` <span class="tch">· ${esc(r.teacher)}</span>` : ""}</div>
+          <div class="lh-cls"><div class="c">${SYNC.newKeys.has(recKey(r)) ? `<span class="lh-newtag">${esc(t("new_badge"))}</span> ` : ""}<b>${esc(niceName(r.className))}</b>${r.teacher ? ` <span class="tch">· ${esc(r.teacher)}</span>` : ""}</div>
             ${mu.length ? `<div class="mu">${esc(mu.join(" · "))}</div>` : `<div class="mu none">${esc(t("health_noPlanShort"))}</div>`}
             ${hr ? `<div class="lh-hr">${esc(hr)}</div>` : ""}</div>
           ${openable(r) ? `<span class="lh-chev" aria-hidden="true">›</span>` : ""}
@@ -2111,11 +2116,60 @@ function setView(view) {
   else if (view === "health") renderHealth();
 }
 
+// Saved history shows at once; then one quiet check for lessons that are new
+// or changed since, with a small "Checking…" line on top. Past lessons don't
+// change, so nothing that is already on screen waits for the network.
+const SYNC = { busy: false, newKeys: new Set(), msg: "", timer: null, run: 0 };
+function recKey(r) { return `${r.date}|${r.time}|${r.className}`; }
+function syncBar() {
+  let bar = document.getElementById("syncBar");
+  if (!bar) {
+    const app = document.getElementById("app");
+    if (!app) return;
+    bar = document.createElement("div");
+    bar.id = "syncBar"; bar.className = "syncbar"; bar.setAttribute("role", "status"); bar.setAttribute("aria-live", "polite");
+    app.parentNode.insertBefore(bar, app);
+  }
+  const text = SYNC.busy ? t("sync_checking") : SYNC.msg;
+  bar.hidden = !text;
+  bar.innerHTML = text ? `${SYNC.busy ? `<span class="spin" aria-hidden="true"></span>` : ""}<span>${esc(text)}</span>` : "";
+}
+function syncDone(msg) {
+  SYNC.busy = false; SYNC.msg = msg || ""; syncBar();
+  clearTimeout(SYNC.timer);
+  if (msg) SYNC.timer = setTimeout(() => { SYNC.msg = ""; syncBar(); }, 5000);
+}
+
 async function loadAndRender() {
-  const res = await send({ cmd: "getHistory" });
-  ALL_RECORDS = (res && res.records) || [];
-  META = res || {};
-  setView(CURRENT_VIEW);
+  const run = ++SYNC.run;
+  const saved = await send({ cmd: "getHistory", cachedOnly: true }).catch(() => null);
+  const hadSaved = !!(saved && (saved.records || []).length);
+  if (hadSaved) {
+    ALL_RECORDS = saved.records; META = saved;
+    // Health: saved tracker numbers only for now; the top-up runs once the
+    // history check below is done (it may bring new lessons to fill).
+    if (CURRENT_VIEW === "health") { renderHealthBody(); loadHealth(false); } else setView(CURRENT_VIEW);
+  }
+  SYNC.busy = hadSaved; SYNC.msg = ""; syncBar();
+  // What was on screen, with its outcome, so we can tell what is new.
+  const before = new Map(ALL_RECORDS.map(r => [recKey(r), r.status]));
+  let res = null;
+  try { res = await send({ cmd: "getHistory" }); } catch (e) {}
+  if (run !== SYNC.run) return;          // a newer refresh took over
+  if (!res || !Array.isArray(res.records)) {
+    if (!hadSaved) { ALL_RECORDS = []; META = res || {}; setView(CURRENT_VIEW); }
+    syncDone(hadSaved ? t("sync_failed") : "");
+    return;
+  }
+  const fresh = hadSaved ? res.records.filter(r => before.get(recKey(r)) !== r.status) : [];
+  const changed = !hadSaved || fresh.length || res.records.length !== ALL_RECORDS.length;
+  fresh.forEach(r => SYNC.newKeys.add(recKey(r)));
+  ALL_RECORDS = res.records; META = res;
+  const n = fresh.filter(r => r.status === "attended").length || fresh.length;
+  syncDone(!hadSaved ? "" : res.lastError && !fresh.length ? t("sync_failed")
+    : n ? (n === 1 ? t("sync_new1") : t("sync_newN", { n })) : "");
+  if (changed) setView(CURRENT_VIEW);
+  else if (CURRENT_VIEW === "health") loadHealth(true);
 }
 
 async function boot() {

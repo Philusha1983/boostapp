@@ -699,6 +699,8 @@ const PLAN = [
     } },
 
   // ======================================================== HARNESS (mocked BoostApp)
+  { id: "H-03", area: "Harness", layer: "harness", safety: "mocked", since: 39, title: "History shows saved lessons at once, new ones come in on top",
+    steps: ["node android-app/tools/ui-harness.js <out> --histnew"], expect: ["\"history before check\": rows > 0 and \"Checking for new lessons…\" while BoostApp is slow", "\"history after check\": the new SPINNING lesson first with a New tag, note \"1 new lesson added\"", "Revisit: no reload"] },
   { id: "H-02", area: "Harness", layer: "harness", safety: "mocked", since: 37, title: "Sign out, sign back in: no blank tabs",
     steps: ["node android-app/tools/ui-harness.js <out> --signout"], expect: ["\"No errors.\" (every tab has content after signing back in)"] },
   { id: "H-01", area: "Harness", layer: "harness", safety: "mocked", title: "Every screen in Chromium with mocked BoostApp, en + he dark + first run",

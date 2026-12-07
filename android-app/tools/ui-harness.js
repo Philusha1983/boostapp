@@ -21,6 +21,8 @@ const DARK = args.includes("--dark");
 const FRESH = args.includes("--fresh");
 const HIDE_PLANS = args.includes("--noplans");
 const SIGNOUT = args.includes("--signout"); // Sign out, sign back in, check the tabs are drawn (build 37), then stop
+const HISTNEW = args.includes("--histnew"); // History: saved list at once, slow BoostApp check brings one new lesson (build 39)
+let HIST_OPENED = false; // the new lesson "happens" once History is opened
 const DUMP = args.includes("--dump"); // also save each screen's DOM, for drafts // first run: welcome, then phone setup
 fs.mkdirSync(OUT, { recursive: true });
 
@@ -96,6 +98,17 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
     // Lesson plans: published classes + their description (invented text).
     const body = route.request().postData() || "";
     let q = {}; try { q = JSON.parse(body); } catch (e) { try { q = Object.fromEntries(new URLSearchParams(body)); } catch (e2) {} }
+    if (u.pathname === "/ClassHistory.php") {
+      // BoostApp's history page for one month, in its real shape, from the saved
+      // rows (plus, with --histnew, a lesson from yesterday that isn't saved yet).
+      const ym = u.searchParams.get("NextMonth") || "";
+      const rows = ((SEED.bsab_history.months[ym] || {}).rows || []).slice();
+      const y1 = studioDate(NOW - DAY);
+      if (HISTNEW && HIST_OPENED && y1.startsWith(ym)) rows.push({ date: y1, time: "07:00", className: "SPINNING", teacher: "Avi", status: "attended" });
+      const box = r => `<div class="content-boxed"><span class="color-black">x</span><span class="color-black">${r.date.split("-").reverse().join("/")}</span><span class="color-black">${r.time}</span><span class="btn-light">${r.className}</span><span class="color-gray-dark">Demo</span><span class="color-gray-dark">${r.teacher}</span><span class="">${r.status === "attended" ? "הגיע" : "ביטול מאוחר"}</span></div>`;
+      if (HISTNEW && HIST_OPENED) await new Promise(r => setTimeout(r, 3000));
+      return route.fulfill({ status: 200, contentType: "text/html", body: `<html><body><div id="clientHeaderId" data-id="demo"></div>${rows.map(box).join("")}</body></html>` });
+    }
     if (q.action === "getClassesData" && q.start_date === q.end_date && !HIDE_PLANS) {
       const ds = q.start_date, wd = new Date(ds + "T12:00:00Z").getUTCDay();
       const cls = Object.values(SEED.bsab_schedule || {}).filter(x => x.weekday === wd && ds <= studioDate(NOW + 7 * DAY))
@@ -252,6 +265,22 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
   }
   await click('[data-tab="sub"]'); await shot("07-subscription");
   await click("#ladPast"); await click('[data-cell="2"]'); await ui.waitForTimeout(500); await shot("07b-subscription-used");
+  if (HISTNEW) {
+    // Saved lessons must be on screen before BoostApp answers (3 s), with the checking line.
+    HIST_OPENED = true;
+    await click('[data-tab="history"]'); await ui.waitForTimeout(1500);
+    const st = () => ui.evaluate(() => { const d = document.getElementById("historyFrame").contentDocument, bar = d.getElementById("syncBar");
+      return { rows: d.querySelectorAll(".lh-row").length, bar: bar && !bar.hidden ? bar.textContent : "", loading: !!d.querySelector("#app > .loading"), first: (d.querySelector(".lh-row .c") || {}).textContent || "", newRows: d.querySelectorAll(".lh-row.lh-new").length }; });
+    const s1 = await st(); console.log("history before check:", JSON.stringify(s1)); await shot("08n1-history-checking");
+    await ui.waitForTimeout(4000);
+    const s2 = await st(); console.log("history after check:", JSON.stringify(s2)); await shot("08n2-history-new");
+    if (!s1.rows || s1.loading || !s1.bar) errors.push("histnew: saved history not shown at once with the checking line: " + JSON.stringify(s1));
+    if (s2.newRows !== 1 || !/SPINNING/.test(s2.first) || !s2.bar) errors.push("histnew: new lesson not on top / no note: " + JSON.stringify(s2));
+    // Leave and come back: same frame, no reload.
+    await click('[data-tab="lessons"]'); await ui.waitForTimeout(400); await click('[data-tab="history"]'); await ui.waitForTimeout(300);
+    const s3 = await st(); console.log("history revisit:", JSON.stringify(s3));
+    if (!s3.rows || s3.loading) errors.push("histnew: History reloaded on revisit: " + JSON.stringify(s3));
+  }
   await click('[data-tab="history"]'); await ui.waitForTimeout(3000); await shot("08-history");
   { // Muscle map range chips (option A, 7 Dec 2026): Last week, Last 30 days, back to the start.
     const range = await ui.evaluate(() => { const d = document.getElementById("historyFrame").contentDocument;

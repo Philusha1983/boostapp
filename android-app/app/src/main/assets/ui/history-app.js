@@ -14,9 +14,12 @@
 /* global S, LANG, LOCALE, t, esc, $, h, send, toast, logo, stack, syncBack, openSheet, ICON, busy, unbusy, K */
 "use strict";
 
-const HX = { frame: null, fitObs: null, menu: null };
+const HX = { frame: null, fitObs: null, menu: null, checkedAt: 0 };
 
 function renderHistory(p) {
+  // Already built: keep the frame (and everything it shows) and just look
+  // for new lessons, instead of loading the whole page again.
+  if (HX.frame && p.contains(HX.frame)) { historyShown(p); return; }
   S.hview = S.hview || "health";
   p.innerHTML = `<header class="top"><div class="top-row"><div class="brand">${logo()}${esc(t("tab_history"))}</div>
       <button class="iconbtn hx-more" id="hxMore" aria-haspopup="menu" aria-label="${esc(t("h_more"))}">⋯</button></div></header>
@@ -28,10 +31,31 @@ function renderHistory(p) {
       <div id="hxStats" ${S.hview === "stats" ? "" : "hidden"}></div>
     </div></div>`;
   const f = HX.frame = $("#historyFrame", p);
+  HX.checkedAt = Date.now();             // the frame checks for new lessons as it loads
   f.addEventListener("load", () => fitFrame(f));
   p.querySelectorAll("[data-hv]").forEach(b => b.addEventListener("click", () => setHView(p, b.dataset.hv)));
   $("#hxMore", p).addEventListener("click", (e) => { e.stopPropagation(); toggleHxMenu(p); });
   if (S.hview === "stats") renderStats(p);
+}
+
+// Each visit to History: saved lessons stay on screen; the page checks for new
+// ones in the background (at most once a minute, so quick tab hopping and the
+// app's own re-renders don't hit BoostApp again and again).
+function historyShown(p) {
+  if (S.hview === "stats") renderStats(p);
+  if (Date.now() - (HX.checkedAt || 0) < 60e3) return;
+  const w = frameWin();
+  if (w && typeof w.loadAndRender === "function") { HX.checkedAt = Date.now(); w.loadAndRender().then(syncStatsFromFrame).catch(() => {}); }
+}
+// The frame just fetched the newest history: Stats (and Month) use the same list.
+function syncStatsFromFrame() {
+  send({ cmd: "getHistory", cachedOnly: true }).then(r => {
+    if (!r || !Array.isArray(r.records)) return;
+    const changed = !S.history || r.records.length !== S.history.length;
+    S.history = r.records;
+    const p = HX.frame && HX.frame.closest(".tabpage");
+    if (changed && p && S.hview === "stats" && S.tab === "history") renderStats(p);
+  }).catch(() => {});
 }
 
 function setHView(p, v) {
@@ -102,9 +126,15 @@ async function hxAction(p, k) {
   }
   if (k === "refresh" || k === "resync") {
     toast(t(k === "refresh" ? "h_refreshing" : "h_resyncing"));
-    const r = await send(k === "refresh" ? { cmd: "getHistory", fresh: true } : { cmd: "getHistory", resetBackfill: true });
-    S.history = (r && r.records) || S.history;
-    try { if (w) w.location.reload(); } catch (e) {}
+    if (k === "refresh" && w && typeof w.loadAndRender === "function") {
+      HX.checkedAt = Date.now();
+      await w.loadAndRender();             // saved lessons stay; new ones come in on top
+      await syncStatsFromFrame();
+    } else {
+      const r = await send(k === "refresh" ? { cmd: "getHistory" } : { cmd: "getHistory", resetBackfill: true });
+      S.history = (r && r.records) || S.history;
+      try { if (w) w.location.reload(); } catch (e) {}
+    }
     if (S.hview === "stats") renderStats(p);
     toast(t("historyReloaded"));
   }

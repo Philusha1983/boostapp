@@ -1076,6 +1076,7 @@ async function computePlan(cfg) {
 // ---------------------------------------------------------------------------
 function monthKey(d) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; }
 
+let HISTORY_INFLIGHT = null;
 async function getHistoryStore() {
   const { bsab_history } = await chrome.storage.local.get("bsab_history");
   return bsab_history || { months: {}, backfillComplete: false, clientId: null };
@@ -2443,7 +2444,14 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
           // instead of layering a fresh walk on top of possibly-stale data.
           if (msg.resetBackfill) { await setHistoryStore({ months: {}, backfillComplete: false, clientId: null }); }
           let store;
-          try { store = await ensureHistoryFetched(cfg); } catch (e) { store = await getHistoryStore(); }
+          // cachedOnly: just what is already saved, with no BoostApp request,
+          // so History can show it at once and look for new lessons after.
+          if (msg.cachedOnly && !msg.resetBackfill) store = await getHistoryStore();
+          else {
+            // History page, Stats and Month can all ask at once: share one BoostApp check.
+            const run = msg.resetBackfill ? ensureHistoryFetched(cfg) : (HISTORY_INFLIGHT || (HISTORY_INFLIGHT = ensureHistoryFetched(cfg).finally(() => { HISTORY_INFLIGHT = null; })));
+            try { store = await run; } catch (e) { store = await getHistoryStore(); }
+          }
           const records = [];
           Object.values(store.months || {}).forEach(m => records.push(...(m.rows || [])));
           records.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
@@ -2462,7 +2470,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
           });
           // Piggyback: history was just refreshed anyway, so push any new
           // attended lessons to Fitbit without opening another hidden tab.
-          fitbitAutoSync(store);
+          if (!msg.cachedOnly) fitbitAutoSync(store);
           break;
         }
         case "getLessonHealth": {
