@@ -198,6 +198,7 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
   await click("#fab"); await shot("05-add"); await ui.evaluate(() => window.__abBack && window.__abBack()); await ui.waitForTimeout(400);
   await click("#slotsBtn"); await shot("06-slots"); await ui.evaluate(() => window.__abBack && window.__abBack()); await ui.waitForTimeout(400);
   await click('[data-tab="sub"]'); await shot("07-subscription");
+  await click("#ladPast"); await click('[data-cell="2"]'); await ui.waitForTimeout(500); await shot("07b-subscription-used");
   await click('[data-tab="history"]'); await ui.waitForTimeout(3000); await shot("08-history");
   { // Health: the frame is as tall as its page and the app's list scrolls.
     const m = await ui.evaluate(() => { const f = document.getElementById("historyFrame"), d = f.contentDocument, sc = document.getElementById("hxScroll");

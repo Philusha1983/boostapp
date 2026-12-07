@@ -21,6 +21,12 @@
 // ---------------------------------------------------------------------------- What's new
 // Keyed by app build number (the test build N in the release title). Newest first.
 const WHATS_NEW = [
+  { build: 27, items: {
+    en: ["Subscription is easier to read: one numbered square per lesson of your plan, and every lesson shows its number, like 5 of 12. Lessons are grouped into Used, Planned and Not covered."],
+    he: ["קל יותר לקרוא את המנוי: ריבוע ממוספר לכל שיעור במנוי, וכל שיעור מציג את המספר שלו, למשל 5 מתוך 12. השיעורים מקובצים לנוצלו, מתוכננים ולא מכוסה."],
+    uk: ["Абонемент легше читати: по одному пронумерованому квадрату на кожне заняття, і кожне заняття показує свій номер, наприклад 5 з 12. Заняття згруповано: Використано, Заплановано, Не покрито."],
+    ru: ["Абонемент легче читать: по одному пронумерованному квадрату на каждое занятие, и у каждого занятия виден его номер, например 5 из 12. Занятия сгруппированы: Использовано, Запланировано, Не покрыто."],
+    ar: ["أصبح الاشتراك أسهل قراءة: مربع مرقّم لكل حصة في اشتراكك، وكل حصة تعرض رقمها، مثل 5 من 12. الحصص مجمّعة في: مستخدمة، مخططة، غير مشمولة."] } },
   { build: 26, items: {
     en: ["History › Health: the week card now matches the design. Your top five muscles each show a bar under the name, and the figures fit beside them at any text size."],
     he: ["היסטוריה › בריאות: כרטיס השבוע תואם עכשיו לעיצוב. לכל אחד מחמשת השרירים המובילים יש פס מתחת לשם, והדמויות נכנסות לידם בכל גודל טקסט."],

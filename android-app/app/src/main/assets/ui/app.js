@@ -1205,6 +1205,7 @@ function openSlots() {
 
 // ============================================================ Subscription
 function renderSubscription(p) {
+  const keepScroll = $(".scroll", p) ? $(".scroll", p).scrollTop : 0;
   const sub = (S.st && S.st.subscription) || null, plan = S.plan || {};
   const items = (sub && sub.items) || [];
   const monthly = items.find(s => s.monthly) || null;
@@ -1215,42 +1216,94 @@ function renderSubscription(p) {
     html += `<div class="empty">${esc(signedIn() ? t("noSubscription") : t("signInFirst"))}</div>`;
   } else {
     const today = todayStr();
+    // Rule occurrences still to come this period (booked ones come from registrations below).
     const occ = [];
     Object.keys(plan.byRule || {}).forEach(id => {
       const tg = weeklyRules().find(x => x.id === id);
-      (plan.byRule[id] || []).forEach(o => { if (o.period !== "next" && o.date >= today) occ.push(Object.assign({ tg }, o)); });
+      (plan.byRule[id] || []).forEach(o => { if (o.period !== "next" && o.date >= today && o.status !== "booked") occ.push(Object.assign({ tg }, o)); });
     });
     occ.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+    // Lesson ladder (signed 7 Dec 2026, option B): every credit of the period gets a number.
+    // Used first (lessons that took a credit, then lessons booked ahead), then planned ones by date.
     const max = monthly ? monthly.monthly.max : null, rem = monthly ? monthly.monthly.remaining : null;
-    const planned = occ.filter(o => o.status === "scheduled").length;
-    const used = max != null ? max - rem : 0;
-    const regsIn = ((S.st.registrations && S.st.registrations.items) || []).filter(r => { if (r.startAt == null) return false; const d = studioParts(r.startAt).date; return d >= today && (!plan.periodEnd || d <= plan.periodEnd); }).length;
-    const attended = S.history ? S.history.filter(r => r.status === "attended" && plan.periodStart && r.date >= plan.periodStart && r.date <= (plan.periodEnd || today)).length : null;
+    const total = max != null ? max + bonus.length : null;
+    const used = max != null ? Math.max(0, max - rem) : 0;
+    const inPeriod = (d) => (!plan.periodStart || d >= plan.periodStart) && (!plan.periodEnd || d <= plan.periodEnd);
+    const booked = ((S.st.registrations && S.st.registrations.items) || []).filter(r => r.startAt != null)
+      .map(r => { const sp = studioParts(r.startAt); return { date: sp.date, time: sp.time, name: r.className || "" }; })
+      .filter(r => r.date >= today && inPeriod(r.date)).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
     if (S.history == null) loadHistory().then(() => { if (S.tab === "sub") renderTab("sub"); });
-    let lastLocked = null; occ.forEach(o => { if (o.status === "booked" || o.status === "scheduled") lastLocked = o.date; });
+    const TOOK = { attended: "st_attended", lateCancel: "st_latecancel", noShow: "st_noshow" };
+    const pastN = Math.max(0, used - booked.length);
+    const pastRecs = (S.history || []).filter(r => TOOK[r.status] && r.date < today && inPeriod(r.date))
+      .sort((a, b) => (a.date + (a.time || "")).localeCompare(b.date + (b.time || ""))).slice(pastN ? -pastN : 0, pastN ? undefined : 0);
+    const ladder = []; let n = 0;
+    const unknownPast = Math.max(0, pastN - pastRecs.length);
+    n += unknownPast;
+    pastRecs.forEach(r => ladder.push({ kind: "past", n: ++n, date: r.date, time: r.time || "", name: r.className || "", st: t(TOOK[r.status]) }));
+    booked.forEach(r => ladder.push({ kind: "booked", n: ++n, date: r.date, time: r.time, name: r.name, st: t("st_booked") }));
+    const planned = [], over = [];
+    occ.forEach(o => {
+      const row = { o, date: o.date, time: o.time, name: o.tg ? ruleName(o.tg) : "" };
+      if (o.status === "scheduled") { row.kind = "plan"; row.n = ++n; planned.push(row); }
+      else if (o.status === "limit") { row.kind = "over"; row.n = ++n; over.push(row); }
+      else { row.kind = o.status === "skipped" ? "skip" : "day"; planned.push(row); }
+    });
+    const nPlan = planned.filter(r => r.kind === "plan").length;
+    const free = total != null ? Math.max(0, total - n + over.length) : 0;
+    const last = planned.filter(r => r.kind === "plan").pop() || ladder[ladder.length - 1];
+    const sel = S.subSel || null;
+    const nAtt = pastN;
+    const when = (r) => wdShort(r.date) + " " + dm(r.date) + (r.time ? " · " + r.time : "");
+    const row = (r, i) => {
+      const cls = { past: "ld-past", booked: "ld-bk", plan: "ld-pl", over: "ld-ov", skip: "ld-sk", day: "ld-sk" }[r.kind];
+      const num = r.n != null ? `<b>${r.n}</b><small>${esc(r.kind === "over" ? t("ladExtra") : t("ladOf", { m: total }))}</small>` : `<b>–</b><small>${esc(r.kind === "skip" ? t("st_skipped") : t("st_limit"))}</small>`;
+      let right = "";
+      if (r.kind === "booked") right = `<span class="ld-chip">${esc(r.st)}</span>`;
+      else if (r.kind === "past") right = `<span class="st">${esc(r.st)}</span>`;
+      else if (r.kind === "over") right = `<span class="st">${esc(t("ladNotBooked"))}</span>`;
+      else if (r.kind === "day") right = `<span class="st">${esc(t("st_limit"))}</span>`;
+      else if (r.o && r.o.tg) right = `<button class="btn soft small" data-i="${i}">${esc(r.kind === "skip" ? t("unskip") : t("skip"))}</button>`;
+      return `<div class="ldr ${cls}${r.n != null && r.n === sel ? " on" : ""}"${r.n != null ? ` data-n="${r.n}"` : ""}><div class="ld-n">${num}</div><div class="grow"><div class="ld-w">${esc(when(r))}</div><div class="ld-c">${esc(r.name)}</div></div>${right}</div>`;
+    };
     if (monthly) {
+      const cells = [];
+      for (let k = 1; k <= total; k++) {
+        const kind = k <= nAtt ? "att" : k <= used ? "bk" : k <= used + nPlan ? "pl" : "fr";
+        cells.push(`<button class="ld-cell ${kind}${sel === k ? " on" : ""}" data-cell="${k}" aria-label="${esc(t("ladCell", { n: k }))}">${k}</button>`);
+      }
+      if (over.length) cells.push(`<button class="ld-cell ov${sel === over[0].n ? " on" : ""}" data-cell="${over[0].n}" aria-label="${esc(t("ladCell", { n: over[0].n }))}">${over.length > 1 ? "+" + over.length : over[0].n}</button>`);
+      const cols = cells.length <= 16 ? cells.length : Math.ceil(cells.length / 2);
       html += `<div class="box2 anim-lift">
         <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><span style="font-weight:700;font-size:calc(16px * var(--fs))">${esc(monthly.name || monthly.title || t("subDefault"))} ${bonus.length ? `<span class="chip-gift">🎁 ${esc(t("bonusN", { n: bonus.length }))}</span>` : ""}</span>
           <span class="muted small">${monthly.endDate ? esc(t("validUntil", { d: fullDate(monthly.endDate) })) : esc(monthly.renewText || "")}</span></div>
         ${frozen ? `<div class="frozen">❄️ <b>${esc(t("frozenT"))}</b> ${esc(t("frozenB"))}</div>` : ""}
         <div style="display:flex;align-items:baseline;gap:6px;margin-top:12px"><span class="big-n">${esc(rem)}</span><span style="color:var(--text2)">${esc(t("ofLeft", { m: max }))}${bonus.length ? " · " + esc(t("bonusN", { n: bonus.length })) : ""}</span></div>
-        <div class="bar2"><span style="background:var(--bar-used);width:${max ? used / max * 100 : 0}%"></span><span style="background:var(--bar-plan);width:${max ? Math.min(planned, rem) / max * 100 : 0}%"></span></div>
-        <div class="legend"><span><i style="background:var(--bar-used)"></i>${esc(t("usedN", { n: used }))}</span><span><i style="background:var(--bar-plan)"></i>${esc(t("plannedN", { n: planned }))}</span></div>
-        <div class="tiles"><div><b>${attended == null ? "…" : attended}</b><span>${esc(t("attendedSoFar"))}</span></div><div><b>${regsIn}</b><span>${esc(t("bookedComing"))}</span></div>
-          <div><b style="font-size:calc(14px * var(--fs));line-height:1.45">${lastLocked ? esc(wdShort(lastLocked) + " " + dm(lastLocked)) : "—"}</b><span>${esc(t("lastLocked"))}</span></div></div>
+        <div class="ld-strip" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${cells.join("")}</div>
+        <div class="legend"><span><i class="ld-k att"></i>${esc(t("lgAtt", { n: nAtt }))}</span><span><i class="ld-k bk"></i>${esc(t("lgBooked", { n: booked.length }))}</span><span><i class="ld-k pl"></i>${esc(t("lgPlanned", { n: nPlan }))}</span>${free ? `<span><i class="ld-k fr"></i>${esc(t("lgFree", { n: free }))}</span>` : ""}</div>
+        ${over.length && last ? `<div class="ld-overbox">${esc(t("ladRunOut", { m: total, date: wdShort(last.date) + " " + dm(last.date) }))}</div>` : ""}
         ${plan.leftover > 0 ? `<div class="warnbox">${esc(t("leftoverWarn", { n: plan.leftover, date: plan.periodEnd ? dm(plan.periodEnd) : "" }))}</div>` : ""}
-        ${rem === 0 ? `<div class="warnbox">${esc(t("balanceUsed"))}</div>` : ""}
+        ${rem === 0 && !over.length ? `<div class="warnbox">${esc(t("balanceUsed"))}</div>` : ""}
       </div>`;
     }
-    if (occ.length) {
-      html += `<div style="display:flex;justify-content:space-between;align-items:center;margin:4px 2px 0"><span class="sect" style="margin:0">${esc(t("planThisMonth"))}</span><span class="muted" style="font-size:calc(11px * var(--fs))">${esc(t("projection"))}</span></div>
-        <div class="list" style="padding:2px 14px">${occ.map((o, i) => {
-          const x = o.status === "limit" || o.status === "daily", sk = o.status === "skipped";
-          const st = { booked: t("st_booked"), skipped: t("st_skipped"), limit: t("st_limitm"), daily: t("st_limit") }[o.status] || t("scheduled");
-          const can = o.status === "scheduled" || sk;
-          return `<div class="prow ${x ? "x" : ""} ${sk ? "sk" : ""}"><span class="grow">${esc(wdShort(o.date) + " " + dm(o.date) + " · " + o.time + " " + (o.tg ? ruleName(o.tg) : ""))}</span>
-            <span class="st">${esc(st)}</span>${can && o.tg ? `<button class="btn soft small" data-i="${i}">${esc(sk ? t("unskip") : t("skip"))}</button>` : ""}</div>`;
-        }).join("")}</div>`;
+    const head = (label, range, extra) => `<div class="ld-head${extra || ""}"><span class="sect" style="margin:0">${esc(label)}</span><span class="muted" style="font-size:calc(11px * var(--fs))">${esc(range)}</span></div>`;
+    const span = (a, b) => a === b ? String(a) : a + "–" + b;
+    if (used) {
+      const open = !!S.subPastOpen;
+      const shown = ladder.filter(r => r.kind === "past");
+      html += head(t("ladUsed"), span(1, used)) + `<div class="list" style="padding:2px 14px">`;
+      if (open && unknownPast) html += `<div class="ldr ld-past"><div class="ld-n"><b>${unknownPast === 1 ? 1 : "1–" + unknownPast}</b></div><div class="grow"><div class="ld-c">${esc(t("ladEarlier", { n: unknownPast }))}</div></div></div>`;
+      if (open) html += shown.map(r => row(r)).join("");
+      if (pastN) html += `<button class="ld-more" id="ladPast">${esc(open ? t("ladHidePast") : t("ladShowPast", { n: pastN }))}</button>`;
+      html += ladder.filter(r => r.kind === "booked").map(r => row(r)).join("") + `</div>`;
+    }
+    if (planned.length) {
+      const nums = planned.filter(r => r.n != null).map(r => r.n);
+      html += head(t("ladPlanned"), nums.length ? span(nums[0], nums[nums.length - 1]) : t("projection")) +
+        `<div class="list" style="padding:2px 14px">${planned.map((r, i) => row(r, i)).join("")}</div>`;
+    }
+    if (over.length) {
+      html += head(t("ladOver"), t("ladBeyond", { m: total }), " ov") + `<div class="list ld-over" style="padding:2px 14px">${over.map(r => row(r)).join("")}</div>`;
     }
     bonus.forEach(b => {
       html += `<div class="box2"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(b.name || b.title || t("subDefault"))}</b><span class="chip-gift">${esc(t("bonusTag"))}</span></div>
@@ -1258,13 +1311,30 @@ function renderSubscription(p) {
     });
     html += `<p class="muted small" style="margin:0 2px">${esc(t("syncedAgo", { ago: ago(sub.syncedAt) }))}</p>`;
     p.innerHTML = html + `</div></div>`;
-    on(p, "[data-i]", "click", async (e, b) => {
-      const o = occ[+b.dataset.i];
-      busy(b);
-      await send({ cmd: o.status === "skipped" ? "unskipDate" : "skipDate", id: o.tg.id, date: o.date });
-      toast(o.status === "skipped" ? t("unskippedToast", { wd: wdShort(o.date), date: dm(o.date) }) : t("skippedToast", { wd: wdShort(o.date), date: dm(o.date) }));
-      S.plan = await send({ cmd: "getPlan" }); renderTab("sub");
-    });
+    { const sc = $(".scroll", p); if (sc) sc.scrollTop = keepScroll; }
+    // One delegated handler, replaced on every render (on() would stack a listener per render).
+    p.onclick = async (e) => {
+      const x = (sel) => { const el = e.target.closest(sel); return el && p.contains(el) ? el : null; };
+      let b;
+      if (x("#ladPast")) { S.subPastOpen = !S.subPastOpen; renderTab("sub"); return; }
+      if ((b = x("[data-cell]"))) {
+        const k = +b.dataset.cell;
+        S.subSel = S.subSel === k ? null : k;
+        if (S.subSel != null && S.subSel <= pastN) S.subPastOpen = true;
+        renderTab("sub");
+        const r = S.subSel != null && p.querySelector(`.ldr[data-n="${S.subSel}"]`);
+        if (r) r.scrollIntoView({ block: "center", behavior: "smooth" });
+        return;
+      }
+      if ((b = x("[data-i]"))) {
+        const o = planned[+b.dataset.i].o;
+        busy(b);
+        await send({ cmd: o.status === "skipped" ? "unskipDate" : "skipDate", id: o.tg.id, date: o.date });
+        toast(o.status === "skipped" ? t("unskippedToast", { wd: wdShort(o.date), date: dm(o.date) }) : t("skippedToast", { wd: wdShort(o.date), date: dm(o.date) }));
+        S.subSel = null;
+        S.plan = await send({ cmd: "getPlan" }); renderTab("sub");
+      }
+    };
     return;
   }
   p.innerHTML = html + `</div></div>`;

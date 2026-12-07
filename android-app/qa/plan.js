@@ -341,34 +341,34 @@ const PLAN = [
     } },
 
   // ======================================================== DEVICE: Subscription
-  { id: "D-20", area: "Subscription", layer: "device", safety: "read-only", title: "Subscription page adds up",
-    steps: ["Subscription"], expect: ["Plan name, Valid until", "\"n of m left\", Used + Planned bar", "Tiles: Attended, Booked ahead, Last planned",
-      "Plan for this period: rows with Booked / Planned (Skip buttons not tapped)", "Used = m − n; Planned count = Planned rows", "Updated … ago"],
+  { id: "D-20", area: "Subscription", layer: "device", safety: "read-only", since: 27, title: "Subscription page adds up (lesson ladder)",
+    steps: ["Subscription", "Scroll to the end (Skip buttons not tapped)"], expect: ["Plan name, Valid until", "\"n of m left\", one numbered square per lesson, key Done / Booked / Planned",
+      "Groups Used, Planned · Auto-Book (and Not covered when the plan runs out)", "Done + Booked = m − n; Planned count = rows with Skip", "Row numbers go up one by one", "Updated … ago"],
     async run(q) {
       await q.home(); await q.tab("tab_sub"); q.shot("subscription");
       if (q.has({ text: q.t("noSubscription") })) return q.note("no subscription on this account");
       const left = q.first({ text: q.tre("ofLeft") }), big = left && q.all({ cls: "TextView", text: /^\d+$/ }).find(n => Math.abs(n.cy - left.cy) < 60 && n.x2 <= left.x1 + 10);
       const m = left && +((/(\d+)/.exec(left.text) || [])[1]), rem = big && +big.text;
       q.check(left && big, `balance: ${rem} ${left ? left.text : "?"}`);
-      const used = q.first({ text: q.tre("usedN") }), planned = q.first({ text: q.tre("plannedN") });
-      const U = used && +/(\d+)/.exec(used.text)[1], P = planned && +/(\d+)/.exec(planned.text)[1];
-      if (left && big && used) q.check(U === m - rem, `Used ${U} = ${m} − ${rem}`);
-      // Rows of the period list: count Planned ones over the whole (scrolled) list.
-      let rowsPlanned = 0; const seen = new Set();
+      const num = (k) => { const n = q.first({ text: q.tre(k, true) }); return n ? +/(\d+)/.exec(n.text)[1] : null; };
+      const D = num("lgAtt"), B = num("lgBooked"), P = num("lgPlanned");
+      if (left && big && D != null && B != null) q.check(D + B === m - rem, `Done ${D} + Booked ${B} = ${m} − ${rem}`);
+      // Rows: a date line, its number on the same row, and Skip on planned rows.
+      let rowsPlanned = 0; const seen = new Set(), nums = [];
       for (let i = 0; i < 6; i++) {
         await q.dump();
-        q.all({ cls: "TextView", text: /^\S+ \d{1,2}\/\d{1,2} · \d{1,2}:\d{2} / }).forEach(r => {
+        q.all({ cls: "TextView", text: /^\S+ \d{1,2}\/\d{1,2} · \d{1,2}:\d{2}$/ }).forEach(r => {
           if (seen.has(r.text)) return; seen.add(r.text);
-          const st = q.all({ cls: "TextView" }).find(s => Math.abs(s.cy - r.cy) < 20 && s !== r);
-          if (st && st.text === q.t("scheduled")) rowsPlanned++;
+          const same = q.all({}).filter(s => s !== r && Math.abs(s.cy - r.cy) < 30);
+          const n = same.find(s => /^\d+$/.test(s.text || "")); if (n) nums.push(+n.text);
+          if (same.some(s => s.text === q.t("skip"))) rowsPlanned++;
         });
         if (q.has({ text: q.tre("syncedAgo") })) break;
         await q.scrollDown(700);
       }
-      if (planned) q.check(P === rowsPlanned, `Planned ${P} = ${rowsPlanned} Planned rows`, "fail");
+      if (P != null) q.check(P === rowsPlanned, `Planned ${P} = ${rowsPlanned} rows with Skip`, "fail");
+      q.check(nums.every((n, i) => i === 0 || n === nums[i - 1] + 1), `row numbers in order: ${nums.join(", ")}`);
       q.check(q.has({ text: q.tre("syncedAgo") }), "\"Updated … ago\" line");
-      const att = q.first({ text: q.t("attendedSoFar") }), ahead = q.first({ text: q.t("bookedComing") });
-      q.note(`Attended / Booked ahead tiles: ${att ? "yes" : "no"} / ${ahead ? "yes" : "no"}`);
     } },
 
   // ======================================================== DEVICE: History
