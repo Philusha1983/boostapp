@@ -23,6 +23,7 @@
 
         <activity android:name=".MainActivity" android:exported="true"
             android:launchMode="singleTask"
+            android:screenOrientation="portrait"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|locale|layoutDirection"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
@@ -39,6 +40,7 @@
             </intent-filter>
         </activity>
         <activity android:name=".LoginActivity" android:exported="false" android:theme="@style/LoginTheme"
+            android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize" />
 
         <service android:name=".AlarmJob" android:exported="false"

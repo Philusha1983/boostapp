@@ -21,6 +21,12 @@
 // ---------------------------------------------------------------------------- What's new
 // Keyed by app build number (the test build N in the release title). Newest first.
 const WHATS_NEW = [
+  { build: 32, items: {
+    en: ["Auto-Book now stays upright when you turn the phone sideways, so screens keep the layout they were made for."],
+    he: ["Auto-Book נשאר עכשיו לאורך גם כשמסובבים את הטלפון הצידה, כך שהמסכים שומרים על הפריסה שלהם."],
+    uk: ["Auto-Book тепер лишається вертикальним, навіть коли повертаєте телефон боком, тож екрани зберігають свій вигляд."],
+    ru: ["Auto-Book теперь остаётся вертикальным, даже если повернуть телефон боком, так что экраны сохраняют свой вид."],
+    ar: ["يبقى Auto-Book الآن عموديًا حتى عند تدوير الهاتف جانبيًا، فتحافظ الشاشات على تصميمها."] } },
   { build: 31, items: {
     en: ["A tidier top of My lessons: one line under your name tells you everything is fine (green), getting old (amber) or signed out (red), with when Auto-Book last checked BoostApp. Tap it to check again. Weekly slots is now a short button next to Share."],
     he: ["ראש מסך השיעורים שלי מסודר יותר: שורה אחת מתחת לשם מראה שהכול תקין (ירוק), ישן (כתום) או מנותק (אדום), ומתי Auto-Book בדק לאחרונה מול BoostApp. הקישו עליה לבדיקה חוזרת. משבצות שבועיות הוא עכשיו כפתור קצר ליד שיתוף."],

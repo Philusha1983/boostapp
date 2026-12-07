@@ -180,6 +180,15 @@ const PLAN = [
       for (const f of ["invite.js", "invite-i18n.js"]) q.check(fs.readFileSync(path.join(EXT, f), "utf8") === fs.readFileSync(path.join(__dirname, "../../docs/join", f), "utf8"), `docs/join/${f} matches`);
     } },
 
+  { id: "S-06", area: "Static", layer: "static", safety: "read-only", since: 32, title: "Every screen is locked to portrait",
+    expect: ["Every <activity> in AndroidManifest.xml has android:screenOrientation=\"portrait\""],
+    run(q) {
+      const xml = fs.readFileSync(path.resolve(__dirname, "../app/src/main/AndroidManifest.xml"), "utf8");
+      const acts = xml.match(/<activity\b[^>]*>/g) || [];
+      q.check(acts.length >= 2, `${acts.length} activities found`);
+      for (const a of acts) q.check(/android:screenOrientation="portrait"/.test(a), "portrait: " + ((/android:name="([^"]+)"/.exec(a) || [])[1] || "?"));
+    } },
+
   // ======================================================== DEVICE: preflight
   { id: "D-00", area: "Preflight", layer: "device", safety: "read-only", title: "App installed, signed in, phone set up",
     steps: ["Open Auto-Book"], expect: ["Main screen, My lessons", "Header says Signed in, no Signed out banner", "Notifications, exact alarms and battery are allowed"],
@@ -638,6 +647,21 @@ const PLAN = [
     async run(q) {
       await q.home(); await q.tab("tab_sub"); await q.back();
       q.check(q.A.focused().includes(q.A.PKG) && q.has({ id: "autoSw" }), "Back → My lessons");
+    } },
+  { id: "D-51", area: "Navigation", layer: "device", safety: "local", since: 32, title: "Turning the phone doesn't flip the app",
+    steps: ["Turn auto-rotate on", "Turn the phone sideways on My lessons"], expect: ["The app stays upright in portrait", "Auto-rotate is put back as it was"],
+    async run(q) {
+      const get = (k) => { try { return q.A.sh(`settings get system ${k}`).trim(); } catch (e) { return "null"; } };
+      const put = (k, v) => { if (v && v !== "null") q.A.sh(`settings put system ${k} ${v}`); };
+      const acc = get("accelerometer_rotation"), user = get("user_rotation");
+      const rot = () => (/mCurrentRotation=(?:ROTATION_)?(\d+)/.exec(q.A.sh("dumpsys window displays")) || [])[1];
+      try {
+        await q.home();
+        q.A.sh("settings put system accelerometer_rotation 0"); q.A.sh("settings put system user_rotation 1");
+        await q.A.sleep(2500); q.shot("rotate-landscape-request");
+        q.check(rot() === "0", `display rotation stays 0 (got ${rot()})`);
+        await q.dump(); q.check(q.has({ id: "autoSw" }), "My lessons still showing");
+      } finally { put("user_rotation", user); put("accelerometer_rotation", acc); await q.A.sleep(1000); }
     } },
   { id: "D-60", area: "Stability", layer: "device", safety: "read-only", title: "No crash or JavaScript error during the run",
     expect: ["No FATAL EXCEPTION / ANR for the app in logcat", "No \"AutoBookJS\" error lines (the app logs page errors there, from build 19)"],
