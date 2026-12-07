@@ -512,6 +512,12 @@ function renderSetupScreen() {
 // ---- main shell ------------------------------------------------------------------
 async function startMain() {
   S.screen = "main";
+  // Tab pages of an earlier main screen (before Sign out, or a language switch)
+  // are gone from the page: build them again instead of drawing into detached
+  // elements (blank tabs after signing back in), and reload the lessons.
+  const again = Object.keys(pages).length > 0;
+  for (const k of Object.keys(pages)) delete pages[k];
+  if (again) S.plan = null;
   const app = $("#app"); app.innerHTML = "";
   app.appendChild(h(`<div class="screen" id="main">
     <div id="pages" style="position:absolute;inset:0"></div>

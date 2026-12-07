@@ -699,6 +699,8 @@ const PLAN = [
     } },
 
   // ======================================================== HARNESS (mocked BoostApp)
+  { id: "H-02", area: "Harness", layer: "harness", safety: "mocked", since: 37, title: "Sign out, sign back in: no blank tabs",
+    steps: ["node android-app/tools/ui-harness.js <out> --signout"], expect: ["\"No errors.\" (every tab has content after signing back in)"] },
   { id: "H-01", area: "Harness", layer: "harness", safety: "mocked", title: "Every screen in Chromium with mocked BoostApp, en + he dark + first run",
     steps: ["node android-app/tools/ui-harness.js <out> --lang=en", "… --lang=he --dark", "… --fresh"],
     expect: ["\"No errors.\"", "Book now fails politely (mocked)", "Skip then undo", "Import of a move-to-phone file shows the summary",
@@ -721,7 +723,7 @@ const PLAN = [
   { id: "M-07", area: "Sign-in", layer: "manual", safety: "live", since: 33, title: "The SMS code fills itself in",
     steps: ["Settings › Sign out, then Sign in", "Enter your phone number on BoostApp's page", "When Android asks \"Allow Auto-Book to read this message?\", tap Allow",
       "Sign out and in again, this time tap Deny"], // since 36 Sign out clears BoostApp's cookies, so Sign in must ask for the phone number again
-    expect: ["After Sign out, Sign in shows BoostApp's phone-number page (not signed in by itself)", "Allow: the code appears in BoostApp's code box (or a \"Code … copied\" note, then paste works)", "Signed in, the page closes by itself",
+    expect: ["After Sign out, Sign in shows BoostApp's phone-number page (not signed in by itself)", "Allow: the code appears in BoostApp's code box (or a \"Code … copied\" note, then paste works)", "Signed in, the page closes by itself, and every tab shows its content (since 37)",
       "Deny: nothing is filled, typing the code by hand still works", "Android's app permissions list shows no SMS permission for Auto-Book"] },
 ];
 

@@ -20,6 +20,7 @@ const LANG = (args.find(a => a.startsWith("--lang=")) || "--lang=en").slice(7);
 const DARK = args.includes("--dark");
 const FRESH = args.includes("--fresh");
 const HIDE_PLANS = args.includes("--noplans");
+const SIGNOUT = args.includes("--signout"); // Sign out, sign back in, check the tabs are drawn (build 37), then stop
 const DUMP = args.includes("--dump"); // also save each screen's DOM, for drafts // first run: welcome, then phone setup
 fs.mkdirSync(OUT, { recursive: true });
 
@@ -173,6 +174,22 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
     await ui.evaluate(() => window.__abBack && window.__abBack()); await ui.waitForTimeout(400);
   }
   await shot("01-agenda");
+  if (SIGNOUT) {
+    await click('nav.bar [data-tab="settings"]'); await ui.waitForTimeout(600);
+    await click("#soBtn2"); await ui.waitForTimeout(400); await click(".sheet .yes"); await ui.waitForTimeout(1200);
+    await shot("so-1-welcome");
+    await engine.evaluate(() => new Promise(r => { const o = window.__h_reply; window.__h_reply = (id, j) => { if (id !== "y") return o(id, j); window.__h_reply = o; r(j); }; window.__abDispatch("y", JSON.stringify({ cmd: "signedIn", clientId: "demo", companyNum: "100000", getUrl: "demo", name: "Demo Member" }), "{}"); }));
+    await ui.evaluate(() => window.__abEvent("resume")); await ui.waitForTimeout(2500);
+    await shot("so-2-back-in");
+    for (const tab of ["lessons", "sub", "history", "settings"]) {
+      await click(`nav.bar [data-tab="${tab}"]`); await ui.waitForTimeout(900);
+      const n = await ui.evaluate(() => { const p = [...document.querySelectorAll("#pages .tabpage")].find(e => !e.hidden); return p ? p.innerText.trim().length : -1; });
+      if (n <= 0) errors.push(`after signing back in, tab ${tab} is blank`);
+    }
+    await shot("so-3-settings");
+    console.log(errors.length ? "ERRORS:\n" + errors.join("\n") : "No errors.");
+    await browser.close(); return;
+  }
   if (await click(".card .cbody")) { await shot("02-lesson-sheet");
     // YouTube demo link → floating mini-player; then the "can't embed" fallback; drag; close.
     if (await click('.sheet .desc a[href*="youtube"]')) {

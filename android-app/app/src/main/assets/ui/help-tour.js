@@ -21,6 +21,12 @@
 // ---------------------------------------------------------------------------- What's new
 // Keyed by app build number (the test build N in the release title). Newest first.
 const WHATS_NEW = [
+  { build: 37, items: {
+    en: ["After you sign out and sign back in, every tab shows up again right away. Before, they could stay blank until the app was reopened."],
+    he: ["אחרי התנתקות וכניסה מחדש, כל הלשוניות מופיעות מיד. קודם הן יכלו להישאר ריקות עד שפותחים את האפליקציה מחדש."],
+    uk: ["Після виходу й повторного входу всі вкладки одразу з'являються знову. Раніше вони могли лишатися порожніми, доки застосунок не відкрити заново."],
+    ru: ["После выхода и повторного входа все вкладки сразу появляются снова. Раньше они могли оставаться пустыми, пока приложение не открыть заново."],
+    ar: ["بعد تسجيل الخروج ثم الدخول مجددًا، تظهر كل التبويبات فورًا. سابقًا كانت قد تبقى فارغة حتى يُعاد فتح التطبيق."] } },
   { build: 36, items: {
     en: ["Sign out now really signs you out of BoostApp on this phone too. Before, Sign in quietly reused the old session; now it shows BoostApp's page again, so you get the SMS code (and Auto-Book can fill it in)."],
     he: ["התנתקות מנתקת עכשיו באמת גם מ‑BoostApp בטלפון הזה. קודם, כניסה מחדש השתמשה בשקט בחיבור הישן; עכשיו מופיע שוב הדף של BoostApp, כך שמגיע קוד SMS (ו‑Auto-Book יכול למלא אותו)."],
