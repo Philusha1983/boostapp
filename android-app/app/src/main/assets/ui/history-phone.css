@@ -41,3 +41,8 @@ main > *:nth-child(2) { animation-delay: .04s; } main > *:nth-child(3) { animati
 #mmWeek .mp-bar { height: 6px; width: 100%; }
 #mmWeek .mp-all { padding: 6px 0 0; text-align: start; font-size: 12px; }
 .lh-age { margin-top: 10px !important; }
+/* Range chips (option A, picked 7 Dec 2026): This week / Last week / Last
+   30 days in one row under the title; the auto note sits right under them. */
+.mm-range { flex-wrap: nowrap !important; gap: 5px !important; margin: 0 0 8px !important; }
+.mm-range .mp-chip { flex: 1 1 auto; min-height: 34px; padding: 4px 6px; font-size: 11.5px; white-space: nowrap; }
+.mm-auto { margin: -3px 0 7px !important; font-size: 11px; }

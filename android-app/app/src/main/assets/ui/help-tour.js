@@ -21,6 +21,12 @@
 // ---------------------------------------------------------------------------- What's new
 // Keyed by app build number (the test build N in the release title). Newest first.
 const WHATS_NEW = [
+  { build: 28, items: {
+    en: ["History › Health: the muscle map has three chips, This week, Last week and Last 30 days. Early in the week, before your first lesson, it opens on last week instead of an empty card."],
+    he: ["היסטוריה › בריאות: למפת השרירים יש שלושה כפתורים, השבוע, שבוע שעבר ו‑30 יום אחרונים. בתחילת השבוע, לפני השיעור הראשון, היא נפתחת על שבוע שעבר במקום כרטיס ריק."],
+    uk: ["Історія › Здоров'я: карта м'язів має три кнопки: Цей тиждень, Минулий тиждень і 30 днів. На початку тижня, до першого заняття, вона відкривається на минулому тижні, а не порожньою."],
+    ru: ["История › Здоровье: у карты мышц три кнопки: Эта неделя, Прошлая неделя и 30 дней. В начале недели, до первого занятия, она открывается на прошлой неделе, а не пустой."],
+    ar: ["السجل › الصحة: لخريطة العضلات ثلاثة أزرار: هذا الأسبوع، الأسبوع الماضي، وآخر 30 يومًا. في بداية الأسبوع، قبل أول حصة، تفتح على الأسبوع الماضي بدل بطاقة فارغة."] } },
   { build: 27, items: {
     en: ["Subscription is easier to read: one numbered square per lesson of your plan, and every lesson shows its number, like 5 of 12. Lessons are grouped into Used, Planned and Not covered."],
     he: ["קל יותר לקרוא את המנוי: ריבוע ממוספר לכל שיעור במנוי, וכל שיעור מציג את המספר שלו, למשל 5 מתוך 12. השיעורים מקובצים לנוצלו, מתוכננים ולא מכוסה."],

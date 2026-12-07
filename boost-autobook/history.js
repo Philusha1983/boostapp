@@ -1408,32 +1408,65 @@ function clockAdd(time, sec) {
 // ---------------------------------------------------------------------------
 const mmSex = () => (MUSCLE && MUSCLE.body && MUSCLE.body.sex) || "neutral";
 const mmStyle = () => (MUSCLE && MUSCLE.mapStyle) || "classic";
-function weekItems() {
+// Range (option A, picked by Philip 7 Dec 2026): This week / Last week / Last 30 days.
+// Not remembered: each visit opens on This week, or on Last week when this
+// week has no plans yet (Monday before the first lesson). A tap holds until
+// the page is closed.
+let MM_RANGE = null;
+const mmDay = (iso, n) => { const d = new Date(iso + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+function rangeSpan(r) {
+  const today = MUSCLE.today, sun = mmDay(today, -new Date(today + "T12:00:00Z").getUTCDay());
+  if (r === "last") return { a: mmDay(sun, -7), b: mmDay(sun, -1), doneOnly: true };
+  if (r === "30") return { a: mmDay(today, -29), b: today, doneOnly: true };
+  return { a: sun, b: mmDay(sun, 6), doneOnly: false };
+}
+function weekItems(r) {
   if (!self.MusclePanel || !MUSCLE || !MUSCLE.ok) return [];
-  const today = new Date(MUSCLE.today + "T12:00:00Z");
-  const sun = new Date(today); sun.setUTCDate(today.getUTCDate() - today.getUTCDay());
-  const sat = new Date(sun); sat.setUTCDate(sun.getUTCDate() + 6);
-  const a = sun.toISOString().slice(0, 10), b = sat.toISOString().slice(0, 10);
+  const { a, b, doneOnly } = rangeSpan(r || "this");
   const wd = new Intl.DateTimeFormat(LANG, { weekday: "short", timeZone: "UTC" });
-  return MUSCLE.lessons.filter(l => l.date >= a && l.date <= b).sort((x, y) => (x.date + x.time).localeCompare(y.date + y.time))
+  return MUSCLE.lessons.filter(l => l.date >= a && l.date <= b && (!doneOnly || l.done)).sort((x, y) => (x.date + x.time).localeCompare(y.date + y.time))
     .map(l => ({ lesson: MusclePanel.parse(l.text, l.date), done: l.done, label: `${wd.format(new Date(l.date + "T12:00:00Z"))} ${l.date.slice(8)}.${l.date.slice(5, 7)} ${l.time}` }))
     .filter(x => x.lesson);
+}
+function mmRange() {
+  if (MM_RANGE) return { r: MM_RANGE, auto: false };
+  return weekItems("this").length ? { r: "this", auto: false } : { r: "last", auto: true };
 }
 function weekCardHtml() {
   if (!self.MusclePanel || !MUSCLE || !MUSCLE.ok) return "";
   // The body figure is set once in Settings (signed 6 Dec 2026), not here.
   const T = MusclePanel.t;
-  const items = weekItems();
+  MusclePanel.css();
+  const { r, auto } = mmRange(), items = weekItems(r);
   // Phone (option A, signed 7 Dec 2026): a Done/Booked key beside the title
-  // instead of the explanation line.
-  const key = PHONE && items.length ? `<span class="mm-key"><span><i class="d"></i>${esc(T("keyDone"))}</span><span><i class="b"></i>${esc(T("keyBooked"))}</span></span>` : "";
-  return `<div class="mm-week-hd"><h2>${esc(T("week"))}</h2>${key}</div>
-    ${key ? "" : `<div class="subnote" style="margin-top:-4px;">${esc(T(items.length ? "weekSub" : "noPlans"))}</div>`}
-    ${items.length ? `<div class="card" id="mmWeek"></div>` : ""}`;
+  // instead of the explanation line. Booked only shows in This week.
+  const key = PHONE && items.length ? `<span class="mm-key"><span><i class="d"></i>${esc(T("keyDone"))}</span>${r === "this" ? `<span><i class="b"></i>${esc(T("keyBooked"))}</span>` : ""}</span>` : "";
+  const chips = [["this", "week"], ["last", "rLast"], ["30", "r30"]].map(([k, s]) =>
+    `<button type="button" class="mp-chip${k === r ? " on" : ""}" data-mmr="${k}" aria-pressed="${k === r}">${esc(T(s))}</button>`).join("");
+  const sub = !items.length ? T(r === "this" ? "noPlans" : "noPlansRange") : PHONE ? "" : T(r === "this" ? "weekSub" : r === "last" ? "lastSub" : "d30Sub");
+  return `<section id="mmRange"><div class="mm-week-hd"><h2>${esc(T("muscles"))}</h2>${key}</div>
+    <div class="mp-chips mm-range" role="group" aria-label="${esc(T("muscles"))}">${chips}</div>
+    ${auto ? `<div class="subnote mm-auto">${esc(T("autoLast"))}</div>` : ""}
+    ${sub ? `<div class="subnote" style="margin-top:-4px;">${esc(sub)}</div>` : ""}
+    ${items.length ? `<div class="card" id="mmWeek"></div>` : ""}</section>`;
 }
 function wireWeekCard() {
   const host = document.getElementById("mmWeek");
-  if (host) MusclePanel.week(host, weekItems(), { sex: mmSex(), top: 5 });
+  if (host) {
+    const { r } = mmRange(), items = weekItems(r), opt = { sex: mmSex(), top: 5 };
+    if (r === "30") {
+      const { a, b } = rangeSpan(r), df = new Intl.DateTimeFormat(LANG, { day: "numeric", month: "short", timeZone: "UTC" });
+      const n = items.length;
+      opt.summary = `${n === 1 ? MusclePanel.t("lessons1") : MusclePanel.t("lessonsN", { n })} · ${df.format(new Date(a + "T12:00:00Z"))} – ${df.format(new Date(b + "T12:00:00Z"))}`;
+    }
+    if (r !== "this") opt.none = MusclePanel.t("notRange");
+    MusclePanel.week(host, items, opt);
+  }
+  document.querySelectorAll("#mmRange [data-mmr]").forEach(btn => btn.addEventListener("click", () => {
+    MM_RANGE = btn.dataset.mmr;
+    const sec = document.getElementById("mmRange");
+    if (sec) { sec.outerHTML = weekCardHtml(); wireWeekCard(); }
+  }));
   const sel = document.getElementById("mmBody");
   if (sel) sel.addEventListener("change", async () => {
     const r = await send({ cmd: "setBodyPref", pref: sel.value });

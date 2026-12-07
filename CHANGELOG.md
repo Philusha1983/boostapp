@@ -7,6 +7,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/) · Versioning: [SemVer](
 ## [Unreleased]
 
 ### Changed (branch feat/android-app, not released yet)
+- **Muscle map range in Past Events › Health.** Chips under "Muscles" switch
+  between This week, Last week and Last 30 days. When this week has no lesson
+  plans yet (say, Monday before your first lesson) it opens on Last week and
+  says so, instead of an empty card. Last 30 days shows one "n lessons · dates"
+  line in place of the day chips. Same in the Android app.
 - **Timetable changes only for your lessons.** The "studio changed the
   timetable" notice and notification now list only changes that touch a lesson
   you're booked into or one your rules book (enabled weekly rules, including

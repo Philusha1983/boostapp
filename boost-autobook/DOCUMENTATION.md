@@ -150,8 +150,9 @@ any class, and the lesson description.
   (male, female, neutral) with one path per muscle; `musclepanel.js` renders
   the interactive panel (part chips, hover links, plan list), the mini figure
   for Upcoming rows and the This-week view. Shown in the popup's Upcoming list
-  and Lesson info, under each Health-tab chart, and as This week on the Health
-  tab. Body figure: Settings → *From my BoostApp profile* (content.js reads the
+  and Lesson info, under each Health-tab chart, and as the Muscles card on the
+  Health tab, with range chips This week / Last week / Last 30 days (opens on
+  Last week while this week has no plans yet; the pick is not saved). Body figure: Settings → *From my BoostApp profile* (content.js reads the
   gender on `MyProfile.php` at most weekly, by the visible option text) / Male
   / Female / Not specified.
 - Same 5-language i18n and theming as the popup.

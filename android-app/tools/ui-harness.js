@@ -200,6 +200,15 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
   await click('[data-tab="sub"]'); await shot("07-subscription");
   await click("#ladPast"); await click('[data-cell="2"]'); await ui.waitForTimeout(500); await shot("07b-subscription-used");
   await click('[data-tab="history"]'); await ui.waitForTimeout(3000); await shot("08-history");
+  { // Muscle map range chips (option A, 7 Dec 2026): Last week, Last 30 days, back to the start.
+    const range = await ui.evaluate(() => { const d = document.getElementById("historyFrame").contentDocument;
+      return { chips: [...d.querySelectorAll("#mmRange [data-mmr]")].map(b => b.dataset.mmr + (b.classList.contains("on") ? "*" : "")).join(" "), auto: !!d.querySelector("#mmRange .mm-auto") }; });
+    console.log("muscle range:", JSON.stringify(range));
+    const tapR = async r => { await ui.evaluate(r => document.getElementById("historyFrame").contentDocument.querySelector(`#mmRange [data-mmr="${r}"]`).click(), r); await ui.waitForTimeout(300); };
+    await tapR("last"); await shot("08h-history-range-last");
+    await tapR("30"); await shot("08i-history-range-30");
+    await tapR(range.chips.includes("this*") ? "this" : "last");
+  }
   { // Health: the frame is as tall as its page and the app's list scrolls.
     const m = await ui.evaluate(() => { const f = document.getElementById("historyFrame"), d = f.contentDocument, sc = document.getElementById("hxScroll");
       const main = d.getElementById("app"); return { frameH: f.offsetHeight, mainBottom: Math.round(main.getBoundingClientRect().bottom), zoom: d.documentElement.style.zoom, scrollH: sc.scrollHeight, clientH: sc.clientHeight }; });

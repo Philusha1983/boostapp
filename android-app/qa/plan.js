@@ -106,6 +106,15 @@ function loadUiScript(file, names) {
   return ctx;
 }
 
+/** MusclePanel's own words (boost-autobook/musclepanel.js) for a key, in all 5 languages. */
+const MP_SRC = path.resolve(__dirname, "../../boost-autobook/musclepanel.js");
+function mpWords(key) {
+  const ctx = vm.createContext({ self: {} }); vm.runInContext(fs.readFileSync(MP_SRC, "utf8"), ctx);
+  const M = ctx.self.MusclePanel;
+  return ["en", "he", "uk", "ar", "ru"].map(l => { M.setLang(l); return M.t(key); });
+}
+const mpRe = key => new RegExp("^(" + mpWords(key).map(w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")$");
+
 // ---------------------------------------------------------------- the plan
 const PLAN = [
   // ======================================================== STATIC
@@ -144,6 +153,16 @@ const PLAN = [
       const builds = W.map(e => e.build); q.check(builds.every((b, i) => i === 0 || b < builds[i - 1]), "What's new is newest first, no duplicates");
       const n = (F.en || []).length;
       for (const l of ["he", "uk", "ar", "ru"]) q.check((F[l] || []).length === n, `FAQ ${l} has ${n} questions`, "fail", (F[l] || []).length);
+    } },
+
+  { id: "S-04", area: "History", layer: "static", safety: "read-only", since: 28, title: "Muscle map range words exist in every language",
+    expect: ["musclepanel.js has muscles, rLast, r30, autoLast, lastSub, d30Sub, noPlansRange, notRange in en, he, ru, uk, ar"],
+    run(q) {
+      const src = fs.readFileSync(MP_SRC, "utf8");
+      for (const k of ["muscles", "rLast", "r30", "autoLast", "lastSub", "d30Sub", "noPlansRange", "notRange"]) {
+        const n = (src.match(new RegExp("\\b" + k + ": \"", "g")) || []).length;
+        q.check(n === 5, `${k}: ${n} of 5 languages`);
+      }
     } },
 
   // ======================================================== DEVICE: preflight
@@ -414,6 +433,29 @@ const PLAN = [
       }
       await q.scrollUp(700, 10);
       await q.tap({ text: q.t("h_health") }, { settle: 1500 });
+    } },
+
+  { id: "D-32", area: "History", layer: "device", safety: "read-only", since: 28, title: "History › Health muscle range chips",
+    steps: ["History › Health", "Read the chips under Muscles", "Tap Last week, then Last 30 days, then This week"],
+    expect: ["Three chips: This week, Last week, Last 30 days; one is selected",
+      "Before the week's first lesson with a plan it opens on Last week with \"Nothing yet this week, so last week is shown.\"",
+      "Last week: day chips Sun–Sat of last week, done only; key shows Done only", "Last 30 days: one line \"n lessons · date – date\" instead of day chips",
+      "Tapping a chip doesn't jump the page or reload the list"],
+    async run(q) {
+      await q.home(); await q.tab("tab_history");
+      await q.toTop();
+      await q.tap({ text: q.t("h_health") }, { settle: 1500 });
+      const thisRe = mpRe("week"), lastRe = mpRe("rLast"), d30Re = mpRe("r30");
+      await q.dump();
+      q.check(q.has({ text: thisRe }) && q.has({ text: lastRe }) && q.has({ text: d30Re }), "three range chips");
+      const auto = q.has({ text: mpRe("autoLast") });
+      q.note(auto ? "opened on Last week (this week has no plans yet)" : "opened on This week");
+      q.shot("health-range-start");
+      await q.tap({ text: lastRe }, { settle: 900 }); q.shot("health-range-last");
+      q.check(q.has({ text: lastRe }), "still on Health after Last week");
+      await q.tap({ text: d30Re }, { settle: 900 }); q.shot("health-range-30");
+      q.check(q.has({ text: /\d+ .*·.* – / }) || q.has({ text: mpRe("noPlansRange") }), "Last 30 days: summary line (or no plans)", "warn");
+      await q.tap({ text: thisRe }, { settle: 900 });
     } },
 
   // ======================================================== DEVICE: Settings
