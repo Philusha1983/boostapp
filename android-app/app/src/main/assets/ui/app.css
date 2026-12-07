@@ -16,6 +16,7 @@
   --green: #00e0a0; --green-deep: #00a87a; --ink: #063a2b; --ghost: #eef0ec; --hover: #f3faf7;
   --fig: #e9ece8; --fig-hair: #d2d7d2; --fig-m: #dfe3de;
   --mm-1: #c9efdf; --mm-2: #8fe0bf; --mm-3: #3fc394; --mm-4: #00936a; --mm-p: #00936a; --mm-s: #7fe0bf; --mm-hl: #ffb547;
+  --iv-friend: #efe3ff; --iv-friend-text: #4b2a80;
   --safe-top: 0px; --safe-bottom: 0px;
   /* Text scale: 1.25 (approved 3 Dec 2026) × the phone's own Font size setting, set by app.js. */
   --fs: 1.25;
@@ -35,6 +36,7 @@ html[data-theme="dark"] {
   --track-off: #3d4d50; --track-on: #19c99c;
   --bar-used: #19c99c; --bar-plan: #c9a640;
   --ghost: #243133; --hover: #1d2a2c; --fig: #26332f; --fig-hair: #34433f; --fig-m: #2c3a36;
+  --iv-friend: #2c2240; --iv-friend-text: #d9c6ff;
   --mm-1: #1d4a3c; --mm-2: #22795c; --mm-3: #19b386; --mm-4: #4ff0c0; --mm-p: #19c99c; --mm-s: #1f6e57;
   color-scheme: dark;
 }
@@ -507,3 +509,7 @@ html[data-theme="dark"] .rv-sc { background: rgba(255,255,255,.1); }
 .rv-ok svg { width: 30px; height: 30px; fill: none; stroke: var(--chip-on-text); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 .rv-lines { display: flex; flex-direction: column; gap: 6px; font-size: calc(13px * var(--fs)); color: var(--text2); line-height: 1.45; }
 .rv-note { font-size: calc(12px * var(--fs)); line-height: 1.45; margin-bottom: 6px; }
+
+/* ---------- invite a friend (signed 7 Dec 2026; screens in ext/invite-ui.js) ---------- */
+.card .meta.friend { color: var(--iv-friend-text); }
+.card .meta.friend span { background: var(--iv-friend); border-radius: 8px; padding: 0 6px; }

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Auto-Book · Train together</title>
+<link rel="icon" type="image/png" href="../assets/logo128.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Invite landing page (signed 7 Dec 2026). The lessons come from the link's
+     #fragment, which the browser never sends to GitHub; the page makes no
+     requests of its own and has no analytics. invite.js / invite-i18n.js are
+     copies of boost-autobook/ (keep them identical). */
+  :root { --font:'Rubik','Noto Sans Arabic',system-ui,sans-serif; --bg:#f5f7f6; --card:#fff; --line:#e3e6e0; --text:#1f2a17; --muted:#5b6470;
+    --head:#6ae0a8; --head-text:#063a2b; --accent:#00e0a0; --accent-text:#063a2b; --link:#00714f; color-scheme:light dark; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0d1513; --card:#16211e; --line:#26332f; --text:#e7eeec; --muted:#93a19b; --head:#0c2b24; --head-text:#7af0cf; --accent:#19c99c; --accent-text:#04241b; --link:#5fe0b8; } }
+  * { box-sizing:border-box; min-width:0; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.5 var(--font); }
+  main { max-width:560px; margin:0 auto; padding:20px 16px 40px; display:flex; flex-direction:column; gap:12px; }
+  .hero { background:var(--head); color:var(--head-text); border-radius:18px; padding:20px; display:flex; gap:14px; align-items:center; }
+  .hero img { width:48px; height:48px; border-radius:12px; flex:none; }
+  .hero h1 { margin:0; font-size:24px; line-height:1.15; text-wrap:balance; }
+  .hero p { margin:4px 0 0; }
+  .list { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:2px 14px; }
+  .row { display:flex; gap:12px; align-items:baseline; padding:10px 0; border-bottom:1px solid var(--line); }
+  .row:last-child { border-bottom:0; }
+  .row b { font-size:18px; width:56px; flex:none; font-variant-numeric:tabular-nums; }
+  .row .d { color:var(--muted); font-size:14px; }
+  .btn { display:block; border-radius:24px; padding:13px; text-align:center; font-weight:600; text-decoration:none; min-height:48px; background:var(--accent); color:var(--accent-text); border:0; font:inherit; font-weight:600; cursor:pointer; width:100%; }
+  .btn.s { background:transparent; border:1px solid var(--line); color:var(--text); font-weight:500; }
+  .note { font-size:13px; color:var(--muted); margin:0; }
+  .langs { display:flex; gap:10px; justify-content:center; font-size:14px; }
+  .langs a { color:var(--link); }
+  .langs a[aria-current] { font-weight:600; text-decoration:none; color:var(--text); }
+  a:focus-visible, button:focus-visible { outline:3px solid var(--link); outline-offset:2px; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main id="m">
+  <div class="hero"><img src="../assets/logo128.png" alt=""><div><h1 id="who">Auto-Book</h1><p id="at"></p></div></div>
+  <div class="list" id="list"></div>
+  <a class="btn" id="app" hidden></a>
+  <a class="btn s" id="book" target="_blank" rel="noopener"></a>
+  <button class="btn s" id="cal" type="button"></button>
+  <a class="btn s" id="get" href="../#install"></a>
+  <p class="note" id="ext"></p>
+  <p class="note" id="priv"></p>
+  <nav class="langs" id="langs"></nav>
+</main>
+<script src="invite.js"></script>
+<script src="invite-i18n.js"></script>
+<script src="join.js"></script>
+</body>
+</html>

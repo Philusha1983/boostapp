@@ -29,6 +29,14 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- Invite a friend: the site's landing page hands the invite over
+                 as autobook://join/v1.<payload> (one tap, no verified App Link). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="autobook" android:host="join" />
+            </intent-filter>
         </activity>
         <activity android:name=".LoginActivity" android:exported="false" android:theme="@style/LoginTheme"
             android:windowSoftInputMode="adjustResize" />

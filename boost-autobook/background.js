@@ -36,6 +36,7 @@ importScripts("classtypes.js");
 importScripts("fitbit.js");
 importScripts("workoutlog.js");
 importScripts("plans.js");
+importScripts("invite.js");
 // bsab_lesson_parts { "<date> <time> <className>": { savedAt, guess, segs:[{key,t0,t1}], auto } }
 const LPARTS_KEY = "bsab_lesson_parts";
 // bsab_body { pref: "auto"|"male"|"female"|"neutral", detected: "male"|"female"|null, checkedAt }
@@ -1928,6 +1929,230 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
 // ---------------------------------------------------------------------------
 // Messaging (popup <-> background)
 // ---------------------------------------------------------------------------
+
+// ---------------------------------------------------------------------------
+// Invite a friend (signed 7 Dec 2026). Format and message text: invite.js.
+//
+// Sending: inviteMake turns lessons the popup/app picked into a link + text.
+// Receiving: a tab that opens an invite link is swapped for invite.html (the
+// extension already holds "tabs", so no new permission); the app hands the
+// link to its Invite screen. inviteCheck says, per lesson, what THIS member's
+// Auto-Book would do; inviteAdd adds the ones they tick, as ordinary slots.
+// Nothing is booked without that tap, and the link never changes the studio.
+// ---------------------------------------------------------------------------
+const STUDIO_NAMES = { "256826": "Training Harmony" };   // studios we know by name
+function wdOfDate(ds) { return new Date(ds + "T12:00:00Z").getUTCDay(); }
+async function typeIdFor(className, weekday, time) {
+  const t = ClassTypes.of(className);
+  if (t && !t.generic) return t.id;
+  const o = await chrome.storage.local.get(SCHED_SNAP_KEY);
+  const snap = o[SCHED_SNAP_KEY] || {};
+  const k = Object.keys(snap).find(k => { const e = snap[k]; return e && e.weekday === weekday && e.time === time && String(e.className).toLowerCase() === String(className).toLowerCase(); });
+  return k ? (snap[k].typeId || null) : null;
+}
+// msg: { lessons:[{date,time,className,classId}], weekly:[{weekday,time,className}], name, lang }
+async function inviteMake(msg) {
+  const cfg = await getConfig();
+  const lessons = (msg.lessons || []).slice(0, 40), weekly = (msg.weekly || []).slice(0, 14);
+  const l = [], w = [];
+  for (const x of lessons) l.push([x.date, String(x.time).slice(0, 5), await typeIdFor(x.className, wdOfDate(x.date), String(x.time).slice(0, 5)), String(x.className || "").slice(0, 80), x.classId ? Number(x.classId) : null]);
+  for (const x of weekly) w.push([Number(x.weekday), String(x.time).slice(0, 5), await typeIdFor(x.className, Number(x.weekday), String(x.time).slice(0, 5)), String(x.className || "").slice(0, 80)]);
+  l.sort((a, b) => (a[0] + a[1]).localeCompare(b[0] + b[1]));
+  w.sort((a, b) => (a[0] - b[0]) || a[1].localeCompare(b[1]));
+  const lang = Invite.LANGS.includes(msg.lang) ? msg.lang : (Invite.LANGS.includes(cfg.lang) ? cfg.lang : "en");
+  const p = { v: 1, s: { c: String(cfg.companyNum), g: String(cfg.getUrl || ""), n: STUDIO_NAMES[String(cfg.companyNum)] || "" },
+              l, w, f: String(msg.name || "").trim().slice(0, 40), h: lang, x: Invite.expires(l) };
+  if (!l.length && !w.length) return { ok: false, error: "empty" };
+  const url = Invite.encode(p);
+  const sex = bodySex(await getBody());
+  return { ok: true, url, text: Invite.text(Invite.clean(p), url, { lang, sex }), lang, sex };
+}
+// What can be shared: your lessons for the next 31 days (booked, and what your
+// slots will book) plus your weekly slots.
+async function inviteCandidates() {
+  const targets = await getTargets();
+  const { bsab_registrations } = await chrome.storage.local.get("bsab_registrations");
+  const regs = (bsab_registrations && bsab_registrations.items) || [];
+  const now = Date.now(), today = studioParts(now).date;
+  const addD = (ds, n) => { const d = new Date(ds + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+  const last = addD(today, 30);
+  const seen = new Map();
+  const put = (x) => { const k = x.date + " " + x.time; if (!seen.has(k) || x.booked) seen.set(k, x); };
+  regs.forEach(r => { if (!r.startAt || r.startAt <= now) return; const p = studioParts(r.startAt); if (p.date > last) return;
+    put({ date: p.date, time: p.time, className: r.className || r.text || "", classId: r.classId || null, booked: true }); });
+  targets.filter(t => t.enabled !== false).forEach(t => {
+    const name = t.classFilter || (t.info && t.info.className) || "";
+    if (!name) return;
+    if (t.mode === "date") { if (t.date >= today && t.date <= last && studioTimeMs(t.date, t.time) > now) put({ date: t.date, time: t.time, className: name, classId: (t.info && t.info.resolvedDate === t.date && t.info.classId) || null }); return; }
+    if (t.mode !== "weekly") return;
+    if (t.recurrence === "once") { const d = t.info && t.info.resolvedDate; if (d && !(t.bookedDates || []).length && d <= last && studioTimeMs(d, t.time) > now) put({ date: d, time: t.time, className: name, classId: t.info.classId || null }); return; }
+    for (let i = 0; i <= 30; i++) {
+      const d = addD(today, i);
+      if (wdOfDate(d) !== Number(t.weekday) || (t.skipDates || []).includes(d) || studioTimeMs(d, t.time) <= now) continue;
+      put({ date: d, time: t.time, className: name, classId: (t.info && t.info.resolvedDate === d && t.info.classId) || null });
+    }
+  });
+  const lessons = [...seen.values()].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  const weekly = targets.filter(t => t.enabled !== false && t.mode === "weekly" && t.recurrence !== "once" && (t.classFilter || (t.info && t.info.className)))
+    .map(t => ({ weekday: Number(t.weekday), time: t.time, className: t.classFilter || t.info.className }))
+    .sort((a, b) => (a.weekday - b.weekday) || a.time.localeCompare(b.time));
+  return { ok: true, today, lessons, weekly };
+}
+// The sender's first name, for the share sheet's name field.
+async function inviteDefaults() {
+  const { bsab_client } = await chrome.storage.local.get("bsab_client");
+  const first = String((bsab_client && bsab_client.name) || "").trim().split(/\s+/)[0] || "";
+  const cfg = await getConfig();
+  return { ok: true, name: first.slice(0, 40), lang: cfg.lang || "en", sex: bodySex(await getBody()), studio: STUDIO_NAMES[String(cfg.companyNum)] || "" };
+}
+// What would happen to each lesson for THIS member.
+// status: open | full | wait | mine | past | gone | moved ; weekly rows: slot | mine
+async function inviteCheck(link) {
+  const d = Invite.decode(link);
+  if (!d.ok) return { ok: false, why: d.why };
+  const p = d.p, cfg = await getConfig();
+  const auth = (await chrome.storage.local.get("bsab_auth")).bsab_auth || {};
+  const sameStudio = String(cfg.companyNum) === p.s.c;
+  const out = { ok: true, p, sameStudio, studioConfirmed: !!cfg.studioConfirmed, signedIn: auth.loggedIn !== false,
+                myStudio: STUDIO_NAMES[String(cfg.companyNum)] || "", lessons: [], weekly: [] };
+  if (!sameStudio) return out;
+  const targets = await getTargets();
+  const { bsab_registrations } = await chrome.storage.local.get("bsab_registrations");
+  const regs = ((bsab_registrations && bsab_registrations.items) || []).filter(r => r.startAt).map(r => Object.assign({ _p: studioParts(r.startAt) }, r));
+  const now = Date.now();
+  const byDate = {};
+  for (const [date, time, type, name, id] of p.l) {
+    const row = { date, time, typeId: type, className: name, classId: id, status: "wait" };
+    const startAt = studioTimeMs(date, time);
+    const norm = (x) => String(x || "").trim().toLowerCase();
+    const mine = regs.some(r => r._p.date === date && r._p.time === time) ||
+      targets.some(t => t.enabled && ((t.mode === "date" && t.date === date && t.time === time) ||
+        (t.mode === "weekly" && t.recurrence !== "once" && Number(t.weekday) === wdOfDate(date) && t.time === time && !(t.skipDates || []).includes(date))));
+    if (startAt <= now) row.status = "past";
+    else if (mine) row.status = "mine";
+    else {
+      try {
+        if (!byDate[date]) byDate[date] = await fetchClassesForDate(cfg, date);
+        const cls = byDate[date];
+        const tOf = (c) => { const t = ClassTypes.of(c); return t ? t.id : null; };
+        let c = (id && cls.find(c => Number(c.id) === id)) ||
+                cls.find(c => (c.startTime || "").slice(0, 5) === time && type != null && tOf(c) === type) ||
+                cls.find(c => (c.startTime || "").slice(0, 5) === time && norm(c.className) === norm(name));
+        if (c && (c.startTime || "").slice(0, 5) !== time) { row.status = "moved"; row.movedTo = (c.startTime || "").slice(0, 5); }
+        if (!c) {
+          const m = type != null && cls.find(x => tOf(x) === type);
+          if (m) { row.status = "moved"; row.movedTo = (m.startTime || "").slice(0, 5); c = m; }
+        }
+        if (!c) row.status = cls.length ? "gone" : "wait";        // a day not published yet reads as "wait"
+        else {
+          row.teacher = c.guideName || null; row.registered = c.clientRegister; row.capacity = c.maxClient;
+          row.openAt = openTimeMs(c, date); row.className = c.className || name;
+          if (row.status !== "moved") row.status = now < row.openAt ? "wait" : (c.clientRegister >= c.maxClient ? "full" : "open");
+        }
+      } catch (e) { row.status = "wait"; }
+    }
+    out.lessons.push(row);
+  }
+  for (const [wd, time, type, name] of p.w) {
+    const mine = targets.some(t => t.mode === "weekly" && t.recurrence !== "once" && Number(t.weekday) === wd && t.time === time);
+    out.weekly.push({ weekday: wd, time, typeId: type, className: name, status: mine ? "mine" : "slot" });
+  }
+  return out;
+}
+// msg: { link, lessons:[indexes into p.l], weekly:[indexes into p.w], everyWeek:bool }
+// everyWeek: weekly rows become weekly slots; otherwise each becomes its next date.
+async function inviteAdd(msg) {
+  const chk = await inviteCheck(msg.link);
+  if (!chk.ok) return { ok: false, why: chk.why };
+  if (!chk.sameStudio) return { ok: false, why: "studio" };
+  const friend = chk.p.f || "";
+  const res = [];
+  for (const i of (msg.lessons || [])) {
+    const r = chk.lessons[i]; if (!r || r.status === "past" || r.status === "mine" || r.status === "gone") continue;
+    const time = r.status === "moved" && r.movedTo ? r.movedTo : r.time;
+    const a = await addSlotCore({ date: r.date, time, className: r.className }, { friend });
+    res.push({ date: r.date, time, className: r.className, added: a.added });
+  }
+  for (const i of (msg.weekly || [])) {
+    const r = chk.weekly[i]; if (!r || r.status === "mine") continue;
+    let a;
+    if (msg.everyWeek !== false) a = await addSlotCore({ weekday: r.weekday, time: r.time, className: r.className }, { friend });
+    else {
+      // The next time this class runs (today counts if it hasn't started).
+      let ds = studioParts(Date.now()).date;
+      for (let k = 0; k < 8; k++) { const d = new Date(ds + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + (k ? 1 : 0)); ds = d.toISOString().slice(0, 10); if (wdOfDate(ds) === r.weekday && studioTimeMs(ds, r.time) > Date.now()) break; }
+      a = await addSlotCore({ date: ds, time: r.time, className: r.className }, { friend });
+    }
+    res.push({ weekday: r.weekday, time: r.time, className: r.className, added: a.added });
+  }
+  return { ok: true, results: res, added: res.filter(x => x.added && x.added.kind !== "already").length };
+}
+// The invite link opened in a tab: show it in Auto-Book's own Invite page.
+if (chrome.tabs && chrome.tabs.onUpdated) {
+  chrome.tabs.onUpdated.addListener((tabId, info) => {
+    const u = info && info.url;
+    if (!u || !Invite.isInviteUrl(u)) return;
+    const hash = u.slice(u.indexOf("#"));
+    chrome.tabs.update(tabId, { url: chrome.runtime.getURL("invite.html") + hash }).catch(() => {});
+  });
+}
+
+// Add a weekly or one-time slot (the popup's + Add, the app's Add lesson, and
+// an accepted invite). `extra.friend` tags it as a lesson with a friend.
+async function addSlotCore(s, extra) {
+  const cfg = await getConfig();
+  const targets = await getTargets();
+  // A slot carrying a `date` is a one-time booking for that specific day;
+  // otherwise it's a recurring weekly rule.
+  const isDate = !!s.date;
+  const wdForDate = isDate ? new Date(s.date + "T00:00:00").getDay() : Number(s.weekday);
+  const exists = isDate
+    ? targets.some(t => t.mode === "date" && t.date === s.date && t.time === s.time && (t.classFilter || "") === (s.className || ""))
+    : targets.some(t => t.mode === "weekly" && Number(t.weekday) === Number(s.weekday) && t.time === s.time && (t.classFilter || "") === (s.className || ""));
+  // Heads-up only if adding this slot would exceed the plan's daily allowance
+  // (some subscriptions permit 2/day). We still ALLOW it — just warn.
+  const dailyLimit = await getDailyLimit();
+  const sameDayCount = targets.filter(t => {
+    if (t.time === s.time) return false;
+    if (t.mode === "weekly") return Number(t.weekday) === wdForDate;
+    if (t.mode === "date") return isDate && t.date === s.date;
+    return false;
+  }).length;
+  const sameDayWarning = sameDayCount >= dailyLimit;
+  let added = null;
+  if (!exists) {
+    const id = "t_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+    targets.push(isDate ? {
+      id, mode: "date", date: s.date, time: s.time,
+      classFilter: s.className || "", teacherFilter: "",
+      recurrence: "once", enabled: true, bookedDates: [], skipDates: [], info: null,
+      ...(extra && extra.friend != null ? { friend: extra.friend } : {})
+    } : {
+      id, mode: "weekly", weekday: Number(s.weekday), time: s.time,
+      classFilter: s.className || "", teacherFilter: "",
+      recurrence: "weekly", enabled: true, bookedDates: [], skipDates: [], info: null,
+      ...(extra && extra.friend != null ? { friend: extra.friend } : {})
+    });
+    await setTargets(targets);
+    // Enrich immediately so "My slots" shows details at once (no 60s wait),
+    // and auto-book on the spot if the window is already open.
+    try {
+      const target = (await getTargets()).find(t => t.id === id);
+      let info = await enrichTarget(cfg, target);
+      const auth = (await chrome.storage.local.get("bsab_auth")).bsab_auth || {};
+      if (cfg.autoBook && auth.loggedIn && info.status === "open") {
+        const r = await attemptBook(cfg, target, info);
+        info = await enrichTarget(cfg, (await getTargets()).find(t => t.id === id));
+        added = { id, booked: r.ok, kind: r.kind, status: r.ok ? "booked" : info.status, msg: r.msg, resolvedDate: info.resolvedDate, openAt: info.openAt, className: info.className, sameDayWarning, dailyLimit };
+      } else {
+        added = { id, booked: false, status: info.status, resolvedDate: info.resolvedDate, openAt: info.openAt, className: info.className,
+                  needsAutoBook: info.status === "open" && !cfg.autoBook, sameDayWarning, dailyLimit };
+      }
+    } catch (e) { added = { id, status: "error", msg: String(e) }; }
+  }
+  return { targets: await getTargets(), added };
+}
+
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   (async () => {
     try {
@@ -2133,57 +2358,13 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
           sendResponse({ slots, targets: await getTargets() });
           break;
         }
+        case "inviteMake": sendResponse(await inviteMake(msg)); break;
+        case "inviteCandidates": sendResponse(await inviteCandidates()); break;
+        case "inviteDefaults": sendResponse(await inviteDefaults()); break;
+        case "inviteCheck": sendResponse(await inviteCheck(msg.link)); break;
+        case "inviteAdd": sendResponse(await inviteAdd(msg)); break;
         case "addSlot": {
-          const s = msg.slot || {};
-          const cfg = await getConfig();
-          const targets = await getTargets();
-          // A slot carrying a `date` is a one-time booking for that specific day;
-          // otherwise it's a recurring weekly rule.
-          const isDate = !!s.date;
-          const wdForDate = isDate ? new Date(s.date + "T00:00:00").getDay() : Number(s.weekday);
-          const exists = isDate
-            ? targets.some(t => t.mode === "date" && t.date === s.date && t.time === s.time && (t.classFilter || "") === (s.className || ""))
-            : targets.some(t => t.mode === "weekly" && Number(t.weekday) === Number(s.weekday) && t.time === s.time && (t.classFilter || "") === (s.className || ""));
-          // Heads-up only if adding this slot would exceed the plan's daily allowance
-          // (some subscriptions permit 2/day). We still ALLOW it — just warn.
-          const dailyLimit = await getDailyLimit();
-          const sameDayCount = targets.filter(t => {
-            if (t.time === s.time) return false;
-            if (t.mode === "weekly") return Number(t.weekday) === wdForDate;
-            if (t.mode === "date") return isDate && t.date === s.date;
-            return false;
-          }).length;
-          const sameDayWarning = sameDayCount >= dailyLimit;
-          let added = null;
-          if (!exists) {
-            const id = "t_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
-            targets.push(isDate ? {
-              id, mode: "date", date: s.date, time: s.time,
-              classFilter: s.className || "", teacherFilter: "",
-              recurrence: "once", enabled: true, bookedDates: [], skipDates: [], info: null
-            } : {
-              id, mode: "weekly", weekday: Number(s.weekday), time: s.time,
-              classFilter: s.className || "", teacherFilter: "",
-              recurrence: "weekly", enabled: true, bookedDates: [], skipDates: [], info: null
-            });
-            await setTargets(targets);
-            // Enrich immediately so "My slots" shows details at once (no 60s wait),
-            // and auto-book on the spot if the window is already open.
-            try {
-              const target = (await getTargets()).find(t => t.id === id);
-              let info = await enrichTarget(cfg, target);
-              const auth = (await chrome.storage.local.get("bsab_auth")).bsab_auth || {};
-              if (cfg.autoBook && auth.loggedIn && info.status === "open") {
-                const r = await attemptBook(cfg, target, info);
-                info = await enrichTarget(cfg, (await getTargets()).find(t => t.id === id));
-                added = { id, booked: r.ok, kind: r.kind, status: r.ok ? "booked" : info.status, msg: r.msg, resolvedDate: info.resolvedDate, openAt: info.openAt, className: info.className, sameDayWarning, dailyLimit };
-              } else {
-                added = { id, booked: false, status: info.status, resolvedDate: info.resolvedDate, openAt: info.openAt, className: info.className,
-                          needsAutoBook: info.status === "open" && !cfg.autoBook, sameDayWarning, dailyLimit };
-              }
-            } catch (e) { added = { id, status: "error", msg: String(e) }; }
-          }
-          sendResponse({ targets: await getTargets(), added });
+          sendResponse(await addSlotCore(msg.slot || {}));
           break;
         }
         case "removeSlot": {

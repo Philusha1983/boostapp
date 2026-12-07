@@ -36,6 +36,7 @@ const ICON = {
   doc: '<svg class="i" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>',
   more: '<svg class="i" viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
   user: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6 8-6s7.2 2 8 6"/></svg>',
+  share: '<svg class="i" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>',
   clock: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
 };
 
@@ -120,7 +121,9 @@ window.__abEvent = (kind) => {
     // Back from signing in: Phone setup comes next on a first run, as on a cold start.
     reloadState().then(() => { if (S.screen === "welcome" && signedIn()) { if (ls.get("setupDone", 0)) startMain(); else renderSetupScreen(); } });
     if (S.screen === "main" && typeof loadReviews === "function") { checkOpenReview(); loadReviews().then(renderCurrentTab); }
+    if (S.screen === "main") checkInvite();
   }
+  if (kind === "invite" && S.screen === "main") checkInvite();
 };
 
 // ============================================================ overlays: sheets, drill-ins, back
@@ -518,6 +521,7 @@ async function startMain() {
     startMain.once = true; afterMainStart();
     // After-lesson review (review.js): open the one the notification asked for, list the rest.
     if (typeof loadReviews === "function") { checkOpenReview(); loadReviews().then(renderCurrentTab); }
+    checkInvite();
     // A lesson that ends while the app is open leaves the Agenda without a refresh.
     let endedNow = endedToday();
     const tick = () => { const n = endedToday(); if (n !== endedNow) { endedNow = n; if (S.screen === "main" && S.tab === "lessons" && !document.querySelector(".sheet")) renderTab("lessons"); } };
@@ -601,13 +605,15 @@ function renderLessons(p) {
   const keepScroll = $(".scroll", p) ? $(".scroll", p).scrollTop : 0;
   p.innerHTML = headerHtml() + bannersHtml() + `
     <div class="row-ctl"><div class="seg" role="tablist"><button data-v="agenda" class="${S.view === "agenda" ? "on" : ""}">${esc(t("agenda"))}</button><button data-v="month" class="${S.view === "month" ? "on" : ""}">${esc(t("month"))}</button></div>
-      <button class="btn soft small" id="slotsBtn">${ICON.repeat.replace('class="i"', 'class="i" style="width:14px;height:14px"')}${esc(t("weeklySlotsN", { n: weeklyRules().length }))}</button></div>
+      <span style="display:flex;gap:6px"><button class="btn soft small icon" id="inviteBtn" aria-label="${esc(ivT("sendTitle"))}">${ICON.share}</button>
+      <button class="btn soft small" id="slotsBtn">${ICON.repeat.replace('class="i"', 'class="i" style="width:14px;height:14px"')}${esc(t("weeklySlotsN", { n: weeklyRules().length }))}</button></span></div>
     <div class="scroll" id="lessonsScroll"><div class="ptr"></div><div class="pad" id="lessonsBody"></div></div>
     <button class="fab" id="fab">${ICON.plus.replace('class="i"', 'class="i" style="width:16px;height:16px;stroke-width:2.5"')}${esc(t("addLesson"))}</button>`;
   wireHeader(p);
   // A new view starts at its top (Month's title and arrows), not at the old view's scroll.
   on(p, ".seg [data-v]", "click", (e, b) => { if (S.view === b.dataset.v) return; S.view = b.dataset.v; ls.set("view", S.view); $(".scroll", p).scrollTop = 0; renderLessons(p); });
   $("#slotsBtn", p).onclick = openSlots;
+  $("#inviteBtn", p).onclick = () => openInviteCompose();
   $("#fab", p).onclick = () => openAdd();
   const body = $("#lessonsBody", p);
   if (S.view === "agenda") renderAgenda(body); else renderMonth(body);
@@ -658,6 +664,7 @@ function cardEl(L) {
       ${L.teacher ? `<span class="meta">${ICON.user}<bdi>${esc(L.teacher)}</bdi></span>` : ""}
       <span class="meta">${ICON.clock}<bdi>${esc(lessonInfoLine(L))}</bdi></span>
       ${L.weekly ? `<span class="meta">${ICON.repeat}<span>${esc(recurLine(L))}</span></span>` : ""}
+      ${L.rule && L.rule.friend != null ? `<span class="meta friend">${ICON.people}<span>${esc(L.rule.friend ? ivT("withFriend", { n: L.rule.friend }) : ivT("withAnon"))}</span></span>` : ""}
     </button>
     <div class="cacts">
       <button class="cbtn ppl">${ICON.people}<span class="n">${esc(t("participants"))}</span></button>
@@ -906,6 +913,7 @@ function lessonActions(L) {
       else if (r && r.kind === "limit") toast(t("limitToast"));
       else toast("⚠️ " + ((r && r.msg) || t("failed")));
       refreshAll(false); } },
+    invite: { label: ivT("sendTitle"), sub: "", run: (sh) => { sh.close(); openInviteCompose({ date: L.date, time: L.time, className: L.className, classId: L.classId || null }); } },
     weekly: { label: t("makeWeekly"), sub: t("everyWd", { wd: wdName(L.date) }), run: (sh) => (tg && tg.recurrence === "once")
       ? act(sh, { cmd: "setRecurrence", id: tg.id, recurrence: "weekly" }, t("weeklyToast", { cls: L.className, wd: wdName(L.date), time: L.time }))
       : act(sh, { cmd: "addSlot", slot: { weekday: wdOf(L.date), time: L.time, className: L.className } }, t("weeklyToast", { cls: L.className, wd: wdName(L.date), time: L.time })) },
@@ -927,6 +935,7 @@ function lessonActions(L) {
     open: ["book", L.weekly ? null : "weekly", "participants"],
     moved: ["move", "slots"],
   }[L.state] || ["participants"];
+  if (!L.ended && !L.past && L.state !== "skipped") list.push("invite");
   return list.filter(Boolean).map(k => A[k]).filter(a => !(a === A.participants || a === A.info) || true);
 }
 function busy(b) { if (!b) return; b.disabled = true; b.dataset.label = b.innerHTML; b.insertAdjacentHTML("beforeend", `<span class="spin"></span>`); }
@@ -1201,6 +1210,38 @@ function openSlots() {
     });
     return el;
   }
+}
+
+
+// ============================================================ invite a friend
+// Signed 7 Dec 2026. Screens: ext/invite-ui.js (shared with the extension);
+// words: ext/invite-i18n.js; link + message: ext/invite.js.
+const ivLang = () => (InviteWords.LANGS.includes(cfg().lang) ? cfg().lang : "en");
+const ivT = (k, v) => InviteWords.words(ivLang())(k, v);
+function openInviteCompose(lesson) {
+  const host = h(`<div><div class="sh-t"><b>${esc(ivT("sendTitle"))}</b></div><div class="ivhost"></div></div>`);
+  openSheet(host);
+  InviteUI.compose($(".ivhost", host), {
+    send, lang: ivLang(), lesson: lesson || null, canNative: !!(K && K.shareText),
+    share: async (kind, text, url, subj, btn, copied) => {
+      if (kind === "native" && K && K.shareText) K.shareText(text, subj);
+      else if (kind === "copy") {
+        if (K && K.copyText) K.copyText(text); else { try { await navigator.clipboard.writeText(text); } catch (e) {} }
+        toast(copied);
+      }
+    }
+  });
+}
+function checkInvite() {
+  const k = K && K.takeInvite ? K.takeInvite() : "";
+  if (k) openInviteReceive(k);
+}
+function openInviteReceive(link) {
+  const host = h(`<div><div class="sh-t"><b>${esc(ivT("recvTitle"))}</b></div><div class="ivhost"></div></div>`);
+  const sheet = openSheet(host);
+  InviteUI.receive($(".ivhost", host), { send, lang: ivLang(), link,
+    onClose: () => sheet.close(),
+    onAdded: () => { S.schedule = null; refreshAll(false); } });
 }
 
 // ============================================================ Subscription

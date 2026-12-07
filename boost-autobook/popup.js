@@ -580,6 +580,7 @@ function applyLang(lang) {
   applyViewToggleUI("upcoming"); applyViewToggleUI("slots");
   if ($("checkNow")) $("checkNow").textContent = t("checkNow");
   if ($("refreshBtn")) $("refreshBtn").textContent = t("refresh");
+  if ($("inviteBtn")) { $("inviteBtn").textContent = inviteWord("sendTitle"); $("inviteBtn").onclick = () => openInvite(); }
   if ($("autoBook")) setAutoBookState($("autoBook").checked);
   if ($("lang")) $("lang").value = LANG;
   syncSchedulerBtn();
@@ -1655,6 +1656,18 @@ async function toggleInfo(classId, body, kind, lesson) {
 // ---------------------------------------------------------------------------
 // Upcoming registrations
 // ---------------------------------------------------------------------------
+// Invite a friend (7 Dec 2026): the share page opens in a tab of its own.
+function inviteWord(k) { return (typeof InviteWords !== "undefined") ? InviteWords.words(LANG)(k) : k; }
+function openInvite(params) { chrome.tabs.create({ url: chrome.runtime.getURL("invite.html?send=1" + (params ? "&" + params : "")) }); }
+function inviteLessonBtn(e) {
+  const b = btn(inviteWord("sendTitle"), "");
+  const p = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(new Date(e.startAt));
+  const g = (k) => (p.find(x => x.type === k) || {}).value;
+  const q = new URLSearchParams({ d: `${g("year")}-${g("month")}-${g("day")}`, t: `${String(+g("hour") % 24).padStart(2, "0")}:${g("minute")}`, n: e.className || e.text || "" });
+  if (e.classId) q.set("id", e.classId);
+  b.onclick = () => openInvite(q.toString());
+  return b;
+}
 function renderRegistrations(registrations) {
   const el = $("regSection");
   // Hint depends on view: the "expand for participants" text only applies to the card list.
@@ -1727,6 +1740,7 @@ function renderRegistrations(registrations) {
       const row = document.createElement("div"); row.className = "expand-row";
       const pBtn = btn(t("participants"), ""); const iBtn = btn(t("lessonInfo"), "");
       row.appendChild(pBtn); row.appendChild(iBtn);
+      if (e.startAt) row.appendChild(inviteLessonBtn(e));
       const pBody = makeExpand();
       const iBody = makeExpand();
       pBtn.onclick = () => toggleInfo(e.classId, pBody, "participants");

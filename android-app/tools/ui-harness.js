@@ -151,7 +151,7 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
       appInfo: () => JSON.stringify({ build: 5, version: "0.1.5", device: "Pixel 10a", android: 17, animationsOff: false, fontScale: 1, signedInAt: Date.now() - 864e5 }),
       phoneSetup: () => JSON.stringify({ notifications: true, alarms: false, battery: true }),
       fix() {}, signIn() {}, openUrl(u) { console.log("[openUrl]", u); }, importFile() {}, exportFile() {}, saveFile() {},
-      reloadEngineStorage() {}, installUpdate() {}, canGoBack: () => false, haptic() {}, theme() {}, statusBarLight() {},
+      reloadEngineStorage() {}, installUpdate() {}, shareText(t) { console.log("[share]", t.length); }, copyText() {}, takeInvite: () => window.__h_invite ? (window.__h_invite = "", "") || "" : "", canGoBack: () => false, haptic() {}, theme() {}, statusBarLight() {},
     };
   }, FRESH);
   await ui.bringToFront();
@@ -197,6 +197,32 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
   await click('.seg [data-v="agenda"]');
   await click("#fab"); await shot("05-add"); await ui.evaluate(() => window.__abBack && window.__abBack()); await ui.waitForTimeout(400);
   await click("#slotsBtn"); await shot("06-slots"); await ui.evaluate(() => window.__abBack && window.__abBack()); await ui.waitForTimeout(400);
+  // Invite a friend (signed 7 Dec 2026): compose, then the friend's side.
+  if (!FRESH) {
+    await click("#inviteBtn"); await ui.waitForTimeout(1200); await shot("06i-invite-compose");
+    await click('.sheet [data-s="month"]'); await ui.waitForTimeout(800); await shot("06j-invite-month");
+    await click('.sheet [data-s="slots"]'); await click('.sheet [data-l="he"]'); await ui.waitForTimeout(800); await shot("06k-invite-slots-he");
+    const made = await ui.evaluate(() => send({ cmd: "inviteMake", lessons: [], weekly: [], name: "" }));
+    const link = await ui.evaluate(async () => { const c = await send({ cmd: "inviteCandidates" }); const r = await send({ cmd: "inviteMake", lessons: c.lessons.slice(0, 2), name: "Dana" });
+      // A friend's lessons: one you don't have yet (SPINNING), one of yours, one that already happened.
+      const p = Invite.decode(r.url).p, d0 = c.today, wd0 = new Date(d0 + "T12:00:00Z").getUTCDay();
+      const next = (wd) => { for (let i = 1; i < 8; i++) { const d = new Date(d0 + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + i); if (d.getUTCDay() === wd) return d.toISOString().slice(0, 10); } };
+      const prev = new Date(d0 + "T12:00:00Z"); prev.setUTCDate(prev.getUTCDate() - 2);
+      p.l = [[next(wd0), "07:00", null, "SPINNING", null], ...p.l, [prev.toISOString().slice(0, 10), "19:00", null, "FLEXIBILITY", null]];
+      p.w = [[wd0, "07:00", null, "SPINNING"]];
+      return Invite.encode(p); });
+    console.log("invite link length", link.length, made && made.error);
+    await ui.evaluate(() => window.__abBack && window.__abBack()); await ui.waitForTimeout(400);
+    await ui.evaluate((l) => openInviteReceive(l), link); await ui.waitForTimeout(2000); await shot("06l-invite-receive");
+    await click('.sheet [data-a="add"]'); await ui.waitForTimeout(2500); await shot("06m-invite-added");
+    await ui.evaluate(() => window.__abBack && window.__abBack()); await ui.waitForTimeout(400);
+    const other = await ui.evaluate((l) => { const d = Invite.decode(l).p; d.s = { c: "256826", g: "abc", n: "Training Harmony" }; return Invite.encode(d); }, link);
+    await ui.evaluate((l) => openInviteReceive(l), other); await ui.waitForTimeout(1200); await shot("06n-invite-other-studio");
+    await ui.evaluate(() => window.__abBack && window.__abBack()); await ui.waitForTimeout(400);
+    await ui.evaluate(() => openInviteReceive("#v1.brokenbrokenbroken")); await ui.waitForTimeout(800); await shot("06o-invite-broken");
+    await ui.evaluate(() => window.__abBack && window.__abBack()); await ui.waitForTimeout(400);
+    await shot("06p-agenda-with-friend");
+  }
   await click('[data-tab="sub"]'); await shot("07-subscription");
   await click("#ladPast"); await click('[data-cell="2"]'); await ui.waitForTimeout(500); await shot("07b-subscription-used");
   await click('[data-tab="history"]'); await ui.waitForTimeout(3000); await shot("08-history");

@@ -165,6 +165,21 @@ const PLAN = [
       }
     } },
 
+  { id: "S-05", area: "Invite", layer: "static", safety: "read-only", since: 29, title: "Invite link round-trips and its words exist in every language",
+    expect: ["invite.js encodes and decodes a lesson + weekly invite unchanged", "a damaged link is refused", "every key of invite-i18n.js exists in en, he, ru, uk, ar", "docs/join has identical copies of invite.js and invite-i18n.js"],
+    run(q) {
+      const EXT = path.join(__dirname, "../../boost-autobook");
+      const I = require(path.join(EXT, "invite.js")), W = require(path.join(EXT, "invite-i18n.js"));
+      const p = { v: 1, s: { c: "256826", g: "6284d298e4b18", n: "Training Harmony" }, l: [["2026-12-11", "11:00", 16130, "FUNCTIONAL", 1]], w: [[5, "11:00", 16130, "FUNCTIONAL"]], f: "Dana", h: "he", x: "2026-12-11" };
+      const d = I.decode("text " + I.encode(p) + " more");
+      q.check(d.ok && JSON.stringify(d.p) === JSON.stringify(I.clean(p)), "round trip");
+      q.check(!I.decode("#v1.eyJ2IjoyfQ").ok, "wrong version refused");
+      const src = fs.readFileSync(path.join(EXT, "invite-i18n.js"), "utf8");
+      const keys = [...src.split("\n    he: {")[0].matchAll(/\b([a-zA-Z_]+): "/g)].map(m => m[1]);
+      for (const L of ["he", "ru", "uk", "ar"]) { const t = W.words(L); const miss = keys.filter(k => t(k) === W.words("en")(k) && !/^(wa|lpWeekly)$/.test(k)); q.check(miss.length === 0, `${L}: untranslated ${miss.join(", ") || "none"}`); }
+      for (const f of ["invite.js", "invite-i18n.js"]) q.check(fs.readFileSync(path.join(EXT, f), "utf8") === fs.readFileSync(path.join(__dirname, "../../docs/join", f), "utf8"), `docs/join/${f} matches`);
+    } },
+
   // ======================================================== DEVICE: preflight
   { id: "D-00", area: "Preflight", layer: "device", safety: "read-only", title: "App installed, signed in, phone set up",
     steps: ["Open Auto-Book"], expect: ["Main screen, My lessons", "Header says Signed in, no Signed out banner", "Notifications, exact alarms and battery are allowed"],

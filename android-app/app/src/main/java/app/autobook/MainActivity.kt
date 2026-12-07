@@ -82,6 +82,7 @@ class MainActivity : Activity() {
         root.setOnApplyWindowInsetsListener { v, insets -> lastInsets = insets; pushInsets(); insets }
         web.loadUrl(ORIGIN + "ui/index.html")
         takeReview(intent)
+        takeInvite(intent)
     }
 
     // ------------------------------------------------------------------ after-lesson review
@@ -97,6 +98,20 @@ class MainActivity : Activity() {
         super.onNewIntent(intent)
         setIntent(intent)
         takeReview(intent)
+        if (takeInvite(intent)) js("window.__abEvent&&__abEvent('invite')")
+    }
+
+    // ------------------------------------------------------------------ invite a friend
+    // autobook://join/v1.<payload>: keep only the payload (strictly checked
+    // again by invite.js); the UI asks for it with takeInvite().
+    @Volatile private var openInvite: String? = null
+    private fun takeInvite(i: Intent?): Boolean {
+        val d = i?.data ?: return false
+        if (i.action != Intent.ACTION_VIEW || d.scheme != "autobook" || d.host != "join") return false
+        val m = Regex("v1\\.[A-Za-z0-9_-]{8,8000}").find(d.toString()) ?: return false
+        openInvite = m.value
+        i.data = null
+        return true
     }
 
     private var lastInsets: WindowInsets? = null
@@ -193,6 +208,18 @@ class MainActivity : Activity() {
             .toString()
 
         @JavascriptInterface fun takeOpenReview(): String { val k = openReview ?: ""; openReview = null; return k }
+        @JavascriptInterface fun takeInvite(): String { val k = openInvite ?: ""; openInvite = null; return k }
+
+        /** Android's own share sheet (WhatsApp, Telegram, SMS, ...). */
+        @JavascriptInterface fun shareText(text: String, subject: String) = runOnUiThread {
+            val send = Intent(Intent.ACTION_SEND).setType("text/plain")
+                .putExtra(Intent.EXTRA_TEXT, text).putExtra(Intent.EXTRA_SUBJECT, subject)
+            startActivity(Intent.createChooser(send, null))
+        }
+        @JavascriptInterface fun copyText(text: String) = runOnUiThread {
+            val cm = getSystemService(android.content.ClipboardManager::class.java)
+            cm?.setPrimaryClip(android.content.ClipData.newPlainText("Auto-Book", text))
+        }
 
         @JavascriptInterface fun phoneSetup(): String = PhoneSetup.state(this@MainActivity).toString()
         @JavascriptInterface fun fix(which: String) = runOnUiThread { PhoneSetup.fix(this@MainActivity, which) }

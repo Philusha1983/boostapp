@@ -21,6 +21,12 @@
 // ---------------------------------------------------------------------------- What's new
 // Keyed by app build number (the test build N in the release title). Newest first.
 const WHATS_NEW = [
+  { build: 29, items: {
+    en: ["Invite a friend: tap the share button next to Weekly slots (or ⋯ › Invite a friend on a lesson) to send a lesson, a week, a month or your weekly slots as a message with a link. A friend with Auto-Book adds the same lessons in one tap; a friend without it still gets the times and a link to book on BoostApp."],
+    he: ["הזמנת חבר: כפתור השיתוף ליד משבצות שבועיות (או ⋯ › הזמנת חבר על שיעור) שולח שיעור, שבוע, חודש או את המשבצות השבועיות כהודעה עם קישור. חבר עם Auto-Book מוסיף את אותם שיעורים בהקשה אחת; חבר בלי Auto-Book מקבל את השעות וקישור להרשמה ב‑BoostApp."],
+    uk: ["Запросити друга: кнопка «поділитися» поруч із Щотижневими (або ⋯ › Запросити друга на занятті) надсилає заняття, тиждень, місяць або твої щотижневі як повідомлення з посиланням. Друг з Auto-Book додає ті самі заняття одним дотиком; без нього отримує час і посилання на запис у BoostApp."],
+    ru: ["Пригласить друга: кнопка «поделиться» рядом с Еженедельными (или ⋯ › Пригласить друга на занятии) отправляет занятие, неделю, месяц или твои еженедельные как сообщение со ссылкой. Друг с Auto-Book добавит те же занятия одним нажатием; без него получит время и ссылку на запись в BoostApp."],
+    ar: ["دعوة صديق: زر المشاركة بجانب المواعيد الأسبوعية (أو ⋯ › دعوة صديق على حصة) يرسل حصة أو أسبوعًا أو شهرًا أو مواعيدك الأسبوعية كرسالة مع رابط. الصديق الذي لديه Auto-Book يضيف الحصص نفسها بنقرة واحدة؛ ومن ليس لديه يحصل على المواعيد ورابط للحجز في BoostApp."] } },
   { build: 28, items: {
     en: ["History › Health: the muscle map has three chips, This week, Last week and Last 30 days. Early in the week, before your first lesson, it opens on last week instead of an empty card."],
     he: ["היסטוריה › בריאות: למפת השרירים יש שלושה כפתורים, השבוע, שבוע שעבר ו‑30 יום אחרונים. בתחילת השבוע, לפני השיעור הראשון, היא נפתחת על שבוע שעבר במקום כרטיס ריק."],
