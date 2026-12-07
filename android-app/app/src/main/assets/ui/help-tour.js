@@ -21,6 +21,12 @@
 // ---------------------------------------------------------------------------- What's new
 // Keyed by app build number (the test build N in the release title). Newest first.
 const WHATS_NEW = [
+  { build: 36, items: {
+    en: ["Sign out now really signs you out of BoostApp on this phone too. Before, Sign in quietly reused the old session; now it shows BoostApp's page again, so you get the SMS code (and Auto-Book can fill it in)."],
+    he: ["התנתקות מנתקת עכשיו באמת גם מ‑BoostApp בטלפון הזה. קודם, כניסה מחדש השתמשה בשקט בחיבור הישן; עכשיו מופיע שוב הדף של BoostApp, כך שמגיע קוד SMS (ו‑Auto-Book יכול למלא אותו)."],
+    uk: ["Вихід тепер справді виходить і з BoostApp на цьому телефоні. Раніше вхід тихо використовував стару сесію; тепер знову відкривається сторінка BoostApp, тож приходить SMS-код (і Auto-Book може його заповнити)."],
+    ru: ["Выход теперь действительно выходит и из BoostApp на этом телефоне. Раньше вход тихо использовал старую сессию; теперь снова открывается страница BoostApp, так что приходит SMS-код (и Auto-Book может его заполнить)."],
+    ar: ["تسجيل الخروج يخرجك الآن فعلًا من BoostApp على هذا الهاتف أيضًا. سابقًا كان تسجيل الدخول يعيد استخدام الجلسة القديمة بصمت؛ الآن تظهر صفحة BoostApp من جديد، فتصلك رسالة الرمز (ويمكن لـ Auto-Book تعبئته)."] } },
   { build: 35, items: {
     en: ["Calendar: planned lessons explains what to do when Google Calendar API is still off, with a button that opens the right Google page. Web addresses in error messages can be tapped."],
     he: ["יומן: שיעורים מתוכננים מסביר מה לעשות כשה‑API של יומן Google עוד כבוי, עם כפתור שפותח את הדף הנכון אצל Google. אפשר להקיש על כתובות אינטרנט בהודעות שגיאה."],

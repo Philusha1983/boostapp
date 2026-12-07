@@ -207,6 +207,9 @@ const PLAN = [
         ["12.12.2026 code 7781", "7781"], ["053-1234567, code 99887", "99887"]]) q.check(pick(m) === want, `${JSON.stringify(m)} → ${pick(m)}`);
       const i18n = fs.readFileSync(path.join(root, "app/src/main/assets/ui/i18n.js"), "utf8");
       q.check((i18n.match(/si_smsCopied: "[^"]*\{code\}/g) || []).length === 5, "si_smsCopied in 5 languages with {code}");
+      const eng = fs.readFileSync(path.join(root, "app/src/main/assets/engine/phone-engine.js"), "utf8");
+      const ekt = fs.readFileSync(path.join(root, "app/src/main/java/app/autobook/Engine.kt"), "utf8");
+      q.check(/H\.signOut[\s\S]{0,600}cookiesClearBoostApp\(/.test(eng) && /fun cookiesClearBoostApp\(/.test(ekt), "Sign out also ends the BoostApp session (since 36)");
     } },
 
   // ======================================================== DEVICE: preflight
@@ -717,8 +720,8 @@ const PLAN = [
     steps: ["Fitbit screen › Sync now", "(spare account) Disconnect and connect again"], expect: ["\"Synced n\"", "Connected again, history keeps its heart rate"] },
   { id: "M-07", area: "Sign-in", layer: "manual", safety: "live", since: 33, title: "The SMS code fills itself in",
     steps: ["Settings › Sign out, then Sign in", "Enter your phone number on BoostApp's page", "When Android asks \"Allow Auto-Book to read this message?\", tap Allow",
-      "Sign out and in again, this time tap Deny"],
-    expect: ["Allow: the code appears in BoostApp's code box (or a \"Code … copied\" note, then paste works)", "Signed in, the page closes by itself",
+      "Sign out and in again, this time tap Deny"], // since 36 Sign out clears BoostApp's cookies, so Sign in must ask for the phone number again
+    expect: ["After Sign out, Sign in shows BoostApp's phone-number page (not signed in by itself)", "Allow: the code appears in BoostApp's code box (or a \"Code … copied\" note, then paste works)", "Signed in, the page closes by itself",
       "Deny: nothing is filled, typing the code by hand still works", "Android's app permissions list shows no SMS permission for Auto-Book"] },
 ];
 

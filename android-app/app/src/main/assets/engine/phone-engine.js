@@ -161,11 +161,15 @@
     return { ok: true };
   };
 
-  // Sign-out keeps your slots and settings (they are yours, not the session's).
+  // Sign-out keeps your slots and settings (they are yours, not the session's),
+  // and ends the BoostApp session on this phone (its cookies).
   H.signOut = async () => {
     await chrome.storage.local.remove(["bsab_client", "bsab_registrations", "bsab_subscription", "bsab_history"]);
     await chrome.storage.local.set({ bsab_auth: { loggedIn: false, checkedAt: Date.now(), reason: "signed out on the phone" } });
-    return { ok: true };
+    // End BoostApp's session too: without this, Sign in reused the old cookie and skipped the SMS code.
+    let cleared = null;
+    try { cleared = K && K.cookiesClearBoostApp ? K.cookiesClearBoostApp() : null; } catch (e) {}
+    return { ok: true, cookiesCleared: cleared };
   };
 
   // Classes on one date. Up to ~2 weeks out the studio has published them

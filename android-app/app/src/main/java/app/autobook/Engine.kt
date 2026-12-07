@@ -273,6 +273,20 @@ object Engine {
             return all.split(";").map { it.trim() }.firstOrNull { it.startsWith("$name=") }?.substringAfter("=")
         }
 
+        /**
+         * Sign out: expire every BoostApp cookie in the app's WebViews, so the next
+         * Sign in shows BoostApp's phone + SMS code page again instead of quietly
+         * reusing the old session. Other sites' cookies are left alone.
+         */
+        @JavascriptInterface fun cookiesClearBoostApp(): Int {
+            val cm = CookieManager.getInstance()
+            val names = (cm.getCookie(SITE) ?: "").split(";").map { it.trim().substringBefore("=") }.filter { it.isNotEmpty() }.distinct()
+            for (n in names) for (dom in listOf("", "; Domain=app.boostapp.co.il", "; Domain=.boostapp.co.il"))
+                cm.setCookie(SITE, "$n=; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Path=/$dom")
+            cm.flush()
+            return names.size - ((cm.getCookie(SITE) ?: "").split(";").count { it.isNotBlank() })
+        }
+
         @JavascriptInterface fun oauthRedirect(): String = OAuthLoopback.REDIRECT
         @JavascriptInterface fun authFlow(id: String, url: String, interactive: Boolean) {
             OAuthLoopback.start(app, url) { result ->
