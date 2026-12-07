@@ -1358,6 +1358,10 @@ function renderSubscription(p) {
       const tg = weeklyRules().find(x => x.id === id);
       (plan.byRule[id] || []).forEach(o => { if (o.period !== "next" && o.date >= today && o.status !== "booked") occ.push(Object.assign({ tg }, o)); });
     });
+    // A lesson that is already registered is a Booked row, even when its rule hasn't recorded
+    // the date as booked yet (booked by hand, on the laptop, or before the rule's sync).
+    const regKeys = regsByKey();
+    for (let i = occ.length - 1; i >= 0; i--) if (regKeys.has(occ[i].date + " " + occ[i].time)) occ.splice(i, 1);
     occ.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
     // Lesson ladder (signed 7 Dec 2026, option B): every credit of the period gets a number.
     // Used first (lessons that took a credit, then lessons booked ahead), then planned ones by date.
@@ -1381,8 +1385,12 @@ function renderSubscription(p) {
     const planned = [], over = [];
     occ.forEach(o => {
       const row = { o, date: o.date, time: o.time, name: o.tg ? ruleName(o.tg) : "" };
-      if (o.status === "scheduled") { row.kind = "plan"; row.n = ++n; planned.push(row); }
-      else if (o.status === "limit") { row.kind = "over"; row.n = ++n; over.push(row); }
+      // Covered or not is counted here, from the numbers above: the plan's own statuses can be
+      // one off when it counted a registered lesson as planned too.
+      if (o.status === "scheduled" || o.status === "limit") {
+        row.n = ++n;
+        if (total == null || n <= total) { row.kind = "plan"; planned.push(row); } else { row.kind = "over"; over.push(row); }
+      }
       else { row.kind = o.status === "skipped" ? "skip" : "day"; planned.push(row); }
     });
     const nPlan = planned.filter(r => r.kind === "plan").length;

@@ -21,6 +21,12 @@
 // ---------------------------------------------------------------------------- What's new
 // Keyed by app build number (the test build N in the release title). Newest first.
 const WHATS_NEW = [
+  { build: 38, items: {
+    en: ["Subscription: a lesson you're already booked into no longer also appears as Planned, so the date your lessons run out is right again."],
+    he: ["מנוי: שיעור שכבר נרשמתם אליו כבר לא מופיע גם כמתוכנן, כך שתאריך סיום השיעורים שוב נכון."],
+    uk: ["Абонемент: заняття, на яке ви вже записані, більше не з'являється ще й як заплановане, тож дата, коли закінчуються заняття, знову правильна."],
+    ru: ["Абонемент: занятие, на которое вы уже записаны, больше не появляется ещё и как запланированное, так что дата окончания занятий снова верна."],
+    ar: ["الاشتراك: الحصة التي حجزتها بالفعل لم تعد تظهر أيضًا كمخططة، فأصبح تاريخ انتهاء حصصك صحيحًا من جديد."] } },
   { build: 37, items: {
     en: ["After you sign out and sign back in, every tab shows up again right away. Before, they could stay blank until the app was reopened."],
     he: ["אחרי התנתקות וכניסה מחדש, כל הלשוניות מופיעות מיד. קודם הן יכלו להישאר ריקות עד שפותחים את האפליקציה מחדש."],

@@ -1032,7 +1032,9 @@ async function computePlan(cfg) {
   const dayCount = {};
   occ.forEach(o => {
     if (o.skipped) { o.status = "skipped"; return; }
-    if (o.booked) {
+    // Registered counts as booked even if the rule hasn't recorded the date yet (booked by
+    // hand or from another device): otherwise the lesson takes a second credit in the projection.
+    if (o.booked || regFor(o.date, o.time)) {
       o.status = "booked";
       const r = regFor(o.date, o.time);
       if (r) { o.cancelActId = r.bookingActId; o.classId = r.classId; }
