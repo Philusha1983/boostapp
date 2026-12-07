@@ -21,6 +21,12 @@
 // ---------------------------------------------------------------------------- What's new
 // Keyed by app build number (the test build N in the release title). Newest first.
 const WHATS_NEW = [
+  { build: 38, items: {
+    en: ["The \"rate your lesson\" banner shows the lesson's date again. Before, it could read \"undefined NaN/0 20:00\"."],
+    he: ["הבאנר \"דרג את השיעור\" מציג שוב את תאריך השיעור. קודם הוא יכול היה להציג \"undefined NaN/0 20:00\"."],
+    uk: ["Банер \"оцініть заняття\" знову показує дату заняття. Раніше там могло бути \"undefined NaN/0 20:00\"."],
+    ru: ["Баннер \"оцените занятие\" снова показывает дату занятия. Раньше там могло быть \"undefined NaN/0 20:00\"."],
+    ar: ["شريط \"قيّم الدرس\" يعرض تاريخ الدرس من جديد. سابقًا كان قد يظهر \"undefined NaN/0 20:00\"."] } },
   { build: 37, items: {
     en: ["After you sign out and sign back in, every tab shows up again right away. Before, they could stay blank until the app was reopened."],
     he: ["אחרי התנתקות וכניסה מחדש, כל הלשוניות מופיעות מיד. קודם הן יכלו להישאר ריקות עד שפותחים את האפליקציה מחדש."],
