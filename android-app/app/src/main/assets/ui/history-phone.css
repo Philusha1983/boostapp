@@ -16,3 +16,19 @@ main > *:nth-child(2) { animation-delay: .04s; } main > *:nth-child(3) { animati
    so the old table overrides are gone. The sticky month header sits under
    the app's own bar. */
 .lh-month { background: var(--bg); }
+/* This week, option A (signed 7 Dec 2026): the whole map in the first
+   screen. Small front and back figures beside the top five bars; the
+   Done/Booked key sits beside the title; the zones line moved to the end. */
+.mm-week-hd { flex-wrap: nowrap !important; align-items: baseline !important; }
+.mm-week-hd h2 { margin-bottom: 6px !important; }
+.mm-key { display: flex; gap: 10px; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.mm-key i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-inline-end: 4px; vertical-align: -1px; }
+.mm-key .d { background: var(--mm-4); } .mm-key .b { background: var(--mm-1); }
+#mmWeek { padding: 12px !important; }
+#mmWeek .mp-wk-days { margin-bottom: 8px; }
+#mmWeek .mp-grid { grid-template-columns: 148px minmax(0, 1fr) !important; gap: 12px !important; align-items: center !important; }
+#mmWeek .mp-figs .mm-fig { max-width: 72px !important; }
+#mmWeek .mp-legend, #mmWeek .mp-none, #mmWeek .mp-rr .n { display: none !important; }
+#mmWeek .mp-rr { grid-template-columns: 82px minmax(0, 1fr) !important; gap: 8px !important; padding: 2px 0 !important; font-size: 13px; }
+#mmWeek .mp-all { padding: 6px 0 0; text-align: start; }
+.lh-age { margin-top: 10px !important; }

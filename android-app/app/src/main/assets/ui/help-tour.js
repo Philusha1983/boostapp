@@ -21,6 +21,12 @@
 // ---------------------------------------------------------------------------- What's new
 // Keyed by app build number (the test build N in the release title). Newest first.
 const WHATS_NEW = [
+  { build: 25, items: {
+    en: ["History › Health opens with the whole week at a glance: small front and back figures beside your top five muscles, a Done/Booked key beside the title, and the heart-rate zones note moved to the end of the list."],
+    he: ["היסטוריה › בריאות נפתחת עם כל השבוע במבט אחד: דמויות קטנות מלפנים ומאחור ליד חמשת השרירים המובילים, מקרא בוצע/מוזמן ליד הכותרת, והסבר אזורי הדופק עבר לסוף הרשימה."],
+    uk: ["Історія › Здоров'я відкривається з усім тижнем одразу: маленькі фігури спереду й ззаду поруч із п'ятьма головними м'язами, позначки «Пройдено/Заброньовано» біля заголовка, а пояснення зон пульсу перенесено в кінець списку."],
+    ru: ["История › Здоровье открывается со всей неделей сразу: маленькие фигуры спереди и сзади рядом с пятью главными мышцами, обозначения «Пройдено/Забронировано» у заголовка, а пояснение зон пульса перенесено в конец списка."],
+    ar: ["السجل › الصحة يفتح الآن على الأسبوع كله بنظرة واحدة: شكلان صغيران من الأمام والخلف بجانب أهم خمس عضلات، ومفتاح تم/محجوز بجانب العنوان، وانتقلت ملاحظة مناطق النبض إلى نهاية القائمة."] } },
   { build: 24, items: {
     en: ["Weekly cards no longer show a ⛔ count. Lesson info lists the dates your plan doesn't cover at the top instead.", "My lessons has a one-line header: your name and Signed in on the left, the Auto-book switch on the right. \"Checked\" and Refresh moved to the end of the Today line, so lessons start higher.", "After you sign in for the first time, Phone setup now comes next. Before, it could be skipped and then show up again the next time the app started."],
     he: ["בכרטיסים שבועיים כבר אין מונה ⛔. במידע על השיעור מופיעים למעלה התאריכים שהמנוי לא מכסה.", "ל\"השיעורים שלי\" יש כותרת בשורה אחת: השם וסטטוס החיבור מצד אחד, מתג הרישום האוטומטי מהצד השני. \"נבדק\" ורענון עברו לסוף שורת \"היום\", כך שהשיעורים מתחילים גבוה יותר.", "אחרי הכניסה הראשונה, הגדרת הטלפון מופיעה עכשיו מיד. קודם אפשר היה לדלג עליה, והיא חזרה בפעם הבאה שהאפליקציה נפתחה."],

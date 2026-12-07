@@ -1348,7 +1348,7 @@ function renderHealthBody() {
   };
 
   app.innerHTML = `
-    ${connected ? ageBar : `<div class="lh-banner">${esc(PHONE ? t("health_connectPhone") : t("health_connectInvite"))}</div>`}
+    ${connected ? (PHONE && cal && cal.max ? "" : ageBar) : `<div class="lh-banner">${esc(PHONE ? t("health_connectPhone") : t("health_connectInvite"))}</div>`}
     ${weekCardHtml()}
     <h2>${esc(t("health_type"))}</h2>
     ${typeRows}
@@ -1358,6 +1358,7 @@ function renderHealthBody() {
     ${groups.map(g => `<div class="lh-month">${esc(g.m)}</div><div class="lh-list">${g.rows.map(rowHtml).join("")}</div>`).join("")}
     ${connected && remaining ? `<button id="lhMore" class="lh-more">${esc(t("health_more", { n: Math.min(remaining, 15) }))}</button>` : ""}
     ${connected ? `<div class="subnote" style="margin-top:14px;">${esc(t("health_note", { m: HEALTH.durationMin || 60 }))}</div>` : ""}
+    ${connected && PHONE && cal && cal.max ? ageBar : ""}
   `;
   wireWeekCard();
   const more = document.getElementById("lhMore");
@@ -1423,8 +1424,11 @@ function weekCardHtml() {
   // The body figure is set once in Settings (signed 6 Dec 2026), not here.
   const T = MusclePanel.t;
   const items = weekItems();
-  return `<div class="mm-week-hd"><h2>${esc(T("week"))}</h2></div>
-    <div class="subnote" style="margin-top:-4px;">${esc(T(items.length ? "weekSub" : "noPlans"))}</div>
+  // Phone (option A, signed 7 Dec 2026): a Done/Booked key beside the title
+  // instead of the explanation line.
+  const key = PHONE && items.length ? `<span class="mm-key"><span><i class="d"></i>${esc(T("keyDone"))}</span><span><i class="b"></i>${esc(T("keyBooked"))}</span></span>` : "";
+  return `<div class="mm-week-hd"><h2>${esc(T("week"))}</h2>${key}</div>
+    ${key ? "" : `<div class="subnote" style="margin-top:-4px;">${esc(T(items.length ? "weekSub" : "noPlans"))}</div>`}
     ${items.length ? `<div class="card" id="mmWeek"></div>` : ""}`;
 }
 function wireWeekCard() {
