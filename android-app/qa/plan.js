@@ -189,6 +189,26 @@ const PLAN = [
       for (const a of acts) q.check(/android:screenOrientation="portrait"/.test(a), "portrait: " + ((/android:name="([^"]+)"/.exec(a) || [])[1] || "?"));
     } },
 
+  { id: "S-07", area: "Sign-in", layer: "static", safety: "read-only", since: 33, title: "SMS code autofill asks per message, never for SMS access",
+    expect: ["No READ_SMS / RECEIVE_SMS in AndroidManifest.xml", "Sign-in starts SMS User Consent (Play services) and fills the code",
+      "The code pattern skips phone numbers and dates", "The \"code copied\" note exists in every language"],
+    run(q) {
+      const root = path.resolve(__dirname, "..");
+      const xml = fs.readFileSync(path.join(root, "app/src/main/AndroidManifest.xml"), "utf8");
+      q.check(!/READ_SMS|RECEIVE_SMS/.test(xml), "no SMS permission in the manifest");
+      q.check(/play-services-auth-api-phone/.test(fs.readFileSync(path.join(root, "app/build.gradle.kts"), "utf8")), "Play services SMS library is a dependency");
+      const kt = fs.readFileSync(path.join(root, "app/src/main/java/app/autobook/LoginActivity.kt"), "utf8");
+      q.check(/startSmsUserConsent\(/.test(kt) && /SmsCode\.fillJs\(/.test(kt), "LoginActivity listens and fills");
+      const code = fs.readFileSync(path.join(root, "app/src/main/java/app/autobook/SmsCode.kt"), "utf8");
+      const pats = [...code.matchAll(/Regex\("((?:[^"\\]|\\.)*)"\)/g)].map(m => new RegExp(m[1].replace(/\\\\/g, "\\")));
+      const pick = m => { for (const r of pats) { const x = r.exec(m); if (x) return x[0]; } return null; };
+      q.check(pats.length === 2, `${pats.length} code patterns`);
+      for (const [m, want] of [["קוד האימות שלך: 4829", "4829"], ["Your code is 482913. Call +972501234567", "482913"],
+        ["12.12.2026 code 7781", "7781"], ["053-1234567, code 99887", "99887"]]) q.check(pick(m) === want, `${JSON.stringify(m)} → ${pick(m)}`);
+      const i18n = fs.readFileSync(path.join(root, "app/src/main/assets/ui/i18n.js"), "utf8");
+      q.check((i18n.match(/si_smsCopied: "[^"]*\{code\}/g) || []).length === 5, "si_smsCopied in 5 languages with {code}");
+    } },
+
   // ======================================================== DEVICE: preflight
   { id: "D-00", area: "Preflight", layer: "device", safety: "read-only", title: "App installed, signed in, phone set up",
     steps: ["Open Auto-Book"], expect: ["Main screen, My lessons", "Header says Signed in, no Signed out banner", "Notifications, exact alarms and battery are allowed"],
@@ -694,6 +714,11 @@ const PLAN = [
     steps: ["Settings › Report a problem", "Write \"test, ignore\", send"], expect: ["\"Sent\"", "The report arrives by email with diagnostics"] },
   { id: "M-06", area: "Settings", layer: "manual", safety: "live", title: "Fitbit: Sync now and a fresh connect",
     steps: ["Fitbit screen › Sync now", "(spare account) Disconnect and connect again"], expect: ["\"Synced n\"", "Connected again, history keeps its heart rate"] },
+  { id: "M-07", area: "Sign-in", layer: "manual", safety: "live", since: 33, title: "The SMS code fills itself in",
+    steps: ["Settings › Sign out, then Sign in", "Enter your phone number on BoostApp's page", "When Android asks \"Allow Auto-Book to read this message?\", tap Allow",
+      "Sign out and in again, this time tap Deny"],
+    expect: ["Allow: the code appears in BoostApp's code box (or a \"Code … copied\" note, then paste works)", "Signed in, the page closes by itself",
+      "Deny: nothing is filled, typing the code by hand still works", "Android's app permissions list shows no SMS permission for Auto-Book"] },
 ];
 
 module.exports = { PLAN, studioMs, dmToDate, cards, collectAgenda };

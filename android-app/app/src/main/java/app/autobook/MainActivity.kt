@@ -224,9 +224,10 @@ class MainActivity : Activity() {
         @JavascriptInterface fun phoneSetup(): String = PhoneSetup.state(this@MainActivity).toString()
         @JavascriptInterface fun fix(which: String) = runOnUiThread { PhoneSetup.fix(this@MainActivity, which) }
 
-        @JavascriptInterface fun signIn(banner: String, closeLabel: String, dir: String) = runOnUiThread {
+        @JavascriptInterface fun signIn(banner: String, closeLabel: String, dir: String, smsCopied: String) = runOnUiThread {
             startActivity(Intent(this@MainActivity, LoginActivity::class.java)
-                .putExtra("banner", banner).putExtra("closeLabel", closeLabel).putExtra("dir", dir))
+                .putExtra("banner", banner).putExtra("closeLabel", closeLabel).putExtra("dir", dir)
+                .putExtra("smsCopied", smsCopied))
         }
 
         @JavascriptInterface fun openUrl(url: String) = runOnUiThread { Links.open(this@MainActivity, url) }

@@ -2,12 +2,19 @@ package app.autobook
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.content.ActivityNotFoundException
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.graphics.Color
 import android.graphics.Typeface
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -18,6 +25,10 @@ import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
+import android.widget.Toast
+import com.google.android.gms.auth.api.phone.SmsRetriever
+import com.google.android.gms.common.api.CommonStatusCodes
+import com.google.android.gms.common.api.Status
 import org.json.JSONObject
 
 /**
@@ -25,11 +36,18 @@ import org.json.JSONObject
  * WebView, unchanged. Sign-in is detected the way the extension's content.js
  * does it: #clientHeaderId with data-id. The session cookie stays in Android's
  * WebView cookie store on this phone.
+ *
+ * The SMS code: while this screen is open, Android's SMS User Consent listens
+ * for the next text with a code in it and asks "Allow Auto-Book to read this
+ * message?" for that one message. On Allow the code goes into BoostApp's code
+ * box (see SmsCode). No SMS permission; a declined prompt just means typing it.
  */
 class LoginActivity : Activity() {
     private lateinit var web: WebView
     private val main = Handler(Looper.getMainLooper())
     private var finished = false
+    private var smsReceiver: BroadcastReceiver? = null
+    private var smsStarts = 0
 
     private val detectJs = """
         (function(){
@@ -97,6 +115,80 @@ class LoginActivity : Activity() {
         }
         web.loadUrl(Engine.SITE + "/indexnew.php")
         main.postDelayed(poller, 2000)
+        listenForSmsCode()
+    }
+
+    // ------------------------------------------------------------ SMS code (User Consent)
+    private fun listenForSmsCode() {
+        val r = object : BroadcastReceiver() {
+            override fun onReceive(c: Context, i: Intent) {
+                if (i.action != SmsRetriever.SMS_RETRIEVED_ACTION) return
+                val x = i.extras ?: return
+                val status = if (Build.VERSION.SDK_INT >= 33) x.getParcelable(SmsRetriever.EXTRA_STATUS, Status::class.java)
+                    else @Suppress("DEPRECATION") x.getParcelable<Status>(SmsRetriever.EXTRA_STATUS)
+                when (status?.statusCode) {
+                    CommonStatusCodes.SUCCESS -> {
+                        val consent = if (Build.VERSION.SDK_INT >= 33) x.getParcelable(SmsRetriever.EXTRA_CONSENT_INTENT, Intent::class.java)
+                            else @Suppress("DEPRECATION") x.getParcelable<Intent>(SmsRetriever.EXTRA_CONSENT_INTENT)
+                        askConsent(consent)
+                    }
+                    CommonStatusCodes.TIMEOUT -> startSmsListener() // 5 minutes passed with no code: keep listening
+                }
+            }
+        }
+        // Google Play services sends this broadcast, so the receiver is exported,
+        // guarded by Play services' SEND permission.
+        runCatching {
+            val f = IntentFilter(SmsRetriever.SMS_RETRIEVED_ACTION)
+            if (Build.VERSION.SDK_INT >= 33) registerReceiver(r, f, SmsRetriever.SEND_PERMISSION, null, Context.RECEIVER_EXPORTED)
+            else registerReceiver(r, f, SmsRetriever.SEND_PERMISSION, null)
+            smsReceiver = r
+        }.onFailure { Log.w(TAG, "SMS code: receiver not registered: ${it.message}") }
+        startSmsListener()
+    }
+
+    /** One listen lasts 5 minutes and ends at the first matching SMS. Capped at an hour on this screen. */
+    private fun startSmsListener() {
+        if (finished || smsReceiver == null || smsStarts >= 12) return
+        smsStarts++
+        runCatching {
+            SmsRetriever.getClient(this).startSmsUserConsent(null)
+                .addOnFailureListener { Log.w(TAG, "SMS code: not listening (${it.message})") }
+        }.onFailure { Log.w(TAG, "SMS code: Play services unavailable (${it.message})") }
+    }
+
+    private fun askConsent(consent: Intent?) {
+        if (finished || consent == null) return
+        // Only launch Google Play services' own prompt, and never pass on URI grants.
+        val target = consent.resolveActivity(packageManager)
+        val grants = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+        if (target?.packageName != "com.google.android.gms" || consent.flags and grants != 0) {
+            Log.w(TAG, "SMS code: unexpected consent target ${target?.packageName}"); startSmsListener(); return
+        }
+        try {
+            @Suppress("DEPRECATION") startActivityForResult(consent, REQ_SMS_CONSENT)
+        } catch (e: ActivityNotFoundException) { startSmsListener() }
+    }
+
+    @Deprecated("Activity result API of the framework Activity")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION") super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != REQ_SMS_CONSENT) return
+        val code = if (resultCode == RESULT_OK) SmsCode.extract(data?.getStringExtra(SmsRetriever.EXTRA_SMS_MESSAGE)) else null
+        if (code != null && !finished) fillCode(code)
+        startSmsListener() // ready for "Send the code again"
+    }
+
+    private fun fillCode(code: String) {
+        web.evaluateJavascript(SmsCode.fillJs(code)) { res ->
+            if (res?.contains("none") != false) {
+                // No code box found on the page: hand the code over the clipboard instead.
+                getSystemService(android.content.ClipboardManager::class.java)
+                    ?.setPrimaryClip(android.content.ClipData.newPlainText("BoostApp code", code))
+                Toast.makeText(this, SmsCode.copiedNote(intent.getStringExtra("smsCopied"), code), Toast.LENGTH_LONG).show()
+            }
+            main.postDelayed({ check() }, 1500)
+        }
     }
 
     // BoostApp renders its header after its own scripts run, so look every 2 s too.
@@ -134,7 +226,14 @@ class LoginActivity : Activity() {
     override fun onDestroy() {
         finished = true
         main.removeCallbacks(poller)
+        smsReceiver?.let { runCatching { unregisterReceiver(it) } }
+        smsReceiver = null
         web.destroy()
         super.onDestroy()
+    }
+
+    companion object {
+        private const val TAG = "AutoBookLogin"
+        private const val REQ_SMS_CONSENT = 41
     }
 }

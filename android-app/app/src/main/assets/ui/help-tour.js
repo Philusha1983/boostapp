@@ -21,6 +21,12 @@
 // ---------------------------------------------------------------------------- What's new
 // Keyed by app build number (the test build N in the release title). Newest first.
 const WHATS_NEW = [
+  { build: 33, items: {
+    en: ["Signing in to BoostApp is quicker: when the text with your code arrives, Android asks \"Allow Auto-Book to read this message?\" for that one message. Tap Allow and the code goes into BoostApp's code box. Auto-Book can't read your other messages, and the code isn't saved."],
+    he: ["הכניסה ל‑BoostApp מהירה יותר: כשמגיעה ההודעה עם הקוד, Android שואל „לאפשר ל‑Auto-Book לקרוא את ההודעה הזו?” רק עבור ההודעה הזו. הקישו אפשר והקוד נכנס לתיבת הקוד של BoostApp. Auto-Book לא יכול לקרוא הודעות אחרות, והקוד לא נשמר."],
+    uk: ["Вхід у BoostApp швидший: коли приходить SMS з кодом, Android питає «Дозволити Auto-Book прочитати це повідомлення?» лише для нього. Торкніться «Дозволити», і код потрапить у поле коду BoostApp. Auto-Book не може читати інші ваші повідомлення, а код не зберігається."],
+    ru: ["Вход в BoostApp быстрее: когда приходит SMS с кодом, Android спрашивает «Разрешить Auto-Book прочитать это сообщение?» только для него. Нажмите «Разрешить», и код попадёт в поле кода BoostApp. Auto-Book не может читать другие ваши сообщения, а код не сохраняется."],
+    ar: ["أصبح تسجيل الدخول إلى BoostApp أسرع: عند وصول الرسالة التي فيها الرمز، يسأل Android «السماح لـ Auto-Book بقراءة هذه الرسالة؟» لهذه الرسالة فقط. اضغط سماح فيدخل الرمز في خانة الرمز في BoostApp. لا يستطيع Auto-Book قراءة رسائلك الأخرى، ولا يُحفظ الرمز."] } },
   { build: 32, items: {
     en: ["Auto-Book now stays upright when you turn the phone sideways, so screens keep the layout they were made for."],
     he: ["Auto-Book נשאר עכשיו לאורך גם כשמסובבים את הטלפון הצידה, כך שהמסכים שומרים על הפריסה שלהם."],

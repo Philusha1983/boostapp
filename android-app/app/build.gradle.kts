@@ -86,6 +86,10 @@ android {
 
 tasks.named("preBuild") { dependsOn(copyExtension) }
 
-// No AndroidX on purpose: the app uses only the Android framework, so it can be
-// compile-checked anywhere and has no library updates to chase.
-dependencies {}
+// Kept to the Android framework on purpose (compile-checks anywhere, few library
+// updates to chase). The one exception, since build 33: Google Play services'
+// SMS User Consent, so the BoostApp sign-in code fills itself in with a one-tap
+// "Allow" for that single SMS and no SMS permission. Nothing else uses it.
+dependencies {
+    implementation("com.google.android.gms:play-services-auth-api-phone:18.3.0")
+}

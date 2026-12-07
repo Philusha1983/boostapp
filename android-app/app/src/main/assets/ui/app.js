@@ -463,7 +463,7 @@ function renderWelcome() {
   on(el, "[data-l]", "click", async (e, b) => { await send({ cmd: "updateConfig", config: { lang: b.dataset.l } }); await reloadState(); renderWelcome(); });
 }
 function signIn() {
-  if (K) K.signIn(t("si_banner"), t("close"), document.dir);
+  if (K) K.signIn(t("si_banner"), t("close"), document.dir, t("si_smsCopied"));
   else toast("Sign-in opens BoostApp's page in the app.");
 }
 
