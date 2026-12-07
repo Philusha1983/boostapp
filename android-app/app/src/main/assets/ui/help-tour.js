@@ -21,6 +21,12 @@
 // ---------------------------------------------------------------------------- What's new
 // Keyed by app build number (the test build N in the release title). Newest first.
 const WHATS_NEW = [
+  { build: 35, items: {
+    en: ["Calendar: planned lessons explains what to do when Google Calendar API is still off, with a button that opens the right Google page. Web addresses in error messages can be tapped."],
+    he: ["יומן: שיעורים מתוכננים מסביר מה לעשות כשה‑API של יומן Google עוד כבוי, עם כפתור שפותח את הדף הנכון אצל Google. אפשר להקיש על כתובות אינטרנט בהודעות שגיאה."],
+    uk: ["Календар: заплановані заняття пояснює, що робити, коли Google Calendar API ще вимкнено, і має кнопку, що відкриває потрібну сторінку Google. Веб-адреси в повідомленнях про помилки можна торкнути."],
+    ru: ["Календарь: запланированные занятия объясняет, что делать, если Google Calendar API ещё выключен, и даёт кнопку, открывающую нужную страницу Google. Веб-адреса в сообщениях об ошибках теперь нажимаются."],
+    ar: ["التقويم: الدروس المخططة يشرح ما يجب فعله عندما تكون Google Calendar API متوقفة، مع زر يفتح صفحة Google الصحيحة. يمكن الآن الضغط على عناوين الويب في رسائل الخطأ."] } },
   { build: 34, items: {
     en: ["Add lesson shows what's still free: lessons you can already register for show how many are in (like 7/16, amber when 1-2 spots are left, red when full). Tap the count to see who's in, and Book now to book right away. Later lessons say when registration opens."],
     he: ["הוספת שיעור מראה מה עוד פנוי: בשיעורים שכבר פתוחים להרשמה רואים כמה רשומים (למשל 7/16, בכתום כשנשארו 1-2 מקומות, באדום כשמלא). הקישו על המספר כדי לראות מי רשום, ועל הירשם עכשיו כדי להירשם מיד. בשיעורים מאוחרים יותר כתוב מתי ההרשמה נפתחת."],

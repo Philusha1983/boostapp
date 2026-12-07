@@ -14,6 +14,16 @@ const SITE = "https://app.boostapp.co.il";
 const send = (msg) => chrome.runtime.sendMessage(msg);
 const $ = (s, r) => (r || document).querySelector(s);
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+// Escaped text with every web address made tappable (opens in the phone's browser).
+// For error and status text that may carry a "fix it here" address.
+const linkify = (s) => esc(s).replace(/https?:\/\/[^\s<]+[^\s<.,;:!?)'"&]/g, u => `<a href="#" class="ulink" data-url="${u}">${u}</a>`);
+document.addEventListener("click", (e) => {
+  const a = e.target.closest && e.target.closest("a.ulink[data-url]");
+  if (!a) return;
+  e.preventDefault(); e.stopPropagation();
+  const u = a.dataset.url.replace(/&amp;/g, "&");
+  if (K) K.openUrl(u); else window.open(u, "_blank");
+}, true);
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 function h(html) { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstElementChild; }
 function on(el, sel, ev, fn) { el.addEventListener(ev, e => { const x = e.target.closest(sel); if (x && el.contains(x)) fn(e, x); }); }
@@ -1525,7 +1535,7 @@ function renderSettings(p) {
   on(p, "[data-url]", "click", (e, b) => { if (K) K.openUrl(b.dataset.url); else window.open(b.dataset.url); });
   if ($p("#updBtn")) $p("#updBtn").onclick = () => { if (K) K.installUpdate(upd.apkUrl, upd.build); toast(t("downloading")); };
   send({ cmd: "fitbitStatus" }).then(s => { const el = $p(".fbline"); if (el && s) el.textContent = fbLine(s) || t("fb_not"); });
-  send({ cmd: "calStatus" }).then(s => { const el = $p(".calline"); if (el && s) el.textContent = s.connected ? t("cal_connected") + " · " + calLine(s) : calLine(s); });
+  send({ cmd: "calStatus" }).then(s => { const el = $p(".calline"); if (el && s) el.textContent = calRowLine(s); });
   if (!S.update) send({ cmd: "phoneUpdateCheck" }).then(u => { if (u && u.ok) { S.update = u; if (S.tab === "settings" && u.build > mine) renderSettings(p); } });
 }
 function pickSheet(title, opts, cur, cb) {
@@ -1581,8 +1591,24 @@ function calLine(s) {
   if (!s.enabled || !s.horizonDays) return t("cal_offShort");
   const parts = [t("cal_d" + s.horizonDays)];
   if (s.lastSync && s.lastSync.at) parts.push(t("cal_last", { ago: ago(s.lastSync.at) }));
-  if (s.lastSync && s.lastSync.error) parts.push("⚠️ " + s.lastSync.error);
   return parts.join(" · ");
+}
+// One short line for the Settings row; the full problem and its fix are on the Calendar screen.
+function calRowLine(s) {
+  if (!s) return "";
+  if (!s.connected) return calLine(s);
+  const e = s.lastSync && s.lastSync.error;
+  if (e) return t("cal_connected") + " · ⚠️ " + t(s.lastSync.errorCode === "api_off" ? "cal_apiOffShort" : "cal_errShort");
+  return t("cal_connected") + " · " + calLine(s);
+}
+function calProblem(s) {
+  const ls = s && s.lastSync;
+  if (!s || !s.connected || !ls || !ls.error) return "";
+  if (ls.errorCode === "api_off") return `<div class="box2" style="border-color:var(--warn,#e0a100)"><b>⚠️ ${esc(t("cal_apiOffT"))}</b>
+      <p class="muted small" style="line-height:1.45;margin:6px 0 10px">${esc(t("cal_apiOff"))}</p>
+      <button class="btn primary" style="width:100%" data-url="${esc(ls.fixUrl || "https://console.cloud.google.com/apis/library/calendar-json.googleapis.com")}">${esc(t("cal_apiOn"))}</button>
+      <p class="muted small" style="line-height:1.45;margin:10px 0 0">${esc(t("cal_apiOffAfter"))}</p></div>`;
+  return `<div class="box2"><b>⚠️ ${esc(t("cal_errT"))}</b><p class="muted small" style="line-height:1.45;margin:6px 0 0;overflow-wrap:anywhere">${linkify(ls.error)}</p></div>`;
 }
 function openCalendar() {
   openPush(t("calRow"), t("tab_settings"), async (host) => {
@@ -1598,22 +1624,24 @@ function openCalendar() {
                <div class="field"><label for="calSecret">${esc(t("fb_secret"))}</label><input id="calSecret" type="password" autocomplete="off"></div>`}
                <button class="btn primary" id="calConn" style="width:100%;margin-top:12px">${esc(s.needsReconnect ? t("fb_reconnectBtn") : t("cal_connect"))}</button>`}
         </div>
+        ${calProblem(s)}
         ${s.connected ? `<div class="list">
           <button class="li" id="calOn" role="switch" aria-checked="${on}"><div class="grow"><div class="lbl">${esc(t("cal_on"))}</div><div class="why">${esc(t("cal_onWhy"))}</div></div><span class="switch ${on ? "on" : ""}"><span class="track"></span></span></button>
           <div class="li"><div class="grow"><label class="lbl" for="calAhead">${esc(t("cal_ahead"))}</label></div><select id="calAhead" ${on ? "" : "disabled"} style="min-height:40px;border:1px solid var(--line);border-radius:9px;background:var(--card);padding:0 8px">${[14, 28, 56].map(d => `<option value="${d}" ${(s.horizonDays || 14) === d ? "selected" : ""}>${esc(t("cal_d" + d))}</option>`).join("")}</select></div>
         </div>` : ""}
         <p class="muted small" style="line-height:1.45;margin:0 2px">${esc(t("cal_note"))}</p>`;
       const g = (id) => $("#" + id, host);
+      host.querySelectorAll("[data-url]").forEach(b => { if (b.tagName !== "A") b.onclick = () => { if (K) K.openUrl(b.dataset.url); else window.open(b.dataset.url); }; });
       if (g("calConn")) g("calConn").onclick = async (e) => {
         busy(e.currentTarget);
         const r = await send({ cmd: "calConnect", clientId: g("calId") ? g("calId").value.trim() : "", clientSecret: g("calSecret") ? g("calSecret").value.trim() : "" });
-        toast(r && r.ok ? t("cal_connected") : "⚠️ " + ((r && r.error) || t("failed"))); draw(r && r.status);
+        toast(r && r.ok ? t("cal_connected") : "⚠️ " + ((r && r.error) || t("failed")).replace(/https?:\/\/\S+/g, "").trim()); draw(r && r.status);
       };
       if (g("calOff")) g("calOff").onclick = async () => {
         if (!(await confirmSheet(t("cal_discQ"), t("cal_discB"), t("cal_disconnect"), true))) return;
         const r = await send({ cmd: "calDisconnect" }); draw(r && r.status);
       };
-      if (g("calSync")) g("calSync").onclick = async (e) => { busy(e.currentTarget); const r = await send({ cmd: "calSyncNow" }); toast(r && r.error ? "⚠️ " + r.error : t("cal_synced")); draw(r && r.status); };
+      if (g("calSync")) g("calSync").onclick = async (e) => { busy(e.currentTarget); const r = await send({ cmd: "calSyncNow" }); const ls = r && r.status && r.status.lastSync; toast(r && r.error ? "⚠️ " + t(ls && ls.errorCode === "api_off" ? "cal_apiOffShort" : "cal_errShort") : t("cal_synced")); draw(r && r.status); };
       if (g("calOn")) g("calOn").onclick = async () => { const r = await send({ cmd: "calSetOpts", enabled: !on, horizonDays: on ? undefined : (s.horizonDays || 14) }); draw(r && r.status); };
       if (g("calAhead")) g("calAhead").onchange = async () => { const r = await send({ cmd: "calSetOpts", horizonDays: +g("calAhead").value }); toast(t("saved")); draw(r && r.status); };
     };
@@ -1638,7 +1666,7 @@ function openFitbit() {
       s = s || await send({ cmd: "fitbitStatus" }) || {};
       const body = (S.muscle && S.muscle.body) || {};
       host.innerHTML = `<div class="box2"><div style="display:flex;align-items:center;gap:8px"><span class="dot ${s.connected ? "ok" : s.needsReconnect ? "bad" : ""}"></span><b>${esc(s.connected ? t("fb_connected") : s.needsReconnect ? t("fb_expired") : t("fb_not"))}</b></div>
-          <div class="muted small" style="margin-top:6px;line-height:1.45">${esc(fbLine(s))}</div>
+          <div class="muted small" style="margin-top:6px;line-height:1.45;overflow-wrap:anywhere">${linkify(fbLine(s))}</div>
           ${s.connected ? `<div style="display:flex;gap:8px;margin-top:12px"><button class="btn primary" id="fbSync">${esc(t("fb_sync"))}</button><button class="btn soft" id="fbOff">${esc(t("fb_disconnect"))}</button></div>`
             : `<div class="field"><label for="fbId">${esc(t("fb_clientId"))}</label><input id="fbId" autocomplete="off" value="${esc(s.clientId || "")}"></div>
                <div class="field"><label for="fbSecret">${esc(t("fb_secret"))}</label><input id="fbSecret" type="password" autocomplete="off"></div>

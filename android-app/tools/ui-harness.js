@@ -271,6 +271,12 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
     await ui.evaluate(() => window.__abBack && window.__abBack()); await ui.waitForTimeout(300);
     await engine.evaluate(() => setGcalState({ refreshToken: "demo", accessToken: "demo", expiresAt: Date.now() + 36e5, connectedAt: Date.now(), enabled: true, horizonDays: 14, calendarId: "demo", lastSync: { at: Date.now() - 4 * 60e3, created: 3, updated: 0, deleted: 1, error: null } }));
     await click("#calRow"); await shot("10d-calendar-connected");
+    await ui.evaluate(() => window.__abBack && window.__abBack()); await ui.waitForTimeout(300);
+    await engine.evaluate(() => setGcalState({ calendarId: null, lastSync: { at: Date.now() - 60e3, created: 0, updated: 0, deleted: 0, errorCode: "api_off",
+      fixUrl: "https://console.developers.google.com/apis/api/calendar-json.googleapis.com/overview?project=947625294503",
+      error: "Google Calendar 403: Google Calendar API has not been used in project 947625294503 before or it is disabled." } }));
+    await click('[data-tab="lessons"]'); await click('[data-tab="settings"]'); await shot("10e-settings-api-off");
+    await click("#calRow"); await shot("10f-calendar-api-off");
     await ui.evaluate(() => window.__abBack && window.__abBack()); await ui.waitForTimeout(400);
   }
   { // "Move to phone" file (extension export v2) through the app's Import.

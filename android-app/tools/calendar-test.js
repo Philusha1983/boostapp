@@ -22,6 +22,10 @@ async function gFetch(url, o) {
   const p = decodeURIComponent(u.pathname.replace("/calendar/v3", ""));
   const body = o.body ? JSON.parse(o.body) : null;
   if (url.startsWith("https://oauth2.googleapis.com/revoke")) return gReply(200);
+  if (G.off) return gReply(403, { error: { code: 403, status: "PERMISSION_DENIED",
+    message: "Google Calendar API has not been used in project 947625294503 before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/calendar-json.googleapis.com/overview?project=947625294503 then retry.",
+    errors: [{ reason: "accessNotConfigured", domain: "usageLimits" }],
+    details: [{ "@type": "type.googleapis.com/google.rpc.ErrorInfo", reason: "SERVICE_DISABLED", metadata: { activationUrl: "https://console.developers.google.com/apis/api/calendar-json.googleapis.com/overview?project=947625294503" } }] } });
   let r;
   if (p === "/users/me/calendarList" && m === "GET") {
     if (!G.listable) return gReply(403, { error: { message: "insufficient scope" } });
@@ -216,6 +220,23 @@ async function t(name, fn) { await fn(); n++; console.log("ok -", name); }
     assert.equal(Object.keys(G.calendars).length, 2);
     await third.gcalDisconnect();
     G.listable = true;
+  });
+
+  await t("Calendar API off → friendly code + the project's fix link (sign-in still kept)", async () => {
+    const realFetch = G.off;
+    G.off = true;
+    const d = device("off", SEED);
+    await d.gcalConnect();
+    const st = await d.gcalStatus();
+    assert.equal(st.connected, true);
+    assert.equal(st.lastSync.errorCode, "api_off");
+    assert.equal(st.lastSync.fixUrl, "https://console.developers.google.com/apis/api/calendar-json.googleapis.com/overview?project=947625294503");
+    const r = await d.gcalSync();
+    assert.equal(r.errorCode, "api_off");
+    G.off = false;
+    await d.gcalSync();
+    assert.equal((await d.gcalStatus()).lastSync.error, null);
+    await d.gcalDisconnect();
   });
 
   await t("disconnect deletes the calendar and forgets the token", async () => {

@@ -46,6 +46,7 @@ body { overflow: hidden; }
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; border: 0; background: transparent; padding: 0; }
 a { color: var(--link); }
+.ulink { color: var(--link); text-decoration: underline; overflow-wrap: anywhere; }
 [hidden] { display: none !important; }
 svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 

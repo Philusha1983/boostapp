@@ -160,7 +160,15 @@ async function gcalConnect(clientId, clientSecret) {
     horizonDays: st.horizonDays || 14,
     deviceId: st.deviceId || ("d" + Math.random().toString(36).slice(2, 10))
   });
-  await gcalEnsureCalendar();
+  // Signed in either way. A calendar problem (most often: the Calendar API
+  // is still off in the Google Cloud project) shows on the Settings screen
+  // with its fix, instead of failing the sign-in.
+  try { await gcalEnsureCalendar(); }
+  catch (e) {
+    await setGcalState({ lastSync: { at: Date.now(), created: 0, updated: 0, deleted: 0, error: String(e && e.message || e),
+                                     errorCode: (e && e.code) || null, fixUrl: (e && e.fixUrl) || null } });
+    return;
+  }
   gcalKick(0);
 }
 
@@ -210,8 +218,29 @@ async function gcalFetch(path, opts) {
 async function gcalJson(path, opts) {
   const res = await gcalFetch(path, opts);
   const data = res.status === 204 ? {} : await res.json().catch(() => ({}));
-  if (!res.ok) { const e = new Error("Google Calendar " + res.status + ": " + ((data.error && data.error.message) || "")); e.status = res.status; throw e; }
+  if (!res.ok) throw gcalError(res.status, data);
   return data;
+}
+
+// Turn Google's error into something a member can act on. The one that
+// happens to everyone once: the Calendar API is still off in their Google
+// Cloud project (403 accessNotConfigured / SERVICE_DISABLED). Google's reply
+// carries the exact "turn it on" page for their project; keep it as fixUrl.
+function gcalError(status, data) {
+  const err = (data && data.error) || {};
+  const msg = String(err.message || "");
+  const reasons = [].concat((err.errors || []).map(x => x && x.reason), (err.details || []).map(x => x && x.reason)).filter(Boolean);
+  const e = new Error("Google Calendar " + status + (msg ? ": " + msg : ""));
+  e.status = status;
+  if (status === 403 && (reasons.some(r => /accessNotConfigured|SERVICE_DISABLED/i.test(r)) || /has not been used in project|is disabled/i.test(msg))) {
+    e.code = "api_off";
+    let url = null;
+    (err.details || []).forEach(d => { const m = d && d.metadata; if (!url && m && m.activationUrl) url = m.activationUrl; });
+    if (!url) { const m = msg.match(/https:\/\/console\.(?:developers|cloud)\.google\.com\/\S+/); if (m) url = m[0].replace(/[.,)]+$/, ""); }
+    if (!url) { const m = msg.match(/project (\d+)/); url = "https://console.cloud.google.com/apis/library/calendar-json.googleapis.com" + (m ? "?project=" + m[1] : ""); }
+    e.fixUrl = url;
+  }
+  return e;
 }
 
 // Find the calendar (this device created it, the other device created it,
@@ -221,7 +250,7 @@ async function gcalEnsureCalendar() {
   if (st.calendarId) {
     const res = await gcalFetch("/calendars/" + encodeURIComponent(st.calendarId));
     if (res.ok) return st.calendarId;
-    if (res.status !== 404 && res.status !== 410) throw new Error("Google Calendar " + res.status);
+    if (res.status !== 404 && res.status !== 410) throw gcalError(res.status, await res.json().catch(() => ({})));
   }
   // The app.created scope lists the calendars this Google client created,
   // so the phone finds the one the laptop made (and the other way round).
@@ -229,7 +258,7 @@ async function gcalEnsureCalendar() {
     const list = await gcalJson("/users/me/calendarList?maxResults=250");
     const hit = (list.items || []).find(c => String(c.description || "").includes(GCAL_MARK));
     if (hit) { await setGcalState({ calendarId: hit.id }); return hit.id; }
-  } catch (e) { /* not listable with this scope: create below */ }
+  } catch (e) { if (e.code === "api_off") throw e; /* not listable with this scope: create below */ }
   const cal = await gcalJson("/calendars", { method: "POST", body: JSON.stringify({
     summary: GCAL_NAME, timeZone: STUDIO_TZ,
     description: "Lessons Auto-Book plans to book. Each one disappears once BoostApp confirms the booking. Delete this calendar to remove them all. (" + GCAL_MARK + ")"
@@ -347,7 +376,7 @@ async function gcalSync() {
   _gcalSyncing = (async () => {
     const st0 = await getGcalState();
     if (!gcalConnected(st0)) return { skipped: true };
-    const res = { at: Date.now(), created: 0, updated: 0, deleted: 0, error: null };
+    const res = { at: Date.now(), created: 0, updated: 0, deleted: 0, error: null, errorCode: null, fixUrl: null };
     try {
       const calId = await gcalEnsureCalendar();
       const st = await getGcalState();
@@ -407,6 +436,7 @@ async function gcalSync() {
       await setGcalState({ outcomes, lastSync: res });
     } catch (e) {
       res.error = String(e && e.message || e);
+      if (e && e.code) { res.errorCode = e.code; res.fixUrl = e.fixUrl || null; }
       await setGcalState({ lastSync: res });
     }
     return res;
