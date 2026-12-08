@@ -219,7 +219,8 @@ const PLAN = [
       const v = q.A.appVersion(); q.ctxInfo.build = v.build;
       q.check(v.build > 0, `installed: build ${v.build} (${v.version}), updated ${v.updated}`);
       await q.home(); q.shot("agenda-start");
-      q.check(q.has({ text: q.t("signedIn") }) || q.has({ text: new RegExp(q.t("signedIn")) }), "header says " + q.t("signedIn"));
+      // The top bar (build 35) shows "Up to date · n min ago" when signed in, "Signed out" when not.
+      q.check(!q.has({ text: new RegExp(q.t("signedOut")) }), "header doesn't say " + q.t("signedOut"));
       q.check(!q.has({ text: q.t("so_title") }), "no Signed out banner");
       const p = q.A.permissions();
       q.check(p.notifications, "notifications allowed");
@@ -240,8 +241,10 @@ const PLAN = [
       q.check(q.has({ id: "fab" }), "Add lesson button");
       const hint = q.first({ id: "refreshBtn" });
       q.check(hint, "header status line (tap = refresh)", "fail");
-      if (hint) q.warn(q.tre("hdrOk").test(hint.text), "status says Up to date (checked in the last 2 h)", hint.text);
+      const hs = hint && ([hint.text, hint.desc].filter(Boolean).join(" ") || q.all({ cls: "TextView" }).filter(n => n.y1 >= hint.y1 - 5 && n.y2 <= hint.y2 + 5).map(n => n.text).join(" "));
+      if (hint) q.warn(q.tre("hdrOk").test(hs), "status says Up to date (checked in the last 2 h)", hs);
       q.check(!q.has({ text: q.tre("agendaChecked") }), "no separate \"Checked …\" row", "fail");
+      q.check(!/\bundefined\b|\bNaN\b|\{\w+\}/.test(q.text()), "no undefined, NaN or {placeholder} on screen (banners included)", "fail", (q.text().match(/.*(undefined|NaN|\{\w+\}).*/) || [""])[0]);
       const list = await collectAgenda(q); q.ctxInfo.cards = list;
       q.note(list.length + " cards: " + list.map(c => `${c.dm} ${c.time} ${c.cls} [${c.state}]`).join("; "));
       for (const c of list) q.check(c.state, `${c.dm} ${c.time} ${c.cls}: has a known status pill`, "fail", c.text);
@@ -413,7 +416,7 @@ const PLAN = [
     steps: ["Subscription", "Scroll to the end (Skip buttons not tapped)"], expect: ["Plan name, Valid until", "\"n of m left\", one numbered square per lesson, key Done / Booked / Planned",
       "Groups Used, Planned · Auto-Book (and Not covered when the plan runs out)", "Done + Booked = m − n; Planned count = rows with Skip", "Row numbers go up one by one", "Updated … ago"],
     async run(q) {
-      await q.home(); await q.tab("tab_sub"); q.shot("subscription");
+      await q.home(); await q.tab("tab_sub"); await q.toTop(); await q.dump(); q.shot("subscription");
       if (q.has({ text: q.t("noSubscription") })) return q.note("no subscription on this account");
       const left = q.first({ text: q.tre("ofLeft") }), big = left && q.all({ cls: "TextView", text: /^\d+$/ }).find(n => Math.abs(n.cy - left.cy) < 60 && n.x2 <= left.x1 + 10);
       const m = left && +((/(\d+)/.exec(left.text) || [])[1]), rem = big && +big.text;
@@ -426,15 +429,19 @@ const PLAN = [
       for (let i = 0; i < 6; i++) {
         await q.dump();
         q.all({ cls: "TextView", text: /^\S+ \d{1,2}\/\d{1,2} · \d{1,2}:\d{2}$/ }).forEach(r => {
-          if (seen.has(r.text)) return; seen.add(r.text);
           const same = q.all({}).filter(s => s !== r && Math.abs(s.cy - r.cy) < 30);
-          const n = same.find(s => /^\d+$/.test(s.text || "")); if (n) nums.push(+n.text);
+          const n = same.find(s => /^\d+$/.test(s.text || ""));
+          // The same lesson can sit in two rows (e.g. Booked and Planned): tell rows apart by their number too.
+          const k = r.text + "#" + (n ? n.text : ""); if (seen.has(k)) return; seen.add(k);
+          if (n) nums.push(+n.text);
           if (same.some(s => s.text === q.t("skip"))) rowsPlanned++;
         });
         if (q.has({ text: q.tre("syncedAgo") })) break;
         await q.scrollDown(700);
       }
       if (P != null) q.check(P === rowsPlanned, `Planned ${P} = ${rowsPlanned} rows with Skip`, "fail");
+      { const dates = [...seen].map(k => k.split("#")[0]); const dup = dates.filter((d, i) => dates.indexOf(d) !== i);
+        q.check(!dup.length, "no lesson counted twice (Booked and Planned)", "fail", dup.join(", ")); }
       q.check(nums.every((n, i) => i === 0 || n === nums[i - 1] + 1), `row numbers in order: ${nums.join(", ")}`);
       q.check(q.has({ text: q.tre("syncedAgo") }), "\"Updated … ago\" line");
     } },
@@ -591,11 +598,30 @@ const PLAN = [
       const other = await pick(null);
       q.check(other && other !== original, `switched to ${other}`);
       await q.home();
-      await q.tap({ text: q.t("lessonInfo"), cls: "Button" }, { firstMatch: true, settle: 4000 }); await q.dump(); q.shot("lesson-info-" + other);
-      const turn = q.has({ text: /^(Turn around|סובב|Повернути|Повернуть|استدر|تدوير)/i }) || q.has({ desc: /turn/i });
-      q.note(`${other}: Turn around button ${turn}`);
-      if (/3d/i.test(other)) q.check(turn, "3D turn draws the turning figure (Turn around)");
-      else q.check(q.has({ desc: /front view/i }) && q.has({ desc: /back view/i }), "Classic draws front and back");
+      // Open Lesson info on cards until one has a muscle map (a plan without exercises shows none).
+      const musclesRe = new RegExp("^" + q.t("musclesAndPlan") + "$", "i");
+      let found = false; const seen = new Set();
+      for (let pass = 0; pass < 6 && !found; pass++) {
+        await q.dump();
+        const infos = q.all({ text: q.t("lessonInfo"), cls: "Button" }).filter(n => q.inView(n) && n.y2 + 160 < q.navTop());
+        let opened = false;
+        for (const b of infos) {
+          const card = q.all({ cls: "TextView" }).filter(n => n.y2 <= b.y1 && b.y1 - n.y2 < 260).map(n => n.text).join("|");
+          if (seen.has(card)) continue; seen.add(card);
+          await q.A.tap(b, 4000); await q.A.sleep(1500); await q.dump(); opened = true;
+          if (q.has({ text: musclesRe })) { found = true; break; }
+          await q.back(); await q.dump(); break;
+        }
+        if (!found && !opened) await q.scrollDown(900);
+      }
+      if (!found) { q.check(false, "a lesson in the Agenda has a muscle map to draw (plans here are text-only)", "warn"); }
+      else {
+        q.shot("lesson-info-" + other);
+        const turn = q.has({ text: /^(Turn around|סובב|Повернути|Повернуть|استدر|تدوير)/i }) || q.has({ desc: /turn/i });
+        q.note(`${other}: Turn around button ${turn}`);
+        if (/3d/i.test(other)) q.check(turn, "3D turn draws the turning figure (Turn around)");
+        else q.check(q.has({ desc: /front view/i }) && q.has({ desc: /back view/i }), "Classic draws front and back");
+      }
       const restored = await pick(original);
       q.check(restored === original, `style restored to ${original}`, "fail", restored);
       await q.home();

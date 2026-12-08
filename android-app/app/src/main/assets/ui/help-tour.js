@@ -21,6 +21,12 @@
 // ---------------------------------------------------------------------------- What's new
 // Keyed by app build number (the test build N in the release title). Newest first.
 const WHATS_NEW = [
+  { build: 40, items: {
+    en: ["The \"rate your lesson\" banner shows the lesson's date again. Before, it could read \"undefined NaN/0 20:00\"."],
+    he: ["הבאנר \"דרג את השיעור\" מציג שוב את תאריך השיעור. קודם הוא יכול היה להציג \"undefined NaN/0 20:00\"."],
+    uk: ["Банер \"оцініть заняття\" знову показує дату заняття. Раніше там могло бути \"undefined NaN/0 20:00\"."],
+    ru: ["Баннер \"оцените занятие\" снова показывает дату занятия. Раньше там могло быть \"undefined NaN/0 20:00\"."],
+    ar: ["شريط \"قيّم الدرس\" يعرض تاريخ الدرس من جديد. سابقًا كان قد يظهر \"undefined NaN/0 20:00\"."] } },
   { build: 39, items: {
     en: ["History opens at once with the lessons it already has, instead of loading everything again. A small \"Checking for new lessons…\" line shows while it looks for new ones, and any new lesson appears at the top with a New tag."],
     he: ["ההיסטוריה נפתחת מיד עם השיעורים שכבר שמורים, במקום לטעון הכול מחדש. שורה קטנה \"בודק אם יש שיעורים חדשים…\" מופיעה בזמן החיפוש, ושיעור חדש מופיע למעלה עם תגית חדש."],

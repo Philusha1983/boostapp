@@ -164,13 +164,16 @@
     const log = await getLog(), now = Date.now();
     return Object.entries(log)
       .filter(([, e]) => (e.status === "pending" || e.status === "partial") && e.startAt && now - e.startAt < KEEP_PENDING_DAYS * 864e5)
-      .map(([key, e]) => ({ key, date: e.date, time: e.time, className: e.className, status: e.status, keyLifts: e.keyLifts || 0 }))
+      // An entry can lack its date (seen on a phone after an import): the
+      // banner then read "undefined NaN/0". The start time always has it.
+      .map(([key, e]) => ({ key, date: e.date || lpStudioDate(e.startAt), time: e.time || "", className: e.className || "", status: e.status, keyLifts: e.keyLifts || 0 }))
       .sort((x, y) => y.date.localeCompare(x.date) || y.time.localeCompare(x.time));
   };
   // One review: the saved answers, the plan (text + video links) and the rest of the log (for "Last time").
   H.workoutGet = async (msg) => {
     const key = String(msg.key || ""), log = await getLog(), e = log[key];
     if (!e) return { ok: false };
+    if (!e.date && e.startAt) e.date = lpStudioDate(e.startAt);
     const plan = await planFor(e);
     const cfg = await getConfig();
     const others = {};
