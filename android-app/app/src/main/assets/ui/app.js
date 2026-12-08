@@ -516,16 +516,28 @@ function signIn() {
 // ---- phone setup ---------------------------------------------------------------
 const SETUP = [["notifications", "su_notif", "su_notif_why", "su_allow"], ["alarms", "su_alarm", "su_alarm_why", "su_turnon"], ["battery", "su_batt", "su_batt_why", "su_fix"]];
 function setupState() { try { return K ? JSON.parse(K.phoneSetup()) : { notifications: true, alarms: false, battery: false }; } catch (e) { return {}; } }
+// Phones whose makers stop background apps beyond Android's own battery rules
+// (dontkillmyapp.com). Testers beyond Pixels, 8 Dec 2026: one extra step for them.
+const OEMS = { samsung: "Samsung", xiaomi: "Xiaomi", redmi: "Xiaomi", poco: "Xiaomi", oneplus: "OnePlus", huawei: "Huawei", honor: "Honor", oppo: "Oppo", realme: "Realme", vivo: "Vivo", motorola: "Motorola", asus: "Asus", nokia: "Nokia", hmd: "Nokia", sony: "Sony", meizu: "Meizu", tecno: "Tecno", infinix: "Infinix" };
+function oemInfo() {
+  const m = String((S.app && S.app.device) || "").split(" ")[0].toLowerCase();
+  const name = OEMS[m]; if (!name) return null;
+  const slug = { Samsung: "samsung", Xiaomi: "xiaomi", OnePlus: "oneplus", Huawei: "huawei", Honor: "honor", Oppo: "oppo", Realme: "realme", Vivo: "vivo", Motorola: "motorola", Asus: "asus", Nokia: "nokia", Sony: "sony", Meizu: "meizu", Tecno: "tecno", Infinix: "infinix" }[name];
+  return { name, url: "https://dontkillmyapp.com/" + slug };
+}
 function renderSetupInto(host) {
   if (!host) return;
-  const st = setupState();
+  const st = setupState(), oem = oemInfo();
   const left = SETUP.filter(([k]) => !st[k]).length;
   host.innerHTML = `
     <div class="list">${SETUP.map(([k, l, w, c]) => `<div class="li"><div class="grow"><div class="lbl">${esc(t(l))}</div><div class="why">${esc(t(w))}</div></div>
       ${st[k] ? `<span class="ok-tick">${ICON.check}${esc(t("on"))}</span>` : `<button class="btn pos" data-fix="${k}">${esc(t(c))}</button>`}</div>`).join("")}</div>
     <p class="muted" style="font-size:calc(12.5px * var(--fs));line-height:1.45;margin:12px 2px 0">${esc(left ? t(left === 1 ? "su_left1" : "su_leftN", { n: left }) : t("su_all"))}</p>
+    ${oem ? `<div class="box2" style="margin-top:12px"><b>${esc(t("su_oemT", { brand: oem.name }))}</b><div style="margin-top:4px">${esc(t("su_oemB", { brand: oem.name }))}</div>
+      <button class="btn soft" style="margin-top:10px" data-oem="${esc(oem.url)}">${esc(t("su_oemBtn"))}</button></div>` : ""}
     `;
   on(host, "[data-fix]", "click", (e, b) => { if (K) K.fix(b.dataset.fix); });
+  on(host, "[data-oem]", "click", (e, b) => { if (K) K.openUrl(b.dataset.oem); else window.open(b.dataset.oem); });
 }
 function renderSetupScreen() {
   S.screen = "setup";

@@ -21,6 +21,12 @@
 // ---------------------------------------------------------------------------- What's new
 // Keyed by app build number (the test build N in the release title). Newest first.
 const WHATS_NEW = [
+  { build: 48, items: {
+    en: ["Phone setup: on Samsung, Xiaomi, OnePlus and other phones that stop background apps on their own, an extra card links to the short guide for that phone, so booking alarms aren't killed."],
+    he: ["הגדרת הטלפון: בסמסונג, שיאומי, וואנפלוס וטלפונים אחרים שעוצרים אפליקציות ברקע בעצמם, כרטיס נוסף מקשר למדריך הקצר לאותו טלפון, כדי ששעוני ההרשמה לא ייעצרו."],
+    uk: ["Налаштування телефона: на Samsung, Xiaomi, OnePlus та інших телефонах, що самі зупиняють фонові застосунки, додаткова картка веде до короткої інструкції для цього телефона, щоб будильники запису не вимикалися."],
+    ru: ["Настройка телефона: на Samsung, Xiaomi, OnePlus и других телефонах, которые сами останавливают фоновые приложения, дополнительная карточка ведёт к короткой инструкции для этого телефона, чтобы будильники записи не отключались."],
+    ar: ["إعداد الهاتف: على سامسونج وشاومي ووان بلس وغيرها من الهواتف التي توقف تطبيقات الخلفية بنفسها، تظهر بطاقة إضافية تفتح دليلًا قصيرًا لذلك الهاتف، حتى لا تتوقف منبهات التسجيل."] } },
   { build: 46, items: {
     en: ["When Auto-Book books a lesson in the background, My lessons now switches it to Booked right away, even with the app open. No more manual refresh.", "Coming back to the app also reloads your plan, and the calendar placeholder for a booked lesson is removed straight after the booking."],
     he: ["כש‑Auto-Book רושם שיעור ברקע, השיעורים שלי מסמן אותו עכשיו מיד כנרשם, גם כשהאפליקציה פתוחה. אין צורך לרענן ידנית.", "חזרה לאפליקציה טוענת מחדש גם את התוכנית, ושיעור שנרשמתם אליו יורד מהיומן המתוכנן מיד אחרי ההרשמה."],
