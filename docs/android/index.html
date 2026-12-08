@@ -37,6 +37,7 @@
   .sub { color:var(--muted); font-size:16px; margin-top:10px; }
   .dl { display:flex; flex-direction:column; gap:8px; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px; margin:22px 0; }
   .btn { display:block; text-align:center; background:var(--green); color:var(--ink); font-weight:700; font-size:18px; text-decoration:none; border-radius:999px; padding:14px 18px; }
+  .btn.off { background:var(--line); color:var(--muted); pointer-events:none; }
   .btn:focus-visible, .lang:focus-visible { outline:3px solid var(--green-deep); outline-offset:2px; }
   .small { font-size:13.5px; color:var(--muted); }
   h2 { font-size:20px; font-weight:700; margin:30px 0 10px; }
@@ -67,7 +68,8 @@
 </header>
 
 <div class="dl">
-  <a class="btn" href="https://github.com/Philusha1983/boostapp/releases/download/android-beta/auto-book-android.apk">Download the app</a>
+  <a class="btn" data-dl href="https://github.com/Philusha1983/boostapp/releases/download/android-beta/auto-book-android.apk">Download the app</a>
+  <span class="small" data-soon hidden><b>The first beta isn't out yet.</b> Philip will message you as soon as it is; then come back to this page.</span>
   <span class="small">Open this page on the phone itself. Android 8 or newer. Free, no store, no account to create.</span>
 </div>
 
@@ -112,7 +114,8 @@
 </header>
 
 <div class="dl">
-  <a class="btn" href="https://github.com/Philusha1983/boostapp/releases/download/android-beta/auto-book-android.apk">הורדת האפליקציה</a>
+  <a class="btn" data-dl href="https://github.com/Philusha1983/boostapp/releases/download/android-beta/auto-book-android.apk">הורדת האפליקציה</a>
+  <span class="small" data-soon hidden><b>הבטא הראשונה עוד לא יצאה.</b> פיליפ ישלח לכם הודעה ברגע שתצא; אז חזרו לדף הזה.</span>
   <span class="small">פתחו את הדף הזה בטלפון עצמו. אנדרואיד 8 ומעלה. חינם, בלי חנות ובלי ליצור חשבון.</span>
 </div>
 
@@ -163,6 +166,16 @@
   const q = new URLSearchParams(location.search).get("lang");
   set(q === "he" || q === "en" ? q : saved || ((navigator.language || "").toLowerCase().startsWith("he") ? "he" : "en"));
   btn.addEventListener("click", () => set(document.documentElement.lang === "he" ? "en" : "he"));
+  // Until beta 1 is published the download link would 404: check the release first.
+  fetch("https://api.github.com/repos/Philusha1983/boostapp/releases/tags/android-beta", { headers: { Accept: "application/vnd.github+json" } })
+    .then(r => r.ok ? r.json() : null).catch(() => undefined)
+    .then(rel => {
+      if (rel === undefined) return;   // network trouble: leave the button as it is
+      const apk = rel && (rel.assets || []).find(a => /\.apk$/i.test(a.name || ""));
+      if (apk) { document.querySelectorAll("[data-dl]").forEach(a => { a.href = apk.browser_download_url; }); return; }
+      document.querySelectorAll("[data-dl]").forEach(a => { a.classList.add("off"); a.removeAttribute("href"); a.setAttribute("aria-disabled", "true"); });
+      document.querySelectorAll("[data-soon]").forEach(e => { e.hidden = false; });
+    });
 }
 </script>
 </body>
