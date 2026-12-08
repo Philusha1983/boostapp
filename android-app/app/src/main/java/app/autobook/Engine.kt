@@ -221,6 +221,7 @@ object Engine {
 
         @JavascriptInterface fun manifest(): String = Assets.text(app, "ext/manifest.json") ?: "{\"version\":\"0\"}"
         @JavascriptInterface fun appBuild(): Int = BuildConfig.BUILD_NUMBER
+        @JavascriptInterface fun appChannel(): String = BuildConfig.CHANNEL
 
         @JavascriptInterface fun storageAll(): String = ExtStore.all(app)
         @JavascriptInterface fun storageSet(patch: String) = ExtStore.set(app, patch)

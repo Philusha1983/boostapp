@@ -1,4 +1,4 @@
-# Auto-Book for Android (test builds)
+# Auto-Book for Android (test builds and beta)
 
 The phone app runs the Chrome extension's own engine (`boost-autobook/`
 `background.js`, `plans.js`, `fitbit.js`, `classtypes.js`) unchanged, in a
@@ -10,13 +10,22 @@ The screens are one web page (`app/src/main/assets/ui/`) that talks to the
 engine with the extension's own messages. Storage keeps the extension's
 `bsab_*` keys, so an extension backup imports as is.
 
-**Stage 1 does not auto-book.** Booking happens only when the member taps
-*Book now*; the open-second alarm and retry loop come after the Android alarm
-reliability test.
+**The phone books by itself.** An exact alarm wakes the app 20 seconds before
+registration opens for each planned lesson, and a short booking service keeps
+trying for up to 150 seconds. The laptop extension can keep booking too; each
+side checks "already booked?" first.
 
-- Build: GitHub Actions (`.github/workflows/android-app.yml`) on branch
-  `feat/android-app`. The APK is published as the pre-release `android-app`,
-  which the app's own update check reads.
+Two channels, both built by GitHub Actions (`.github/workflows/android-app.yml`)
+and signed with the same private key from repository secrets:
+
+- **Test builds** (Philip): every push to `feat/android-app` → pre-release
+  `android-app`. Work in progress, several a day.
+- **Beta** (testers): a manual run of the workflow with channel `beta`, a beta
+  number and the commit of the test build Philip promotes → pre-release
+  `android-beta`. Beta installs read only that tag, show their own What's new
+  (`BETA_NEW` in `assets/ui/help-tour.js`) and hide Fitbit and Calendar for now.
+  Install guide for testers: https://philusha1983.github.io/boostapp/android/
+
 - Local check without a phone: `node android-app/tools/ui-harness.js out --lang=he --dark`
   (real engine and screens in Chromium at phone size, invented data, BoostApp mocked).
 - Fitbit Air sign-in uses the redirect URI `http://127.0.0.1:53682/`; add it to

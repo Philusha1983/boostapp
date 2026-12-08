@@ -5,7 +5,15 @@ plugins {
 
 // CI passes the run number so every build installs over the previous one.
 val buildNumber = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
-// Signing: a GitHub secret wins; otherwise the test-only key in signing/.
+// Update channel (signed 8 Dec 2026, tester rollout): "test" = every push to
+// feat/android-app (Philip), "beta" = builds Philip promotes, for testers.
+// A beta also carries its beta number (1, 2, ...) for the testers' What's new.
+val appChannel = (System.getenv("APP_CHANNEL") ?: "test").takeIf { it == "beta" } ?: "test"
+val betaNumber = (System.getenv("APP_BETA") ?: "0").toIntOrNull() ?: 0
+// Signing: CI always signs with the private key from GitHub secrets (since the
+// tester rollout, 8 Dec 2026; the workflow refuses to build without it). The
+// retired public key in signing/ is only a fallback for local builds, and its
+// APKs will not install over a CI build.
 val inRepoKey = rootProject.file("signing/autobook-test-only.jks")
 val keystorePath: String? = System.getenv("SIGNING_KEYSTORE")
     ?: inRepoKey.takeIf { it.exists() }?.absolutePath
@@ -43,8 +51,10 @@ android {
         minSdk = 26
         targetSdk = 35
         versionCode = buildNumber
-        versionName = "0.1.$buildNumber"
+        versionName = if (appChannel == "beta") "0.1.$buildNumber-beta$betaNumber" else "0.1.$buildNumber"
         buildConfigField("int", "BUILD_NUMBER", buildNumber.toString())
+        buildConfigField("String", "CHANNEL", "\"$appChannel\"")
+        buildConfigField("int", "BETA", betaNumber.toString())
     }
 
     buildFeatures { buildConfig = true }

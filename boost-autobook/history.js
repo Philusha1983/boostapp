@@ -57,7 +57,7 @@ const I18N = {
     viewDashboard: "Dashboard", viewStory: "Story", viewCompare: "Compare",
     viewHealth: "Health",
     health_type: "Lesson types · 90 days", health_recent: "Each lesson",
-    health_tCount1: "1 lesson", health_openHintTap: "Tap a lesson to see its heart-rate curve.", health_tCount: "{n} lessons", health_tPlans: "{n} with a plan", health_noPlanShort: "no plan", health_connectPhone: "Connect Fitbit in Settings › Fitbit Air & health to see heart rate for every lesson.", health_effort: "Effort {n}",
+    health_tCount1: "1 lesson", health_openHintTap: "Tap a lesson to see its heart-rate curve.", health_tCount: "{n} lessons", health_tPlans: "{n} with a plan", health_noPlanShort: "no plan", health_betaPhone: "Heart rate per lesson (Fitbit) comes in a later beta.", health_connectPhone: "Connect Fitbit in Settings › Fitbit Air & health to see heart rate for every lesson.", health_effort: "Effort {n}",
     health_col_lessons: "Lessons", health_col_avg: "Avg heart rate", health_col_peak: "Highest heart rate", health_col_zoneMin: "Time in the zone", health_col_azm: "Effort score",
     health_zoneMinTip: "Average minutes per lesson with your heart rate raised (Fitbit's fat-burn, cardio or peak zones).",
     health_azmTip: "Fitbit's Active Zone Minutes, averaged per lesson: 1 point per minute in fat-burn, 2 per minute in cardio or peak. The same number the Google Health app shows — it can be higher than the lesson length.",
@@ -155,7 +155,7 @@ const I18N = {
     viewDashboard: "לוח בקרה", viewStory: "סיפור", viewCompare: "השוואה",
     viewHealth: "בריאות",
     health_type: "סוגי שיעורים · 90 יום", health_recent: "כל שיעור",
-    health_tCount1: "שיעור 1", health_openHintTap: "הקישו על שיעור כדי לראות את גרף הדופק שלו.", health_tCount: "{n} שיעורים", health_tPlans: "{n} עם תוכנית", health_noPlanShort: "אין תוכנית", health_connectPhone: "חברו את Fitbit בהגדרות › Fitbit Air ובריאות כדי לראות דופק לכל שיעור.", health_effort: "מאמץ {n}",
+    health_tCount1: "שיעור 1", health_openHintTap: "הקישו על שיעור כדי לראות את גרף הדופק שלו.", health_tCount: "{n} שיעורים", health_tPlans: "{n} עם תוכנית", health_noPlanShort: "אין תוכנית", health_betaPhone: "דופק לכל שיעור (Fitbit) יגיע בבטא מאוחרת יותר.", health_connectPhone: "חברו את Fitbit בהגדרות › Fitbit Air ובריאות כדי לראות דופק לכל שיעור.", health_effort: "מאמץ {n}",
     health_col_lessons: "שיעורים", health_col_avg: "דופק ממוצע", health_col_peak: "דופק הכי גבוה", health_col_zoneMin: "זמן באזור המאמץ", health_col_azm: "ציון מאמץ",
     health_zoneMinTip: "ממוצע הדקות בשיעור שבהן הדופק היה מוגבר (אזורי שריפת שומן, קרדיו או שיא של Fitbit).",
     health_azmTip: "דקות אזור פעיל של Fitbit, ממוצע לשיעור: נקודה לכל דקה בשריפת שומן, 2 לכל דקה בקרדיו או בשיא. אותו מספר שמופיע באפליקציית Google Health — הוא יכול להיות גבוה מאורך השיעור.",
@@ -253,7 +253,7 @@ const I18N = {
     viewDashboard: "Дашборд", viewStory: "История", viewCompare: "Сравнение",
     viewHealth: "Здоровье",
     health_type: "Типы занятий · 90 дней", health_recent: "Каждое занятие",
-    health_tCount1: "1 занятие", health_openHintTap: "Нажмите на занятие, чтобы увидеть график пульса.", health_tCount: "занятий: {n}", health_tPlans: "с планом: {n}", health_noPlanShort: "нет плана", health_connectPhone: "Подключите Fitbit в Настройки › Fitbit Air и здоровье, чтобы видеть пульс каждого занятия.", health_effort: "Нагрузка {n}",
+    health_tCount1: "1 занятие", health_openHintTap: "Нажмите на занятие, чтобы увидеть график пульса.", health_tCount: "занятий: {n}", health_tPlans: "с планом: {n}", health_noPlanShort: "нет плана", health_betaPhone: "Пульс по каждому занятию (Fitbit) появится в следующей бете.", health_connectPhone: "Подключите Fitbit в Настройки › Fitbit Air и здоровье, чтобы видеть пульс каждого занятия.", health_effort: "Нагрузка {n}",
     health_col_lessons: "Занятия", health_col_avg: "Средний пульс", health_col_peak: "Самый высокий пульс", health_col_zoneMin: "Время в зоне", health_col_azm: "Баллы нагрузки",
     health_zoneMinTip: "Сколько минут за занятие в среднем пульс был повышен (зоны Fitbit: жиросжигание, кардио, пик).",
     health_azmTip: "Минуты в активных зонах Fitbit в среднем за занятие: 1 балл за минуту жиросжигания, 2 — за минуту кардио или пика. То же число, что в приложении Google Health; может быть больше длительности занятия.",
@@ -351,7 +351,7 @@ const I18N = {
     viewDashboard: "Дашборд", viewStory: "Історія", viewCompare: "Порівняння",
     viewHealth: "Здоров'я",
     health_type: "Типи занять · 90 днів", health_recent: "Кожне заняття",
-    health_tCount1: "1 заняття", health_openHintTap: "Натисніть на заняття, щоб побачити графік пульсу.", health_tCount: "занять: {n}", health_tPlans: "з планом: {n}", health_noPlanShort: "немає плану", health_connectPhone: "Підключіть Fitbit у Налаштування › Fitbit Air і здоров'я, щоб бачити пульс кожного заняття.", health_effort: "Навантаження {n}",
+    health_tCount1: "1 заняття", health_openHintTap: "Натисніть на заняття, щоб побачити графік пульсу.", health_tCount: "занять: {n}", health_tPlans: "з планом: {n}", health_noPlanShort: "немає плану", health_betaPhone: "Пульс для кожного заняття (Fitbit) з'явиться в наступній беті.", health_connectPhone: "Підключіть Fitbit у Налаштування › Fitbit Air і здоров'я, щоб бачити пульс кожного заняття.", health_effort: "Навантаження {n}",
     health_col_lessons: "Заняття", health_col_avg: "Середній пульс", health_col_peak: "Найвищий пульс", health_col_zoneMin: "Час у зоні", health_col_azm: "Бали навантаження",
     health_zoneMinTip: "Скільки хвилин за заняття в середньому пульс був підвищений (зони Fitbit: спалювання жиру, кардіо, пік).",
     health_azmTip: "Хвилини в активних зонах Fitbit у середньому за заняття: 1 бал за хвилину спалювання жиру, 2 — за хвилину кардіо або піку. Те саме число, що в застосунку Google Health; може перевищувати тривалість заняття.",
@@ -449,7 +449,7 @@ const I18N = {
     viewDashboard: "لوحة التحكم", viewStory: "القصة", viewCompare: "مقارنة",
     viewHealth: "الصحة",
     health_type: "أنواع الدروس · 90 يومًا", health_recent: "كل درس",
-    health_tCount1: "درس واحد", health_openHintTap: "اضغط على درس لرؤية منحنى نبضه.", health_tCount: "دروس: {n}", health_tPlans: "مع خطة: {n}", health_noPlanShort: "بلا خطة", health_connectPhone: "اربط Fitbit من الإعدادات › Fitbit Air والصحة لترى النبض لكل درس.", health_effort: "الجهد {n}",
+    health_tCount1: "درس واحد", health_openHintTap: "اضغط على درس لرؤية منحنى نبضه.", health_tCount: "دروس: {n}", health_tPlans: "مع خطة: {n}", health_noPlanShort: "بلا خطة", health_betaPhone: "النبض لكل درس (Fitbit) سيأتي في إصدار بيتا لاحق.", health_connectPhone: "اربط Fitbit من الإعدادات › Fitbit Air والصحة لترى النبض لكل درس.", health_effort: "الجهد {n}",
     health_col_lessons: "الدروس", health_col_avg: "متوسط النبض", health_col_peak: "أعلى نبض", health_col_zoneMin: "الوقت في المنطقة", health_col_azm: "نقاط الجهد",
     health_zoneMinTip: "متوسط الدقائق في كل درس التي كان فيها نبضك مرتفعًا (مناطق Fitbit: حرق الدهون، القلب، الذروة).",
     health_azmTip: "دقائق المنطقة النشطة من Fitbit، بالمتوسط لكل درس: نقطة لكل دقيقة في حرق الدهون، ونقطتان لكل دقيقة في القلب أو الذروة. نفس الرقم في تطبيق Google Health — وقد يتجاوز مدة الدرس.",
@@ -547,6 +547,8 @@ let ALL_RECORDS = [], META = {}, STATE = {};
 let FILTERS = { range: "all", types: new Set(), teachers: new Set() };
 // ?view= opens a given view (the Android app shows Health and Story on their own).
 const PHONE = new URLSearchParams(location.search).get("phone") === "1";
+// Testers' beta of the phone app hides Fitbit for now (tester rollout, 8 Dec 2026).
+const PHONE_BETA = PHONE && (() => { try { return window.parent.__abChannel === "beta"; } catch (e) { return false; } })();
 let CURRENT_VIEW = (() => { const v = new URLSearchParams(location.search).get("view"); return ["dashboard", "story", "compare", "health"].includes(v) ? v : "dashboard"; })();
 let storySlides = [], storyIndex = 0;
 
@@ -1353,7 +1355,7 @@ function renderHealthBody() {
   };
 
   app.innerHTML = `
-    ${connected ? (PHONE && cal && cal.max ? "" : ageBar) : `<div class="lh-banner">${esc(PHONE ? t("health_connectPhone") : t("health_connectInvite"))}</div>`}
+    ${connected ? (PHONE && cal && cal.max ? "" : ageBar) : `<div class="lh-banner">${esc(PHONE ? t(PHONE_BETA ? "health_betaPhone" : "health_connectPhone") : t("health_connectInvite"))}</div>`}
     ${weekCardHtml()}
     <h2>${esc(t("health_type"))}</h2>
     ${typeRows}

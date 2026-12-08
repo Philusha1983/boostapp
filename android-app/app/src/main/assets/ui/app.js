@@ -1534,8 +1534,9 @@ function renderSettings(p) {
     <div class="list">
       <button class="li" id="autoRow" role="switch" aria-checked="${c.autoBook !== false}"><div class="grow"><div class="lbl">${esc(t("autobook"))}</div><div class="why">${esc(autoWhyLine())}</div></div><span class="switch ${c.autoBook !== false ? "on" : ""}"><span class="track"></span></span></button>
       <button class="li" id="setupRow"><div class="grow"><div class="lbl">${esc(t("phoneSetup"))}</div><div class="why">${esc(setupLeft ? t(setupLeft === 1 ? "su_left1s" : "su_leftNs", { n: setupLeft }) : t("su_alls"))}</div></div>${setupLeft ? `<span class="dot bad"></span>` : `<span class="ok-tick">${ICON.check}</span>`}${ICON.chev}</button>
-      <button class="li" id="fbRow"><div class="grow"><div class="lbl">${esc(t("fitbitRow"))}</div><div class="why fbline">${esc(t("loading"))}</div></div>${ICON.chev}</button>
-      <button class="li" id="calRow"><div class="grow"><div class="lbl">${esc(t("calRow"))}</div><div class="why calline">${esc(t("loading"))}</div></div>${ICON.chev}</button>
+      ${isBeta() ? `<button class="li" id="fbRow"><div class="grow"><div class="lbl">${esc(t("healthRow"))}</div><div class="why">${esc(t("fb_betaLater"))}</div></div>${ICON.chev}</button>`
+        : `<button class="li" id="fbRow"><div class="grow"><div class="lbl">${esc(t("fitbitRow"))}</div><div class="why fbline">${esc(t("loading"))}</div></div>${ICON.chev}</button>
+      <button class="li" id="calRow"><div class="grow"><div class="lbl">${esc(t("calRow"))}</div><div class="why calline">${esc(t("loading"))}</div></div>${ICON.chev}</button>`}
     </div>
     <div class="list">
       <button class="li" id="langRow"><div class="grow"><div class="lbl">${esc(t("language"))}</div></div><span class="val">${esc(LANGNAME[LANG])}</span>${ICON.chev}</button>
@@ -1555,7 +1556,7 @@ function renderSettings(p) {
       <button class="li" id="tourRow"><div class="grow"><div class="lbl">${esc(t("tour_replay"))}</div></div>${ICON.chev}</button>
       <button class="li" data-url="https://philusha1983.github.io/boostapp/${LANG === "he" ? "privacy-app-he.html" : "privacy-app.html"}"><div class="grow"><div class="lbl">${esc(t("privacy"))}</div></div>${ICON.chev}</button>
     </div>
-    <p class="muted small" style="text-align:center;line-height:1.5;margin:4px 0 0">Auto-Book ${esc(t("buildN", { n: mine }))} · ${esc(S.app.device || "")}<br>${esc(t("unofficial"))}</p>
+    <p class="muted small" style="text-align:center;line-height:1.5;margin:4px 0 0">Auto-Book ${isBeta() ? esc(t("betaN", { n: S.app.beta || "" })) + " · " : ""}${esc(t("buildN", { n: mine }))} · ${esc(S.app.device || "")}<br>${esc(t("unofficial"))}</p>
   </div></div>`;
   const $p = (s) => $(s, p);
   if ($p("#siBtn")) $p("#siBtn").onclick = signIn;
@@ -1566,7 +1567,7 @@ function renderSettings(p) {
   $p("#autoRow").onclick = async () => { const next = c.autoBook === false; await send({ cmd: "updateConfig", config: { autoBook: next } }); await reloadState(); renderSettings(p); toast(next ? t("autoOnToast") : t("autoOffToast")); };
   $p("#setupRow").onclick = () => { const l = openPush(t("phoneSetup"), t("tab_settings"), (host) => { S.setupHost = host; renderSetupInto(host); }); l.onClose = () => { S.setupHost = null; renderTab("settings"); }; };
   $p("#fbRow").onclick = openFitbit;
-  $p("#calRow").onclick = openCalendar;
+  if ($p("#calRow")) $p("#calRow").onclick = openCalendar;
   $p("#langRow").onclick = () => pickSheet(t("language"), ["en", "he", "uk", "ar", "ru"].map(l => [l, LANGNAME[l]]), LANG, async (v) => { await send({ cmd: "updateConfig", config: { lang: v } }); await reloadState(); startMain(); showTab("settings"); });
   $p("#themeRow").onclick = () => pickSheet(t("theme"), ["system", "light", "dark"].map(v => [v, t("theme_" + v)]), c.theme || "system", async (v) => { await send({ cmd: "updateConfig", config: { theme: v } }); await reloadState(); renderSettings(p); });
   $p("#impRow").onclick = importFlow;
@@ -1578,8 +1579,10 @@ function renderSettings(p) {
   $p("#tourRow").onclick = () => { showTab("lessons"); setTimeout(startTour, reduced() ? 50 : 350); };
   on(p, "[data-url]", "click", (e, b) => { if (K) K.openUrl(b.dataset.url); else window.open(b.dataset.url); });
   if ($p("#updBtn")) $p("#updBtn").onclick = () => { if (K) K.installUpdate(upd.apkUrl, upd.build); toast(t("downloading")); };
-  send({ cmd: "fitbitStatus" }).then(s => { const el = $p(".fbline"); if (el && s) el.textContent = fbLine(s) || t("fb_not"); });
-  send({ cmd: "calStatus" }).then(s => { const el = $p(".calline"); if (el && s) el.textContent = calRowLine(s); });
+  if (!isBeta()) {
+    send({ cmd: "fitbitStatus" }).then(s => { const el = $p(".fbline"); if (el && s) el.textContent = fbLine(s) || t("fb_not"); });
+    send({ cmd: "calStatus" }).then(s => { const el = $p(".calline"); if (el && s) el.textContent = calRowLine(s); });
+  }
   if (!S.update) send({ cmd: "phoneUpdateCheck" }).then(u => { if (u && u.ok) { S.update = u; if (S.tab === "settings" && u.build > mine) renderSettings(p); } });
 }
 function pickSheet(title, opts, cur, cb) {
@@ -1695,6 +1698,9 @@ function openCalendar() {
   });
 }
 
+// Testers' beta builds (tester rollout, signed 8 Dec 2026): Fitbit and Calendar are hidden for now.
+function isBeta() { return !!(S.app && S.app.channel === "beta"); }
+
 // ---- Fitbit Air & health ----------------------------------------------------------------
 function fbLine(s) {
   if (!s) return "";
@@ -1706,29 +1712,32 @@ function fbLine(s) {
   return parts.join(" · ");
 }
 function openFitbit() {
-  openPush(t("fitbitRow"), t("tab_settings"), async (host, layer) => {
+  const beta = isBeta();
+  openPush(t(beta ? "healthRow" : "fitbitRow"), t("tab_settings"), async (host, layer) => {
     const draw = async (s) => {
       s = s || await send({ cmd: "fitbitStatus" }) || {};
       const body = (S.muscle && S.muscle.body) || {};
-      host.innerHTML = `<div class="box2"><div style="display:flex;align-items:center;gap:8px"><span class="dot ${s.connected ? "ok" : s.needsReconnect ? "bad" : ""}"></span><b>${esc(s.connected ? t("fb_connected") : s.needsReconnect ? t("fb_expired") : t("fb_not"))}</b></div>
+      // Beta (testers): Fitbit is hidden for now, signed 8 Dec 2026; age, body figure and map style stay.
+      if (beta) s = { hrAge: s.hrAge, fittedMax: s.fittedMax };
+      host.innerHTML = `${beta ? `<div class="note">${esc(t("fb_betaLater"))}</div>` : `<div class="box2"><div style="display:flex;align-items:center;gap:8px"><span class="dot ${s.connected ? "ok" : s.needsReconnect ? "bad" : ""}"></span><b>${esc(s.connected ? t("fb_connected") : s.needsReconnect ? t("fb_expired") : t("fb_not"))}</b></div>
           <div class="muted small" style="margin-top:6px;line-height:1.45;overflow-wrap:anywhere">${linkify(fbLine(s))}</div>
           ${s.connected ? `<div style="display:flex;gap:8px;margin-top:12px"><button class="btn primary" id="fbSync">${esc(t("fb_sync"))}</button><button class="btn soft" id="fbOff">${esc(t("fb_disconnect"))}</button></div>`
             : `<div class="field"><label for="fbId">${esc(t("fb_clientId"))}</label><input id="fbId" autocomplete="off" value="${esc(s.clientId || "")}"></div>
                <div class="field"><label for="fbSecret">${esc(t("fb_secret"))}</label><input id="fbSecret" type="password" autocomplete="off"></div>
                <button class="btn primary" id="fbConn" style="width:100%">${esc(s.needsReconnect ? t("fb_reconnectBtn") : t("fb_connect"))}</button>
                <p class="muted small" style="line-height:1.45;margin:10px 0 0">${esc(t("fb_redirect", { url: "\u2066" + (s.redirectUrl || "http://127.0.0.1:53682/") + "\u2069" }))}</p>`}
-        </div>
+        </div>`}${beta ? "" : `
         ${s.connected ? `<div class="list">
           <button class="li" id="fbAuto" role="switch" aria-checked="${s.autoSync !== false}"><div class="grow"><div class="lbl">${esc(t("fb_auto"))}</div><div class="why">${esc(t("fb_autoWhy"))}</div></div><span class="switch ${s.autoSync !== false ? "on" : ""}"><span class="track"></span></span></button>
           <div class="li"><div class="grow"><label class="lbl" for="fbDur">${esc(t("fb_len"))}</label></div><select id="fbDur" style="min-height:40px;border:1px solid var(--line);border-radius:9px;background:var(--card);padding:0 8px">${[45, 50, 55, 60, 75, 90].map(m => `<option ${+(s.durationMin || 60) === m ? "selected" : ""}>${m}</option>`).join("")}</select></div>
           <div class="li"><div class="grow"><label class="lbl" for="fbSince">${esc(t("fb_since"))}</label><div class="why">${esc(t("fb_sinceWhy"))}</div></div><input id="fbSince" type="date" value="${esc(s.sinceDate || "")}" style="min-height:40px;border:1px solid var(--line);border-radius:9px;background:var(--card);padding:0 8px"></div>
-        </div>` : ""}
+        </div>` : ""}`}
         <div class="list">
           <div class="li"><div class="grow"><label class="lbl" for="hrAge">${esc(t("fb_age"))}</label><div class="why">${esc(s.fittedMax ? t("fb_fitted", { n: s.fittedMax }) : t("fb_ageWhy"))}</div></div><input id="hrAge" type="number" inputmode="numeric" min="10" max="99" value="${esc(s.hrAge || "")}" style="width:72px;min-height:40px;border:1px solid var(--line);border-radius:9px;background:var(--card);padding:0 8px"></div>
           <div class="li stack"><div class="grow"><label class="lbl" for="bodyPref">${esc(MusclePanel.t("body"))}</label><div class="why">${esc(t("bodyHintPhone"))}</div></div><select id="bodyPref" style="min-height:44px;border:1px solid var(--line);border-radius:9px;background:var(--card);padding:0 8px">${["auto", "male", "female", "neutral"].map(v => `<option value="${v}" ${(body.pref || "auto") === v ? "selected" : ""}>${esc(MusclePanel.t(v === "auto" ? "bodyAuto" : v))}</option>`).join("")}</select></div>
           <div class="li stack"><div class="grow"><label class="lbl" for="mapStyle">${esc(MusclePanel.t("mapStyle"))}</label><div class="why">${esc(MusclePanel.t("styleHint"))}</div></div><select id="mapStyle" style="min-height:44px;border:1px solid var(--line);border-radius:9px;background:var(--card);padding:0 8px">${["classic", "turn"].map(v => `<option value="${v}" ${((S.muscle && S.muscle.mapStyle) || "classic") === v ? "selected" : ""}>${esc(MusclePanel.t(v))}</option>`).join("")}</select></div>
         </div>
-        <p class="muted small" style="line-height:1.45;margin:0 2px">${esc(t("fb_note"))}</p>`;
+        ${beta ? "" : `<p class="muted small" style="line-height:1.45;margin:0 2px">${esc(t("fb_note"))}</p>`}`;
       const g = (id) => $("#" + id, host);
       if (g("fbConn")) g("fbConn").onclick = async (e) => { busy(e.currentTarget); const r = await send({ cmd: "fitbitConnect", clientId: g("fbId").value.trim(), clientSecret: g("fbSecret").value.trim() }); toast(r && r.ok ? t("fb_connected") : "⚠️ " + ((r && r.error) || t("failed"))); draw(r && r.status); };
       if (g("fbOff")) g("fbOff").onclick = async () => { const r = await send({ cmd: "fitbitDisconnect" }); draw(r && r.status); };
@@ -1749,6 +1758,7 @@ function openFitbit() {
 // ============================================================ boot
 (async function boot() {
   try { S.app = K ? JSON.parse(K.appInfo()) : { build: 0, device: "browser" }; } catch (e) { S.app = {}; }
+  window.__abChannel = S.app.channel || "test";   // read by the History frame
   if (S.app.animationsOff) document.documentElement.classList.add("no-motion");
   // Approved text size (×1.25), times the phone's Font size setting, capped so layouts hold.
   const fs = 1.25 * Math.min(1.5, Math.max(0.85, +S.app.fontScale || 1));

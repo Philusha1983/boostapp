@@ -19,6 +19,7 @@ const OUT = path.resolve(args.find(a => !a.startsWith("--")) || "harness-out");
 const LANG = (args.find(a => a.startsWith("--lang=")) || "--lang=en").slice(7);
 const DARK = args.includes("--dark");
 const FRESH = args.includes("--fresh");
+const BETA = args.includes("--beta"); // testers' beta build (tester rollout, 8 Dec 2026): Fitbit/Calendar hidden, beta What's new
 const HIDE_PLANS = args.includes("--noplans");
 const SIGNOUT = args.includes("--signout"); // Sign out, sign back in, check the tabs are drawn (build 37), then stop
 const HISTNEW = args.includes("--histnew"); // History: saved list at once, slow BoostApp check brings one new lesson (build 39)
@@ -133,7 +134,7 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
     window.AutoBookEngine = {
       storageAll: () => JSON.stringify(store), storageSet: (j) => Object.assign(store, JSON.parse(j)),
       storageRemove: (j) => JSON.parse(j).forEach(k => delete store[k]), storageClear: () => Object.keys(store).forEach(k => delete store[k]),
-      manifest: () => manifest, appBuild: () => 2, ready: () => { window.__ready = true; },
+      manifest: () => manifest, appBuild: () => 2, appChannel: () => (BETA ? "beta" : "test"), ready: () => { window.__ready = true; },
       reply: (id, json) => window.__h_reply(id, json),
       alarmCreate: (n, when, period) => { alarms[n] = { name: n, scheduledTime: when, periodInMinutes: period || undefined }; },
       alarmsAll: () => JSON.stringify(Object.values(alarms)), alarmClear: (n) => { const had = n in alarms; delete alarms[n]; return had; }, alarmClearAll: () => true,
@@ -158,16 +159,16 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
   await engine.goto("https://app.boostapp.co.il/__autobook/engine/engine.html");
   await engine.waitForFunction(() => window.__ready, null, { timeout: 15000 });
 
-  await ui.addInitScript((FRESH) => {
+  await ui.addInitScript(([FRESH, BETA]) => {
     if (!FRESH && !localStorage.getItem("ab_setupDone")) { localStorage.setItem("ab_setupDone", "1"); }   // a phone set up before the tour: gets What's new
     window.AutoBookUi = {
       send: (id, json) => window.__h_toEngine(id, json),
-      appInfo: () => JSON.stringify({ build: 5, version: "0.1.5", device: "Pixel 10a", android: 17, animationsOff: false, fontScale: 1, signedInAt: Date.now() - 864e5 }),
+      appInfo: () => JSON.stringify({ build: 5, version: "0.1.5", channel: BETA ? "beta" : "test", beta: BETA ? 1 : 0, device: "Pixel 10a", android: 17, animationsOff: false, fontScale: 1, signedInAt: Date.now() - 864e5 }),
       phoneSetup: () => JSON.stringify({ notifications: true, alarms: false, battery: true }),
       fix() {}, signIn() {}, openUrl(u) { console.log("[openUrl]", u); }, importFile() {}, exportFile() {}, saveFile() {},
       reloadEngineStorage() {}, installUpdate() {}, shareText(t) { console.log("[share]", t.length); }, copyText() {}, takeInvite: () => window.__h_invite ? (window.__h_invite = "", "") || "" : "", canGoBack: () => false, haptic() {}, theme() {}, statusBarLight() {},
     };
-  }, FRESH);
+  }, [FRESH, BETA]);
   await ui.bringToFront();
   await ui.goto("https://appassets.androidplatform.net/ui/index.html");
   await ui.waitForTimeout(2500);
@@ -312,7 +313,14 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
   await click('[data-tab="settings"]'); await shot("09-settings");
   await click("#fbRow"); await shot("10-fitbit");
   await ui.evaluate(() => window.__abBack && window.__abBack()); await ui.waitForTimeout(400);
-  { // Calendar placeholders: not connected, then connected (token faked; Google itself is never called).
+  if (BETA) { // testers' beta: Health row (no Fitbit), no Calendar row, beta footer, beta What's new
+    const st = await ui.evaluate(() => ({ cal: !!document.querySelector("#calRow"), foot: [...document.querySelectorAll(".muted.small")].map(e => e.textContent).join(" | ") }));
+    console.log(st.cal ? "✗ beta: Calendar row still shown" : "✓ beta: no Calendar row"); console.log("beta footer:", st.foot.slice(-90));
+    await click('[data-tab="lessons"]'); await click('[data-tab="settings"]');
+    await click("#newRow"); await ui.waitForTimeout(500); await shot("10g-beta-whats-new");
+    await ui.evaluate(() => { const s = document.querySelector(".sheet"); if (s && window.__abBack) window.__abBack(); }); await ui.waitForTimeout(400);
+  }
+  if (!BETA) { // Calendar placeholders: not connected, then connected (token faked; Google itself is never called).
     await click("#calRow"); await shot("10c-calendar");
     await ui.evaluate(() => window.__abBack && window.__abBack()); await ui.waitForTimeout(300);
     await engine.evaluate(() => setGcalState({ refreshToken: "demo", accessToken: "demo", expiresAt: Date.now() + 36e5, connectedAt: Date.now(), enabled: true, horizonDays: 14, calendarId: "demo", lastSync: { at: Date.now() - 4 * 60e3, created: 3, updated: 0, deleted: 1, error: null } }));

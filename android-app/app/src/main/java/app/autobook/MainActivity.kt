@@ -199,6 +199,7 @@ class MainActivity : Activity() {
 
         @JavascriptInterface fun appInfo(): String = JSONObject()
             .put("build", BuildConfig.BUILD_NUMBER).put("version", BuildConfig.VERSION_NAME)
+            .put("channel", BuildConfig.CHANNEL).put("beta", BuildConfig.BETA)
             .put("device", "${Build.MANUFACTURER} ${Build.MODEL}").put("android", Build.VERSION.RELEASE)
             .put("animationsOff", runCatching {
                 Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f

@@ -15,7 +15,7 @@
  *    sending; e-mails, phone numbers and tokens are blanked in the log.
  *  - Questions & answers about the app, in five languages.
  */
-/* global S, K, LANG, t, esc, $, h, on, send, toast, ls, logo, stack, syncBack, openSheet, openPush, ICON, showTab, renderWelcome, reduced */
+/* global S, K, LANG, t, esc, isBeta, $, h, on, send, toast, ls, logo, stack, syncBack, openSheet, openPush, ICON, showTab, renderWelcome, reduced */
 "use strict";
 
 // ---------------------------------------------------------------------------- What's new
@@ -257,17 +257,32 @@ const WHATS_NEW = [
     ar: ["نص أكبر يتبع أيضًا حجم خط أندرويد.", "عرض الشهر بأشرطة وقائمة لليوم.", "خطة الدرس لكل درس مفتوح للحجز."] } },
   { build: 1, items: null }   // first phone build: the whatsNewStage1 text
 ];
+// Testers' beta (tester rollout, signed 8 Dec 2026): their What's new reads this
+// table instead, keyed by beta number. RELEASE RULE: every promoted beta adds its
+// entry here, in all five languages, written for testers (no work-in-progress notes).
+const BETA_NEW = [
+  { beta: 1, items: {
+    en: ["Welcome to the Auto-Book beta, and thanks for testing!", "Add your regular lessons in My lessons › Weekly slots. Auto-Book books them the moment registration opens, even with the screen off.", "Something wrong, or an idea? Settings › Help sends it straight to Philip, with the details he needs.", "Fitbit heart rate and Google Calendar placeholders aren't in the beta yet."],
+    he: ["ברוכים הבאים לבטא של Auto-Book, ותודה שאתם בודקים!", "הוסיפו את השיעורים הקבועים שלכם בשיעורים שלי › משבצות שבועיות. Auto-Book רושם אתכם ברגע שההרשמה נפתחת, גם כשהמסך כבוי.", "משהו לא עובד, או יש רעיון? הגדרות › עזרה שולח את זה ישר לפיליפ, עם הפרטים שהוא צריך.", "דופק מ-Fitbit ושיעורים מתוכננים ב-Google Calendar עוד לא בבטא."],
+    uk: ["Вітаємо в беті Auto-Book і дякуємо за тестування!", "Додайте свої постійні заняття в Мої заняття › Щотижневі слоти. Auto-Book записує вас у ту мить, коли відкривається запис, навіть з вимкненим екраном.", "Щось не так або є ідея? Налаштування › Допомога надсилає це прямо Філіпу з потрібними подробицями.", "Пульсу з Fitbit і запланованих занять у Google Calendar у беті ще немає."],
+    ru: ["Добро пожаловать в бету Auto-Book, и спасибо за тестирование!", "Добавьте свои постоянные занятия в Мои занятия › Еженедельные слоты. Auto-Book записывает вас в момент открытия записи, даже с выключенным экраном.", "Что-то не так или есть идея? Настройки › Помощь отправляет это прямо Филиппу с нужными подробностями.", "Пульса из Fitbit и запланированных занятий в Google Calendar в бете пока нет."],
+    ar: ["أهلًا بك في نسخة بيتا من Auto-Book، وشكرًا على التجربة!", "أضف دروسك الثابتة في حصصي › المواعيد الأسبوعية. يحجزها Auto-Book لحظة فتح التسجيل، حتى والشاشة مطفأة.", "هل هناك مشكلة أو لديك فكرة؟ الإعدادات › المساعدة يرسلها مباشرة إلى فيليب مع التفاصيل التي يحتاجها.", "نبض Fitbit والدروس المخططة في Google Calendar ليست في البيتا بعد."] } }
+];
 function newsItems(e) { return e.items ? (e.items[LANG] || e.items.en) : t("whatsNewStage1").split("\n").map(x => x.replace(/^•\s*/, "")).filter(Boolean); }
 
 function openWhatsNew(sinceBuild) {
   const mine = (S.app && S.app.build) || 0;
-  const list = WHATS_NEW.filter(e => sinceBuild == null ? true : e.build > sinceBuild && (!mine || e.build <= mine));
+  const beta = isBeta(), myBeta = (S.app && S.app.beta) || 0;
+  // On a beta, sinceBuild is the last beta number seen.
+  const list = beta ? BETA_NEW.filter(e => e.beta <= myBeta && (sinceBuild == null || e.beta > sinceBuild)).map(e => ({ ...e, build: e.beta }))
+    : WHATS_NEW.filter(e => sinceBuild == null ? true : e.build > sinceBuild && (!mine || e.build <= mine));
+  const head = (e) => beta ? t("betaN", { n: e.beta }) : t("buildN", { n: e.build });
   if (!list.length) return null;
   const u = S.update;
   const go = sinceBuild != null ? (list.find(e => e.go) || {}).go : null;
   const el = h(`<div><div class="sh-t"><b>${esc(t("whatsNew"))}</b></div>
-    ${sinceBuild != null ? `<div class="sh-sub">${esc(t("wn_updated", { n: mine }))}</div>` : ""}
-    ${list.map(e => `${sinceBuild == null || list.length > 1 ? `<div class="sect">${esc(t("buildN", { n: e.build }))}</div>` : ""}<ul class="wn-list">${newsItems(e).map(x => `<li>${esc(x)}</li>`).join("")}</ul>`).join("")}
+    ${sinceBuild != null ? `<div class="sh-sub">${esc(beta ? t("betaN", { n: myBeta }) : t("wn_updated", { n: mine }))}</div>` : ""}
+    ${list.map(e => `${sinceBuild == null || list.length > 1 ? `<div class="sect">${esc(head(e))}</div>` : ""}<ul class="wn-list">${newsItems(e).map(x => `<li>${esc(x)}</li>`).join("")}</ul>`).join("")}
     ${sinceBuild == null && u && u.notes && u.build > mine ? `<div class="sect">${esc(t("latestBuild", { n: u.build }))}</div><div class="note" style="white-space:pre-line">${esc(u.notes)}</div>` : ""}
     ${sinceBuild != null ? `<div class="wn-btns"><button class="btn big soft" data-a="ok">${esc(t("wn_gotIt"))}</button>${go ? `<button class="btn big primary" data-a="show">${esc(t("wn_show"))}</button>` : ""}</div>` : ""}</div>`);
   const sh = openSheet(el);
@@ -276,6 +291,12 @@ function openWhatsNew(sinceBuild) {
 }
 // After an update: show what's new once. A fresh install starts at its own build.
 function maybeWhatsNew() {
+  if (isBeta()) {
+    const b = (S.app && S.app.beta) || 0, seenB = ls.get("seenBeta", 0);
+    ls.set("seenBeta", Math.max(seenB, b));
+    if (seenB && seenB < b) openWhatsNew(seenB);
+    return;
+  }
   const mine = (S.app && S.app.build) || 0;
   if (!mine) return;
   const seen = ls.get("seenBuild", 0);
@@ -343,6 +364,7 @@ function afterMainStart() {
   if (!ls.get("tourDone", 0)) {
     const mine = (S.app && S.app.build) || 0;
     if (mine) ls.set("seenBuild", Math.max(ls.get("seenBuild", 0), mine));
+    if (S.app && S.app.beta) ls.set("seenBeta", Math.max(ls.get("seenBeta", 0), S.app.beta));
     setTimeout(() => { if (!document.querySelector(".sheet, .push, .tour")) startTour(); }, 900);
     return;
   }
@@ -431,7 +453,8 @@ function openHelp(view) {
   send({ cmd: "diagInfo" }).then(d => { diag = d; if (peek) draw(); }).catch(() => {});
   let host;
   const faqHtml = () => {
-    const list = (FAQ[LANG] || FAQ.en).filter(([qq, a]) => !q || (qq + " " + a).toLowerCase().includes(q.toLowerCase()));
+    const list = (FAQ[LANG] || FAQ.en).filter(([qq, a]) => !(isBeta() && /fitbit/i.test(qq + " " + a)))   // beta hides Fitbit for now
+      .filter(([qq, a]) => !q || (qq + " " + a).toLowerCase().includes(q.toLowerCase()));
     return `<input class="inp" id="faqQ" type="search" placeholder="${esc(t("faq_search"))}" value="${esc(q)}" aria-label="${esc(t("faq_search"))}">
       <div class="list faq">${list.map(([qq, a]) => `<details><summary>${esc(qq)}</summary><p>${esc(a)}</p></details>`).join("") || `<p class="muted" style="padding:12px 0">${esc(t("faq_none"))}</p>`}</div>`;
   };

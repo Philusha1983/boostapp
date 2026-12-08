@@ -1,3 +1,11 @@
+SUPERSEDED — retired 8 Dec 2026 (tester rollout, signed by Philip): this key and
+its password are public, so anyone could sign an "update" that installs over the
+app. Every CI build is now signed with a private key kept in the repository
+secrets ANDROID_APP_KEYSTORE_B64 + ANDROID_APP_KEYSTORE_PASSWORD (alias
+"autobook"); the workflow refuses to build without it. Kept only as a local
+fallback; APKs signed with it will not install over a CI build.
+
+Original note:
 Test-only signing key for the Auto-Book Android app branch builds (stage 1).
 It is public on purpose, the same choice Philip made for the Session Test app on
 2026-12-01: every CI build carries the same signature, so each new APK installs

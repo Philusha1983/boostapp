@@ -19,7 +19,11 @@
   "use strict";
   const H = chrome.runtime._phone;
   const K = window.AutoBookEngine;
-  const APK_TAG = "android-app";
+  // Update channel (tester rollout, 8 Dec 2026): Philip's test builds read the
+  // pre-release "android-app" (every push); testers' beta builds read
+  // "android-beta", which only gets the builds Philip promotes.
+  const APP_CHANNEL = (() => { try { return K.appChannel ? String(K.appChannel()) : "test"; } catch (e) { return "test"; } })();
+  const APK_TAG = APP_CHANNEL === "beta" ? "android-beta" : "android-app";
 
   // ---- diagnostic log for "Report a problem" ---------------------------------------
   // The last 80 engine log lines, with e-mail addresses, phone numbers and
@@ -215,7 +219,7 @@
     return { ok: true, date, source: "expected", classes: slots };
   };
 
-  // The app's own updates: GitHub pre-release "android-app" carries the APK.
+  // The app's own updates: the GitHub pre-release of this install's channel carries the APK.
   async function phoneUpdateCheck(notifyIfNew) {
     try {
       const res = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/releases/tags/${APK_TAG}`, { headers: { Accept: "application/vnd.github+json" } });
