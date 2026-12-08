@@ -42,6 +42,9 @@ object Engine {
     private val callbacks = ConcurrentHashMap<String, (String) -> Unit>()
     private val seq = AtomicInteger(0)
 
+    /** The visible screen's listener for engine storage writes (keys as a JSON array). */
+    @Volatile var onStorageChanged: ((String) -> Unit)? = null
+
     /** Where hidden pages are attached while the app is on screen (helps pages that wait to be visible). */
     private var host: FrameLayout? = null
 
@@ -227,6 +230,7 @@ object Engine {
         @JavascriptInterface fun storageSet(patch: String) = ExtStore.set(app, patch)
         @JavascriptInterface fun storageRemove(keys: String) = ExtStore.remove(app, keys)
         @JavascriptInterface fun storageClear() = ExtStore.clear(app)
+        @JavascriptInterface fun storageChanged(keys: String) { val f = onStorageChanged ?: return; main.post { f(keys) } }
 
         @JavascriptInterface fun alarmCreate(name: String, whenMs: Double, periodMin: Double) =
             Alarms.create(app, name, whenMs.toLong(), periodMin)

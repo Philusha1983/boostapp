@@ -103,6 +103,15 @@
   };
   // After a booking alarm the extension's poll would catch up within a minute; here, check once more.
   chrome.alarms.onAlarm.addListener(async (a) => { if (a && a.name.startsWith("snipe:")) setTimeout(armSnipes, 1000); });
+  // After the booking loop, update the calendar placeholder before the booking
+  // service stops: the extension's 4 s calendar timer may never run once
+  // Android freezes the app again. (gcalSync skips itself when it is off.)
+  const realSnipe = snipe;
+  // eslint-disable-next-line no-global-assign
+  snipe = async function (targetId) {
+    try { return await realSnipe(targetId); }
+    finally { try { await gcalSync(); } catch (e) {} }
+  };
   H.bookNow = (msg) => extDeliver(msg);
 
   // Hand a message to the extension's own onMessage handler (skipping ours).

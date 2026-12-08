@@ -64,24 +64,36 @@
     Object.keys(keys).forEach(k => { out[k] = (k in area) ? clone(area[k]) : clone(keys[k]); });
     return out;
   }
+  // Tell the app which keys changed (debounced), so a screen that is open can
+  // redraw: a booking made by the alarm in the background must show at once.
+  let changedKeys = new Set(), changedTimer = null;
+  function changed(keys) {
+    keys.forEach(k => changedKeys.add(k));
+    if (changedTimer) return;
+    changedTimer = setTimeout(() => {
+      changedTimer = null;
+      const ks = Array.from(changedKeys); changedKeys = new Set();
+      try { if (K.storageChanged) K.storageChanged(JSON.stringify(ks)); } catch (e) {}
+    }, 400);
+  }
   function area(store, persist) {
     return {
       get(keys, cb) { const r = pick(store, keys); if (cb) { cb(r); return; } return Promise.resolve(r); },
       set(obj, cb) {
         const patch = {};
         Object.keys(obj || {}).forEach(k => { if (obj[k] !== undefined) { store[k] = clone(obj[k]); patch[k] = store[k]; } });
-        if (persist) K.storageSet(JSON.stringify(patch));
+        if (persist) { K.storageSet(JSON.stringify(patch)); changed(Object.keys(patch)); }
         if (cb) { cb(); return; } return Promise.resolve();
       },
       remove(keys, cb) {
         const ks = typeof keys === "string" ? [keys] : (keys || []);
         ks.forEach(k => { delete store[k]; });
-        if (persist) K.storageRemove(JSON.stringify(ks));
+        if (persist) { K.storageRemove(JSON.stringify(ks)); changed(ks); }
         if (cb) { cb(); return; } return Promise.resolve();
       },
       clear(cb) {
         Object.keys(store).forEach(k => delete store[k]);
-        if (persist) K.storageClear();
+        if (persist) { K.storageClear(); changed(["*"]); }
         if (cb) { cb(); return; } return Promise.resolve();
       },
       getBytesInUse() { return Promise.resolve(JSON.stringify(store).length); }

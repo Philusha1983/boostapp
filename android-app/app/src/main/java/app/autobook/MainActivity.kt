@@ -39,6 +39,7 @@ class MainActivity : Activity() {
     private var pendingExport: ByteArray? = null
     private var backCallback: Any? = null
     private var dark = false
+    private val storageListener: (String) -> Unit = { keys -> web.evaluateJavascript("window.__abEvent&&__abEvent('changed',$keys)", null) }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -81,6 +82,8 @@ class MainActivity : Activity() {
         }
         root.setOnApplyWindowInsetsListener { v, insets -> lastInsets = insets; pushInsets(); insets }
         web.loadUrl(ORIGIN + "ui/index.html")
+        // A booking or sync in the background rewrote data: let the open screen redraw.
+        Engine.onStorageChanged = storageListener
         takeReview(intent)
         takeInvite(intent)
     }
@@ -131,6 +134,11 @@ class MainActivity : Activity() {
         super.onResume()
         Engine.attachHost(hidden)
         web.evaluateJavascript("window.__abEvent&&__abEvent('resume')", null)
+    }
+
+    override fun onDestroy() {
+        if (Engine.onStorageChanged === storageListener) Engine.onStorageChanged = null
+        super.onDestroy()
     }
 
     override fun onPause() {

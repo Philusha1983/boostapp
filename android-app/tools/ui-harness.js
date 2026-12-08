@@ -128,12 +128,15 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
   const ui = await ctx.newPage();
   await ctx.exposeBinding("__h_toEngine", (src, id, json) => engine.evaluate(([i, j]) => window.__abDispatch(i, j, "{}"), [id, json]));
   await ctx.exposeBinding("__h_reply", (src, id, json) => ui.evaluate(([i, j]) => window.__abReply && window.__abReply(i, j), [id, json]).catch(() => {}));
+  // What MainActivity does with the engine's storage-change notice.
+  await ctx.exposeBinding("__h_changed", (src, keys) => ui.evaluate((k) => window.__abEvent && window.__abEvent("changed", JSON.parse(k)), keys).catch(() => {}));
   await engine.addInitScript(({ seed, manifest }) => {
     const store = seed, alarms = {};
     let tid = 0;
     window.AutoBookEngine = {
       storageAll: () => JSON.stringify(store), storageSet: (j) => Object.assign(store, JSON.parse(j)),
       storageRemove: (j) => JSON.parse(j).forEach(k => delete store[k]), storageClear: () => Object.keys(store).forEach(k => delete store[k]),
+      storageChanged: (j) => window.__h_changed(j),
       manifest: () => manifest, appBuild: () => 2, appChannel: () => (BETA ? "beta" : "test"), ready: () => { window.__ready = true; },
       reply: (id, json) => window.__h_reply(id, json),
       alarmCreate: (n, when, period) => { alarms[n] = { name: n, scheduledTime: when, periodInMinutes: period || undefined }; },
@@ -188,6 +191,24 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
     await ui.evaluate(() => window.__abBack && window.__abBack()); await ui.waitForTimeout(400);
   }
   await shot("01-agenda");
+  { // A booking made in the background (snipe alarm) while My lessons is open:
+    // the card must flip to Booked without a refresh or a resume.
+    const pick = await ui.evaluate(() => { const c = [...document.querySelectorAll(".card .t")].find(e => /will|open|יירשם|פתוח/i.test(e.querySelector(".pill").textContent));
+      return c ? c.textContent : null; });
+    const r = await engine.evaluate(async () => {
+      const ts = await getTargets(); const t = ts.find(x => x.enabled && x.mode === "weekly" && x.recurrence !== "once"); if (!t) return null;
+      const plan = await computePlan(); const o = ((plan.byRule || {})[t.id] || []).find(x => x.status !== "booked" && x.date >= studioParts(Date.now()).date);
+      if (!o) return null;
+      await updateTarget(t.id, { bookedDates: (t.bookedDates || []).concat(o.date), lastResult: { date: o.date, kind: "booked", at: Date.now() } });
+      return { time: t.time, date: o.date, name: t.classFilter };
+    }).catch(e => "error " + e);
+    await ui.waitForTimeout(2500);
+    await ui.waitForFunction(() => !S.refreshing, null, { timeout: 60000 }).catch(() => {}); await ui.waitForTimeout(2500);
+    const after = r && r.time ? await ui.evaluate((x) => { const L = buildLessons(x.date, x.date)[x.date] || []; const l = L.find(y => y.time === x.time); return l ? l.state : "missing"; }, r) : null;
+    console.log("background booking:", JSON.stringify(r), "before:", pick, "-> state after, no refresh:", after);
+    if (r && r.time && after !== "booked") errors.push("background booking did not flip the card to Booked (" + after + ")");
+    await shot("01b-agenda-after-background-booking");
+  }
   if (SIGNOUT) {
     await click('nav.bar [data-tab="settings"]'); await ui.waitForTimeout(600);
     await click("#soBtn2"); await ui.waitForTimeout(400); await click(".sheet .yes"); await ui.waitForTimeout(1200);

@@ -125,16 +125,44 @@ window.__abInsets = (top, bottom) => {
   document.documentElement.style.setProperty("--safe-top", top + "px");
   document.documentElement.style.setProperty("--safe-bottom", bottom + "px");
 };
-window.__abEvent = (kind) => {
+window.__abEvent = (kind, keys) => {
   if (kind === "resume") {
     if (S.screen === "setup" || S.pushSetup) renderSetupInto(S.setupHost);
     // Back from signing in: Phone setup comes next on a first run, as on a cold start.
-    reloadState().then(() => { if (S.screen === "welcome" && signedIn()) { if (ls.get("setupDone", 0)) startMain(); else renderSetupScreen(); } });
-    if (S.screen === "main" && typeof loadReviews === "function") { checkOpenReview(); loadReviews().then(renderCurrentTab); }
+    reloadState().then(async () => {
+      if (S.screen === "welcome" && signedIn()) { if (ls.get("setupDone", 0)) startMain(); else renderSetupScreen(); return; }
+      // Back in the app: the plan too, not only the rules (a booking made while
+      // the app was closed changes both), then redraw.
+      if (S.screen === "main" && !S.refreshing) { await loadLessons(); if (typeof loadReviews === "function") await loadReviews(); renderCurrentTab(); }
+    });
+    if (S.screen === "main" && typeof loadReviews === "function") checkOpenReview();
     if (S.screen === "main") checkInvite();
   }
   if (kind === "invite" && S.screen === "main") checkInvite();
+  // The engine saved new data on its own (booking alarm, hourly sync, calendar):
+  // redraw the open screen, so a lesson booked in the background flips to
+  // Booked right away instead of after a manual refresh.
+  if (kind === "changed" && S.screen === "main" && Array.isArray(keys) && keys.some(k => k === "*" || LIVE_KEYS.has(k))) {
+    clearTimeout(liveTimer);
+    liveTimer = setTimeout(liveReload, 700);
+  }
 };
+// While a refresh is running its answer may predate this change: wait for it, then reload.
+async function liveReload(tries) {
+  if (S.refreshing && (tries || 0) < 60) { liveTimer = setTimeout(() => liveReload((tries || 0) + 1), 1500); return; }
+  await reloadState(); await loadLessons();
+  liveRender();
+}
+const LIVE_KEYS = new Set(["bsab_targets", "bsab_registrations", "bsab_subscription", "bsab_config"]);
+let liveTimer = null;
+// Redraw without leaving the screen: My lessons and Subscription keep their
+// scroll; History and the rest refresh their data next time they open.
+// A sheet on top (Lesson info, Add lesson…) is left alone: redraw once it closes.
+function liveRender(tries) {
+  if (S.screen !== "main" || !(S.tab === "lessons" || S.tab === "sub")) return;
+  if (document.querySelector(".sheet")) { if ((tries || 0) < 150) { clearTimeout(liveTimer); liveTimer = setTimeout(() => liveRender((tries || 0) + 1), 2000); } return; }
+  renderCurrentTab();
+}
 
 // ============================================================ overlays: sheets, drill-ins, back
 const stack = [];
@@ -381,6 +409,8 @@ function buildLessons(from, to) {
       let st = { booked: "booked", skipped: "skipped", limit: "limitm", daily: "limit", paused: "paused" }[o.status] || "will";
       if (!tg.enabled) st = "paused";
       if (reg) { st = "booked"; used.add(o.date + " " + time); }
+      // Booked by this phone a moment ago: the rule knows before BoostApp's list is re-read.
+      else if ((tg.bookedDates || []).includes(o.date) || (tg.lastResult && tg.lastResult.date === o.date && tg.lastResult.kind === "booked")) st = "booked";
       if (st === "will" && o.date === info.resolvedDate) {
         if (info.status === "open") st = "open";
         else if (info.status === "full") st = "full";

@@ -21,6 +21,12 @@
 // ---------------------------------------------------------------------------- What's new
 // Keyed by app build number (the test build N in the release title). Newest first.
 const WHATS_NEW = [
+  { build: 46, items: {
+    en: ["When Auto-Book books a lesson in the background, My lessons now switches it to Booked right away, even with the app open. No more manual refresh.", "Coming back to the app also reloads your plan, and the calendar placeholder for a booked lesson is removed straight after the booking."],
+    he: ["כש‑Auto-Book רושם שיעור ברקע, השיעורים שלי מסמן אותו עכשיו מיד כנרשם, גם כשהאפליקציה פתוחה. אין צורך לרענן ידנית.", "חזרה לאפליקציה טוענת מחדש גם את התוכנית, ושיעור שנרשמתם אליו יורד מהיומן המתוכנן מיד אחרי ההרשמה."],
+    uk: ["Коли Auto-Book записує на заняття у фоні, «Мої заняття» одразу позначають його як записане, навіть коли застосунок відкритий. Оновлювати вручну більше не треба.", "Повернення в застосунок також оновлює план, а заглушка в календарі для записаного заняття зникає одразу після запису."],
+    ru: ["Когда Auto-Book записывает на занятие в фоне, «Мои занятия» сразу отмечают его как записанное, даже когда приложение открыто. Обновлять вручную больше не нужно.", "Возврат в приложение также обновляет план, а заглушка в календаре для записанного занятия исчезает сразу после записи."],
+    ar: ["عندما يحجز Auto-Book درسًا في الخلفية، تعرضه دروسي الآن كمحجوز فورًا، حتى والتطبيق مفتوح. لا حاجة للتحديث يدويًا.", "العودة إلى التطبيق تعيد تحميل خطتك أيضًا، ويُزال الحجز المؤقت في التقويم للدرس المحجوز مباشرة بعد الحجز."] } },
   { build: 45, items: {
     en: ["New signing key: builds from now on install only over a fresh install. Settings › Export first, uninstall, install this build, then Import the file.", "Export now saves everything except sign-in keys: lessons, settings, history, lesson plans, heart rate and your workout log.", "Testers get their own beta updates; your test builds are unchanged."],
     he: ["מפתח חתימה חדש: מעכשיו הגרסאות מותקנות רק על התקנה חדשה. קודם הגדרות › ייצוא, הסירו את האפליקציה, התקינו את הגרסה הזו ואז ייבאו את הקובץ.", "הייצוא שומר עכשיו הכול חוץ ממפתחות כניסה: שיעורים, הגדרות, היסטוריה, תוכניות שיעור, דופק ויומן האימונים.", "לבודקים יש עדכוני בטא משלהם; גרסאות הבדיקה שלך לא השתנו."],
