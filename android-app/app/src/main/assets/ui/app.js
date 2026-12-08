@@ -229,14 +229,20 @@ function toast(msg) {
   document.querySelectorAll(".toast").forEach(x => x.remove());
   const el = h(`<div class="toast" role="status"></div>`); el.textContent = msg;
   document.body.appendChild(el);
+  raiseToast(el);
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { el.classList.add("out"); setTimeout(() => el.remove(), 300); }, 2600);
 }
-function confirmSheet(title, body, okLabel, danger) {
+// Keep toasts clear of the floating lesson review card on My lessons.
+function raiseToast(el) {
+  const f = document.querySelector(".rvf");
+  if (f && f.offsetParent) el.style.bottom = (innerHeight - f.getBoundingClientRect().top + 10) + "px";
+}
+function confirmSheet(title, body, okLabel, danger, noLabel) {
   return new Promise(res => {
     let answered = false;
     const s = openSheet(`<div class="sh-t"><b>${esc(title)}</b></div><div class="sh-sub" style="margin-bottom:14px">${esc(body)}</div>
-      <div style="display:flex;gap:8px"><button class="btn soft no" style="flex:1">${esc(t("notNow"))}</button><button class="btn ${danger ? "danger" : "primary"} yes" style="flex:1">${esc(okLabel)}</button></div>`,
+      <div style="display:flex;gap:8px"><button class="btn soft no" style="flex:1">${esc(noLabel || t("notNow"))}</button><button class="btn ${danger ? "danger" : "primary"} yes" style="flex:1">${esc(okLabel)}</button></div>`,
       { onClose: () => { if (!answered) res(false); } });
     $(".no", s.el).onclick = () => s.close();
     $(".yes", s.el).onclick = () => { answered = true; res(true); s.close(); };
@@ -602,7 +608,7 @@ function hdrStatusHtml() {
 }
 function bannersHtml() {
   const a = (S.st && S.st.auth) || {};
-  let b = typeof reviewBannersHtml === "function" ? reviewBannersHtml() : "";
+  let b = "";
   if (a.loggedIn === false) b += `<div class="banner bad anim-lift"><span class="grow"><b>${esc(t("so_title"))}</b><br>${esc(t("so_body"))}</span><button class="btn-x" id="soBtn">${esc(t("signin"))}</button></div>`;
   if (cfg().autoBook === false) b += `<div class="banner warn">${esc(t("autoOffBanner"))}</div>`;
   if (S.changes.length) {
@@ -648,7 +654,7 @@ function renderLessons(p) {
       <span class="tb-acts"><button class="btn soft small" id="slotsBtn" aria-label="${esc(t("weeklySlotsN", { n: weeklyRules().length }))}">${ICON.repeat.replace('class="i"', 'class="i" style="width:16px;height:16px"')}<span>${esc(t("slotsShort"))}</span><span class="cnt">${weeklyRules().length}</span></button>
       <button class="btn soft small icon" id="inviteBtn" aria-label="${esc(ivT("sendTitle"))}">${ICON.share}</button></span></div>
     <div class="scroll" id="lessonsScroll"><div class="ptr"></div><div class="pad" id="lessonsBody"></div></div>
-    <button class="fab" id="fab">${ICON.plus.replace('class="i"', 'class="i" style="width:16px;height:16px;stroke-width:2.5"')}${esc(t("addLesson"))}</button>`;
+    <button class="fab" id="fab">${ICON.plus.replace('class="i"', 'class="i" style="width:16px;height:16px;stroke-width:2.5"')}${esc(t("addLesson"))}</button>${typeof reviewFloatHtml === "function" ? reviewFloatHtml() : ""}`;
   wireHeader(p);
   // A new view starts at its top (Month's title and arrows), not at the old view's scroll.
   on(p, ".seg [data-v]", "click", (e, b) => { if (S.view === b.dataset.v) return; S.view = b.dataset.v; ls.set("view", S.view); $(".scroll", p).scrollTop = 0; renderLessons(p); });

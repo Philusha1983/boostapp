@@ -21,6 +21,12 @@
 // ---------------------------------------------------------------------------- What's new
 // Keyed by app build number (the test build N in the release title). Newest first.
 const WHATS_NEW = [
+  { build: 44, items: {
+    en: ["The \"How did your lesson go?\" prompt now floats above My lessons in its own colour. Tap × to be reminded later, skip logging that lesson (it asks first) or say you weren't there. Each choice has Undo."],
+    he: ["השאלה \"איך היה השיעור?\" צפה עכשיו מעל השיעורים שלי בצבע משלה. הקישו × כדי לקבל תזכורת מאוחר יותר, לדלג על תיעוד השיעור (עם אישור) או לסמן שלא הייתם. לכל בחירה יש ביטול."],
+    uk: ["Питання «Як пройшло заняття?» тепер плаває над «Моїми заняттями» у власному кольорі. Торкніться ×, щоб нагадати пізніше, не записувати це заняття (з підтвердженням) або позначити, що вас не було. Кожен вибір можна скасувати."],
+    ru: ["Вопрос «Как прошло занятие?» теперь парит над «Моими занятиями» в своём цвете. Нажмите ×, чтобы напомнить позже, не записывать это занятие (с подтверждением) или отметить, что вас не было. Любой выбор можно отменить."],
+    ar: ["سؤال \"كيف كان الدرس؟\" يطفو الآن فوق دروسي بلونه الخاص. اضغط × للتذكير لاحقًا، أو لتخطي تسجيل الدرس (مع تأكيد)، أو لتحديد أنك لم تحضر. لكل خيار تراجع."] } },
   { build: 43, items: {
     en: ["Calendar: planned lessons works without Fitbit. If you never set up Fitbit, enter a Google OAuth client ID and secret right on the calendar screen."],
     he: ["יומן: שיעורים מתוכננים עובד גם בלי Fitbit. אם מעולם לא הגדרתם Fitbit, הזינו Client ID ו‑Secret של Google ישירות במסך היומן."],

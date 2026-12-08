@@ -36,6 +36,11 @@ const RV = {
     sumLifts: "{n} key lifts · {c} changed · {s} swapped", sumEffort: "Effort {n} of 10", sumHurt: "Discomfort: {a}, {l}",
     bannerT: "How did {cls} go?", bannerPlan: "{day} · {n} key lifts to log", bannerPlan1: "{day} · 1 key lift to log", bannerNoPlan: "{day} · effort and notes",
     logNow: "Log now", cont: "Continue", noPlan: "no plan posted", loadFail: "Couldn't open this review", partSaved: "Saved. Finish it later from My lessons.", today: "Today", yday: "Yesterday",
+    kicker: "AFTER YOUR LESSON", more: "1 of {n}", notNow: "Not now", sheetT: "Not logging it now?",
+    laterT: "Remind me later", laterTonight: "Tonight at 20:00, then it waits here", laterHour: "In about an hour, then it waits here", laterMorning: "Tomorrow at 08:00, then it waits here",
+    skipT: "Skip this lesson", skipSub: "Don't log it and stop asking", absentT: "I wasn't there", absentSub: "Removes it from the list",
+    confT: "Skip logging {cls}?", confB: "{day} won't be logged, and you won't be asked about it again.", skipOk: "Skip", keep: "Keep it",
+    tLater: "We'll ask again at {time}", tSkip: "Skipped. This lesson won't be logged.", tAbsent: "Marked: you weren't there", undo: "Undo",
     units: { "kg on the bar": "kg on the bar", "kg per hand": "kg per hand", "added kg": "added kg", "kg (dumbbell)": "kg (dumbbell)", "kg (kettlebell)": "kg (kettlebell)", "kg (plate)": "kg (plate)", kg: "kg" }
   },
   he: {
@@ -57,6 +62,11 @@ const RV = {
     sumLifts: "{n} תרגילי מפתח · {c} שונו · {s} הוחלפו", sumEffort: "מאמץ {n} מתוך 10", sumHurt: "אי נוחות: {a}, {l}",
     bannerT: "איך היה {cls}?", bannerPlan: "{day} · {n} תרגילי מפתח לתעד", bannerPlan1: "{day} · תרגיל מפתח אחד לתעד", bannerNoPlan: "{day} · מאמץ והערות",
     logNow: "לתעד עכשיו", cont: "להמשיך", noPlan: "לא פורסמה תוכנית", loadFail: "לא הצלחנו לפתוח את הסיכום", partSaved: "נשמר. אפשר לסיים אחר כך מהשיעורים שלי.", today: "היום", yday: "אתמול",
+    kicker: "אחרי השיעור", more: "1 מתוך {n}", notNow: "לא עכשיו", sheetT: "לא לתעד עכשיו?",
+    laterT: "להזכיר לי אחר כך", laterTonight: "היום ב-20:00, ואז זה מחכה כאן", laterHour: "בעוד כשעה, ואז זה מחכה כאן", laterMorning: "מחר ב-08:00, ואז זה מחכה כאן",
+    skipT: "לדלג על השיעור הזה", skipSub: "לא לתעד ולא לשאול עליו שוב", absentT: "לא הייתי בשיעור", absentSub: "מוריד אותו מהרשימה",
+    confT: "לדלג על תיעוד {cls}?", confB: "{day} לא יתועד, ולא נשאל עליו שוב.", skipOk: "לדלג", keep: "להשאיר",
+    tLater: "נזכיר שוב ב-{time}", tSkip: "דילגנו. השיעור הזה לא יתועד.", tAbsent: "סומן: לא היית בשיעור", undo: "ביטול",
     units: { "kg on the bar": "ק״ג על המוט", "kg per hand": "ק״ג לכל יד", "added kg": "ק״ג תוספת", "kg (dumbbell)": "ק״ג (משקולת יד)", "kg (kettlebell)": "ק״ג (קטלבל)", "kg (plate)": "ק״ג (צלחת)", kg: "ק״ג" }
   },
   uk: {
@@ -78,6 +88,11 @@ const RV = {
     sumLifts: "{n} ключових вправ · {c} змінено · {s} замінено", sumEffort: "Зусилля {n} з 10", sumHurt: "Дискомфорт: {a}, {l}",
     bannerT: "Як пройшло {cls}?", bannerPlan: "{day} · {n} ключових вправ", bannerPlan1: "{day} · 1 ключова вправа", bannerNoPlan: "{day} · зусилля й нотатки",
     logNow: "Записати", cont: "Продовжити", noPlan: "план не опубліковано", loadFail: "Не вдалося відкрити підсумок", partSaved: "Збережено. Завершіть пізніше з «Моїх занять».", today: "Сьогодні", yday: "Учора",
+    kicker: "ПІСЛЯ ЗАНЯТТЯ", more: "1 з {n}", notNow: "Не зараз", sheetT: "Не записувати зараз?",
+    laterT: "Нагадати пізніше", laterTonight: "Сьогодні о 20:00, потім чекатиме тут", laterHour: "Приблизно за годину, потім чекатиме тут", laterMorning: "Завтра о 08:00, потім чекатиме тут",
+    skipT: "Пропустити це заняття", skipSub: "Не записувати й більше не питати", absentT: "Мене не було", absentSub: "Прибирає його зі списку",
+    confT: "Не записувати {cls}?", confB: "{day} не буде записано, і про нього більше не питатимемо.", skipOk: "Пропустити", keep: "Залишити",
+    tLater: "Нагадаємо о {time}", tSkip: "Пропущено. Це заняття не буде записано.", tAbsent: "Позначено: вас не було", undo: "Скасувати",
     units: { "kg on the bar": "кг на штанзі", "kg per hand": "кг у кожній руці", "added kg": "кг додатково", "kg (dumbbell)": "кг (гантель)", "kg (kettlebell)": "кг (гиря)", "kg (plate)": "кг (диск)", kg: "кг" }
   },
   ru: {
@@ -99,6 +114,11 @@ const RV = {
     sumLifts: "{n} ключевых упражнений · {c} изменено · {s} заменено", sumEffort: "Усилие {n} из 10", sumHurt: "Дискомфорт: {a}, {l}",
     bannerT: "Как прошло {cls}?", bannerPlan: "{day} · {n} ключевых упражнений", bannerPlan1: "{day} · 1 ключевое упражнение", bannerNoPlan: "{day} · усилие и заметки",
     logNow: "Записать", cont: "Продолжить", noPlan: "план не опубликован", loadFail: "Не удалось открыть итог", partSaved: "Сохранено. Закончите позже в «Моих занятиях».", today: "Сегодня", yday: "Вчера",
+    kicker: "ПОСЛЕ ЗАНЯТИЯ", more: "1 из {n}", notNow: "Не сейчас", sheetT: "Не записывать сейчас?",
+    laterT: "Напомнить позже", laterTonight: "Сегодня в 20:00, потом будет ждать здесь", laterHour: "Примерно через час, потом будет ждать здесь", laterMorning: "Завтра в 08:00, потом будет ждать здесь",
+    skipT: "Пропустить это занятие", skipSub: "Не записывать и больше не спрашивать", absentT: "Меня не было", absentSub: "Убирает его из списка",
+    confT: "Не записывать {cls}?", confB: "{day} не будет записано, и мы больше не спросим о нём.", skipOk: "Пропустить", keep: "Оставить",
+    tLater: "Напомним в {time}", tSkip: "Пропущено. Это занятие не будет записано.", tAbsent: "Отмечено: вас не было", undo: "Отменить",
     units: { "kg on the bar": "кг на штанге", "kg per hand": "кг в каждой руке", "added kg": "кг дополнительно", "kg (dumbbell)": "кг (гантель)", "kg (kettlebell)": "кг (гиря)", "kg (plate)": "кг (блин)", kg: "кг" }
   },
   ar: {
@@ -120,6 +140,11 @@ const RV = {
     sumLifts: "{n} تمارين أساسية · {c} تغيّرت · {s} استُبدلت", sumEffort: "الجهد {n} من 10", sumHurt: "انزعاج: {a}، {l}",
     bannerT: "كيف كان {cls}؟", bannerPlan: "{day} · {n} تمارين أساسية للتسجيل", bannerPlan1: "{day} · تمرين أساسي واحد للتسجيل", bannerNoPlan: "{day} · الجهد والملاحظات",
     logNow: "سجّل الآن", cont: "متابعة", noPlan: "لم تُنشر خطة", loadFail: "تعذّر فتح المراجعة", partSaved: "تم الحفظ. أكمله لاحقًا من دروسي.", today: "اليوم", yday: "أمس",
+    kicker: "بعد الدرس", more: "1 من {n}", notNow: "ليس الآن", sheetT: "لن تسجّله الآن؟",
+    laterT: "ذكّرني لاحقًا", laterTonight: "الليلة الساعة 20:00، ثم ينتظر هنا", laterHour: "بعد ساعة تقريبًا، ثم ينتظر هنا", laterMorning: "غدًا الساعة 08:00، ثم ينتظر هنا",
+    skipT: "تخطَّ هذا الدرس", skipSub: "لا تسجّله ولا تسأل عنه مجددًا", absentT: "لم أحضر", absentSub: "يزيله من القائمة",
+    confT: "تخطّي تسجيل {cls}؟", confB: "لن يُسجَّل {day}، ولن نسأل عنه مجددًا.", skipOk: "تخطَّ", keep: "أبقِه",
+    tLater: "سنذكّرك الساعة {time}", tSkip: "تم التخطي. لن يُسجَّل هذا الدرس.", tAbsent: "تم التحديد: لم تحضر", undo: "تراجع",
     units: { "kg on the bar": "كغ على البار", "kg per hand": "كغ لكل يد", "added kg": "كغ إضافية", "kg (dumbbell)": "كغ (دمبل)", "kg (kettlebell)": "كغ (كيتلبل)", "kg (plate)": "كغ (قرص)", kg: "كغ" }
   }
 };
@@ -144,15 +169,69 @@ function reviewDayLabel(r) {
   const d = r.date === todayStr() ? rt("today") : r.date === addDays(todayStr(), -1) ? rt("yday") : wdName(r.date) + " " + dm(r.date);
   return d + " " + r.time;
 }
-function reviewBannersHtml() {
-  return (S.reviews || []).slice(0, 2).map(r => {
-    const sub = r.keyLifts === 1 ? rt("bannerPlan1", { day: reviewDayLabel(r) }) : r.keyLifts ? rt("bannerPlan", { day: reviewDayLabel(r), n: r.keyLifts }) : rt("bannerNoPlan", { day: reviewDayLabel(r) });
-    return `<div class="banner rvb"><span class="grow"><b>${esc(rt("bannerT", { cls: r.className }))}</b><br>${esc(sub)}</span>
-      <button class="btn-x" data-review="${esc(r.key)}">${esc(rt(r.status === "partial" ? "cont" : "logNow"))}</button></div>`;
-  }).join("");
+// The prompt floats above My lessons (own indigo colours, design A picked 8 Dec 2026):
+// Log now, or × for Remind me later / Skip this lesson (asks first) / I wasn't there, each with Undo.
+function reviewFloatHtml() {
+  const list = S.reviews || [], r = list[0];
+  if (!r) return "";
+  const sub = r.keyLifts === 1 ? rt("bannerPlan1", { day: reviewDayLabel(r) }) : r.keyLifts ? rt("bannerPlan", { day: reviewDayLabel(r), n: r.keyLifts }) : rt("bannerNoPlan", { day: reviewDayLabel(r) });
+  const kick = rt("kicker") + (list.length > 1 ? " · " + rt("more", { n: list.length }) : "");
+  return `<div class="rvf anim-lift" role="region" aria-label="${esc(rt("bannerT", { cls: r.className }))}">
+    <span class="rvf-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span>
+    <span class="rvf-tx"><span class="rvf-k">${esc(kick)}</span><b>${esc(rt("bannerT", { cls: r.className }))}</b><span class="rvf-s">${esc(sub)}</span></span>
+    <button class="rvf-go" data-review="${esc(r.key)}">${esc(rt(r.status === "partial" ? "cont" : "logNow"))}</button>
+    <button class="rvf-x" data-rvx="${esc(r.key)}" aria-label="${esc(rt("notNow"))}"><span><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span></button></div>`;
+}
+// Lift the Add lesson button (and toasts) above the card.
+function placeReviewFloat(p) {
+  const f = p.querySelector(".rvf");
+  p.classList.toggle("has-rvf", !!f);
+  if (f) p.style.setProperty("--rvf-h", f.offsetHeight + "px");
 }
 function wireReviewBanners(p) {
   p.querySelectorAll("[data-review]").forEach(b => { b.onclick = () => openReview(b.dataset.review); });
+  p.querySelectorAll("[data-rvx]").forEach(b => { b.onclick = () => reviewDismiss(b.dataset.rvx); });
+  placeReviewFloat(p);
+}
+function laterWhen() {
+  const hr = new Date().getHours();
+  return hr < 19 ? "laterTonight" : hr < 21 ? "laterHour" : "laterMorning";
+}
+async function reviewAct(key, action) {
+  try { return await send({ cmd: "workoutAction", key, action }); } catch (e) { return null; }
+}
+async function reviewRefresh() { await loadReviews(); renderCurrentTab(); }
+function reviewUndoToast(msg, key) {
+  document.querySelectorAll(".toast").forEach(x => x.remove());
+  const el = h(`<div class="toast rv-toast" role="status"><span class="grow"></span><button class="rv-undo">${esc(rt("undo"))}</button></div>`);
+  $(".grow", el).textContent = msg;
+  document.body.appendChild(el);
+  if (typeof raiseToast === "function") raiseToast(el);
+  const tm = setTimeout(() => { el.classList.add("out"); setTimeout(() => el.remove(), 300); }, 6000);
+  $(".rv-undo", el).onclick = async () => { clearTimeout(tm); el.remove(); await reviewAct(key, "undo"); await reviewRefresh(); };
+}
+function reviewDismiss(key) {
+  const r = (S.reviews || []).find(x => x.key === key); if (!r) return;
+  const day = reviewDayLabel(r);
+  const row = (a, t1, t2) => `<button class="act" data-rva="${a}"><span class="grow"><span class="lb">${esc(t1)}</span><span class="sub">${esc(t2)}</span></span></button>`;
+  const s = openSheet(`<div class="sh-t"><b>${esc(rt("sheetT"))}</b></div><div class="sh-sub">${esc(r.className + " · " + day)}</div>
+    <div style="margin-top:8px">${row("later", rt("laterT"), rt(laterWhen()))}${row("skip", rt("skipT"), rt("skipSub"))}${row("absent", rt("absentT"), rt("absentSub"))}</div>`);
+  s.el.querySelectorAll("[data-rva]").forEach(b => {
+    b.onclick = async () => {
+      const a = b.dataset.rva;
+      s.close();
+      if (a === "skip") {
+        const ok = await confirmSheet(rt("confT", { cls: r.className }), rt("confB", { day }), rt("skipOk"), false, rt("keep"));
+        if (!ok) return;
+      }
+      const res = await reviewAct(key, a);
+      if (!res || !res.ok) { toast(rt("loadFail")); return; }
+      await reviewRefresh();
+      const at = res.at ? new Date(res.at) : null;
+      const time = at ? String(at.getHours()).padStart(2, "0") + ":" + String(at.getMinutes()).padStart(2, "0") : "";
+      reviewUndoToast(a === "later" ? rt("tLater", { time }) : a === "skip" ? rt("tSkip") : rt("tAbsent"), key);
+    };
+  });
 }
 // The notification opened the app: show that review once the main screen is up.
 function checkOpenReview() {

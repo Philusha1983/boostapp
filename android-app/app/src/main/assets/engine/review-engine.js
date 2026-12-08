@@ -11,7 +11,7 @@
  * Everything stays on the phone, in bsab_workout_log:
  *   { "<date> <time> <className>": {
  *       date, time, className, startAt,
- *       status: "pending" | "partial" | "done" | "absent",
+ *       status: "pending" | "partial" | "done" | "absent" | "skipped",
  *       askedAt, remindedAt, savedAt, keyLifts,
  *       items: { "A1": { ex, name, st: "done"|"changed"|"skipped", kg, reps[], cal, holdSec, totalReps, sub, reason } },
  *       parts: { "C": "done"|"partly"|"skipped" },
@@ -147,7 +147,19 @@
     const key = String(msg.key || ""), log = await getLog(), e = log[key];
     if (!e) return { ok: false };
     if (K.notifyClear) K.notifyClear(PREFIX + e.startAt);
-    if (msg.action === "absent") { await putEntry(key, { status: "absent", savedAt: Date.now() }); return { ok: true }; }
+    // "Wasn't there" and "Skip this lesson" (the My lessons card) close the review;
+    // prevStatus lets the card's Undo put it back.
+    if (msg.action === "absent" || msg.action === "skip") {
+      await chrome.alarms.clear(LATER + e.startAt);
+      await putEntry(key, { status: msg.action === "skip" ? "skipped" : "absent", prevStatus: e.status === "partial" ? "partial" : "pending", savedAt: Date.now(), laterAt: null });
+      return { ok: true };
+    }
+    if (msg.action === "undo") {
+      await chrome.alarms.clear(LATER + e.startAt);
+      const back = e.status === "skipped" || e.status === "absent" ? (e.prevStatus || "pending") : e.status;
+      await putEntry(key, { status: back, laterAt: null });
+      return { ok: true };
+    }
     if (msg.action === "later") {
       const now = Date.now();
       let when = Math.max(studioTimeMs(lpStudioDate(now), EVENING), now + 60 * 60e3);
@@ -165,6 +177,8 @@
     const log = await getLog(), now = Date.now();
     return Object.entries(log)
       .filter(([, e]) => (e.status === "pending" || e.status === "partial") && e.startAt && now - e.startAt < KEEP_PENDING_DAYS * 864e5)
+      // "Remind me later" hides the card until the reminder comes.
+      .filter(([, e]) => !(e.laterAt && e.laterAt > now))
       // BoostApp's booked list keeps the date as display text ("Mon 07/12 20:00"),
       // which older queue entries copied: the banner then read "undefined NaN/0".
       // The start time always has the real day.

@@ -417,11 +417,26 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
     console.log("review saved:", JSON.stringify({ status: saved.status, effort: saved.effort, hurt: saved.hurt, A1: saved.items.A1, A2: saved.items.A2, B2: saved.items.B2, parts: saved.parts }));
     if (saved.status !== "done" || saved.items.A1.kg !== 85 || saved.items.A2.st !== "skipped" || saved.items.B2.reps[0] !== 10 || saved.effort !== 7) errors.push("review not saved as expected");
     await click('[data-a2="close"]'); await ui.waitForTimeout(400);
-    if (await ui.evaluate(() => !!document.querySelector(".rvb"))) errors.push("review banner still shown after saving");
+    if (await ui.evaluate(() => !!document.querySelector(".rvf"))) errors.push("review card still shown after saving");
     // "Later" and "I wasn't there" from the notification buttons.
     const act = (a) => engine.evaluate(([k, a]) => new Promise(r => { const o = window.__h_reply; window.__h_reply = (id, j) => { if (id !== "wa") return o(id, j); window.__h_reply = o; r(j); };
       window.__abDispatch("wa", JSON.stringify({ cmd: "workoutAction", key: k, action: a }), "{}"); }), [key, a]);
     await engine.evaluate((k) => chrome.storage.local.get("bsab_workout_log").then(o => { o.bsab_workout_log[k].status = "pending"; return chrome.storage.local.set(o); }), key);
+    // The floating card's × : Skip (with confirm) + Undo, then Remind me later hides it.
+    const st = () => engine.evaluate((k) => chrome.storage.local.get("bsab_workout_log").then(o => o.bsab_workout_log[k]), key);
+    await ui.evaluate(async () => { await loadReviews(); renderCurrentTab(); }); await ui.waitForTimeout(400); await shot("23-review-card");
+    await click('[data-rvx]'); await ui.waitForTimeout(500); await shot("24-review-dismiss-sheet");
+    await click('.sheet [data-rva="skip"]'); await ui.waitForTimeout(600); await shot("25-review-skip-confirm");
+    await click('.sheet .yes'); await ui.waitForTimeout(700); await shot("26-review-skipped-undo");
+    if ((await st()).status !== "skipped") errors.push("skip did not mark the review skipped");
+    if (await ui.evaluate(() => !!document.querySelector(".rvf"))) errors.push("review card still shown after skip");
+    await click('.rv-undo'); await ui.waitForTimeout(600);
+    if ((await st()).status !== "pending") errors.push("undo did not bring the review back");
+    if (!(await ui.evaluate(() => !!document.querySelector(".rvf")))) errors.push("review card not back after undo");
+    await click('[data-rvx]'); await ui.waitForTimeout(500); await click('.sheet [data-rva="later"]'); await ui.waitForTimeout(700); await shot("27-review-later");
+    const lt = await st();
+    if (!(lt.laterAt > Date.now()) || await ui.evaluate(() => !!document.querySelector(".rvf"))) errors.push("remind later did not hide the card until the reminder");
+    await act("undo");
     console.log("later:", await act("later"), "absent:", await act("absent"));
   }
   const t0 = Date.now();
