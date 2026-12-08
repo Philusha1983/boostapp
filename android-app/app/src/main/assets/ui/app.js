@@ -1292,6 +1292,15 @@ function windowLine() {
   return t("winKnown", { h: w.hours });
 }
 
+// Settings › Auto-book subtitle: one line that also says when registration opens
+// (the separate "Registration window" row was merged into it, test build 42).
+function autoWhyLine() {
+  const w = S.st && S.st.studioWindow;
+  if (!w || w.hours == null) return t("autoWhy");
+  if (w.mixed) return t("autoWhyMixed", { min: w.min, max: w.max });
+  return t("autoWhyH", { h: w.hours });
+}
+
 // ---- Weekly slots --------------------------------------------------------------------
 function openSlots() {
   const sheet = openSheet(slotsEl());
@@ -1517,8 +1526,7 @@ function renderSettings(p) {
         ${auth.loggedIn === false || !client.clientId ? `<button class="btn pos" id="siBtn">${esc(t("signin"))}</button>` : `<button class="btn soft" id="soBtn2">${esc(t("signOut"))}</button>`}</div>
     </div>
     <div class="list">
-      <button class="li" id="autoRow" role="switch" aria-checked="${c.autoBook !== false}"><div class="grow"><div class="lbl">${esc(t("autobook"))}</div><div class="why">${esc(t("autoWhy"))}</div></div><span class="switch ${c.autoBook !== false ? "on" : ""}"><span class="track"></span></span></button>
-      <div class="li"><div class="grow"><div class="lbl">${esc(t("regWindow"))}</div><div class="why">${esc(windowLine())}</div></div></div>
+      <button class="li" id="autoRow" role="switch" aria-checked="${c.autoBook !== false}"><div class="grow"><div class="lbl">${esc(t("autobook"))}</div><div class="why">${esc(autoWhyLine())}</div></div><span class="switch ${c.autoBook !== false ? "on" : ""}"><span class="track"></span></span></button>
       <button class="li" id="setupRow"><div class="grow"><div class="lbl">${esc(t("phoneSetup"))}</div><div class="why">${esc(setupLeft ? t(setupLeft === 1 ? "su_left1s" : "su_leftNs", { n: setupLeft }) : t("su_alls"))}</div></div>${setupLeft ? `<span class="dot bad"></span>` : `<span class="ok-tick">${ICON.check}</span>`}${ICON.chev}</button>
       <button class="li" id="fbRow"><div class="grow"><div class="lbl">${esc(t("fitbitRow"))}</div><div class="why fbline">${esc(t("loading"))}</div></div>${ICON.chev}</button>
       <button class="li" id="calRow"><div class="grow"><div class="lbl">${esc(t("calRow"))}</div><div class="why calline">${esc(t("loading"))}</div></div>${ICON.chev}</button>
