@@ -21,6 +21,12 @@
 // ---------------------------------------------------------------------------- What's new
 // Keyed by app build number (the test build N in the release title). Newest first.
 const WHATS_NEW = [
+  { build: 41, items: {
+    en: ["The \"rate your lesson\" banner and reminder now always use the lesson's real day. Build 40 missed lessons that came from your booked list."],
+    he: ["הבאנר והתזכורת \"דרג את השיעור\" משתמשים עכשיו תמיד ביום האמיתי של השיעור. גרסה 40 פספסה שיעורים שהגיעו מרשימת השיעורים שהזמנת."],
+    uk: ["Банер і нагадування \"оцініть заняття\" тепер завжди беруть справжній день заняття. Збірка 40 пропускала заняття з вашого списку записів."],
+    ru: ["Баннер и напоминание \"оцените занятие\" теперь всегда берут настоящий день занятия. Сборка 40 пропускала занятия из вашего списка записей."],
+    ar: ["شريط وتذكير \"قيّم الدرس\" يستخدمان الآن دائمًا اليوم الحقيقي للدرس. الإصدار 40 فاته الدروس القادمة من قائمة حجوزاتك."] } },
   { build: 40, items: {
     en: ["The \"rate your lesson\" banner shows the lesson's date again. Before, it could read \"undefined NaN/0 20:00\"."],
     he: ["הבאנר \"דרג את השיעור\" מציג שוב את תאריך השיעור. קודם הוא יכול היה להציג \"undefined NaN/0 20:00\"."],
