@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install the Auto-Book beta for Android</title>
+<meta name="description" content="How testers install the Auto-Book beta on an Android phone, step by step.">
+<!-- Unlisted tester page (tester rollout, signed by Philip 8 Dec 2026): not linked from the site menu, not indexed. -->
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#00e0a0">
+<link rel="icon" type="image/png" href="../assets/logo128.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --font:'Rubik',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+    --green:#00e0a0; --green-deep:#00a87a; --ink:#063a2b;
+    --bg:#f5f7f6; --card:#ffffff; --line:#e3e6e0; --text:#1f2a17; --muted:#66716c;
+    --ok-bg:#e9f9f2; --ok-bd:#bfead9; --warn-bg:#fff6e6; --warn-bd:#eeda9e;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0d1513; --card:#16211e; --line:#26332f; --text:#e7eeec; --muted:#93a19b;
+      --ok-bg:#10281f; --ok-bd:#1f5540; --warn-bg:#2c2410; --warn-bd:#5d4d1c; }
+  }
+  * { box-sizing:border-box; margin:0; }
+  body { font-family:var(--font); background:var(--bg); color:var(--text); line-height:1.65; }
+  a { color:var(--green-deep); }
+  .wrap { max-width:720px; margin:0 auto; padding:0 20px; }
+  nav { border-bottom:1px solid var(--line); background:var(--card); }
+  .nav-in { display:flex; align-items:center; gap:10px; padding:12px 0; }
+  .brand { display:flex; align-items:center; gap:9px; font-weight:700; font-size:15px; color:var(--text); text-decoration:none; }
+  .brand img { width:26px; height:26px; border-radius:6px; display:block; }
+  .lang { margin-inline-start:auto; font:inherit; font-size:14px; font-weight:600; background:none; border:1px solid var(--line); border-radius:999px; padding:8px 14px; min-height:40px; color:var(--text); cursor:pointer; }
+  header { padding:36px 0 6px; }
+  h1 { font-size:clamp(26px,6vw,36px); line-height:1.15; font-weight:800; }
+  .sub { color:var(--muted); font-size:16px; margin-top:10px; }
+  .dl { display:flex; flex-direction:column; gap:8px; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px; margin:22px 0; }
+  .btn { display:block; text-align:center; background:var(--green); color:var(--ink); font-weight:700; font-size:18px; text-decoration:none; border-radius:999px; padding:14px 18px; }
+  .btn:focus-visible, .lang:focus-visible { outline:3px solid var(--green-deep); outline-offset:2px; }
+  .small { font-size:13.5px; color:var(--muted); }
+  h2 { font-size:20px; font-weight:700; margin:30px 0 10px; }
+  ol.steps { list-style:none; padding:0; counter-reset:s; }
+  ol.steps > li { counter-increment:s; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 16px 14px 60px; margin:10px 0; position:relative; font-size:15.5px; }
+  [dir=rtl] ol.steps > li { padding:14px 60px 14px 16px; }
+  ol.steps > li::before { content:counter(s); position:absolute; inset-inline-start:16px; top:14px; width:30px; height:30px; border-radius:50%; background:var(--ok-bg); border:1px solid var(--ok-bd); color:var(--green-deep); font-weight:700; display:grid; place-items:center; }
+  ol.steps b { display:block; font-size:16.5px; margin-bottom:2px; }
+  ul { margin:8px 0; padding-inline-start:22px; } li { margin:4px 0; font-size:15.5px; }
+  .note { background:var(--warn-bg); border:1px solid var(--warn-bd); border-radius:12px; padding:14px 16px; margin:16px 0; font-size:15px; }
+  .callout { background:var(--ok-bg); border:1px solid var(--ok-bd); border-radius:12px; padding:14px 16px; margin:16px 0; font-size:15px; }
+  footer { border-top:1px solid var(--line); margin-top:36px; padding:22px 0 40px; color:var(--muted); font-size:13.5px; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+
+<nav><div class="wrap nav-in">
+  <a class="brand" href="../"><img src="../assets/logo128.png" alt="">Auto-Book</a>
+  <button class="lang" id="langBtn" type="button" lang="he">עברית</button>
+</div></nav>
+
+<!-- ============================== English ============================== -->
+<div class="wrap" data-l="en">
+<header>
+  <h1>Install the Auto-Book beta for Android</h1>
+  <p class="sub">You've been invited to test Auto-Book on your phone. It books your regular lessons at your BoostApp studio the second registration opens, even with the screen off. About 5 minutes to set up.</p>
+</header>
+
+<div class="dl">
+  <a class="btn" href="https://github.com/Philusha1983/boostapp/releases/download/android-beta/auto-book-android.apk">Download the app</a>
+  <span class="small">Open this page on the phone itself. Android 8 or newer. Free, no store, no account to create.</span>
+</div>
+
+<h2>Before you start</h2>
+<ul>
+  <li>Your own BoostApp account at the studio, and the phone that gets its sign-in text message.</li>
+  <li>Chrome on the phone (the download and install steps below are for Chrome).</li>
+</ul>
+
+<h2>Steps</h2>
+<ol class="steps">
+  <li><b>Download</b>Tap <i>Download the app</i> above. If Chrome asks whether to keep the file, tap <i>Download anyway</i>.</li>
+  <li><b>Allow installs from Chrome (once)</b>Open the downloaded file. Android says it can't install unknown apps from this source: tap <i>Settings</i>, switch on <i>Allow from this source</i>, then go back.</li>
+  <li><b>Install</b>Tap <i>Install</i>. Google Play Protect may say it doesn't know this app and offer to scan it: tap <i>Scan app</i> (or <i>More details › Install anyway</i>). That's normal for an app that isn't in the Play Store.</li>
+  <li><b>Open and sign in</b>Open Auto-Book and sign in with your BoostApp phone number. When Android asks to let Auto-Book read the code message, tap <i>Allow</i> and the code fills itself in.</li>
+  <li><b>Phone setup</b>The app shows three switches: notifications, <i>Alarms &amp; reminders</i>, and battery. Tap <i>Fix</i> on each. Without them the phone can sleep through the second registration opens.</li>
+  <li><b>Add your lessons</b>In <i>My lessons</i>, add your regular lessons (Weekly slots) or a single date. Auto-Book shows <i>Will book</i> on each and books it when registration opens.</li>
+</ol>
+
+<div class="note"><b>Samsung, Xiaomi and other phones with strong battery savers:</b> also set Auto-Book to <i>Unrestricted</i> under Settings › Apps › Auto-Book › Battery, and don't swipe it away from recent apps. Otherwise booking alarms can be killed.</div>
+
+<h2>Good to know</h2>
+<ul>
+  <li><b>Updates:</b> when a new beta is out, the app tells you. Open <i>Settings</i> and tap <i>Install</i>.</li>
+  <li><b>Feedback:</b> <i>Settings › Help</i> sends a problem or an idea straight to Philip, with the app version and a short log (you can switch that off). For quick questions or screenshots, use the WhatsApp group Philip adds you to.</li>
+  <li><b>Using the Auto-Book Chrome extension too?</b> For now, let only one of them auto-book a given lesson: turn Auto-book off in one of them.</li>
+  <li><b>Not in the beta yet:</b> Fitbit heart rate and Google Calendar placeholders.</li>
+  <li><b>Privacy:</b> no server and no analytics; everything stays on your phone. <a href="../privacy-app.html">Privacy policy</a>.</li>
+  <li><b>To stop testing:</b> sign out in Settings, then uninstall the app like any other.</li>
+</ul>
+
+<div class="callout">Auto-Book is an unofficial app by one developer. It is not made by, affiliated with or endorsed by BoostApp or your studio. It's a beta: please keep an eye on your bookings in the BoostApp app too.</div>
+
+<footer>Auto-Book for Android, beta for invited testers · <a href="https://github.com/Philusha1983/boostapp">Source code</a> (GPL-3.0)</footer>
+</div>
+
+<!-- ============================== Hebrew ============================== -->
+<div class="wrap" data-l="he" lang="he" dir="rtl" hidden>
+<header>
+  <h1>התקנת הבטא של Auto-Book לאנדרואיד</h1>
+  <p class="sub">הוזמנתם לבדוק את Auto-Book בטלפון. האפליקציה רושמת אתכם לשיעורים הקבועים בסטודיו ב-BoostApp בשנייה שההרשמה נפתחת, גם כשהמסך כבוי. ההתקנה לוקחת בערך 5 דקות.</p>
+</header>
+
+<div class="dl">
+  <a class="btn" href="https://github.com/Philusha1983/boostapp/releases/download/android-beta/auto-book-android.apk">הורדת האפליקציה</a>
+  <span class="small">פתחו את הדף הזה בטלפון עצמו. אנדרואיד 8 ומעלה. חינם, בלי חנות ובלי ליצור חשבון.</span>
+</div>
+
+<h2>לפני שמתחילים</h2>
+<ul>
+  <li>חשבון BoostApp משלכם בסטודיו, והטלפון שמקבל את הודעת הקוד לכניסה.</li>
+  <li>Chrome בטלפון (שלבי ההורדה וההתקנה כאן מתאימים ל-Chrome).</li>
+</ul>
+
+<h2>שלבים</h2>
+<ol class="steps">
+  <li><b>הורדה</b>הקישו על <i>הורדת האפליקציה</i> למעלה. אם Chrome שואל אם לשמור את הקובץ, הקישו <i>הורדה בכל זאת</i>.</li>
+  <li><b>אישור התקנות מ-Chrome (פעם אחת)</b>פתחו את הקובץ שהורד. אנדרואיד יגיד שאי אפשר להתקין אפליקציות לא מוכרות מהמקור הזה: הקישו <i>הגדרות</i>, הפעילו <i>אישור מהמקור הזה</i> וחזרו.</li>
+  <li><b>התקנה</b>הקישו <i>התקנה</i>. Google Play Protect עשוי לומר שהוא לא מכיר את האפליקציה ולהציע לסרוק אותה: הקישו <i>סריקת האפליקציה</i> (או <i>פרטים נוספים › להתקין בכל זאת</i>). זה רגיל לאפליקציה שלא נמצאת בחנות Play.</li>
+  <li><b>פתיחה וכניסה</b>פתחו את Auto-Book והיכנסו עם מספר הטלפון שלכם ב-BoostApp. כשאנדרואיד מבקש לאפשר ל-Auto-Book לקרוא את הודעת הקוד, הקישו <i>אישור</i> והקוד ימולא לבד.</li>
+  <li><b>הגדרת הטלפון</b>האפליקציה מציגה שלושה מתגים: התראות, <i>התראות ותזכורות</i> וסוללה. הקישו <i>תיקון</i> בכל אחד. בלעדיהם הטלפון עלול לישון בשנייה שההרשמה נפתחת.</li>
+  <li><b>הוספת שיעורים</b>ב<i>שיעורים שלי</i> הוסיפו את השיעורים הקבועים (משבצות שבועיות) או תאריך בודד. Auto-Book מציג <i>יירשם</i> על כל אחד ורושם אתכם כשההרשמה נפתחת.</li>
+</ol>
+
+<div class="note"><b>Samsung, Xiaomi וטלפונים אחרים עם חיסכון סוללה חזק:</b> הגדירו גם את Auto-Book כ<i>ללא הגבלה</i> בהגדרות › אפליקציות › Auto-Book › סוללה, ואל תסגרו אותה מרשימת האפליקציות האחרונות. אחרת השעונים של ההרשמה עלולים להיעצר.</div>
+
+<h2>חשוב לדעת</h2>
+<ul>
+  <li><b>עדכונים:</b> כשיוצאת בטא חדשה, האפליקציה מודיעה. פתחו <i>הגדרות</i> והקישו <i>התקנה</i>.</li>
+  <li><b>משוב:</b> <i>הגדרות › עזרה</i> שולח בעיה או רעיון ישר לפיליפ, עם גרסת האפליקציה ויומן קצר (אפשר לכבות). לשאלות מהירות או צילומי מסך יש קבוצת WhatsApp שפיליפ יצרף אתכם אליה.</li>
+  <li><b>משתמשים גם בתוסף Auto-Book ל-Chrome?</b> בינתיים תנו רק לאחד מהם להירשם אוטומטית לשיעור מסוים: כבו את הרישום האוטומטי באחד מהם.</li>
+  <li><b>עוד לא בבטא:</b> דופק מ-Fitbit ושיעורים מתוכננים ב-Google Calendar.</li>
+  <li><b>פרטיות:</b> אין שרת ואין אנליטיקה; הכול נשאר בטלפון שלכם. <a href="../privacy-app-he.html">מדיניות הפרטיות</a>.</li>
+  <li><b>כדי להפסיק לבדוק:</b> התנתקו בהגדרות, ואז הסירו את האפליקציה כמו כל אפליקציה אחרת.</li>
+</ul>
+
+<div class="callout">Auto-Book היא אפליקציה לא רשמית של מפתח יחיד. היא לא של BoostApp או של הסטודיו שלכם, לא קשורה אליהם ולא מאושרת על ידם. זו בטא: המשיכו לבדוק את ההרשמות שלכם גם באפליקציית BoostApp.</div>
+
+<footer>Auto-Book לאנדרואיד, בטא לבודקים מוזמנים · <a href="https://github.com/Philusha1983/boostapp">קוד המקור</a> (GPL-3.0)</footer>
+</div>
+
+<script>
+{
+  const btn = document.getElementById("langBtn");
+  const set = (l) => {
+    document.querySelectorAll("[data-l]").forEach(el => { el.hidden = el.dataset.l !== l; });
+    document.documentElement.lang = l; document.documentElement.dir = l === "he" ? "rtl" : "ltr";
+    btn.textContent = l === "he" ? "English" : "עברית"; btn.lang = l === "he" ? "en" : "he";
+    document.title = l === "he" ? "התקנת הבטא של Auto-Book לאנדרואיד" : "Install the Auto-Book beta for Android";
+    try { localStorage.setItem("ab_android_lang", l); } catch (e) {}
+  };
+  let saved = null; try { saved = localStorage.getItem("ab_android_lang"); } catch (e) {}
+  const q = new URLSearchParams(location.search).get("lang");
+  set(q === "he" || q === "en" ? q : saved || ((navigator.language || "").toLowerCase().startsWith("he") ? "he" : "en"));
+  btn.addEventListener("click", () => set(document.documentElement.lang === "he" ? "en" : "he"));
+}
+</script>
+</body>
+</html>
