@@ -84,9 +84,9 @@ const NOW = Date.now(), DAY = 864e5;
 const tmp = device("tmp", {});
 const sd = (off) => tmp.studioParts(NOW + off * DAY).date;
 const wdOf = (ds) => new Date(ds + "T12:00:00Z").getUTCDay();
-// FUNCTIONAL 11:00 on the weekday 3 days ahead (registration opens ~now),
+// FUNCTIONAL 11:00 on the weekday 2 days ahead (registration already open),
 // FLEXIBILITY 19:00 on the weekday 6 days ahead, and a phone-only STRENGTH rule.
-const dF = sd(3), dX = sd(6);
+const dF = sd(2), dX = sd(6);   // dF: registration already open (72 h window) whatever the time of day
 const T = (o) => Object.assign({ mode: "weekly", recurrence: "weekly", enabled: true, bookedDates: [], skipDates: [], lastResult: null }, o);
 const SEED = {
   bsab_fitbit: { clientId: "cid", clientSecret: "sec" },
@@ -236,6 +236,25 @@ async function t(name, fn) { await fn(); n++; console.log("ok -", name); }
     G.off = false;
     await d.gcalSync();
     assert.equal((await d.gcalStatus()).lastSync.error, null);
+    await d.gcalDisconnect();
+  });
+
+  await t("works with no Fitbit at all: client typed in the calendar card", async () => {
+    const seed = Object.assign({}, SEED); delete seed.bsab_fitbit;
+    const d = device("nofit", seed);
+    let st = await d.gcalStatus();
+    assert.equal(st.hasClient, false);
+    await assert.rejects(d.gcalConnect(), /Client ID/);
+    await d.gcalConnect("my-client.apps.googleusercontent.com", "my-secret");
+    st = await d.gcalStatus();
+    assert.equal(st.connected, true); assert.equal(st.hasClient, true);
+    assert.equal(d.store.bsab_gcal.clientId, "my-client.apps.googleusercontent.com");
+    assert(!d.store.bsab_fitbit.refreshToken, "Fitbit stays not connected");
+    await d.gcalSync();
+    assert(live(d.store.bsab_gcal.calendarId).length > 0, "placeholders written");
+    // A Fitbit client set up later doesn't replace the calendar's own one.
+    d.store.bsab_fitbit = { clientId: "other", clientSecret: "x" };
+    assert.equal((await d.gcalStatus()).clientId, "my-client.apps.googleusercontent.com");
     await d.gcalDisconnect();
   });
 

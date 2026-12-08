@@ -21,6 +21,12 @@
 // ---------------------------------------------------------------------------- What's new
 // Keyed by app build number (the test build N in the release title). Newest first.
 const WHATS_NEW = [
+  { build: 43, items: {
+    en: ["Calendar: planned lessons works without Fitbit. If you never set up Fitbit, enter a Google OAuth client ID and secret right on the calendar screen."],
+    he: ["יומן: שיעורים מתוכננים עובד גם בלי Fitbit. אם מעולם לא הגדרתם Fitbit, הזינו Client ID ו‑Secret של Google ישירות במסך היומן."],
+    uk: ["Календар: заплановані заняття працює без Fitbit. Якщо ви не налаштовували Fitbit, введіть Client ID і Secret Google просто на екрані календаря."],
+    ru: ["Календарь: запланированные занятия работает без Fitbit. Если вы не настраивали Fitbit, введите Client ID и Secret Google прямо на экране календаря."],
+    ar: ["التقويم: الدروس المخططة يعمل دون Fitbit. إذا لم تُعدّ Fitbit من قبل، أدخل Client ID و‑Secret من Google مباشرة في شاشة التقويم."] } },
   { build: 42, items: {
     en: ["Settings is a little shorter: the Auto-book row now also says when registration opens (for example \"Books your weekly slots when registration opens, 72 h before\"), so the separate Registration window row is gone."],
     he: ["ההגדרות קצת קצרות יותר: שורת הרישום האוטומטי אומרת עכשיו גם מתי ההרשמה נפתחת (למשל \"רושם את המשבצות השבועיות כשההרשמה נפתחת, 72 שעות לפני\"), ולכן שורת חלון ההרשמה הנפרדת הוסרה."],

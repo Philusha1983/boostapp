@@ -1658,8 +1658,9 @@ function openCalendar() {
           <div class="muted small" style="margin-top:6px;line-height:1.45">${esc(s.connected ? calLine(s) : t("cal_why"))}</div>
           ${s.connected ? `<div style="display:flex;gap:8px;margin-top:12px"><button class="btn primary" id="calSync">${esc(t("cal_sync"))}</button><button class="btn soft" id="calOff">${esc(t("cal_disconnect"))}</button></div>`
             : `${s.hasClient ? "" : `<p class="muted small" style="line-height:1.45;margin:10px 0 0">${esc(t("cal_needClient"))}</p>
-               <div class="field"><label for="calId">${esc(t("fb_clientId"))}</label><input id="calId" autocomplete="off" value="${esc(fb.clientId || "")}"></div>
-               <div class="field"><label for="calSecret">${esc(t("fb_secret"))}</label><input id="calSecret" type="password" autocomplete="off"></div>`}
+               <div class="field"><label for="calId">${esc(t("fb_clientId"))}</label><input id="calId" autocomplete="off" value="${esc(s.clientId || fb.clientId || "")}"></div>
+               <div class="field"><label for="calSecret">${esc(t("fb_secret"))}</label><input id="calSecret" type="password" autocomplete="off"></div>
+               <p class="muted small" style="line-height:1.45;margin:8px 0 0">${esc(t("fb_redirect", { url: "\u2066" + (s.redirectUrl || "http://127.0.0.1:53682/") + "\u2069" }))}</p>`}
                <button class="btn primary" id="calConn" style="width:100%;margin-top:12px">${esc(s.needsReconnect ? t("fb_reconnectBtn") : t("cal_connect"))}</button>`}
         </div>
         ${calProblem(s)}

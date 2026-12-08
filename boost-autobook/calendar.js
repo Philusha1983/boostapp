@@ -47,9 +47,11 @@
  * are left alone. A placeholder someone deleted after registration opened is
  * not brought back: another device (or the member) had a reason.
  *
- * Sign-in reuses the Google OAuth client already set up for Fitbit (same
- * client ID + secret), with its own token so the two can be connected and
- * disconnected separately. Loaded into the service worker with
+ * Fitbit is NOT needed (Philip, 8 Dec 2026). The calendar needs a Google
+ * OAuth client (client ID + secret), its own token and nothing else. If the
+ * member already set a client up for Fitbit it is reused, so they don't type
+ * it twice; otherwise they enter one in the calendar card and it is kept
+ * with the calendar. The two connect and disconnect separately. Loaded into the service worker with
  * importScripts("calendar.js") after fitbit.js; the phone engine loads it
  * with a <script> tag.
  * ==========================================================================*/
@@ -95,6 +97,7 @@ async function getGcalState() {
   const o = await chrome.storage.local.get(GCAL_KEY);
   return Object.assign({
     enabled: false, horizonDays: 14,
+    clientId: null, clientSecret: null,   // own copy; falls back to the Fitbit card's client
     accessToken: null, refreshToken: null, expiresAt: 0, connectedAt: null, needsReconnect: false,
     calendarId: null,
     deviceId: null,          // this device's mark on events it created
@@ -111,9 +114,11 @@ async function setGcalState(patch) {
 function gcalConnected(st) { return !!st.refreshToken; }
 
 async function gcalClient() {
-  // The Google OAuth client is the one the member set up for Fitbit.
+  // The calendar's own client first; else the one set up for Fitbit (if any).
+  const st = await getGcalState();
+  if (st.clientId && st.clientSecret) return { clientId: st.clientId, clientSecret: st.clientSecret };
   const fb = await getFitbitState();
-  return { clientId: fb.clientId || "", clientSecret: fb.clientSecret || "" };
+  return { clientId: st.clientId || fb.clientId || "", clientSecret: st.clientSecret || fb.clientSecret || "" };
 }
 
 // ---------------------------------------------------------------------------
@@ -123,10 +128,13 @@ async function gcalConnect(clientId, clientSecret) {
   clientId = String(clientId || "").trim();
   clientSecret = String(clientSecret || "").trim();
   if (clientId || clientSecret) {
-    // Typed in the calendar card: it is the same Google client, so keep it
-    // where Fitbit reads it too (only fields actually given are replaced).
+    // Typed in the calendar card: kept with the calendar (only fields given
+    // are replaced). Also offered to an empty Fitbit card, so connecting
+    // Fitbit later needs no retyping; a Fitbit client already there wins.
     const p = {}; if (clientId) p.clientId = clientId; if (clientSecret) p.clientSecret = clientSecret;
-    await setFitbitState(p);
+    await setGcalState(p);
+    const fb = await getFitbitState();
+    if (!fb.clientId && !fb.clientSecret && clientId && clientSecret) await setFitbitState({ clientId, clientSecret });
   }
   const c = await gcalClient();
   if (!c.clientId || !c.clientSecret) throw new Error("Missing Google OAuth Client ID / Client Secret");
@@ -477,7 +485,8 @@ async function gcalStatus() {
   const c = await gcalClient();
   return {
     connected: gcalConnected(st), needsReconnect: !!st.needsReconnect, enabled: !!st.enabled,
-    horizonDays: st.horizonDays || 0, hasClient: !!(c.clientId && c.clientSecret),
+    horizonDays: st.horizonDays || 0, hasClient: !!(c.clientId && c.clientSecret), clientId: c.clientId || "",
+    redirectUrl: (chrome.identity && chrome.identity.getRedirectURL) ? chrome.identity.getRedirectURL() : "",
     calendarId: st.calendarId || null, connectedAt: st.connectedAt || null, lastSync: st.lastSync || null
   };
 }

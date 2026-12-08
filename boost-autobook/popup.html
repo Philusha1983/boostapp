@@ -492,10 +492,17 @@
 
       <div class="card" id="calCard">
         <label data-i18n="cal_title">Calendar: planned lessons</label>
-        <p class="muted" style="margin:2px 0 8px;" data-i18n="cal_hint">Puts lessons Auto-Book plans to book into your Google Calendar, in its own calendar "Auto-Book · planned". Each one disappears once BoostApp confirms the booking and adds its own event. Uses the same Google sign-in as Fitbit.</p>
+        <p class="muted" style="margin:2px 0 8px;" data-i18n="cal_hint">Puts lessons Auto-Book plans to book into your Google Calendar, in its own calendar "Auto-Book · planned". Each one disappears once BoostApp confirms the booking and adds its own event. Works with or without Fitbit.</p>
         <div id="calStatusLine" class="muted" style="margin-bottom:8px;">—</div>
         <div id="calSetup">
-          <p class="muted" style="margin:0 0 8px;display:none;" id="calNeedClient" data-i18n="cal_need_client">Set up the Google Client ID and Secret in the Fitbit card above first (Fitbit itself doesn't need to be connected).</p>
+          <div id="calClientBox" style="display:none;">
+            <p class="muted" style="margin:0 0 8px;" data-i18n="cal_need_client">You don't need Fitbit. You need a Google OAuth client: paste its Client ID and Secret here (if you set one up for Fitbit, it's used automatically).</p>
+            <div class="row">
+              <div><label data-i18n="fb_client">Google OAuth Client ID</label><input id="calClientId" placeholder="…apps.googleusercontent.com" spellcheck="false"></div>
+              <div><label data-i18n="fb_secret">Client Secret</label><input id="calClientSecret" type="password" spellcheck="false"></div>
+            </div>
+            <p class="muted" style="margin:6px 0 8px;" id="calSetupHint"></p>
+          </div>
           <button id="calConnect" data-i18n="cal_connect">Connect Google Calendar</button>
         </div>
         <div id="calControls" style="display:none;">
