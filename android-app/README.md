@@ -20,9 +20,9 @@ and signed with the same private key from repository secrets:
 
 - **Test builds** (Philip): every push to `feat/android-app` → pre-release
   `android-app`. Work in progress, several a day.
-- **Beta** (testers): a manual run of the workflow with channel `beta`, a beta
-  number and the commit of the test build Philip promotes → pre-release
-  `android-beta`. Beta installs read only that tag, show their own What's new
+- **Beta** (testers): push the commit of the test build Philip promotes to the
+  branch `android-beta` (first add its `BETA_NEW` entry) → pre-release
+  `android-beta`, named "beta N" after the newest `BETA_NEW` entry. Beta installs read only that tag, show their own What's new
   (`BETA_NEW` in `assets/ui/help-tour.js`) and hide Fitbit and Calendar for now.
   Install guide for testers: https://philusha1983.github.io/boostapp/android/
 

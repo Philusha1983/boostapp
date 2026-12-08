@@ -5,41 +5,24 @@
 # the extension. The app's own update check reads this tag. Runs only for the
 # app branch; main, releases and the site are never touched.
 #
-# Tester rollout (signed 8 Dec 2026): a manual run with channel "beta" builds a
-# chosen commit as "beta N" and publishes it as the pre-release "android-beta",
-# which testers' installs read instead. Philip says which test build to promote.
+# Tester rollout (signed 8 Dec 2026): pushing a commit to the branch
+# "android-beta" builds it as "beta N" (N = the newest entry of BETA_NEW in
+# help-tour.js) and publishes it as the pre-release "android-beta", which
+# testers' installs read instead. Promote test build X = push its commit there.
 # Every build, test or beta, is signed with the private key from repository
 # secrets, so test builds and betas install over each other. No secret, no build.
 name: Android app APK
 
 on:
   push:
-    branches: ["feat/android-app"]
-    paths:
-      - "android-app/**"
-      - "boost-autobook/**"
-      - ".github/workflows/android-app.yml"
+    branches: ["feat/android-app", "android-beta"]
   workflow_dispatch:
-    inputs:
-      channel:
-        description: "test = Philip's test build; beta = promote to testers"
-        type: choice
-        options: ["test", "beta"]
-        default: "test"
-      beta:
-        description: "Beta number (1, 2, ...); needed for channel beta. BETA_NEW in help-tour.js must have its entry."
-        required: false
-        default: ""
-      ref:
-        description: "Commit to build (the promoted test build's commit). Empty = branch head."
-        required: false
-        default: ""
 
 permissions:
   contents: write
 
 concurrency:
-  group: android-app-${{ inputs.channel || 'test' }}
+  group: android-app-${{ github.ref_name }}
   cancel-in-progress: true
 
 jobs:
@@ -48,17 +31,18 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ inputs.ref || github.sha }}
 
-      - name: Check beta inputs
-        if: ${{ inputs.channel == 'beta' }}
-        env:
-          BETA: ${{ inputs.beta }}
+      - name: Channel
         run: |
-          case "$BETA" in ''|*[!0-9]*) echo "::error::channel beta needs a beta number"; exit 1;; esac
-          grep -q "{ beta: $BETA, items:" android-app/app/src/main/assets/ui/help-tour.js \
-            || { echo "::error::BETA_NEW in help-tour.js has no entry for beta $BETA"; exit 1; }
+          if [ "$GITHUB_REF_NAME" = "android-beta" ]; then
+            BETA=$(grep -oE '\{ beta: [0-9]+, items:' android-app/app/src/main/assets/ui/help-tour.js | grep -oE '[0-9]+' | sort -n | tail -1)
+            [ -n "$BETA" ] || { echo "::error::BETA_NEW in help-tour.js has no entry"; exit 1; }
+            echo "APP_CHANNEL=beta" >> "$GITHUB_ENV"; echo "APP_BETA=$BETA" >> "$GITHUB_ENV"
+            echo "Beta $BETA for testers."
+          else
+            echo "APP_CHANNEL=test" >> "$GITHUB_ENV"; echo "APP_BETA=0" >> "$GITHUB_ENV"
+            echo "Test build for Philip."
+          fi
 
       - uses: actions/setup-java@v4
         with:
@@ -86,8 +70,6 @@ jobs:
       - name: Build APK
         env:
           SIGNING_STORE_PASSWORD: ${{ secrets.ANDROID_APP_KEYSTORE_PASSWORD }}
-          APP_CHANNEL: ${{ inputs.channel || 'test' }}
-          APP_BETA: ${{ inputs.beta || '0' }}
         run: gradle -p android-app :app:assembleRelease --no-daemon --stacktrace
 
       - name: Collect APK
@@ -102,10 +84,10 @@ jobs:
           path: auto-book-android.apk
 
       - name: Publish test pre-release
-        if: ${{ (inputs.channel || 'test') == 'test' }}
+        if: ${{ github.ref_name != 'android-beta' }}
         env:
           GH_TOKEN: ${{ github.token }}
-          SHA: ${{ inputs.ref || github.sha }}
+          SHA: ${{ github.sha }}
         run: |
           gh release delete android-app --cleanup-tag --yes || true
           gh release create android-app auto-book-android.apk \
@@ -115,15 +97,14 @@ jobs:
             --notes "Test build ${{ github.run_number }} of the Auto-Book phone app, from ${SHA::7}. Philip's work-in-progress build: it books by itself when registration opens, and may change several times a day. Testers: use the beta instead, https://philusha1983.github.io/boostapp/android/"
 
       - name: Publish beta pre-release
-        if: ${{ inputs.channel == 'beta' }}
+        if: ${{ github.ref_name == 'android-beta' }}
         env:
           GH_TOKEN: ${{ github.token }}
-          SHA: ${{ inputs.ref || github.sha }}
-          BETA: ${{ inputs.beta }}
+          SHA: ${{ github.sha }}
         run: |
           gh release delete android-beta --cleanup-tag --yes || true
           gh release create android-beta auto-book-android.apk \
             --prerelease --latest=false \
             --target "$SHA" \
-            --title "Auto-Book for Android beta $BETA (build ${{ github.run_number }})" \
-            --notes "Beta $BETA of the Auto-Book phone app for testers (build ${{ github.run_number }}, from ${SHA::7}). Unofficial app, not made by BoostApp. How to install: https://philusha1983.github.io/boostapp/android/ . Already installed? Open Auto-Book › Settings and tap Install."
+            --title "Auto-Book for Android beta $APP_BETA (build ${{ github.run_number }})" \
+            --notes "Beta $APP_BETA of the Auto-Book phone app for testers (build ${{ github.run_number }}, from ${SHA::7}). Unofficial app, not made by BoostApp. How to install: https://philusha1983.github.io/boostapp/android/ . Already installed? Open Auto-Book › Settings and tap Install."

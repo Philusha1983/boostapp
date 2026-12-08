@@ -259,7 +259,7 @@ const WHATS_NEW = [
 ];
 // Testers' beta (tester rollout, signed 8 Dec 2026): their What's new reads this
 // table instead, keyed by beta number. RELEASE RULE: every promoted beta adds its
-// entry here, in all five languages, written for testers (no work-in-progress notes).
+// entry here (the workflow names the beta after the newest entry), in all five languages, written for testers (no work-in-progress notes).
 const BETA_NEW = [
   { beta: 1, items: {
     en: ["Welcome to the Auto-Book beta, and thanks for testing!", "Add your regular lessons in My lessons › Weekly slots. Auto-Book books them the moment registration opens, even with the screen off.", "Something wrong, or an idea? Settings › Help sends it straight to Philip, with the details he needs.", "Fitbit heart rate and Google Calendar placeholders aren't in the beta yet."],
