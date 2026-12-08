@@ -1615,6 +1615,7 @@ function importSummary(r) {
     if (x.plans) rows.push(t("imp_plans", { n: x.plans }));
     if (x.health) rows.push(t("imp_health", { n: x.health }));
     if (x.parts) rows.push(t("imp_parts", { n: x.parts }));
+    if (x.workouts) rows.push(t("imp_workouts", { n: x.workouts }));
     if (x.fitbit) rows.push(t("imp_fbset"));
     if (x.body || x.age) rows.push(t("imp_body"));
   }
@@ -1623,7 +1624,9 @@ function importSummary(r) {
     <div class="note">${esc(t(x ? "imp_fitbit" : "imp_oldFile"))}</div>`);
 }
 async function exportFlow() {
-  const r = await send({ cmd: "exportState" });
+  // Everything but sign-in keys (Move-to-phone format, version 2), so a reinstall
+  // or a new phone keeps history, plans, heart rate and the workout log (8 Dec 2026).
+  const r = await send({ cmd: "exportState", full: true });
   if (!r || !r.data) { toast("⚠️ " + t("failed")); return; }
   const name = ((S.st && S.st.client && S.st.client.name) || "").replace(/[^\p{L}\p{N} -]/gu, "").trim().replace(/\s+/g, "-");
   const fn = "boost-autobook-backup" + (name ? "-" + name : "") + "-" + todayStr() + ".json";

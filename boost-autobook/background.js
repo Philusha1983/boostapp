@@ -134,7 +134,7 @@ async function getTargets() {
 // saved plan without text, which the imported one fills in. History of a
 // different member is skipped (the store guards itself on clientId too).
 async function importExtra(x) {
-  const out = { history: 0, plans: 0, health: 0, parts: 0, body: false, age: false, fitbit: false };
+  const out = { history: 0, plans: 0, health: 0, parts: 0, workouts: 0, body: false, age: false, fitbit: false };
   const isObj = (v) => v && typeof v === "object" && !Array.isArray(v);
   const o = await chrome.storage.local.get([BODY_KEY, "bsab_history", LP_KEY, DP_KEY, LH_KEY, LT_KEY, RH_KEY,
     LPARTS_KEY, "bsab_fitbit_synced", LA_KEY, WINDOW_KEY]);
@@ -158,6 +158,13 @@ async function importExtra(x) {
   merge(LPARTS_KEY, x.lessonParts, () => true, "parts");
   merge("bsab_fitbit_synced", x.fitbitSynced, () => true, null);
   merge(LA_KEY, x.planLookahead, () => true, null);
+  // The phone's after-lesson workout log (review-engine.js); entries already on this device win.
+  if (isObj(x.workoutLog)) {
+    const cur = (await chrome.storage.local.get("bsab_workout_log")).bsab_workout_log || {};
+    const next = Object.assign({}, cur);
+    Object.keys(x.workoutLog).forEach(k => { if (!next[k]) { next[k] = x.workoutLog[k]; out.workouts++; } });
+    patch.bsab_workout_log = next;
+  }
   if (isObj(x.studioWindow) && !o[WINDOW_KEY]) patch[WINDOW_KEY] = x.studioWindow;
   if (isObj(x.calendar)) {
     const g = await getGcalState(), gp = {};
@@ -2269,7 +2276,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
           // Never the Fitbit/Google sign-in keys: the phone connects on its own.
           if (msg.full) {
             const o = await chrome.storage.local.get([BODY_KEY, "bsab_history", LP_KEY, DP_KEY, LH_KEY, LT_KEY, RH_KEY,
-              LPARTS_KEY, "bsab_fitbit_synced", LA_KEY, WINDOW_KEY]);
+              LPARTS_KEY, "bsab_fitbit_synced", LA_KEY, WINDOW_KEY, "bsab_workout_log"]);
             const fb = await getFitbitState();
             data.version = 2;
             data.extra = {
@@ -2284,6 +2291,9 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
               fitbitSynced: o.bsab_fitbit_synced || {},
               lessonParts: o[LPARTS_KEY] || {},          // your own warm-up/part fix-ups on heart-rate curves
               studioWindow: o[WINDOW_KEY] || null,
+              // The phone app's after-lesson workout log (only the phone has one; the
+              // phone's own Export carries it to a reinstall, tester rollout 8 Dec 2026).
+              workoutLog: o.bsab_workout_log || null,
               // Calendar placeholders: preferences and the calendar's id (so the
               // phone writes into the same calendar); never the sign-in token.
               calendar: await (async () => { const g = await getGcalState(); return { horizonDays: g.horizonDays, calendarId: g.calendarId || null }; })()
