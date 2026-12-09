@@ -10,6 +10,7 @@
   --chg-bg: #fff3e3; --chg-bd: #f0cf9a; --chg-text: #4d2f00; --chg-btn: #f6dcb4; --chg-dot: #d06a00; --chg-tag: #8a4100;
   --info-bg: #eef7f2; --info-text: #1d4d3a; --frozen-bg: #e7f1fb; --frozen-bd: #b7d3f0; --frozen-text: #12385e;
   --scrim: rgba(0,0,0,.4); --sheet: #ffffff; --handle: #c9cfcc; --toast: #1f2a27; --toast-text: #fff;
+  --day: #f1f5f2; --day-bd: #d9e1dc; --day-h: #e3efe8;
   --track-off: #c3cac6; --track-on: #00a87a;
   --bar-used: #1f7a55; --bar-plan: #d0b45a;
   /* muscle map (musclepanel.js / body.js) */
@@ -33,6 +34,7 @@ html[data-theme="dark"] {
   --chg-bg: #33240f; --chg-bd: #6b4a1e; --chg-text: #f6d9ad; --chg-btn: #5a3d14; --chg-dot: #ff9a3c; --chg-tag: #ffb070;
   --info-bg: #13302a; --info-text: #b6ead6; --frozen-bg: #132637; --frozen-bd: #2b4a6b; --frozen-text: #c4dcf3;
   --scrim: rgba(0,0,0,.55); --sheet: #1a2427; --handle: #3d4d50; --toast: #e7eeec; --toast-text: #10171a;
+  --day: #212e31; --day-bd: #33464a; --day-h: #17352d;
   --track-off: #3d4d50; --track-on: #19c99c;
   --bar-used: #19c99c; --bar-plan: #c9a640;
   --ghost: #243133; --hover: #1d2a2c; --fig: #26332f; --fig-hair: #34433f; --fig-m: #2c3a36;
@@ -238,6 +240,14 @@ html[lang="he"] .sect, html[lang="ar"] .sect { letter-spacing: 0; }
 .lrow .nm { font-weight: 600; font-size: calc(14px * var(--fs)); }
 .lrow .sm { color: var(--muted); font-size: calc(12px * var(--fs)); }
 .lrow .chgtag { color: var(--chg-tag); font-size: calc(12px * var(--fs)); margin-top: 2px; font-weight: 500; }
+/* Add lesson: one framed, shaded card per day, header pinned while scrolling that day (tester feedback, 9 Dec). */
+.adday { background: var(--day); border: 1px solid var(--day-bd); border-radius: 14px; margin: 12px 0 4px; }
+.adday-h { position: sticky; top: -10px; z-index: 2; display: flex; align-items: baseline; gap: 8px; padding: 10px 12px; background: var(--day-h); border-radius: 13px 13px 0 0; border-bottom: 1px solid var(--day-bd); }
+.adday-h b { font-size: calc(14.5px * var(--fs)); font-weight: 700; }
+.adday-h span { color: var(--muted); font-weight: 500; font-size: calc(12.5px * var(--fs)); }
+.adday-h em { margin-inline-start: auto; font-style: normal; color: var(--muted); font-size: calc(11.5px * var(--fs)); }
+.adday-b { padding: 0 12px; }
+.adday-b .lrow:last-child { border-bottom: 0; }
 .box { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 0 12px; }
 .names { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; margin-top: 6px; }
 .names div { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--line2); font-size: calc(13px * var(--fs)); min-width: 0; }

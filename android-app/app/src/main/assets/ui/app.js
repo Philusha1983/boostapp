@@ -1278,7 +1278,11 @@ async function openAdd(prevSheet) {
   if (!el.isConnected) return;
   box.innerHTML = "";
   days.forEach(({ i, date, wd, day, pub }) => {
-    box.appendChild(h(`<div class="sect">${esc((i === 0 ? t("today") + " · " : i === 1 ? t("tomorrow") + " · " : "") + wdName(date) + " " + dm(date))}</div>`));
+    // Each day is its own framed card; its header stays pinned while you scroll that day (tester feedback, 9 Dec).
+    const rel = i === 0 ? t("today") : i === 1 ? t("tomorrow") : "";
+    const card = h(`<div class="adday"><div class="adday-h"><b>${esc(rel || wdName(date))}</b><span>${esc((rel ? wdName(date) + " · " : "") + dm(date))}</span><em>${esc(t(day.length === 1 ? "st_lessons1" : "st_lessonsN", { n: day.length }))}</em></div><div class="adday-b"></div></div>`);
+    box.appendChild(card);
+    const cbody = $(".adday-b", card);
     day.forEach(s => {
       const has = targets.some(x => x.mode === "weekly" && Number(x.weekday) === wd && x.time === s.time && sameName(x.classFilter, s.className));
       const open = isOpen(date, s.time);
@@ -1310,7 +1314,7 @@ async function openAdd(prevSheet) {
       // "Once" adds this date; the engine books it when registration opens.
       if ($(".once", row)) $(".once", row).onclick = () => act(sheet, { cmd: "addSlot", slot: { weekday: wd, time: s.time, className: s.className, date } }, t("onceToast", { cls: s.className, date: dm(date), time: s.time }));
       if ($(".bk", row)) $(".bk", row).onclick = (e) => addBookNow(sheet, e.currentTarget, wd, s, date);
-      box.appendChild(row);
+      cbody.appendChild(row);
     });
   });
 }

@@ -255,6 +255,11 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
   await ui.evaluate(() => window.__abBack && window.__abBack()); await ui.waitForTimeout(400);
   await click('.seg [data-v="agenda"]');
   await click("#fab"); await ui.waitForTimeout(800); await shot("05-add");
+  // Add lesson: one framed card per day, header pinned while scrolling (tester feedback, 9 Dec 2026).
+  if ((await ui.locator(".sheet .adday").count()) < 2) throw new Error("Add lesson: day cards missing");
+  await ui.evaluate(() => { const s = document.querySelector(".sheet"), c = s.querySelectorAll(".adday")[1]; s.scrollTop = c.offsetTop + 120; });
+  await shot("05a-add-scrolled");
+  await ui.evaluate(() => { document.querySelector(".sheet").scrollTop = 0; });
   // Open lessons in Add lesson show a count chip; it opens Participants with a way back (signed 7 Dec 2026).
   if (!FRESH) {
     const chips = await ui.locator(".sheet .addcnt").count();
