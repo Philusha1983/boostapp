@@ -419,6 +419,23 @@ textarea.inp { min-height: 120px; resize: vertical; line-height: 1.45; }
 .li-btn { color: var(--link); font-weight: 600; padding: 10px 2px; text-align: start; font-size: calc(14.5px * var(--fs)); }
 pre.diag { margin: 0; white-space: pre-wrap; word-break: break-word; background: var(--soft); color: var(--text); border-radius: 10px; padding: 10px; font-size: calc(11px * var(--fs)); line-height: 1.45; max-height: 260px; overflow: auto; direction: ltr; text-align: left; }
 .rp-err:empty { display: none; }
+/* Send feedback: problem / idea choice and screenshots (signed 8 Dec 2026, option B) */
+.fb-kind { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.fb-kind button { border: 1.5px solid var(--line); background: var(--card); border-radius: 12px; padding: 10px; text-align: start; display: flex; flex-direction: column; gap: 4px; min-height: 64px; }
+.fb-kind button b { font-size: calc(13.5px * var(--fs)); }
+.fb-kind button span { font-size: calc(11.5px * var(--fs)); color: var(--muted); line-height: 1.3; }
+.fb-kind button.on { border-color: var(--chip-on-bd); background: var(--chip-on); color: var(--chip-on-text); }
+.fb-kind button.on span { color: inherit; opacity: .85; }
+.fb-kind svg.i { width: 20px; height: 20px; }
+.fb-shots-wrap .lbl { font-weight: 600; font-size: calc(14px * var(--fs)); }
+.fb-shots-wrap .why { color: var(--muted); font-size: calc(12px * var(--fs)); line-height: 1.35; margin: 2px 0 8px; }
+.fb-shots { display: flex; gap: 8px; flex-wrap: wrap; }
+.fb-shot { position: relative; width: 64px; height: 112px; border-radius: 9px; overflow: hidden; border: 1px solid var(--line); background: var(--soft); }
+.fb-shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.fb-shot .x { position: absolute; top: 3px; inset-inline-end: 3px; width: 28px; height: 28px; border-radius: 50%; background: rgba(0,0,0,.6); color: #fff; display: grid; place-items: center; font-size: 17px; line-height: 1; }
+.fb-add { width: 64px; height: 112px; border-radius: 9px; border: 1.5px dashed var(--chip-on-bd); color: var(--link); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: calc(11.5px * var(--fs)); font-weight: 600; text-align: center; padding: 4px; }
+.fb-add svg.i { width: 22px; height: 22px; }
+.fb-note { font-size: calc(12px * var(--fs)); background: var(--info-bg); color: var(--info-text); border-radius: 10px; padding: 9px 11px; line-height: 1.4; }
 .rp-err { color: var(--danger); }
 .wn-list { margin: 6px 0 4px; padding-inline-start: 20px; }
 .wn-list li { margin: 7px 0; line-height: 1.45; font-size: calc(14.5px * var(--fs)); }

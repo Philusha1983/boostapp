@@ -1594,7 +1594,7 @@ function renderSettings(p) {
     <div class="list">
       <button class="li" id="newRow"><div class="grow"><div class="lbl">${esc(t("whatsNew"))}</div></div>${ICON.chev}</button>
       <button class="li" id="faqRow"><div class="grow"><div class="lbl">${esc(t("faq"))}</div></div>${ICON.chev}</button>
-      <button class="li" id="reportRow"><div class="grow"><div class="lbl">${esc(t("feedback"))}</div></div>${ICON.chev}</button>
+      <button class="li" id="reportRow"><div class="grow"><div class="lbl">${esc(t("feedback"))}</div><div class="why">${esc(t("feedbackWhy"))}</div></div>${ICON.chev}</button>
       <button class="li" id="tourRow"><div class="grow"><div class="lbl">${esc(t("tour_replay"))}</div></div>${ICON.chev}</button>
       <button class="li" data-url="https://philusha1983.github.io/boostapp/${LANG === "he" ? "privacy-app-he.html" : "privacy-app.html"}"><div class="grow"><div class="lbl">${esc(t("privacy"))}</div></div>${ICON.chev}</button>
     </div>

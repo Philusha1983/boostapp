@@ -171,7 +171,13 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
       phoneSetup: () => JSON.stringify({ notifications: true, alarms: false, battery: true }),
       fix() {}, signIn() {}, openUrl(u) { console.log("[openUrl]", u); }, importFile() {}, exportFile() {}, saveFile() {},
       reloadEngineStorage() {}, installUpdate() {}, shareText(t) { console.log("[share]", t.length); }, copyText() {}, takeInvite: () => window.__h_invite ? (window.__h_invite = "", "") || "" : "", canGoBack: () => false, haptic() {}, theme() {}, statusBarLight() {},
+      // Send feedback screenshots (build 49): a fake picked image; the Forminit upload is logged.
+      pickImages(max) { const svg = encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 160"><rect width="90" height="160" fill="#eef"/><rect width="90" height="26" fill="#6ae0a8"/><circle cx="60" cy="80" r="12" fill="none" stroke="#b23a2c" stroke-width="3"/></svg>');
+        setTimeout(() => window.__abPicked && window.__abPicked([{ id: "shot-1-0.jpg", thumb: "data:image/svg+xml," + svg }].slice(0, max)), 50); },
+      postReport(url, fields, fileField, ids) { window.__h_post = { url, fields: JSON.parse(fields), fileField, ids: JSON.parse(ids) }; setTimeout(() => window.__abPosted && window.__abPosted(true), 50); },
+      clearShots() {},
     };
+    window.__h_forminit = true;   // show screenshots even before the Forminit form ID is filled in
   }, [FRESH, BETA, SAMSUNG]);
   await ui.bringToFront();
   await ui.goto("https://appassets.androidplatform.net/ui/index.html");
@@ -364,6 +370,18 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
   }
   await click("#faqRow"); await ui.waitForTimeout(400); await click(".faq details summary"); await shot("11-help-faq");
   await click('.push [data-v="form"]'); await ui.locator("#rpWhat").fill("Tuesday 07:00 wasn't booked."); await click('[data-a="peek"]'); await ui.waitForTimeout(800); await shot("12-help-report");
+  { // Send feedback (build 49): idea type; with a screenshot the report goes to Forminit.
+    await click('.fb-kind [data-k="idea"]'); await ui.waitForTimeout(200);
+    const diagOff = await ui.evaluate(() => !document.querySelector('[data-a="diag"]').getAttribute("aria-checked").includes("true"));
+    if (!diagOff) errors.push("feedback: diagnostics should be off for ideas");
+    const kept = await ui.locator("#rpWhat").inputValue(); if (!kept) errors.push("feedback: text lost when switching type");
+    await click('[data-a="shot"]'); await ui.waitForTimeout(300); await shot("12b-help-idea-shot");
+    if (!(await ui.locator(".fb-shot").count())) errors.push("feedback: picked screenshot not shown");
+    await click('[data-a="send"]'); await ui.waitForTimeout(400);
+    const m = await ui.evaluate(() => window.__h_post);
+    if (!m || !/forminit\.com\/f\//.test(m.url) || !/idea/.test(m.fields["fi-text-subject"]) || m.fileField !== "fi-file-screenshots[]" || m.ids.length !== 1) errors.push("feedback: Forminit upload wrong " + JSON.stringify(m));
+    await shot("12c-help-sent");
+  }
   await ui.evaluate(() => window.__abBack && window.__abBack()); await ui.waitForTimeout(400);
   await click('[data-tab="lessons"]');
   { // Booking alarms: every waiting rule with a known open time gets one, 20 s early.

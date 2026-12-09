@@ -32,11 +32,13 @@ class MainActivity : Activity() {
         const val ORIGIN = "https://appassets.androidplatform.net/"
         private const val PICK_IMPORT = 11
         private const val CREATE_EXPORT = 12
+        private const val PICK_SHOTS = 13
     }
 
     private lateinit var web: WebView
     private lateinit var hidden: FrameLayout
     private var pendingExport: ByteArray? = null
+    private var shotsMax = 3
     private var backCallback: Any? = null
     private var dark = false
     private val storageListener: (String) -> Unit = { keys -> web.evaluateJavascript("window.__abEvent&&__abEvent('changed',$keys)", null) }
@@ -192,6 +194,12 @@ class MainActivity : Activity() {
             }.isSuccess
             pendingExport = null
             js("__abExported&&__abExported($ok)")
+        } else if (requestCode == PICK_SHOTS) {
+            if (resultCode != RESULT_OK) { js("window.__abPicked&&__abPicked([])"); return }
+            Thread {
+                val list = Shots.fromResult(this, data, shotsMax)
+                js("window.__abPicked&&__abPicked(${list ?: "null"})")
+            }.start()
         }
     }
 
@@ -246,6 +254,21 @@ class MainActivity : Activity() {
             startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
                 .setType("*/*"), PICK_IMPORT)
         }
+
+        /** Send feedback: screenshots (photo picker) and the Forminit upload. See Shots.kt. */
+        @JavascriptInterface fun pickImages(max: Int) = runOnUiThread {
+            shotsMax = max.coerceIn(1, 3)
+            @Suppress("DEPRECATION")
+            runCatching { startActivityForResult(Shots.pickIntent(shotsMax), PICK_SHOTS) }
+                .onFailure { js("window.__abPicked&&__abPicked(null)") }
+        }
+        @JavascriptInterface fun postReport(endpoint: String, fieldsJson: String, fileField: String, idsJson: String) {
+            Thread {
+                val ok = Shots.post(this@MainActivity, endpoint, fieldsJson, fileField, idsJson)
+                js("window.__abPosted&&__abPosted($ok)")
+            }.start()
+        }
+        @JavascriptInterface fun clearShots() { Shots.clear(this@MainActivity) }
 
         @JavascriptInterface fun exportFile(name: String, text: String) = save(name, "application/json", text.toByteArray())
         /** Files the History page downloads (CSV, share image): base64 from a blob URL. */

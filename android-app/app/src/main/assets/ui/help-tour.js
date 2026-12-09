@@ -10,9 +10,12 @@
  *  - What's new: a card on the first open after an update, listing the builds
  *    since the one last seen. RELEASE RULE: every app build adds its entry to
  *    WHATS_NEW below, in all five languages.
- *  - Report a problem: posted to Web3Forms (the service the site's feedback
- *    form uses). Diagnostic info is on by default and can be read before
- *    sending; e-mails, phone numbers and tokens are blanked in the log.
+ *  - Send feedback (was Report a problem; option B signed 8 Dec 2026): one form,
+ *    Something's wrong / I have an idea. Posted to Web3Forms (the service the
+ *    site's feedback form uses). Diagnostic info is on by default for problems,
+ *    off for ideas, and can be read before sending; e-mails, phone numbers and
+ *    tokens are blanked in the log. Up to 3 screenshots: Web3Forms' free plan is
+ *    text only, so a report with screenshots goes to Forminit (address hidden).
  *  - Questions & answers about the app, in five languages.
  */
 /* global S, K, LANG, t, esc, isBeta, $, h, on, send, toast, ls, logo, stack, syncBack, openSheet, openPush, ICON, showTab, renderWelcome, reduced */
@@ -21,6 +24,12 @@
 // ---------------------------------------------------------------------------- What's new
 // Keyed by app build number (the test build N in the release title). Newest first.
 const WHATS_NEW = [
+  { build: 49, items: {
+    en: ["Settings › Help › Send feedback: report a problem or suggest a feature in one form, and add up to 3 screenshots."],
+    he: ["הגדרות › עזרה › שליחת משוב: לדווח על בעיה או להציע פיצ'ר באותו טופס, ולהוסיף עד 3 צילומי מסך."],
+    uk: ["Налаштування › Допомога › Надіслати відгук: повідомте про проблему або запропонуйте функцію в одній формі й додайте до 3 знімків екрана."],
+    ru: ["Настройки › Помощь › Отправить отзыв: сообщите о проблеме или предложите функцию в одной форме и добавьте до 3 скриншотов."],
+    ar: ["الإعدادات › مساعدة › إرسال ملاحظات: أبلغ عن مشكلة أو اقترح ميزة في نموذج واحد، وأضف حتى 3 لقطات شاشة."] } },
   { build: 48, items: {
     en: ["Phone setup: on Samsung, Xiaomi, OnePlus and other phones that stop background apps on their own, an extra card links to the short guide for that phone, so booking alarms aren't killed."],
     he: ["הגדרת הטלפון: בסמסונג, שיאומי, וואנפלוס וטלפונים אחרים שעוצרים אפליקציות ברקע בעצמם, כרטיס נוסף מקשר למדריך הקצר לאותו טלפון, כדי ששעוני ההרשמה לא ייעצרו."],
@@ -407,7 +416,7 @@ const FAQ = {
     ["How do I move my lessons from the extension?", "In the extension's settings, use \"Move to the phone app\" to save one file with your lessons, history and saved plans. Send it to the phone, then open Settings › Import here and pick the file. An older backup file works too, with lessons and settings only."],
     ["How do I connect Fitbit Air?", "Settings › Fitbit Air & health. You need your own Google Cloud client ID; the screen shows the address to add to it."],
     ["How do I update the app?", "The app checks for new test builds and shows Install in Settings. Android asks you to confirm the update."],
-    ["How do I report a problem?", "Settings › Help › Report a problem. Diagnostic info is included unless you turn it off, and you can read it before you send."]
+    ["How do I report a problem or suggest a feature?", "Settings › Help › Send feedback. Choose Something's wrong or I have an idea, write a few words and add up to 3 screenshots if you like. Diagnostic info is on for problems (off for ideas) and you can read it before you send."]
   ],
   he: [
     ["האם הטלפון רושם אותי לשיעורים?", "כן. ברגע שההרשמה נפתחת, Auto-Book רושם אתכם לשיעורים השבועיים והחד-פעמיים, גם כשהמסך כבוי. השאירו את הרישום האוטומטי פעיל, והשלימו את הגדרות › הגדרת הטלפון כדי שאנדרואיד יאפשר לו להתעורר בזמן."],
@@ -419,7 +428,7 @@ const FAQ = {
     ["איך מעבירים את השיעורים מהתוסף?", "בהגדרות התוסף, השתמשו ב\"מעבר לאפליקציה בטלפון\" כדי לשמור קובץ אחד עם השיעורים, ההיסטוריה והתוכניות השמורות. שלחו אותו לטלפון, ואז כאן פתחו הגדרות › ייבוא ובחרו את הקובץ. גם קובץ גיבוי ישן עובד, עם שיעורים והגדרות בלבד."],
     ["איך מחברים Fitbit Air?", "הגדרות › Fitbit Air ובריאות. צריך מזהה לקוח משלכם ב-Google Cloud; המסך מראה את הכתובת שיש להוסיף לו."],
     ["איך מעדכנים את האפליקציה?", "האפליקציה בודקת אם יש גרסת בדיקה חדשה ומציגה \"התקנה\" בהגדרות. אנדרואיד יבקש לאשר את העדכון."],
-    ["איך מדווחים על בעיה?", "הגדרות › עזרה › דיווח על בעיה. מידע אבחוני מצורף אלא אם מכבים אותו, ואפשר לקרוא אותו לפני השליחה."]
+    ["איך מדווחים על בעיה או מציעים פיצ'ר?", "הגדרות › עזרה › שליחת משוב. בחרו \"משהו לא עובד\" או \"יש לי רעיון\", כתבו כמה מילים ואפשר להוסיף עד 3 צילומי מסך. מידע אבחוני מצורף לבעיות (לא לרעיונות) ואפשר לקרוא אותו לפני השליחה."]
   ],
   uk: [
     ["Телефон записує мене на заняття?", "Так. Щойно відкривається запис, Auto-Book записує вас на щотижневі й разові заняття, навіть з вимкненим екраном. Тримайте автозапис увімкненим і завершіть Налаштування › Налаштування телефона, щоб Android дозволив прокидатися вчасно."],
@@ -431,7 +440,7 @@ const FAQ = {
     ["Як перенести заняття з розширення?", "У налаштуваннях розширення скористайтеся «Перенесення в застосунок на телефоні», щоб зберегти один файл із заняттями, історією й планами. Надішліть його на телефон і відкрийте тут Налаштування › Імпорт. Старий файл резервної копії теж підійде, але лише із заняттями й налаштуваннями."],
     ["Як підключити Fitbit Air?", "Налаштування › Fitbit Air і здоров'я. Потрібен власний client ID у Google Cloud; екран покаже адресу, яку туди треба додати."],
     ["Як оновити застосунок?", "Застосунок перевіряє нові тестові збірки й показує «Встановити» в Налаштуваннях. Android попросить підтвердити оновлення."],
-    ["Як повідомити про проблему?", "Налаштування › Допомога › Повідомити про проблему. Діагностика додається, якщо ви її не вимкнете, і її можна прочитати перед надсиланням."]
+    ["Як повідомити про проблему або запропонувати функцію?", "Налаштування › Допомога › Надіслати відгук. Виберіть «Щось не так» або «Маю ідею», напишіть кілька слів і за бажання додайте до 3 знімків екрана. Діагностика додається до проблем (не до ідей), її можна прочитати перед надсиланням."]
   ],
   ru: [
     ["Телефон записывает меня на занятия?", "Да. Как только открывается запись, Auto-Book записывает вас на еженедельные и разовые занятия, даже с выключенным экраном. Держите автозапись включённой и завершите Настройки › Настройка телефона, чтобы Android разрешил просыпаться вовремя."],
@@ -443,7 +452,7 @@ const FAQ = {
     ["Как перенести занятия из расширения?", "В настройках расширения используйте «Перенос в приложение на телефоне», чтобы сохранить один файл с занятиями, историей и планами. Отправьте его на телефон и откройте здесь Настройки › Импорт. Старый файл резервной копии тоже подойдёт, но только с занятиями и настройками."],
     ["Как подключить Fitbit Air?", "Настройки › Fitbit Air и здоровье. Нужен свой client ID в Google Cloud; экран покажет адрес, который туда нужно добавить."],
     ["Как обновить приложение?", "Приложение проверяет новые тестовые сборки и показывает «Установить» в Настройках. Android попросит подтвердить обновление."],
-    ["Как сообщить о проблеме?", "Настройки › Помощь › Сообщить о проблеме. Диагностика прикладывается, если вы её не выключите, и её можно прочитать перед отправкой."]
+    ["Как сообщить о проблеме или предложить функцию?", "Настройки › Помощь › Отправить отзыв. Выберите «Что-то не так» или «Есть идея», напишите пару слов и при желании добавьте до 3 скриншотов. Диагностика прикладывается к проблемам (не к идеям), её можно прочитать перед отправкой."]
   ],
   ar: [
     ["هل يحجز الهاتف دروسي؟", "نعم. لحظة فتح التسجيل يحجز Auto-Book دروسك الأسبوعية ولمرة واحدة، حتى والشاشة مطفأة. أبقِ الحجز التلقائي مفعّلًا، وأكمل الإعدادات › إعداد الهاتف ليسمح أندرويد له بالاستيقاظ في الوقت."],
@@ -455,10 +464,15 @@ const FAQ = {
     ["كيف أنقل دروسي من الإضافة؟", "في إعدادات الإضافة، استخدم «الانتقال إلى تطبيق الهاتف» لحفظ ملف واحد فيه دروسك وسجلك وخططك المحفوظة. أرسله إلى الهاتف، ثم افتح هنا الإعدادات › استيراد واختر الملف. يعمل ملف النسخة الاحتياطية القديم أيضًا، بالدروس والإعدادات فقط."],
     ["كيف أوصل Fitbit Air؟", "الإعدادات › Fitbit Air والصحة. تحتاج معرّف عميل خاصًا بك في Google Cloud؛ تعرض الشاشة العنوان الذي تضيفه إليه."],
     ["كيف أحدّث التطبيق؟", "يتحقق التطبيق من النسخ التجريبية الجديدة ويعرض «تثبيت» في الإعدادات. يطلب أندرويد تأكيد التحديث."],
-    ["كيف أبلغ عن مشكلة؟", "الإعدادات › مساعدة › الإبلاغ عن مشكلة. تُرفق معلومات التشخيص ما لم توقفها، ويمكنك قراءتها قبل الإرسال."]
+    ["كيف أبلغ عن مشكلة أو أقترح ميزة؟", "الإعدادات › مساعدة › إرسال ملاحظات. اختر \"هناك خلل\" أو \"لدي فكرة\"، واكتب بضع كلمات وأضف حتى 3 لقطات شاشة إن شئت. تُرفق معلومات التشخيص للمشكلات (لا للأفكار) ويمكنك قراءتها قبل الإرسال."]
   ]
 };
 const WEB3FORMS_KEY = "724b4878-3555-4ed7-b9cc-4f4f9fc4147a";   // public form key, same as the site's feedback form
+// Screenshots: Web3Forms' free plan sends text only, so a report WITH screenshots goes
+// to Forminit (free: 250 a month, files up to 25 MB, the developer's address hidden
+// behind the form ID). The app (Shots.kt) uploads it. Chosen by Philip 9 Dec 2026.
+const FORMINIT_URL = "https://forminit.com/f/2t3xk2iu9lg";   // "Auto-Book app feedback" form (Philip's Forminit account)
+const SHOTS_MAX = 3;
 
 function diagText(d) {
   const a = S.app || {};
@@ -472,30 +486,53 @@ function diagText(d) {
   return L.join("\n");
 }
 
+const ICON_FB = {
+  bug: '<svg class="i" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>',
+  idea: '<svg class="i" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg>',
+  img: '<svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>'
+};
+
 function openHelp(view) {
-  let cur = view || "faq", q = "", diagOn = true, peek = false, sending = false, sent = false, diag = null, draft = "", mail = "";
+  // kind: "bug" (report a problem) or "idea" (suggest a feature). Diagnostics default on for bugs, off for ideas.
+  let cur = view || "faq", q = "", kind = "bug", diagOn = true, diagTouched = false, peek = false, sending = false, sent = "", diag = null, draft = "", how = "", mail = "";
+  let shots = [];   // [{id, thumb}] files saved by the app (K.pickImages), thumbnails as data: URLs
   send({ cmd: "diagInfo" }).then(d => { diag = d; if (peek) draw(); }).catch(() => {});
   let host;
+  const canShots = !!(K && K.pickImages && K.postReport) && (!/FORMINIT_ID/.test(FORMINIT_URL) || !!window.__h_forminit);   // hidden until the ID is set (harness excepted)
   const faqHtml = () => {
     const list = (FAQ[LANG] || FAQ.en).filter(([qq, a]) => !(isBeta() && /fitbit/i.test(qq + " " + a)))   // beta hides Fitbit for now
       .filter(([qq, a]) => !q || (qq + " " + a).toLowerCase().includes(q.toLowerCase()));
     return `<input class="inp" id="faqQ" type="search" placeholder="${esc(t("faq_search"))}" value="${esc(q)}" aria-label="${esc(t("faq_search"))}">
       <div class="list faq">${list.map(([qq, a]) => `<details><summary>${esc(qq)}</summary><p>${esc(a)}</p></details>`).join("") || `<p class="muted" style="padding:12px 0">${esc(t("faq_none"))}</p>`}</div>`;
   };
-  const formHtml = () => sent ? `<div class="box2" style="text-align:center;padding:26px 14px"><div class="ok-tick" style="justify-content:center;font-size:calc(28px * var(--fs))">${ICON.check}</div>
-      <div class="lbl" style="margin:8px 0 4px">${esc(t("rp_sentT"))}</div><div class="why">${esc(t(mail ? "rp_sentMail" : "rp_sentB"))}</div>
-      <button class="btn soft" style="margin-top:14px" data-a="again">${esc(t("rp_again"))}</button></div>` :
-    `<div class="box2 rp">
-      <label class="lbl" for="rpWhat">${esc(t("rp_what"))}</label>
-      <textarea class="inp" id="rpWhat" rows="5" placeholder="${esc(t("rp_whatPh"))}">${esc(draft)}</textarea>
+  const shotsHtml = () => !canShots ? "" : `<div class="fb-shots-wrap">
+      <div class="lbl">${esc(t("sh_title"))} <span class="muted small">${esc(t("sh_max"))}</span></div>
+      <div class="why">${esc(t(kind === "bug" ? "sh_whyBug" : "sh_whyIdea"))}</div>
+      <div class="fb-shots">${shots.map((s, i) => `<div class="fb-shot"><img src="${esc(s.thumb)}" alt="${esc(t("sh_title"))} ${i + 1}"><button class="x" data-rm="${i}" aria-label="${esc(t("sh_remove", { n: i + 1 }))}">×</button></div>`).join("")}
+      ${shots.length < SHOTS_MAX ? `<button class="fb-add" data-a="shot">${ICON_FB.img}<span>${esc(t("sh_add"))}</span></button>` : ""}</div></div>`;
+  const formHtml = () => {
+    if (sent) return `<div class="box2" style="text-align:center;padding:26px 14px"><div class="ok-tick" style="justify-content:center;font-size:calc(28px * var(--fs))">${ICON.check}</div>
+      <div class="lbl" style="margin:8px 0 4px">${esc(t(kind === "bug" ? "rp_sentT" : "id_sentT"))}</div><div class="why">${esc(t(mail ? "rp_sentMail" : "rp_sentB"))}</div>
+      <button class="btn soft" style="margin-top:14px" data-a="again">${esc(t("rp_again"))}</button></div>`;
+    const bug = kind === "bug";
+    return `<div class="box2 rp">
+      <div class="fb-kind" role="radiogroup" aria-label="${esc(t("fb_type"))}">
+        ${["bug", "idea"].map(k => `<button role="radio" aria-checked="${kind === k}" class="${kind === k ? "on" : ""}" data-k="${k}">${ICON_FB[k]}<b>${esc(t("fb_" + k))}</b><span>${esc(t("fb_" + k + "Why"))}</span></button>`).join("")}
+      </div>
+      <label class="lbl" for="rpWhat">${esc(t(bug ? "rp_what" : "id_what"))}</label>
+      <textarea class="inp" id="rpWhat" rows="5" placeholder="${esc(t(bug ? "rp_whatPh" : "id_whatPh"))}">${esc(draft)}</textarea>
+      ${bug ? "" : `<label class="lbl" for="rpHow">${esc(t("id_how"))} <span class="muted">${esc(t("optional"))}</span></label>
+      <textarea class="inp" id="rpHow" rows="2" style="min-height:72px" placeholder="${esc(t("id_howPh"))}">${esc(how)}</textarea>`}
+      ${shotsHtml()}
       <button class="rp-row" data-a="diag" role="switch" aria-checked="${diagOn}"><span class="grow"><span class="lbl">${esc(t("rp_diag"))}</span><span class="why">${esc(t("rp_diagWhy"))}</span></span><span class="switch ${diagOn ? "on" : ""}"><span class="track"></span></span></button>
       ${diagOn ? `<button class="linkbtn" data-a="peek">${esc(t(peek ? "rp_hide" : "rp_see"))}</button>` : ""}
       ${diagOn && peek ? `<pre class="diag">${esc(diagText(diag))}</pre>` : ""}
       <label class="lbl" for="rpMail">${esc(t("rp_mail"))} <span class="muted">${esc(t("optional"))}</span></label>
       <input class="inp" id="rpMail" type="email" inputmode="email" autocomplete="email" value="${esc(mail)}" placeholder="name@example.com">
       <div class="rp-err muted small" id="rpErr" role="status"></div>
-      <button class="btn big primary" data-a="send" ${sending ? "disabled" : ""}>${esc(t(sending ? "rp_sending" : "rp_send"))}</button></div>`;
-  const keep = () => { const w = $("#rpWhat", host), m = $("#rpMail", host); if (w) draft = w.value; if (m) mail = m.value.trim(); };
+      <button class="btn big primary" data-a="send" ${sending ? "disabled" : ""}>${esc(t(sending ? "rp_sending" : bug ? "rp_send" : "id_send"))}</button></div>`;
+  };
+  const keep = () => { const w = $("#rpWhat", host), hw = $("#rpHow", host), m = $("#rpMail", host); if (w) draft = w.value; if (hw) how = hw.value; if (m) mail = m.value.trim(); };
   const draw = () => {
     if (!host) return;
     keep();
@@ -505,45 +542,69 @@ function openHelp(view) {
     const qi = $("#faqQ", host);
     if (qi) qi.addEventListener("input", () => { q = qi.value; const pos = qi.selectionStart; draw(); const n = $("#faqQ", host); n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} });
   };
+  const subject = () => `Auto-Book Android ${kind === "bug" ? "problem" : "idea"} (test build ${(S.app && S.app.build) || "?"})`;
+  const finish = (ok) => {
+    sending = false;
+    if (ok) { sent = "form"; draft = ""; how = ""; shots = []; if (K && K.clearShots) K.clearShots(); draw(); return; }
+    draw(); const e = host && $("#rpErr", host); if (e) e.textContent = t("rp_fail");
+  };
+  // Replies from the app (MainActivity): picked screenshots, Forminit upload result.
+  window.__abPicked = (list) => {
+    if (list === null) { keep(); draw(); const e = host && $("#rpErr", host); if (e) e.textContent = t("sh_fail"); return; }
+    keep(); shots = shots.concat(list || []).slice(0, SHOTS_MAX); draw();
+  };
+  window.__abPosted = (ok) => finish(ok);
   const layer = openPush(t("help"), t("tab_settings"), (el) => {
     host = el;
     el.addEventListener("click", async (e) => {
       const v = e.target.closest("[data-v]"); if (v) { keep(); cur = v.dataset.v; draw(); return; }
+      const k = e.target.closest("[data-k]"); if (k) { keep(); kind = k.dataset.k; if (!diagTouched) diagOn = kind === "bug"; draw(); return; }
+      const rm = e.target.closest("[data-rm]"); if (rm) { keep(); shots.splice(+rm.dataset.rm, 1); draw(); return; }
       const b = e.target.closest("[data-a]"); if (!b) return;
       const a = b.dataset.a;
-      if (a === "diag") { diagOn = !diagOn; draw(); }
+      if (a === "diag") { diagOn = !diagOn; diagTouched = true; draw(); }
       else if (a === "peek") { peek = !peek; draw(); }
-      else if (a === "again") { sent = false; draft = ""; draw(); }
+      else if (a === "shot") { keep(); K.pickImages(SHOTS_MAX - shots.length); }
+      else if (a === "again") { sent = ""; draft = ""; how = ""; shots = []; if (K && K.clearShots) K.clearShots(); draw(); }
       else if (a === "tour") { layer.close(); showTab("lessons"); setTimeout(startTour, reduced() ? 50 : 350); }
       else if (a === "send") {
         keep();
         const err = $("#rpErr", host);
-        if (!draft.trim()) { err.textContent = t("rp_empty"); $("#rpWhat", host).focus(); return; }
+        if (!draft.trim()) { err.textContent = t(kind === "bug" ? "rp_empty" : "id_empty"); $("#rpWhat", host).focus(); return; }
         sending = true; draw();
         if (diagOn && !diag) { try { diag = await send({ cmd: "diagInfo" }); } catch (x) {} }
+        const diagnostic = diagOn ? diagText(diag) : "not included";
+        if (shots.length) {   // Forminit, with the screenshots attached; __abPosted finishes it
+          const f = { "fi-text-subject": subject(), "fi-text-type": kind === "bug" ? "Problem" : "Feature idea",
+            "fi-text-message": draft.trim(), "fi-text-diagnostic": diagnostic, "fi-text-app_language": LANG };
+          if (kind === "idea" && how.trim()) f["fi-text-how_it_helps"] = how.trim();
+          if (mail) f["fi-sender-email"] = mail;
+          K.postReport(FORMINIT_URL, JSON.stringify(f), "fi-file-screenshots[]", JSON.stringify(shots.map(s => s.id)));
+          return;
+        }
         try {
           const r = await fetch("https://api.web3forms.com/submit", {
             method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" },
             body: JSON.stringify({
               access_key: WEB3FORMS_KEY,
-              subject: `Auto-Book Android report (test build ${(S.app && S.app.build) || "?"})`,
+              subject: subject(),
               from_name: "Auto-Book for Android",
               email: mail || undefined,
+              type: kind === "bug" ? "Problem" : "Feature idea",
               message: draft.trim(),
-              diagnostic: diagOn ? diagText(diag) : "not included",
+              how_it_helps: kind === "idea" && how.trim() ? how.trim() : undefined,
+              diagnostic,
               app_language: LANG
             })
           });
           const data = await r.json().catch(() => ({}));
           if (!data.success) throw new Error("not sent");
-          sending = false; sent = true; draft = ""; draw();
-        } catch (x) {
-          sending = false; draw();
-          const e2 = $("#rpErr", host); if (e2) e2.textContent = t("rp_fail");
-        }
+          finish(true);
+        } catch (x) { finish(false); }
       }
     });
     draw();
   });
+  layer.onClose = () => { window.__abPicked = null; window.__abPosted = null; };
   return layer;
 }
