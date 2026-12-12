@@ -580,3 +580,19 @@ html[data-theme="dark"] .rv-sc { background: rgba(255,255,255,.1); }
 .lrow .addsm .soon { color: var(--chg-tag); font-weight: 500; }
 .lrow .addsm .opens { color: var(--muted); }
 .lrow .btn.small { flex: none; }
+/* Studio schedule sheet: classes at the same hour grouped (option A, 12 Dec 2026). */
+.lrow .grow > span { display: block; }
+.dsched .hh { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 14px 2px 6px; }
+.dsched .hh:first-child { margin-top: 2px; }
+.dsched .hh b { font-size: calc(15px * var(--fs)); font-weight: 700; }
+.dsched .hh span { color: var(--muted); font-size: calc(11.5px * var(--fs)); font-weight: 500; }
+.dsched .box > div:last-child > .lrow, .dsched .box > div:last-child .lsub { border-bottom: 0; }
+.lgrp-t { text-align: start; min-height: 44px; }
+.lrow .lgrp-t > .nm { display: flex; align-items: center; gap: .45em; }
+.lgrp .chev { display: inline-block; width: .45em; height: .45em; border: solid var(--muted); border-width: 0 2px 2px 0; flex: none; margin: 0 .1em; transform: rotate(-45deg); transition: transform .15s; }
+html[dir="rtl"] .lgrp .chev { transform: rotate(135deg); }
+.lgrp.open .chev, html[dir="rtl"] .lgrp.open .chev { transform: rotate(45deg); }
+.lgrp.open > .lrow { border-bottom: 0; }
+.lsub { padding: 0 0 8px; padding-inline-start: 1em; border-bottom: 1px solid var(--line2); }
+.lsub div { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; color: var(--muted); font-size: calc(12.5px * var(--fs)); font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { .lgrp .chev { transition: none; } }

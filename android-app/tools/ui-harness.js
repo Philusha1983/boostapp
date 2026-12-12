@@ -115,6 +115,15 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
       const ds = q.start_date, wd = new Date(ds + "T12:00:00Z").getUTCDay();
       const cls = Object.values(SEED.bsab_schedule || {}).filter(x => x.weekday === wd && ds <= studioDate(NOW + 7 * DAY))
         .map((x, i) => ({ id: 9000 + i + wd * 10, startDate: ds, startTime: x.time + ":00", className: x.className, guideName: x.teacher, clientRegister: [5, 16, 15, 9, 2, 12][(i + wd) % 6], maxClient: 16 }));
+      // Parallel classes, as at Training Harmony (six coaches at 07:00 on a
+      // Saturday): two more groups of the day's first class and one other
+      // class at the same hour. Appended, so rule matching still finds the
+      // original first. The Studio schedule sheet groups them (12 Dec 2026).
+      if (cls.length) {
+        const f = cls[0];
+        [["Lior", 7], ["Dana", 0]].forEach(([g, r], k) => cls.push(Object.assign({}, f, { id: 9800 + wd * 10 + k, guideName: g, clientRegister: r })));
+        cls.push(Object.assign({}, f, { id: 9900 + wd, className: "STRENGTH", guideName: "Omer", clientRegister: 3 }));
+      }
       return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ success: true, data: { classes: cls } }) });
     }
     if (q.action === "getClassInfo" && !HIDE_PLANS) {
@@ -252,6 +261,14 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
   await ui.waitForTimeout(500);
   await click('.seg [data-v="month"]'); await shot("03-month");
   await click(".cell.sel"); await shot("04-day-sheet");
+  // Parallel classes: hour headers, same-kind classes folded into one row; tap opens the coaches.
+  { const g = await ui.evaluate(() => ({ hh: document.querySelectorAll(".sheet .dsched .hh").length, grp: document.querySelectorAll(".sheet .lgrp").length }));
+    console.log("day sheet groups:", JSON.stringify(g), g.hh && g.grp ? "PASS" : "FAIL");
+    if (await click(".sheet .lgrp-t")) { await ui.waitForTimeout(300);
+      const n = await ui.evaluate(() => document.querySelectorAll(".sheet .lgrp.open .lsub > div").length);
+      console.log("group opens coaches:", n, n >= 2 ? "PASS" : "FAIL");
+      const side = await ui.evaluate(() => { const nm = document.querySelector(".sheet .lgrp-t .nm"), c = nm.querySelector(".chev"), r = c.getBoundingClientRect(), t = document.createRange(); t.selectNodeContents(nm.lastChild); const tr = t.getBoundingClientRect(); return { rtl: document.dir === "rtl", chev: Math.round(r.x), text: Math.round(tr.x), disp: getComputedStyle(nm).display }; });
+      console.log("group arrow on the start side:", JSON.stringify(side), (side.rtl ? side.chev > side.text : side.chev < side.text) ? "PASS" : "FAIL"); await shot("04b-day-sheet-group-open"); } }
   await ui.evaluate(() => window.__abBack && window.__abBack()); await ui.waitForTimeout(400);
   await click('.seg [data-v="agenda"]');
   await click("#fab"); await ui.waitForTimeout(800); await shot("05-add");

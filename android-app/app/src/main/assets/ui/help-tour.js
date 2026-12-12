@@ -24,6 +24,12 @@
 // ---------------------------------------------------------------------------- What's new
 // Keyed by app build number (the test build N in the release title). Newest first.
 const WHATS_NEW = [
+  { build: 51, items: {
+    en: ["Month › Studio schedule: classes that run at the same hour now sit under that hour, and classes of the same kind (for example four Functional groups with different coaches) fold into one row with the total booked. Tap the row to see each coach and their count."],
+    he: ["חודש › מערכת הסטודיו: שיעורים שמתקיימים באותה שעה מופיעים עכשיו תחת אותה שעה, ושיעורים מאותו סוג (למשל ארבע קבוצות פונקשיונל עם מאמנים שונים) מקובצים לשורה אחת עם סך הרשומים. הקישו על השורה כדי לראות כל מאמן וכמה רשומים אצלו."],
+    uk: ["Місяць › Розклад студії: заняття, що йдуть в одну годину, тепер стоять під цією годиною, а однакові заняття (наприклад, чотири групи Functional з різними тренерами) згорнуто в один рядок із загальною кількістю записаних. Торкніться рядка, щоб побачити кожного тренера і кількість."],
+    ru: ["Месяц › Расписание студии: занятия, идущие в один час, теперь стоят под этим часом, а одинаковые занятия (например, четыре группы Functional с разными тренерами) свёрнуты в одну строку с общим числом записавшихся. Нажмите на строку, чтобы увидеть каждого тренера и число записавшихся."],
+    ar: ["الشهر › جدول الاستوديو: الحصص التي تُقام في الساعة نفسها تظهر الآن تحت تلك الساعة، والحصص من النوع نفسه (مثل أربع مجموعات Functional بمدرّبين مختلفين) تُجمع في صف واحد مع إجمالي المسجّلين. اضغط على الصف لرؤية كل مدرّب وعدد المسجّلين لديه."] } },
   { build: 50, items: {
     en: ["Add lesson: each day is now its own framed card with a bold header (Today, Tomorrow, weekday and date) that stays at the top while you scroll that day, so you can see where one day ends and the next begins."],
     he: ["הוספת שיעור: כל יום מופיע עכשיו בכרטיס משלו עם מסגרת וכותרת בולטת (היום, מחר, יום ותאריך) שנשארת למעלה בזמן הגלילה באותו יום, כך שרואים בבירור איפה יום אחד נגמר והבא מתחיל."],

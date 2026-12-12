@@ -1225,24 +1225,61 @@ async function openDay(date) {
   const chg = S.changes.filter(c => c.weekday === wdOf(date));
   const rows = $(".rows", el);
   if (!(d.classes || []).length) { rows.outerHTML = `<p class="muted" style="margin:0 2px">${esc(t("noClassesDay"))}</p>`; return; }
-  rows.innerHTML = "";
+  // Studios can run several classes at the same hour (Training Harmony: six
+  // coaches at 07:00 on a Saturday). Group them by hour, then fold classes of
+  // the same kind into one row with the coaches inside (option A, 12 Dec 2026).
+  // One Weekly/Once per group is honest: a rule is weekday + hour + class and
+  // books whichever of them BoostApp lists first; it never picks a coach.
+  const hours = [];
   d.classes.forEach(c => {
-    const L = mine.find(x => x.time === c.time && sameName(x.className, c.className)) || mine.find(x => x.time === c.time && x.state !== "onboost" && !x.rule?.classFilter);
-    const tag = chg.find(x => (x.to === c.time || x.from === c.time) && sameName(x.className, c.className));
+    let hr = hours.find(x => x.time === c.time);
+    if (!hr) hours.push(hr = { time: c.time, groups: [] });
+    let g = hr.groups.find(x => sameName(x.className, c.className));
+    if (!g) hr.groups.push(g = { className: c.className, items: [] });
+    g.items.push(c);
+  });
+  const parallel = hours.some(x => x.groups.length > 1 || x.groups.some(g => g.items.length > 1));
+  const sum = (g, k) => g.items.reduce((a, c) => a + (c[k] != null ? c[k] : NaN), 0);
+  const rowFor = (time, g) => {
+    const c = g.items[0], many = g.items.length > 1;
+    const L = mine.find(x => x.time === time && sameName(x.className, g.className)) || mine.find(x => x.time === time && x.state !== "onboost" && !x.rule?.classFilter);
+    const tag = chg.find(x => (x.to === time || x.from === time) && sameName(x.className, g.className));
     const s = L && (STYLE[L.state] || STYLE.will);
-    const started = studioMs(date, c.time) <= Date.now();   // already under way or over: only "every week" makes sense
-    const r = h(`<div class="lrow"><div class="grow"><div class="nm">${esc(c.time + " " + c.className)}</div>
-        <div class="sm">${esc([c.teacher, c.registered != null && c.capacity ? t("regShort", { r: c.registered, c: c.capacity }) : ""].filter(Boolean).join(" · "))}</div>
-        ${tag ? `<div class="chgtag">${esc(changeLine(tag))}</div>` : ""}</div>
+    const started = studioMs(date, time) <= Date.now();   // already under way or over: only "every week" makes sense
+    const r0 = sum(g, "registered"), c0 = sum(g, "capacity");
+    const meta = many ? (isFinite(r0) && c0 ? t("grpSum", { n: g.items.length, r: r0, c: c0 }) : t("grpN", { n: g.items.length }))
+      : [c.teacher, c.registered != null && c.capacity ? t("regShort", { r: c.registered, c: c.capacity }) : ""].filter(Boolean).join(" · ");
+    const nm = parallel ? g.className : time + " " + g.className;
+    const info = `<span class="nm">${many ? `<span class="chev" aria-hidden="true"></span>` : ""}${esc(nm)}</span><span class="sm">${esc(meta)}</span>${tag ? `<span class="chgtag">${esc(changeLine(tag))}</span>` : ""}`;
+    const r = h(`<div class="${many ? "lgrp" : ""}"><div class="lrow">${many ? `<button class="grow lgrp-t" aria-expanded="false">${info}</button>` : `<div class="grow">${info}</div>`}
       ${L ? `<button class="pill mine" style="background:${s.bg};color:${s.fg};min-height:30px;padding:0 10px">${esc(t("st_" + L.state))}</button>`
-          : (date >= todayStr() ? `<button class="btn pos small wk">${esc(t("weekly"))}</button>${started ? "" : `<button class="btn soft small once">${esc(t("once"))}</button>`}` : "")}</div>`);
+          : (date >= todayStr() ? `<button class="btn pos small wk">${esc(t("weekly"))}</button>${started ? "" : `<button class="btn soft small once">${esc(t("once"))}</button>`}` : "")}</div>
+      ${many ? `<div class="lsub" hidden>${g.items.map(x => `<div><span>${esc(x.teacher || "")}</span><span>${x.registered != null && x.capacity ? esc(t("regShort", { r: x.registered, c: x.capacity })) : ""}</span></div>`).join("")}</div>` : ""}</div>`);
+    if (many) {
+      const tb = $(".lgrp-t", r), sub = $(".lsub", r);
+      tb.onclick = () => { const o = sub.hidden; sub.hidden = !o; r.classList.toggle("open", o); tb.setAttribute("aria-expanded", String(o)); };
+    }
     if (L) $(".mine", r).onclick = () => openLesson(L, sheet);
     else if (date >= todayStr()) {
-      $(".wk", r).onclick = () => act(sheet, { cmd: "addSlot", slot: { weekday: wdOf(date), time: c.time, className: c.className } }, t("weeklyToast", { cls: c.className, wd: wdName(date), time: c.time }));
-      if (!started) $(".once", r).onclick = () => act(sheet, { cmd: "addSlot", slot: { weekday: wdOf(date), time: c.time, className: c.className, date } }, t("onceToast", { cls: c.className, date: dm(date), time: c.time }));
+      $(".wk", r).onclick = () => act(sheet, { cmd: "addSlot", slot: { weekday: wdOf(date), time, className: g.className } }, t("weeklyToast", { cls: g.className, wd: wdName(date), time }));
+      if (!started) $(".once", r).onclick = () => act(sheet, { cmd: "addSlot", slot: { weekday: wdOf(date), time, className: g.className, date } }, t("onceToast", { cls: g.className, date: dm(date), time }));
     }
-    rows.appendChild(r);
+    return r;
+  };
+  if (!parallel) {
+    rows.innerHTML = "";
+    hours.forEach(hr => rows.appendChild(rowFor(hr.time, hr.groups[0])));
+    return;
+  }
+  const wrapEl = h(`<div class="dsched"></div>`);
+  hours.forEach(hr => {
+    const n = hr.groups.reduce((a, g) => a + g.items.length, 0);
+    wrapEl.appendChild(h(`<div class="hh"><b>${esc(hr.time)}</b>${n > 1 ? `<span>${esc(t("atOnce", { n }))}</span>` : ""}</div>`));
+    const box = h(`<div class="box"></div>`);
+    hr.groups.forEach(g => box.appendChild(rowFor(hr.time, g)));
+    wrapEl.appendChild(box);
   });
+  rows.replaceWith(wrapEl);
 }
 
 // ---- Add a lesson (from the studio's weekly timetable) ------------------------------
