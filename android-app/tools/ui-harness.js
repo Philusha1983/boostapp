@@ -54,7 +54,7 @@ const SEED = {
   bsab_targets: [
     target({ id: "t1", classFilter: "FLEXIBILITY", time: "19:00", weekday: a.wd, bookedDates: [a.ds], lastBookedDate: a.ds,
       info: { className: "FLEXIBILITY", resolvedDate: a.ds, startAt: a.ms, status: "booked", registered: 11, capacity: 16, teacher: "Noa", found: true } }),
-    target({ id: "t2", classFilter: "FUNCTIONAL", time: "11:00", weekday: b.wd,
+    target({ id: "t2", classFilter: "FUNCTIONAL", time: "11:00", weekday: b.wd, skipDates: [studioDate(NOW + 9 * DAY)],
       info: { className: "FUNCTIONAL", resolvedDate: b.ds, startAt: b.ms, openAt: b.ms - 72 * 36e5, status: "open", registered: 9, capacity: 16, teacher: "Dana", found: true } }),
     target({ id: "t3", classFilter: "STRENGTH", time: "08:30", weekday: c.wd,
       info: { className: "STRENGTH", resolvedDate: c.ds, startAt: c.ms, openAt: c.ms - 72 * 36e5, status: "waiting", registered: 3, capacity: 14, teacher: "Lior", found: true } }),
@@ -207,6 +207,7 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
     await ui.evaluate(() => window.__abBack && window.__abBack()); await ui.waitForTimeout(400);
   }
   await shot("01-agenda");
+  if (!(await ui.evaluate(() => { const c = document.querySelector(".card.skr .t > span"); return !!c && /line-through/.test(getComputedStyle(c).textDecorationLine); }))) errors.push("Agenda: skipped card not crossed out");
   { // A booking made in the background (snipe alarm) while My lessons is open:
     // the card must flip to Booked without a refresh or a resume.
     const pick = await ui.evaluate(() => { const c = [...document.querySelectorAll(".card .t")].find(e => /will|open|יירשם|פתוח/i.test(e.querySelector(".pill").textContent));
@@ -260,6 +261,14 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
   if (!FRESH && await click(".card >> nth=2 >> .more")) { await ui.waitForTimeout(500); await ui.locator(".sheet .act", { hasText: /Skip|דילוג|Пропуст|تخط/ }).first().click(); await ui.waitForTimeout(1500); await shot("02c-skipped"); }
   await ui.waitForTimeout(500);
   await click('.seg [data-v="month"]'); await shot("03-month");
+  // A skipped date must look like "won't happen" (striped bar, option A 12 Dec 2026), never like a grey lesson.
+  { const sk = await ui.evaluate(() => { const i = document.querySelector(".cell .bars i.sk"); return i ? getComputedStyle(i).backgroundImage : ""; });
+    if (!/repeating-linear-gradient/.test(sk)) errors.push("Month: skipped date has no striped bar"); }
+  { const d = await ui.evaluate(() => { const i = document.querySelector(".cell .bars i.sk"); return i && i.closest(".cell").dataset.d; });
+    if (d) { await click(`.cell[data-d="${d}"]`); await shot("03s-month-skipped-day");
+      const ok = await ui.evaluate(() => { const r = document.querySelector(".dayl .row.skr b"); return !!r && /line-through/.test(getComputedStyle(r).textDecorationLine); });
+      if (!ok) errors.push("Month day list: skipped row not crossed out");
+      await click(".cell.today"); } }
   await click(".cell.sel"); await shot("04-day-sheet");
   // Parallel classes: hour headers, same-kind classes folded into one row; tap opens the coaches.
   { const g = await ui.evaluate(() => ({ hh: document.querySelectorAll(".sheet .dsched .hh").length, grp: document.querySelectorAll(".sheet .lgrp").length }));

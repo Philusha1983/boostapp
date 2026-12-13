@@ -332,7 +332,8 @@ const STYLE = {
   full:      { bg: "#fdecea", fg: "#a02519", edge: "#e8a39a" },
   limit:     { bg: "#efe4fa", fg: "#5b2a86", edge: "#b48ad6" },
   limitm:    { bg: "#efe4fa", fg: "#5b2a86", edge: "#b48ad6" },
-  unpub:     { bg: "#eef1ef", fg: "#4b5560", edge: "#c3cac6" },
+  // Not posted = a lesson Auto-Book will book once the studio posts it: gold outline, Will book family (12 Dec 2026).
+  unpub:     { bg: "transparent", fg: "var(--gold-t)", edge: "#d0b45a" },
   attended:  { bg: "#d6f0e3", fg: "#1f5e43", edge: "#2fa774" },
   ended:     { bg: "#e7ebe8", fg: "#3d4743", edge: "#9aa6a2" },
   latecancel:{ bg: "#fbe8d4", fg: "#7a4300", edge: "#d6a948" },
@@ -743,7 +744,7 @@ function renderAgenda(body) {
 // Lesson info; Cancel, Skip, Make weekly and the rest live behind ⋯.
 function cardEl(L) {
   const s = STYLE[L.state] || STYLE.will;
-  const el = h(`<div class="card" style="--edge:${s.edge}">
+  const el = h(`<div class="card${L.state === "skipped" ? " skr" : ""}" style="--edge:${s.edge}">
     <button class="cbody">
       <span class="t"><span>${esc(L.time + " " + String(L.className).toUpperCase())}</span><span class="pill" style="background:${s.bg};color:${s.fg}">${esc(t("st_" + L.state))}</span></span>
       ${L.teacher ? `<span class="meta">${ICON.user}<bdi>${esc(L.teacher)}</bdi></span>` : ""}
@@ -855,13 +856,16 @@ function renderMonth(body) {
   const chgWd = new Set(S.changes.map(c => c.weekday));
   const title = new Intl.DateTimeFormat(LOCALE(), { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(y, m - 1, 15)));
   const wrap = h(`<div>
-    <div class="mhead"><b>${esc(title)}</b><span class="mnav"><button class="iconbtn" data-mv="-1" aria-label="${esc(t("prevMonth"))}">${ICON.left}</button><button class="iconbtn" data-mv="1" aria-label="${esc(t("nextMonth"))}">${ICON.right}</button></span></div>
+    <div class="mhead"><span class="mtl"><b>${esc(title)}</b>${monthCount(by, today, first, last)}</span><span class="mnav"><button class="iconbtn" data-mv="-1" aria-label="${esc(t("prevMonth"))}">${ICON.left}</button><button class="iconbtn" data-mv="1" aria-label="${esc(t("nextMonth"))}">${ICON.right}</button></span></div>
     <div class="mgrid-wrap"><div class="mgrid">
       ${T.wds.map(w => `<div class="wdh">${esc(w)}</div>`).join("")}
     </div></div>
     <div class="dayl"></div></div>`);
   // Month A (approved 3 Dec 2026): the grid marks days with colour bars; the
   // chosen day's lessons are listed underneath at full size.
+  // Skipped dates (option A, 12 Dec 2026): a striped bar, and a striped edge with
+  // the name crossed out on rows and Agenda cards (.sk / .skr in app.css), so a
+  // date that won't happen never looks like the grey "Not posted" lesson.
   if (!S.mSel || S.mSel.slice(0, 7) !== S.month) S.mSel = today.slice(0, 7) === S.month ? today : first;
   const grid = $(".mgrid", wrap);
   for (let d = startGrid; d <= endGrid; d = addDays(d, 1)) {
@@ -869,7 +873,7 @@ function renderMonth(body) {
     const isChg = d >= today && chgWd.has(wdOf(d)) && d <= addDays(today, 21);
     const cell = h(`<button class="cell ${d.slice(0, 7) !== S.month ? "other" : ""} ${d === today ? "today" : ""} ${d === S.mSel ? "sel" : ""}" data-d="${d}" aria-label="${esc(wdName(d) + " " + dm(d))}">
       <span class="n">${+d.slice(8)}${isChg ? `<span class="cd"></span>` : ""}</span>
-      <span class="bars">${list.slice(0, 3).map(L => { const s = STYLE[L.state] || STYLE.will; return L.state === "open" ? `<i style="box-shadow:inset 0 0 0 2px ${s.edge}"></i>` : `<i style="background:${s.edge}"></i>`; }).join("")}</span>
+      <span class="bars">${list.slice(0, 3).map(L => { const s = STYLE[L.state] || STYLE.will; return L.state === "open" || L.state === "unpub" ? `<i style="box-shadow:inset 0 0 0 2px ${s.edge}"></i>` : L.state === "skipped" ? `<i class="sk"></i>` : `<i style="background:${s.edge}"></i>`; }).join("")}</span>
     </button>`);
     grid.appendChild(cell);
   }
@@ -879,7 +883,7 @@ function renderMonth(body) {
     if (!list.length) box.appendChild(h(`<div class="none">${esc(t("mNone"))}</div>`));
     list.forEach(L => {
       const s = STYLE[L.state] || STYLE.will;
-      const row = h(`<button class="row" style="--edge:${s.edge}"><span class="grow"><b>${esc(L.time + " " + String(L.className).toUpperCase())}</b><span class="m">${esc([L.teacher, L.weekly ? t("everyWd", { wd: wdName(d) }) : ""].filter(Boolean).join(" · "))}</span></span><span class="pill" style="background:${s.bg};color:${s.fg}">${esc(t("st_" + L.state))}</span></button>`);
+      const row = h(`<button class="row${L.state === "skipped" ? " skr" : ""}" style="--edge:${s.edge}"><span class="grow"><b>${esc(L.time + " " + String(L.className).toUpperCase())}</b><span class="m">${esc([L.teacher, L.weekly ? t("everyWd", { wd: wdName(d) }) : ""].filter(Boolean).join(" · "))}</span></span><span class="pill" style="background:${s.bg};color:${s.fg}">${esc(t("st_" + L.state))}</span></button>`);
       row.onclick = () => openLesson(L);
       box.appendChild(row);
     });
@@ -895,6 +899,16 @@ function renderMonth(body) {
     drawDay();
   });
   swipeMonths($(".mgrid-wrap", wrap), grid);
+}
+// "12 lessons ahead · 3 skipped" under the month name (12 Dec 2026): counts from today to the
+// month's end, so a skipped date or a lesson the plan can't cover is never counted as a lesson.
+const NOT_HAPPENING = new Set(["skipped", "paused", "limit", "limitm", "full", "ended"]);
+function monthCount(by, today, first, last) {
+  let n = 0, k = 0;
+  for (let d = first > today ? first : today; d <= last; d = addDays(d, 1))
+    (by[d] || []).forEach(L => { if (L.ended || L.past) return; if (L.state === "skipped") k++; else if (!NOT_HAPPENING.has(L.state)) n++; });
+  if (!n && !k) return "";
+  return `<small class="mcnt">${esc([n === 1 ? t("mAhead1") : t("mAhead", { n }), k ? t("mSkipped", { n: k }) : ""].filter(Boolean).join(" · "))}</small>`;
 }
 function moveMonth(n) {
   const [y, m] = S.month.split("-").map(Number);

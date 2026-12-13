@@ -12,7 +12,7 @@
   --scrim: rgba(0,0,0,.4); --sheet: #ffffff; --handle: #c9cfcc; --toast: #1f2a27; --toast-text: #fff;
   --day: #f1f5f2; --day-bd: #d9e1dc; --day-h: #e3efe8;
   --track-off: #c3cac6; --track-on: #00a87a;
-  --bar-used: #1f7a55; --bar-plan: #d0b45a;
+  --bar-used: #1f7a55; --bar-plan: #d0b45a; --skip: #9aa5a0; --gold-t: #7d6200;
   /* muscle map (musclepanel.js / body.js) */
   --green: #00e0a0; --green-deep: #00a87a; --ink: #063a2b; --ghost: #eef0ec; --hover: #f3faf7;
   --fig: #e9ece8; --fig-hair: #d2d7d2; --fig-m: #dfe3de;
@@ -36,7 +36,7 @@ html[data-theme="dark"] {
   --scrim: rgba(0,0,0,.55); --sheet: #1a2427; --handle: #3d4d50; --toast: #e7eeec; --toast-text: #10171a;
   --day: #212e31; --day-bd: #33464a; --day-h: #17352d;
   --track-off: #3d4d50; --track-on: #19c99c;
-  --bar-used: #19c99c; --bar-plan: #c9a640;
+  --bar-used: #19c99c; --bar-plan: #c9a640; --skip: #c3cac6; --gold-t: #e3cf86;
   --ghost: #243133; --hover: #1d2a2c; --fig: #26332f; --fig-hair: #34433f; --fig-m: #2c3a36;
   --iv-friend: #2c2240; --iv-friend-text: #d9c6ff;
   --mm-1: #1d4a3c; --mm-2: #22795c; --mm-3: #19b386; --mm-4: #4ff0c0; --mm-p: #19c99c; --mm-s: #1f6e57;
@@ -178,6 +178,8 @@ html[lang="he"] .dayh, html[lang="ar"] .dayh { letter-spacing: 0; }
 /* month */
 .mhead { display: flex; justify-content: space-between; align-items: center; margin: 6px 2px 8px; }
 .mhead b { font-size: calc(15px * var(--fs)); font-weight: 600; }
+.mhead .mtl { display: flex; flex-direction: column; }
+.mhead .mcnt { color: var(--muted); font-size: calc(11.5px * var(--fs)); }
 .mnav { display: flex; gap: 2px; }
 .mgrid-wrap { overflow: hidden; touch-action: pan-y; }
 .mgrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; will-change: transform; }
@@ -190,6 +192,16 @@ html[lang="he"] .dayh, html[lang="ar"] .dayh { letter-spacing: 0; }
 .cell.sel { outline: 2px solid var(--text); outline-offset: -1px; }
 .cell .bars { display: flex; flex-direction: column; gap: 2px; margin-top: 4px; }
 .cell .bars i { display: block; height: 6px; border-radius: 3px; }
+/* Skipped (option A, 12 Dec 2026): stripes + strikethrough = "won't happen". */
+.cell .bars i.sk { background: repeating-linear-gradient(-45deg, var(--skip) 0 2px, transparent 2px 5px); box-shadow: inset 0 0 0 1px var(--skip); }
+.skr { position: relative; overflow: hidden; border-inline-start: 1px solid var(--line) !important; }
+.dayl .row.skr { padding-inline-start: 15px; }
+.card.skr { padding-inline-start: 3px; }
+.skr::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 4px; background: repeating-linear-gradient(-45deg, var(--skip) 0 2px, transparent 2px 5px); pointer-events: none; }
+.dayl .row.skr b, .card.skr .t > span:first-child { text-decoration: line-through; text-decoration-thickness: 2px; opacity: .6; }
+.dayl .row.skr .m, .card.skr .meta { opacity: .7; }
+.pill[style*="--gold-t"] { box-shadow: inset 0 0 0 1px #d0b45a; }
+.skr .pill { background: transparent !important; color: var(--muted) !important; border: 1px dashed var(--skip); }
 .dayl { margin-top: 12px; padding-bottom: 72px; }
 .dayl-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: calc(11px * var(--fs)); font-weight: 700; color: var(--muted); letter-spacing: .05em; text-transform: uppercase; margin: 0 2px 6px; }
 .dayl-h .btn { text-transform: none; letter-spacing: 0; }
