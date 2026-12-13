@@ -24,7 +24,7 @@
 // ---------------------------------------------------------------------------- What's new
 // Keyed by app build number (the test build N in the release title). Newest first.
 const WHATS_NEW = [
-  { build: 53, items: {
+  { build: 55, items: {
     en: ["Month › Studio schedule: classes that run at the same hour now sit under that hour, and classes of the same kind (for example four Functional groups with different coaches) fold into one row with the total booked. Tap the row to see each coach and their count."],
     he: ["חודש › מערכת הסטודיו: שיעורים שמתקיימים באותה שעה מופיעים עכשיו תחת אותה שעה, ושיעורים מאותו סוג (למשל ארבע קבוצות פונקשיונל עם מאמנים שונים) מקובצים לשורה אחת עם סך הרשומים. הקישו על השורה כדי לראות כל מאמן וכמה רשומים אצלו."],
     uk: ["Місяць › Розклад студії: заняття, що йдуть в одну годину, тепер стоять під цією годиною, а однакові заняття (наприклад, чотири групи Functional з різними тренерами) згорнуто в один рядок із загальною кількістю записаних. Торкніться рядка, щоб побачити кожного тренера і кількість."],
