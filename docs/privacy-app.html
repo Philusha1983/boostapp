@@ -114,6 +114,12 @@ this page can be checked:
     <tr><td>Health data: heart rate, heart-rate zones, calories and steps around a class</td>
         <td>Your own Fitbit / Google health account, only if you connect it</td>
         <td>The app's private storage on your phone, and back to your own health account as a workout</td></tr>
+    <tr><td>Your after-lesson log: what you did in each part of the lesson, weights and reps, effort, any pain you note</td>
+        <td>You, when you answer the app's "How did it go?" question after a lesson</td>
+        <td>The app's private storage on your phone only</td></tr>
+    <tr><td>Planned lessons, as placeholder events (lesson name, time and when registration opens)</td>
+        <td>Your weekly slots and the studio's schedule</td>
+        <td>A calendar called "Auto-Book · planned" in your own Google Calendar, only if you connect it</td></tr>
     <tr><td>Feedback (a problem or a feature idea): what you write, an optional e-mail for a reply, diagnostic info if you leave it on, and up to 3 screenshots you pick</td>
         <td>You, in Settings › Send feedback, only when you tap Send</td>
         <td>The developer: through Web3Forms, or through Forminit when you add screenshots</td></tr>
@@ -146,6 +152,16 @@ Connecting is optional, and the rest of the app, including the muscle map, works
 without it. You can disconnect at any time in Settings › Fitbit Air &amp; health,
 which cancels the app's access to your Google account. Heart-rate results already
 saved for past classes stay in the app until you clear its storage or uninstall it.</p>
+
+<h2>Google Calendar</h2>
+<p>If you connect Google Calendar (Settings › Calendar: planned lessons), the app
+creates one calendar in your Google account, "Auto-Book · planned", and adds a
+placeholder for each lesson it plans to book in the next 2, 4 or 8 weeks. When the
+studio confirms a booking, the placeholder is removed; the studio's own calendar
+event takes over. Google lets the app see and change only the calendar it created.
+It never reads or changes your other calendars or the studio's.</p>
+<p>Connecting is optional. Disconnecting deletes the "Auto-Book · planned" calendar
+with every placeholder in it, and cancels the app's access to your Google account.</p>
 
 <h2>Feedback</h2>
 <p>Settings › Send feedback lets you write to the developer from inside the app,
@@ -183,8 +199,9 @@ Each is governed by its own privacy policy, not this one:</p>
       the app reads your schedule and submits your registrations there, as you.
       This is the same traffic the studio's site would send if you tapped the
       buttons yourself.</li>
-  <li><strong>Google</strong>, only if you connect Fitbit Air: for the sign-in and
-      for reading and writing your own health data.</li>
+  <li><strong>Google</strong>, only if you connect Fitbit Air or Google Calendar: for
+      the sign-in, for reading and writing your own health data, and for the
+      "Auto-Book · planned" calendar.</li>
   <li><strong>GitHub</strong>, which hosts the app's downloads and this page.
       The app asks GitHub about once a day whether a newer build exists, and
       downloads it from there when you choose to install it. The request carries
@@ -226,7 +243,10 @@ Each is governed by its own privacy policy, not this one:</p>
 
 <h2>Your data, your control</h2>
 <ul>
-  <li><strong>Export</strong>: Settings › Export saves your slots and settings to a file you choose.</li>
+  <li><strong>Export</strong>: Settings › Export saves everything the app keeps, except
+      sign-in details, to a file you choose: slots, settings, class history, lesson
+      plans, heart-rate data and your after-lesson log. The file is not encrypted, so
+      keep it private.</li>
   <li><strong>Import</strong>: Settings › Import brings in a file exported from the extension or the app.
       The extension's "Save file for the phone" file also carries your class history,
       saved lesson plans and heart-rate data, so the app can show them. It never
