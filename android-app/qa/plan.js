@@ -361,7 +361,7 @@ const PLAN = [
     } },
   { id: "D-15", area: "My lessons", layer: "device", safety: "read-only", since: 2, fixedIn: 22, title: "Month view",
     steps: ["Month", "Next month, previous month", "Tap the day of the next lesson", "Studio schedule (read only)", "Back to Agenda"],
-    expect: ["Month title and 7 weekday heads", "Today is selected and listed under the grid", "The day list shows that day's lesson", "Studio schedule sheet lists the studio's classes; classes at the same hour sit under an hour header, same-kind ones folded into one row (build 51)"],
+    expect: ["Month title and 7 weekday heads", "Today is selected and listed under the grid", "The day list shows that day's lesson", "Studio schedule sheet lists the studio's classes; classes at the same hour sit under an hour header, same-kind ones folded into one row (build 53)"],
     async run(q) {
       await q.home();
       await q.scrollDown(700); await q.scrollDown(700);          // Agenda scrolled down first
@@ -392,7 +392,7 @@ const PLAN = [
       q.shot("studio-schedule");
       q.check(q.overlay(), "Studio schedule sheet opens");
       q.check(!q.text().includes(q.t("couldNotLoad")), "studio's classes loaded");
-      // Build 51: classes at the same hour sit under an hour header, same-kind ones folded into one row.
+      // Build 53: classes at the same hour sit under an hour header, same-kind ones folded into one row.
       const rx = (k) => new RegExp(q.t(k).replace(/[.*+?^$()|[\]\\]/g, "\\$&").replace(/\{[nrc]\}/g, "\\d+"));
       if (rx("atOnce").test(q.text())) q.check(rx("grpSum").test(q.text()) || rx("grpN").test(q.text()), "same-hour classes grouped under an hour header", "warn", q.text().split("\n").slice(0, 8).join(" | "));
       await q.back();
