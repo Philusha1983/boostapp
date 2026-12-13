@@ -29,6 +29,7 @@ function h(html) { const t = document.createElement("template"); t.innerHTML = h
 function on(el, sel, ev, fn) { el.addEventListener(ev, e => { const x = e.target.closest(sel); if (x && el.contains(x)) fn(e, x); }); }
 
 const ICON = {
+  skip: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 18.4 18.4 5.6"/></svg>',
   bolt: '<svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>',
   cal: '<svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
   chart: '<svg class="i" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-6"/></svg>',
@@ -1529,14 +1530,16 @@ function renderSubscription(p) {
     const when = (r) => wdShort(r.date) + " " + dm(r.date) + (r.time ? " · " + r.time : "");
     const row = (r, i) => {
       const cls = { past: "ld-past", booked: "ld-bk", plan: "ld-pl", over: "ld-ov", skip: "ld-sk", day: "ld-sk" }[r.kind];
-      const num = r.n != null ? `<b>${r.n}</b><small>${esc(r.kind === "over" ? t("ladExtra") : t("ladOf", { m: total }))}</small>` : `<b>–</b><small>${esc(r.kind === "skip" ? t("st_skipped") : t("st_limit"))}</small>`;
+      // Skipped / day-limit rows: an icon, not a word, in the 40 px column (option A, 13 Dec 2026:
+      // the word ran into the class name). The word stays for screen readers.
+      const num = r.n != null ? `<b>${r.n}</b><small>${esc(r.kind === "over" ? t("ladExtra") : t("ladOf", { m: total }))}</small>` : `<span class="ld-x" role="img" aria-label="${esc(r.kind === "skip" ? t("st_skipped") : t("st_limit"))}">${ICON.skip}</span>`;
       let right = "";
       if (r.kind === "booked") right = `<span class="ld-chip">${esc(r.st)}</span>`;
       else if (r.kind === "past") right = `<span class="st">${esc(r.st)}</span>`;
       else if (r.kind === "over") right = `<span class="st">${esc(t("ladNotBooked"))}</span>`;
       else if (r.kind === "day") right = `<span class="st">${esc(t("st_limit"))}</span>`;
       else if (r.o && r.o.tg) right = `<button class="btn soft small" data-i="${i}">${esc(r.kind === "skip" ? t("unskip") : t("skip"))}</button>`;
-      return `<div class="ldr ${cls}${r.n != null && r.n === sel ? " on" : ""}"${r.n != null ? ` data-n="${r.n}"` : ""}><div class="ld-n">${num}</div><div class="grow"><div class="ld-w">${esc(when(r))}</div><div class="ld-c">${esc(r.name)}</div></div>${right}</div>`;
+      return `<div class="ldr ${cls}${r.kind === "skip" ? " skr" : ""}${r.n != null && r.n === sel ? " on" : ""}"${r.n != null ? ` data-n="${r.n}"` : ""}><div class="ld-n">${num}</div><div class="grow"><div class="ld-w">${esc(when(r))}</div><div class="ld-c">${esc(r.name)}</div></div>${right}</div>`;
     };
     if (monthly) {
       const cells = [];

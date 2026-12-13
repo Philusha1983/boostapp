@@ -24,6 +24,12 @@
 // ---------------------------------------------------------------------------- What's new
 // Keyed by app build number (the test build N in the release title). Newest first.
 const WHATS_NEW = [
+  { build: 59, items: {
+    en: ["Subscription: a skipped date shows a crossed-out circle instead of the word \"Skipped\", which ran into the class name, plus the same striped edge as in My lessons."],
+    he: ["מנוי: תאריך שדילגתם עליו מסומן עכשיו בעיגול מחוק במקום המילה \"דילוג\", שנכנסה לשם השיעור, ועם אותם שוליים מקווקווים כמו בשיעורים שלי."],
+    uk: ["Абонемент: пропущена дата тепер позначена перекресленим колом замість слова «Пропуск», яке наїжджало на назву заняття, і має такий самий смугастий край, як у «Моїх заняттях»."],
+    ru: ["Абонемент: пропущенная дата теперь отмечена перечёркнутым кругом вместо слова «Пропуск», которое наезжало на название занятия, и имеет такой же полосатый край, как в «Моих занятиях»."],
+    ar: ["الاشتراك: التاريخ الذي تخطّيته يظهر الآن بدائرة مشطوبة بدل كلمة «متخطّى» التي كانت تتداخل مع اسم الحصة، ومع الحافة المخططة نفسها كما في دروسي."] } },
   { build: 56, items: {
     en: ["My lessons: a date you skipped now looks like it won't happen. Month shows a striped bar, and in the day list and Agenda the lesson is crossed out with a striped edge, so it no longer looks like a grey Not posted lesson.", "Not posted lessons (Auto-Book books them once the studio posts them) now have a gold outline, like Will book.", "Under the month name: how many lessons are still ahead that month and how many you skipped."],
     he: ["השיעורים שלי: תאריך שדילגתם עליו נראה עכשיו כמו שיעור שלא יתקיים. בתצוגת חודש מופיע פס מקווקו, וברשימת היום וברשימה השיעור מחוק עם שוליים מקווקווים, כך שהוא כבר לא נראה כמו שיעור אפור שלא פורסם.", "שיעורים שלא פורסמו (Auto-Book ירשום אליהם כשהסטודיו יפרסם) מסומנים עכשיו במסגרת זהב, כמו יירשם.", "מתחת לשם החודש: כמה שיעורים מתוכננים עוד באותו חודש וכמה בדילוג."],

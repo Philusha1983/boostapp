@@ -324,6 +324,11 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
     await shot("06p-agenda-with-friend");
   }
   await click('[data-tab="sub"]'); await shot("07-subscription");
+  { // Skipped rows: icon in the number column, nothing spilling into the class name (13 Dec 2026).
+    const r = await ui.evaluate(() => [...document.querySelectorAll(".ldr.ld-sk")].map(x => { const n = x.querySelector(".ld-n").getBoundingClientRect(), g = x.querySelector(".grow").getBoundingClientRect(), k = x.querySelector(".ld-n").scrollWidth;
+      return { icon: !!x.querySelector(".ld-x svg"), fits: k <= Math.ceil(n.width) + 1 && (document.dir === "rtl" ? n.left >= g.right - 1 : n.right <= g.left + 1) }; }));
+    console.log("subscription skipped rows:", JSON.stringify(r));
+    if (r.some(x => !x.icon || !x.fits)) errors.push("Subscription: skipped row label does not fit"); }
   await click("#ladPast"); await click('[data-cell="2"]'); await ui.waitForTimeout(500); await shot("07b-subscription-used");
   if (HISTNEW) {
     // Saved lessons must be on screen before BoostApp answers (3 s), with the checking line.

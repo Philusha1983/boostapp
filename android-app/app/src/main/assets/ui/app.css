@@ -339,6 +339,10 @@ html[data-theme="dark"] { --l-att: #19c99c; --l-att-t: #04241b; --l-bk-bg: #1046
 .ldr.ld-ov .ld-n b, .ldr.ld-ov .ld-w { color: var(--l-ov); }
 .ldr.ld-sk .ld-n b { color: var(--muted); }
 .ldr.ld-sk .ld-w { text-decoration: line-through; color: var(--muted); }
+.ld-x { display: block; color: var(--muted); }
+.ld-x svg.i { width: 22px; height: 22px; display: block; margin: 0 auto; }
+.ldr.ld-sk .ld-c { opacity: .7; }
+.ldr.skr { border-inline-start: 0 !important; }
 .ld-w { font-weight: 500; }
 .ld-c { font-size: calc(11.5px * var(--fs)); color: var(--muted); overflow-wrap: anywhere; }
 .ldr .st { font-size: calc(11.5px * var(--fs)); color: var(--muted); }
