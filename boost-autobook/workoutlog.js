@@ -219,7 +219,9 @@
       key: item.key, name: cleanName(item.name).name, ex: exKey(cleanName(item.name).name), kind: c.kind,
       equipment: c.eq.kind, perHand: !!c.eq.perHand,
       presc: prescText(item),
-      lastWeek: item.prevWeek && item.prevWeek.note ? { week: item.prevWeek.week, note: item.prevWeek.note } : null,
+      lastWeek: item.prevWeek && item.prevWeek.note ? { week: item.prevWeek.week, note: item.prevWeek.note, mark: item.prevWeek.mark || null } : null,
+      // Everything the plan wrote about this item, for the progression reader (cueOf).
+      cueText: [item.name, item.lead, item.detail].filter(Boolean).join(" · "),
       video: (links && links.first && links.first[item.key]) || null,
       videos: (links && links.all && links.all[item.key] && links.all[item.key].length > 1) ? links.all[item.key] : undefined
     };
@@ -263,7 +265,8 @@
         items: kp ? items : items.map((q) => ({ key: q.key, name: q.name, ex: q.ex, kind: q.kind, presc: q.presc, video: q.video, lastWeek: q.lastWeek }))
       });
     }
-    return { parts, keyLifts: parts.filter((x) => x.keyPart).reduce((a, x) => a + x.items.filter((q) => COUNTED[q.kind]).length, 0) };
+    const hd = (plan && plan.header) || {};
+    return { parts, week: hd.weekNumber || null, phase: hd.phase || null, prose: ((plan && plan.prose) || []).join(" "), keyLifts: parts.filter((x) => x.keyPart).reduce((a, x) => a + x.items.filter((q) => COUNTED[q.kind]).length, 0) };
   }
   function modeText(b) {
     const bits = [];
@@ -361,5 +364,136 @@
   // Still frame for the review (decision: "video still, tap to play").
   function youtubeThumb(href) { const id = youtubeId(href); return id ? "https://i.ytimg.com/vi/" + encodeURIComponent(id) + "/mqdefault.jpg" : null; }
 
-  return { readPrescription, prescriptionOf, cleanName, prescText, equipment, exKey, classify, buildReview, linksFromHtml, mapLinks, youtubeId, youtubeThumb, ALIASES };
+  // --- weekly repeat: which way each lift goes this week (signed 14 Dec 2026) ---
+  // The studio's plans run in 4-week cycles and say how each repeated item moves:
+  //   "… +2.5–5% load ▲ W2: 9/side at last week's load"   up, by a percentage
+  //   "… one KB size up ▲ W3: 9/side, lighter"             up, one bell size
+  //   "10 reps Low Ring Row ▲ W2: 9 reps"                  up, reps only (same weight)
+  //   "Single or Double Unders = W2"                        same
+  //   "Russian to American Swing ↻ W2: KB American Swing"   a different exercise
+  //   "WEEK 4: DELOAD … bars about 15% under Week 3, DBs, KBs … back to Week 1" / "6/side, Week 1's KBs"   down
+  // cueOf reads that; suggest applies it to the weight the member logged.
+  const PCT = "(\\d+(?:[.,]\\d+)?)(?:\\s*[–—-]\\s*(\\d+(?:[.,]\\d+)?))?\\s*%";
+  const BELL_KG = [4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 28, 32, 36, 40, 44, 48];
+  // Competition kettlebell colours (international standard). Other sizes have none.
+  const KB_COLORS = { 8: "pink", 12: "blue", 16: "yellow", 20: "purple", 24: "green", 28: "orange", 32: "red", 36: "grey" };
+  const EQ_WORDS = { barbell: /\bbars?\b|\bbarbells?\b/i, dumbbell: /\bDBs?\b|dumbbells?/i, kettlebell: /\bKBs?\b|kettlebells?/i };
+
+  function loadCue(t, eq) {
+    const c = loadCue0(t, eq);
+    if (c && c.m) { c.text = c.m.trim(); delete c.m; }
+    return c;
+  }
+  function loadCue0(t, eq) {
+    let m;
+    if ((m = new RegExp("(?:about\\s+)?" + PCT + "\\s*(?:under|lighter|below|less)\\b(?:\\s*than)?\\s*(?:(?:Week|W)s?\\s*(\\d)(?:\\s*[–—-]\\s*(\\d))?)?", "i").exec(t)))
+      return { dir: "down", pct: [num(m[1]), num(m[2] || m[1])], refWeek: m[4] ? Number(m[4]) : (m[3] ? Number(m[3]) : null), m: m[0] };
+    if ((m = new RegExp("\\+\\s*" + PCT, "i").exec(t))) return { dir: "up", pct: [num(m[1]), num(m[2] || m[1])], m: m[0] + (/\bload\b/i.test(t.slice(m.index + m[0].length, m.index + m[0].length + 6)) ? " load" : "") };
+    if ((m = /\+\s*(\d+(?:[.,]\d+)?)(?:\s*[–—-]\s*(\d+(?:[.,]\d+)?))?\s*kg\b/i.exec(t))) return { dir: "up", kg: [num(m[1]), num(m[2] || m[1])], m: m[0] };
+    if ((m = /\bone\s+(?:(?:KB|DB|kettlebell|dumbbell|bell)\s+)?size\s+(up|down|heavier|lighter)\b/i.exec(t)))
+      return { dir: /up|heavier/i.test(m[1]) ? "up" : "down", size: /up|heavier/i.test(m[1]) ? 1 : -1, m: m[0] };
+    if ((m = /\bWeek\s*(\d)[’']s\s+(?:KBs?|DBs?|bells?|load|weights?|numbers|reps and load|bar|dumbbells?|kettlebells?)\b/i.exec(t)) && !/\bdeload\b/i.test(m[0]))
+      return { dir: "ref", refWeek: Number(m[1]), m: m[0] };
+    if ((m = /\b(?:same load|same weight|at last week[’']s load|load can stay the same|keep the load|load stays)\b/i.exec(t))) return { dir: "same", m: m[0] };
+    return null;
+  }
+  // The week's own note, for items that say nothing themselves (December deloads).
+  function proseCue(prose, eq) {
+    const p = String(prose || "");
+    for (const sentence of p.split(/(?<=[.;:])\s+|,\s+(?=(?:DBs?|KBs?|bars?|dumbbells|kettlebells|bodyweight)\b)/i)) {
+      const words = EQ_WORDS[eq];
+      if (!words || !words.test(sentence)) continue;
+      let m;
+      if ((m = new RegExp(PCT + "\\s*(?:under|lighter|below|less)\\b(?:\\s*than)?\\s*(?:Week|W)\\s*(\\d)", "i").exec(sentence))) return { dir: "down", pct: [num(m[1]), num(m[2] || m[1])], refWeek: Number(m[3]), fromWeekNote: true, text: sentence.trim() };
+      if ((m = /\bback to Week\s*(\d)\b/i.exec(sentence))) return { dir: "ref", refWeek: Number(m[1]), fromWeekNote: true, text: sentence.trim() };
+    }
+    return null;
+  }
+  // q: a review question (buildReview); review: its buildReview result.
+  function cueOf(q, review) {
+    const mark = q.lastWeek && q.lastWeek.mark;
+    if (mark === "swap") return { dir: "swap", was: q.lastWeek.note || null };
+    // The previous week's note ("9/side, lighter") describes last week: read only this week's words.
+    const cue = loadCue(String(q.cueText || q.name || ""), q.equipment) || (review && /deload/i.test(review.phase || "") ? proseCue(review.prose, q.equipment) : null);
+    if (cue) return Object.assign({ mark: mark || null }, cue);
+    // Some plans put this week's change in the ▲ note instead: "▲ W1: same reps, +2.5–5% load".
+    const noteCue = mark === "up" ? loadCue(String(q.lastWeek.note || ""), q.equipment) : null;
+    if (noteCue && noteCue.dir === "up") return Object.assign({ mark }, noteCue);
+    if (mark === "same") return { dir: "same", mark };
+    if (mark === "up") return { dir: "reps", mark };            // ▲ with no load words: more reps / hold / tempo, same weight
+    if (review && /deload/i.test(review.phase || "")) return { dir: "same", deload: true };
+    return null;                                                 // the plan says nothing: suggest() uses its own rule
+  }
+
+  const roundTo = (v, step, how) => { const k = v / step; return Math.round((how === "up" ? Math.ceil(k - 1e-9) : how === "down" ? Math.floor(k + 1e-9) : Math.round(k)) * step * 100) / 100; };
+  // One bell size up or down. Racks step 4 kg (8, 12, 16 … 48); in-between bells are rare.
+  function nextBell(kg, dir) {
+    const rack = BELL_KG.filter((b) => b % 4 === 0);
+    if (dir > 0) { const up = rack.find((b) => b > kg + 1e-9); return up != null ? up : kg + 4; }
+    const dn = rack.filter((b) => b < kg - 1e-9); return dn.length ? dn[dn.length - 1] : kg;
+  }
+  // Most a weight may go up in one week (guard): +5 kg bar, one step otherwise.
+  const maxJump = (eq, step) => eq === "barbell" ? Math.max(5, step) : step;
+
+  // hist: this exercise's earlier logs, oldest first: [{ date, week, kg, reps[], planned[], st, effort, hurt }]
+  // Returns { dir: up|down|same|reps|swap|none, from, to, toReps, why: [codes], refDate, refWeek }.
+  function suggest(q, cue, hist, opts) {
+    opts = opts || {};
+    const step = (q.kg && q.kg.step) || stepFor({ kind: q.equipment }, opts.steps);
+    const done = (hist || []).filter((h) => h && h.st !== "skipped");
+    const last = done[done.length - 1] || null;
+    const out = { dir: "none", from: last ? last.kg : null, to: null, fromReps: last ? last.reps : null, toReps: q.reps || null, why: [], refDate: last ? last.date : null, week: opts.week || null };
+    if (cue && cue.dir === "swap") { out.dir = "swap"; out.why.push("swap"); out.was = cue.was; return out; }
+    if (!last) { out.why.push("noHistory"); return out; }
+    if (!q.kg || last.kg == null) {                              // no weight to suggest: reps only
+      out.dir = cue && cue.dir === "same" ? "same" : (cue ? "reps" : "none");
+      if (cue) out.why.push(cue.dir === "same" ? "planSame" : "planReps");
+      return out;
+    }
+    const base = last.kg, isBell = q.equipment === "kettlebell";
+    const missed = (h) => h && Array.isArray(h.reps) && Array.isArray(h.planned) && h.reps.some((v, i) => v != null && h.planned[i] != null && v < h.planned[i]);
+    const hard = last.effort != null && last.effort >= 9;
+    const sore = !!(last.hurt && (!last.hurt.during || last.hurt.during === opts.partLabel || last.hurt.during === "whole"));
+    let dir = "same", to = base;
+    const refLog = (w) => { for (let i = done.length - 1; i >= 0; i--) if (done[i].week === w && done[i].kg != null) return done[i]; return null; };
+    if (cue && (cue.dir === "down" || cue.dir === "ref")) {
+      const ref = cue.refWeek ? refLog(cue.refWeek) : null;
+      if (cue.dir === "ref") {
+        if (ref) { to = ref.kg; out.refWeek = cue.refWeek; out.why.push("planWeek"); }
+        else { out.why.push("planWeekUnknown"); out.refWeek = cue.refWeek; }
+      } else {
+        const src = ref ? ref.kg : base;
+        to = roundTo(src * (1 - ((cue.pct[0] + cue.pct[1]) / 2) / 100), step, "nearest");
+        if (isBell) to = nextBell(src, -1);
+        out.refWeek = ref ? cue.refWeek : null; out.why.push("planDown");
+      }
+      dir = to < base ? "down" : to > base ? "up" : "same";
+      if (dir === "up" && (sore || hard)) { to = base; dir = "same"; out.why.push(sore ? "sore" : "hard"); }
+      out.to = to; out.dir = dir; return out;
+    }
+    if (cue && cue.dir === "up") {
+      if (cue.size || isBell) to = q.equipment === "dumbbell" ? base + step : nextBell(base, 1);
+      else if (cue.pct) to = Math.max(roundTo(base * (1 + cue.pct[0] / 100), step, "up"), base + step);
+      else if (cue.kg) to = Math.max(roundTo(base + cue.kg[0], step, "up"), base + step);
+      to = Math.min(to, base + maxJump(q.equipment, isBell ? 4 : step));
+      dir = "up"; out.why.push("planUp");
+    } else if (cue && cue.dir === "same") { dir = "same"; out.why.push(cue.deload ? "deload" : "planSame"); }
+    else if (cue && cue.dir === "reps") { dir = "reps"; out.why.push("planReps"); }
+    else {
+      // The plan says nothing: all reps done at effort 7 or less → one step up.
+      const clean = !missed(last) && (last.effort == null || last.effort <= 7);
+      if (clean && !opts.deload) { to = isBell ? nextBell(base, 1) : base + step; dir = "up"; out.why.push("ownUp"); }
+      else { dir = "same"; out.why.push("ownSame"); }
+    }
+    if (dir === "up" && (sore || hard || missed(last))) {
+      to = base; dir = "same"; out.why.push(sore ? "sore" : hard ? "hard" : "missed");
+      const prev = done[done.length - 2];
+      if (!sore && missed(last) && missed(prev)) { to = isBell ? nextBell(base, -1) : Math.max(0, base - step); dir = "down"; out.why.push("missedTwice"); }
+    }
+    out.to = Math.round(to * 100) / 100; out.dir = dir;
+    return out;
+  }
+  const kbColor = (kg) => KB_COLORS[Math.round(kg)] && Math.abs(Math.round(kg) - kg) < 1e-9 ? KB_COLORS[Math.round(kg)] : null;
+
+  return { cueOf, suggest, kbColor, KB_COLORS, BELL_KG, nextBell, readPrescription, prescriptionOf, cleanName, prescText, equipment, exKey, classify, buildReview, linksFromHtml, mapLinks, youtubeId, youtubeThumb, ALIASES };
 });

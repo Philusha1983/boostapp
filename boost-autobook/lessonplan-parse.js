@@ -303,8 +303,12 @@
     let body = m[2].trim();
     // Oct 2026: "… ▲ W3: 10 reps, lighter DBs" / "… ↻ W3: Bike or Rower" —
     // what the previous week did. Kept, never parsed as part of the exercise.
-    const prev = /\s*(?:[▲↻]\s*W(\d+)\s*:|=\s*W(\d+)\s*$)\s*(.*)$/.exec(body);
-    if (prev) { item.prevWeek = { week: Number(prev[1] || prev[2]), note: prev[2] ? "same as" : prev[3].trim() }; body = body.slice(0, prev.index).trim(); }
+    // The mark says which way it went: ▲ up, ↻ a different exercise, = the same.
+    const prev = /\s*(?:([▲↻])\s*W(\d+)\s*:|=\s*W(\d+)\s*$)\s*(.*)$/.exec(body);
+    if (prev) {
+      item.prevWeek = { week: Number(prev[2] || prev[3]), note: prev[3] ? "same as" : prev[4].trim(), mark: prev[3] ? "same" : prev[1] === "↻" ? "swap" : "up" };
+      body = body.slice(0, prev.index).trim();
+    }
     const rir = /\s*[·•]\s*RIR\s*([\d–—-]+(?:\s*[–—-]\s*\d+)?)\s*$/i.exec(body);
     if (rir) { item.rir = rir[1].replace(/\s/g, ""); body = body.slice(0, rir.index).trim(); }
 
