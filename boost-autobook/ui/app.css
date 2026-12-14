@@ -658,3 +658,22 @@ html[dir="rtl"] .lgrp .chev { transform: rotate(135deg); }
 .kbc.on { border-color: var(--text); box-shadow: 0 0 0 2px var(--card) inset; }
 .kbc.other { grid-column: 1 / -1; background: var(--soft); color: var(--link); font-weight: 500; min-height: 40px; }
 .rv-tgt { font-size: calc(12.5px * var(--fs)); color: var(--info-text); background: var(--info-bg); border-radius: 8px; padding: 6px 8px; }
+
+/* History › Workouts */
+.wx { display: flex; flex-direction: column; gap: 10px; }
+.wx-chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+.rp-chip.on { background: var(--chip-on); border-color: var(--chip-on-bd); color: var(--chip-on-text); }
+.wx-cols { display: flex; justify-content: center; align-items: flex-end; gap: 6px; height: 150px; margin: 8px 0; border-bottom: 1px solid var(--line); }
+.wx-col { flex: 1; max-width: 72px; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 3px; font-size: calc(11px * var(--fs)); }
+.wx-col i { width: 100%; background: var(--bar-used); border-radius: 6px 6px 0 0; }
+.wx-col .wx-d { color: var(--muted); text-align: center; line-height: 1.2; min-height: 2.4em; }
+.wx-h { margin: 6px 2px 0; }
+.wx-card { display: flex; flex-direction: column; gap: 8px; }
+.wx-t { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.wx-rows { display: flex; flex-direction: column; gap: 4px; font-size: calc(13px * var(--fs)); }
+.wx-r { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.2fr) minmax(0, .8fr); gap: 6px; }
+.wx-r > span:last-child { text-align: end; }
+.wx-f { display: flex; flex-direction: column; gap: 3px; font-size: calc(13px * var(--fs)); border-top: 1px solid var(--line2); padding-top: 6px; }
+.wx-f:empty { display: none; }
+.wx-hurt { color: var(--danger); }
+.wx-card .rp-chip { align-self: flex-start; }

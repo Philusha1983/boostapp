@@ -17,6 +17,7 @@
 
 const RP = {
   en: {
+    h_tab: "Workouts", h_progress: "Progress", h_mine: "My workouts", h_best: "Best: ", h_1rm: "Estimated 1-rep max about {v} kg", h_edit: "Edit this review", h_effort: "Effort", h_hurt: "Discomfort", h_notes: "Notes", h_empty: "Nothing logged yet. After a lesson, Auto-Book asks how it went; your weights and notes show up here.", h_same: "same", h_swapped: "swapped", h_first: "first time", h_bestReps: "Best round: {n} reps", h_kg: "Top weight, kg", h_reps: "Best round, reps",
     todayPlan: "Today's plan", todayPlanSub: "Last time and today, per lift", weekPhase: "Week {n}: {phase}",
     last: "Last time", today: "Today", lastOn: "Last · {d}", why: "Why this number?", earlier: "Earlier weeks", hideEarlier: "Hide earlier weeks",
     gym: "Gym view", close: "Close", prevLift: "Previous", nextLift: "Next lift", doneG: "Done", nOfM: "{n} of {m}", screenOn: "Screen stays on",
@@ -35,6 +36,7 @@ const RP = {
     colors: { pink: "pink", blue: "blue", yellow: "yellow", purple: "purple", green: "green", orange: "orange", red: "red", grey: "grey" }
   },
   he: {
+    h_tab: "אימונים", h_progress: "התקדמות", h_mine: "האימונים שלי", h_best: "שיא: ", h_1rm: "חזרה מקסימלית משוערת כ-{v} ק״ג", h_edit: "לערוך את התיעוד", h_effort: "מאמץ", h_hurt: "אי-נוחות", h_notes: "הערות", h_empty: "עוד לא תועד כלום. אחרי שיעור Auto-Book שואל איך היה; המשקלים וההערות יופיעו כאן.", h_same: "אותו דבר", h_swapped: "הוחלף", h_first: "פעם ראשונה", h_bestReps: "סבב הכי טוב: {n} חזרות", h_kg: "משקל מרבי, ק״ג", h_reps: "סבב הכי טוב, חזרות",
     todayPlan: "התוכנית של היום", todayPlanSub: "בפעם הקודמת והיום, לכל תרגיל", weekPhase: "שבוע {n}: {phase}",
     last: "בפעם הקודמת", today: "היום", lastOn: "קודם · {d}", why: "למה המספר הזה?", earlier: "שבועות קודמים", hideEarlier: "להסתיר שבועות קודמים",
     gym: "תצוגת אימון", close: "סגירה", prevLift: "הקודם", nextLift: "התרגיל הבא", doneG: "סיום", nOfM: "{n} מתוך {m}", screenOn: "המסך נשאר דולק",
@@ -53,6 +55,7 @@ const RP = {
     colors: { pink: "ורוד", blue: "כחול", yellow: "צהוב", purple: "סגול", green: "ירוק", orange: "כתום", red: "אדום", grey: "אפור" }
   },
   uk: {
+    h_tab: "Тренування", h_progress: "Прогрес", h_mine: "Мої тренування", h_best: "Рекорд: ", h_1rm: "Орієнтовний максимум на 1 повтор ~{v} кг", h_edit: "Редагувати запис", h_effort: "Зусилля", h_hurt: "Дискомфорт", h_notes: "Нотатки", h_empty: "Ще нічого не записано. Після заняття Auto-Book питає, як пройшло; вага й нотатки з’являться тут.", h_same: "так само", h_swapped: "замінено", h_first: "уперше", h_bestReps: "Найкраще коло: {n} повт.", h_kg: "Найбільша вага, кг", h_reps: "Найкраще коло, повт.",
     todayPlan: "План на сьогодні", todayPlanSub: "Минулого разу і сьогодні, для кожної вправи", weekPhase: "Тиждень {n}: {phase}",
     last: "Минулого разу", today: "Сьогодні", lastOn: "Минулого · {d}", why: "Чому таке число?", earlier: "Попередні тижні", hideEarlier: "Сховати попередні тижні",
     gym: "Режим у залі", close: "Закрити", prevLift: "Назад", nextLift: "Наступна вправа", doneG: "Готово", nOfM: "{n} з {m}", screenOn: "Екран не гасне",
@@ -71,6 +74,7 @@ const RP = {
     colors: { pink: "рожева", blue: "синя", yellow: "жовта", purple: "фіолетова", green: "зелена", orange: "помаранчева", red: "червона", grey: "сіра" }
   },
   ru: {
+    h_tab: "Тренировки", h_progress: "Прогресс", h_mine: "Мои тренировки", h_best: "Рекорд: ", h_1rm: "Примерный максимум на 1 повтор ~{v} кг", h_edit: "Изменить запись", h_effort: "Усилие", h_hurt: "Дискомфорт", h_notes: "Заметки", h_empty: "Пока ничего не записано. После занятия Auto-Book спросит, как прошло; вес и заметки появятся здесь.", h_same: "так же", h_swapped: "заменено", h_first: "впервые", h_bestReps: "Лучший круг: {n} повт.", h_kg: "Наибольший вес, кг", h_reps: "Лучший круг, повт.",
     todayPlan: "План на сегодня", todayPlanSub: "В прошлый раз и сегодня, для каждого упражнения", weekPhase: "Неделя {n}: {phase}",
     last: "В прошлый раз", today: "Сегодня", lastOn: "Прошлый · {d}", why: "Почему такое число?", earlier: "Прошлые недели", hideEarlier: "Скрыть прошлые недели",
     gym: "Режим в зале", close: "Закрыть", prevLift: "Назад", nextLift: "Следующее", doneG: "Готово", nOfM: "{n} из {m}", screenOn: "Экран не гаснет",
@@ -89,6 +93,7 @@ const RP = {
     colors: { pink: "розовая", blue: "синяя", yellow: "жёлтая", purple: "фиолетовая", green: "зелёная", orange: "оранжевая", red: "красная", grey: "серая" }
   },
   ar: {
+    h_tab: "التمارين", h_progress: "التقدّم", h_mine: "تماريني", h_best: "الأفضل: ", h_1rm: "أقصى تكرار واحد تقديريًا نحو {v} كغ", h_edit: "تعديل هذا التسجيل", h_effort: "الجهد", h_hurt: "انزعاج", h_notes: "ملاحظات", h_empty: "لم يُسجَّل شيء بعد. بعد الدرس يسألك Auto-Book كيف كان؛ ستظهر أوزانك وملاحظاتك هنا.", h_same: "نفسه", h_swapped: "مُستبدل", h_first: "أول مرة", h_bestReps: "أفضل جولة: {n} تكرارات", h_kg: "أعلى وزن، كغ", h_reps: "أفضل جولة، تكرارات",
     todayPlan: "خطة اليوم", todayPlanSub: "المرة الماضية واليوم لكل تمرين", weekPhase: "الأسبوع {n}: {phase}",
     last: "المرة الماضية", today: "اليوم", lastOn: "السابق · {d}", why: "لماذا هذا الرقم؟", earlier: "الأسابيع السابقة", hideEarlier: "إخفاء الأسابيع السابقة",
     gym: "عرض الصالة", close: "إغلاق", prevLift: "السابق", nextLift: "التمرين التالي", doneG: "تم", nOfM: "{n} من {m}", screenOn: "تبقى الشاشة مضاءة",
@@ -119,10 +124,12 @@ const KB_HEX = { 8: ["#f2a5c0", "#3a0f1f"], 12: ["#2f6fd6", "#fff"], 16: ["#f5d3
 const kbName = (kg) => { const c = window.WorkoutLog && WorkoutLog.kbColor(kg); return c ? (rp("colors")[c] || c) : null; };
 const fmtW = (v) => v == null ? "" : (Math.round(v * 100) / 100).toString();
 // "yellow 16" with a colour dot for bells (when the switch is on), else "16 kg".
+const ltr = (x) => `<bdi dir="ltr">${x}</bdi>`;   // numbers and kg keep their order in Hebrew/Arabic
+const repsHtml = (r) => ltr(esc(r.filter(v => v != null).join("·")));
 function weightHtml(v, eq, colors) {
   if (v == null) return "";
   const hex = colors && eq === "kettlebell" && KB_HEX[v];
-  return hex ? `<span class="kbdot" style="background:${hex[0]}" aria-hidden="true"></span>${esc(kbName(v) + " " + fmtW(v))}` : esc(fmtW(v) + " kg");
+  return hex ? `<span class="kbdot" style="background:${hex[0]}" aria-hidden="true"></span>${esc(kbName(v) + " " + fmtW(v))}` : ltr(esc(fmtW(v) + " kg"));
 }
 // Colour chips for the review's weight row. onPick(kg) or onPick(null) for "Other weight…".
 function kbChipsEl(current, onPick) {
@@ -149,18 +156,18 @@ function toText(l, colors) {
   if (l.dir === "swap") return esc(rp("new"));
   if (l.from == null) {
     if (l.kind === "max" && l.best) return esc(rp("beat", { n: l.best }));
-    if (l.hist.length && l.reps && l.reps.some(v => v != null)) return esc(l.reps.filter(v => v != null).join("·")) + (l.dir === "same" ? "" : " ▲");
+    if (l.hist.length && l.reps && l.reps.some(v => v != null)) return repsHtml(l.reps) + (l.dir === "same" ? "" : " ▲");
     return esc(rp("noLast"));
   }
   if (l.dir === "reps") return weightHtml(l.from, l.equipment, colors) + " · " + esc(rp("moreReps"));
-  return weightHtml(l.to != null ? l.to : l.from, l.equipment, colors) + (l.dir === "up" || l.dir === "down" ? ` <span class="rp-d">(${l.to > l.from ? "+" : "−"}${fmtW(Math.abs(l.to - l.from))})</span>` : "");
+  return weightHtml(l.to != null ? l.to : l.from, l.equipment, colors) + (l.dir === "up" || l.dir === "down" ? ` <span class="rp-d">${ltr("(" + (l.to > l.from ? "+" : "−") + fmtW(Math.abs(l.to - l.from)) + ")")}</span>` : "");
 }
 function lastText(l, colors) {
   const h0 = l.hist[l.hist.length - 1];
   if (!h0) return esc(rp("noLast"));
   const bits = [];
   if (h0.kg != null) bits.push(weightHtml(h0.kg, l.equipment, colors));
-  if (h0.reps && h0.reps.some(v => v != null)) bits.push(esc(h0.reps.filter(v => v != null).join("·")));
+  if (h0.reps && h0.reps.some(v => v != null)) bits.push(repsHtml(h0.reps));
   return bits.join(" × ") || esc("✓");
 }
 function whyText(l, colors) {
@@ -178,7 +185,7 @@ function repeatLine(L, cardEl) {
     if (!p || !p.ok || !p.repeats || !cardEl.isConnected) return;
     const shown = p.lifts.filter(l => l.hist.length && l.dir !== "none").slice(0, 3);
     if (!shown.length) return;
-    const txt = shown.map(l => `<span class="rp-${l.dir}">${ARROW[l.dir] || ""}</span> ${esc(shortName(l.name))} ${l.dir === "swap" ? esc(rp("new")) : l.from == null ? (l.reps ? esc(l.reps.filter(v => v != null).join("·")) : "") : weightHtml(l.dir === "reps" || l.dir === "same" ? l.from : l.to, l.equipment, p.kbColors)}`).join(" · ");
+    const txt = shown.map(l => `<span class="rp-${l.dir}">${ARROW[l.dir] || ""}</span> ${esc(shortName(l.name))} ${l.dir === "swap" ? esc(rp("new")) : l.from == null ? (l.reps ? repsHtml(l.reps) : "") : weightHtml(l.dir === "reps" || l.dir === "same" ? l.from : l.to, l.equipment, p.kbColors)}`).join(" · ");
     const b = h(`<button class="rp-line"><span class="rp-tx">${txt}</span><span class="rp-go">${esc(rp("cardMore"))} ${document.documentElement.dir === "rtl" ? "‹" : "›"}</span></button>`);
     b.onclick = (e) => { e.stopPropagation(); openTodayPlan(L); };
     const acts = $(".cacts", cardEl);
@@ -209,12 +216,12 @@ async function openTodayPlan(L) {
 function liftCard(l, colors) {
   const h0 = l.hist[l.hist.length - 1];
   const card = h(`<div class="rp-card">
-    <div class="rp-t"><b>${esc(l.key + ". " + l.name)}</b><span class="muted small">${esc(l.presc || "")}</span></div>
+    <div class="rp-t"><b>${esc(l.key + ". " + l.name)}</b><span class="muted small">${ltr(esc(l.presc || ""))}</span></div>
     <div class="rp-boxes">
       <div class="rp-box"><span>${esc(h0 ? rp("lastOn", { d: wdName(h0.date) + " " + dm(h0.date) }) : rp("last"))}</span><b>${lastText(l, colors)}</b></div>
       <div class="rp-box rp-${l.dir}"><span>${esc(rp("today"))} ${ARROW[l.dir] || ""}</span><b>${toText(l, colors)}</b></div>
     </div>
-    ${l.cue ? `<div class="muted small">${esc(l.cue)}</div>` : ""}
+    ${l.cue ? `<div class="muted small">${ltr(esc(l.cue))}</div>` : ""}
     <div class="rp-acts"><button class="rp-chip" data-x="why">${esc(rp("why"))}</button>${l.hist.length > 1 ? `<button class="rp-chip" data-x="earlier">${esc(rp("earlier"))}</button>` : ""}</div>
     <div class="rp-more" hidden></div></div>`);
   const more = $(".rp-more", card);
@@ -226,7 +233,7 @@ function liftCard(l, colors) {
     if (x === "why") more.innerHTML = `<div class="rp-why">${esc(whyText(l, colors))}</div>`;
     else {
       const max = Math.max(...l.hist.map(r => r.kg || 0), l.to || 0, 1);
-      more.innerHTML = l.hist.map(r => `<div class="rp-h"><span>${esc(dm(r.date))}${r.week ? " · W" + r.week : ""}</span><span class="rp-bar"><i style="width:${Math.round((r.kg || 0) / max * 100)}%"></i></span><span>${r.st === "skipped" ? esc("→ " + (r.sub || "")) : (r.kg != null ? weightHtml(r.kg, l.equipment, colors) : "") + (r.reps ? " · " + esc(r.reps.filter(v => v != null).join("·")) : "")}</span></div>`).join("");
+      more.innerHTML = l.hist.map(r => `<div class="rp-h"><span>${esc(dm(r.date))}${r.week ? " · W" + r.week : ""}</span><span class="rp-bar"><i style="width:${Math.round((r.kg || 0) / max * 100)}%"></i></span><span>${r.st === "skipped" ? esc("→ " + (r.sub || "")) : (r.kg != null ? weightHtml(r.kg, l.equipment, colors) : "") + (r.reps ? " · " + repsHtml(r.reps) : "")}</span></div>`).join("");
     }
   });
   return card;
@@ -244,7 +251,7 @@ async function openGym(p) {
   const draw = () => {
     const l = lifts[i], h0 = l.hist[l.hist.length - 1];
     el.innerHTML = `<div class="rp-gtop"><button class="rp-gx">${esc(rp("close"))}</button><span>${esc(rp("nOfM", { n: i + 1, m: lifts.length }))}${lock ? " · " + esc(rp("screenOn")) : ""}</span></div>
-      <div class="rp-gk">${esc(l.key + " · " + l.part)}</div><div class="rp-gn">${esc(l.name)}</div><div class="rp-gp">${esc(l.presc || "")}</div>
+      <div class="rp-gk">${esc(l.key + " · " + l.part)}</div><div class="rp-gn">${esc(l.name)}</div><div class="rp-gp">${ltr(esc(l.presc || ""))}</div>
       <div class="rp-gbig rp-${l.dir}"><span>${esc(rp("today"))} ${ARROW[l.dir] || ""}</span><b>${toText(l, p.kbColors)}</b></div>
       <div class="rp-gl">${esc(rp("last"))}: ${lastText(l, p.kbColors)}${h0 ? " · " + esc(wdName(h0.date) + " " + dm(h0.date)) : ""}</div>
       <div class="rp-gw">${esc(whyText(l, p.kbColors))}</div>
@@ -260,4 +267,82 @@ async function openGym(p) {
 function openPlanKey(k) {
   const m = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}) (.+)$/.exec(String(k || ""));
   if (m) openTodayPlan({ date: m[1], time: m[2], className: m[3] });
+}
+
+// ---- History › Workouts: Progress per lift + My workouts (no 7-day limit) ----
+const WX = { ex: null, data: null };
+const wxEq = (it) => /\b(kb|kettlebells?)\b/i.test(it.name || it.ex || "") ? "kettlebell" : "";
+const wxDate = (d) => { try { return new Date(d + "T12:00:00").toLocaleDateString(document.documentElement.lang || undefined, { day: "numeric", month: "short" }); } catch (x) { return d; } };
+const wxBestRep = (it) => (it && it.reps ? Math.max(0, ...it.reps.filter(v => v != null)) : 0) || null;
+async function renderWorkouts(box) {
+  if (!box) return;
+  if (!WX.data) box.innerHTML = `<div class="muted">…</div>`;
+  const r = await send({ cmd: "workoutHistory" }).catch(() => null);
+  WX.data = r && r.ok ? r : { list: [], kbColors: true };
+  const list = WX.data.list, colors = WX.data.kbColors;
+  if (!list.length) { box.innerHTML = `<div class="rp-card muted">${esc(rp("h_empty"))}</div>`; return; }
+  // lifts seen, newest first
+  const byEx = new Map();
+  list.forEach(w => Object.values(w.items || {}).forEach(it => {
+    if (!it || !it.ex || (it.st === "skipped" && !it.sub)) return;
+    if (!byEx.has(it.ex)) byEx.set(it.ex, { ex: it.ex, name: it.name || it.ex, eq: wxEq(it), pts: [] });
+    const e = byEx.get(it.ex); e.last = w.date + w.time;
+    if (!it.sub) e.pts.push({ date: w.date, kg: it.kg != null ? it.kg : null, rep: wxBestRep(it), reps: it.reps || null });
+  }));
+  const lifts = [...byEx.values()].filter(e => e.pts.length).sort((a, b) => b.last.localeCompare(a.last));
+  if (!WX.ex || !byEx.has(WX.ex)) WX.ex = lifts[0] && lifts[0].ex;
+  const cur = byEx.get(WX.ex);
+  let prog = "";
+  if (cur) {
+    const pts = cur.pts.slice(-8), useKg = pts.some(p => p.kg != null);
+    const val = (p) => useKg ? p.kg : p.rep;
+    const max = Math.max(1, ...pts.map(p => val(p) || 0));
+    const best = Math.max(0, ...cur.pts.map(p => val(p) || 0));
+    const bestPt = cur.pts.slice().reverse().find(p => val(p) === best);
+    let est = "";
+    if (useKg && cur.eq !== "kettlebell" && bestPt && bestPt.rep && bestPt.rep > 1 && bestPt.rep <= 12) est = `<div class="muted">${esc(rp("h_1rm", { v: Math.round(bestPt.kg * (1 + bestPt.rep / 30)) }))}</div>`;
+    prog = `<div class="rp-card">
+      <div class="wx-chips" role="tablist">${lifts.slice(0, 12).map(e => `<button class="rp-chip ${e.ex === WX.ex ? "on" : ""}" data-wxex="${esc(e.ex)}">${esc(shortName(e.name))}</button>`).join("")}</div>
+      <div class="muted">${esc(rp(useKg ? "h_kg" : "h_reps"))}</div>
+      <div class="wx-cols">${pts.map(p => { const v = val(p); return `<div class="wx-col"><b>${v == null ? "–" : useKg ? weightHtml(v, cur.eq, colors) : esc(v)}</b><i style="height:${v ? Math.max(6, Math.round(v / max * 100)) : 2}%"></i><span class="wx-d">${esc(wxDate(p.date))}</span></div>`; }).join("")}</div>
+      <div>${useKg ? esc(rp("h_best")) + weightHtml(best, cur.eq, colors) : esc(rp("h_bestReps", { n: best }))}</div>${est}
+    </div>`;
+  }
+  // my workouts, newest first; each lift compared with the previous log of it
+  const prevOf = new Map(), rowsFor = new Map();
+  list.forEach(w => {
+    rowsFor.set(w.key, Object.values(w.items || {}).filter(it => it && it.ex).map(it => {
+      const prev = prevOf.get(it.ex), eq = wxEq(it);
+      let what, cmp = "";
+      if (it.sub) { what = "↻ " + esc(it.sub); cmp = rp("h_swapped"); }
+      else if (it.st === "skipped") what = esc(rt("skip"));
+      else {
+        const bits = [];
+        if (it.kg != null) bits.push(weightHtml(it.kg, eq, colors));
+        if (it.reps && it.reps.some(v => v != null)) bits.push(repsHtml(it.reps));
+        what = bits.join(" × ") || "✓";
+        if (!prev) cmp = rp("h_first");
+        else if (it.kg != null && prev.kg != null && it.kg !== prev.kg) cmp = (it.kg > prev.kg ? "▲ +" : "▼ −") + fmtW(Math.abs(it.kg - prev.kg));
+        else if (wxBestRep(it) && prev.rep && wxBestRep(it) !== prev.rep) cmp = (wxBestRep(it) > prev.rep ? "▲ +" : "▼ −") + Math.abs(wxBestRep(it) - prev.rep);
+        else cmp = "= " + rp("h_same");
+        prevOf.set(it.ex, { kg: it.kg != null ? it.kg : null, rep: wxBestRep(it) });
+      }
+      return `<div class="wx-r"><span>${esc(shortName(it.name || it.ex))}</span><span>${what}</span><span class="muted"><bdi dir="ltr">${esc(cmp)}</bdi></span></div>`;
+    }));
+  });
+  const cards = list.slice().reverse().map(w => {
+    const foot = [];
+    if (w.effort) foot.push(`<span>${esc(rp("h_effort"))}: ${esc(w.effort)}/10</span>`);
+    if (w.hurt && w.hurt.areas && w.hurt.areas.length) foot.push(`<span class="wx-hurt">${esc(rp("h_hurt"))}: ${esc(w.hurt.areas.map(id => rt("areas")[AREA_IDS.indexOf(id)] || id).join(", "))}${w.hurt.level ? " · " + esc(rt("levels")[LEVEL_IDS.indexOf(w.hurt.level)] || "") : ""}</span>`);
+    if (w.notes) foot.push(`<span>${esc(rp("h_notes"))}: ${esc(w.notes)}</span>`);
+    const wk = w.week ? " · " + (w.phase ? w.phase : "W" + w.week) : "";
+    return `<div class="rp-card wx-card"><div class="wx-t"><b>${esc(w.className)}</b><span class="muted">${esc(wxDate(w.date) + " " + w.time + wk)}</span></div>
+      <div class="wx-rows">${(rowsFor.get(w.key) || []).join("")}</div><div class="wx-f">${foot.join("")}</div>
+      <button class="rp-chip" data-wxedit="${esc(w.key)}">${esc(rp("h_edit"))}</button></div>`;
+  }).join("");
+  box.innerHTML = (prog ? `<h3 class="wx-h">${esc(rp("h_progress"))}</h3>` + prog : "") + `<h3 class="wx-h">${esc(rp("h_mine"))}</h3>` + cards;
+  box.onclick = (e) => {
+    const c = e.target.closest("[data-wxex]"); if (c) { WX.ex = c.dataset.wxex; renderWorkouts(box); return; }
+    const ed = e.target.closest("[data-wxedit]"); if (ed && typeof openReview === "function") openReview(ed.dataset.wxedit);
+  };
 }

@@ -334,6 +334,15 @@
     return Object.assign(base, { hasPlan: true, week: review.week, phase: review.phase, prose: review.prose, lifts,
       repeats: lifts.filter(l => l.hist.length).length });
   }
+  // History › Workouts: every logged lesson (no 7-day limit), oldest first, with its plan's week.
+  H.workoutHistory = async () => {
+    const log = await fillWeeks(await getLog()), cfg = await getConfig();
+    const list = Object.entries(log).filter(([, e]) => e && e.date && (e.items || e.effort || e.notes || e.hurt) && e.status !== "absent" && e.status !== "skipped")
+      .map(([key, e]) => ({ key, date: e.date, time: e.time || "", className: e.className || "", status: e.status, week: e.week || null, phase: e.phase || null,
+        items: e.items || {}, parts: e.parts || {}, effort: e.effort || null, hurt: e.hurt || null, notes: e.notes || "" }))
+      .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+    return { ok: true, list, kbColors: cfg.kbColors !== false };
+  };
   H.workoutPreview = async (msg) => {
     const startAt = Number(msg.startAt) || 0, time = String(msg.time || "").slice(0, 5), className = String(msg.className || "");
     const date = /^\d{4}-\d{2}-\d{2}$/.test(msg.date || "") ? msg.date : (startAt ? lpStudioDate(startAt) : "");

@@ -28,9 +28,11 @@ function renderHistory(p) {
     <div class="scroll" id="hxScroll"><div class="pad" style="padding-top:12px">
       <div class="hx-segwrap"><div class="seg hx-seg" role="tablist">
         <button role="tab" data-hv="health" class="${S.hview === "health" ? "on" : ""}">${esc(t("h_health"))}</button>
-        <button role="tab" data-hv="stats" class="${S.hview === "stats" ? "on" : ""}">${esc(t("h_stats"))}</button></div></div>
+        <button role="tab" data-hv="stats" class="${S.hview === "stats" ? "on" : ""}">${esc(t("h_stats"))}</button>
+        ${typeof renderWorkouts === "function" ? `<button role="tab" data-hv="workouts" class="${S.hview === "workouts" ? "on" : ""}">${esc(rp("h_tab"))}</button>` : ""}</div></div>
       <div id="hxHealth" ${S.hview === "health" ? "" : "hidden"}><iframe id="historyFrame" scrolling="no" title="${esc(t("h_health"))}" src="${EXT_BASE}history.html?phone=1&view=health&lang=${LANG}"></iframe></div>
       <div id="hxStats" ${S.hview === "stats" ? "" : "hidden"}></div>
+      <div id="hxWorkouts" class="wx" ${S.hview === "workouts" ? "" : "hidden"}></div>
     </div></div>`;
   const f = HX.frame = $("#historyFrame", p);
   HX.checkedAt = Date.now();             // the frame checks for new lessons as it loads
@@ -38,6 +40,7 @@ function renderHistory(p) {
   p.querySelectorAll("[data-hv]").forEach(b => b.addEventListener("click", () => setHView(p, b.dataset.hv)));
   $("#hxMore", p).addEventListener("click", (e) => { e.stopPropagation(); toggleHxMenu(p); });
   if (S.hview === "stats") renderStats(p);
+  if (S.hview === "workouts") renderWorkouts($("#hxWorkouts", p));
 }
 
 // Each visit to History: saved lessons stay on screen; the page checks for new
@@ -45,6 +48,7 @@ function renderHistory(p) {
 // app's own re-renders don't hit BoostApp again and again).
 function historyShown(p) {
   if (S.hview === "stats") renderStats(p);
+  if (S.hview === "workouts" && typeof renderWorkouts === "function") renderWorkouts($("#hxWorkouts", p));
   if (Date.now() - (HX.checkedAt || 0) < 60e3) return;
   const w = frameWin();
   if (w && typeof w.loadAndRender === "function") { HX.checkedAt = Date.now(); w.loadAndRender().then(syncStatsFromFrame).catch(() => {}); }
@@ -66,8 +70,9 @@ function setHView(p, v) {
   p.querySelectorAll("[data-hv]").forEach(b => b.classList.toggle("on", b.dataset.hv === v));
   $("#hxHealth", p).hidden = v !== "health";
   $("#hxStats", p).hidden = v !== "stats";
+  if ($("#hxWorkouts", p)) $("#hxWorkouts", p).hidden = v !== "workouts";
   $("#hxScroll", p).scrollTop = 0;
-  if (v === "stats") renderStats(p); else if (HX.frame) fitFrame(HX.frame);
+  if (v === "stats") renderStats(p); else if (v === "workouts") renderWorkouts($("#hxWorkouts", p)); else if (HX.frame) fitFrame(HX.frame);
 }
 
 // The frame takes the height of its page, so the app's list does the scrolling.
