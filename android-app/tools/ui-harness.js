@@ -437,7 +437,15 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
     await ui.evaluate(() => window.__abBack && window.__abBack()); await ui.waitForTimeout(300);
     await click('[data-hv="health"]');
   }
-  await click('[data-tab="settings"]'); await shot("09-settings");
+  await click('[data-tab="settings"]'); await shot("09-settings");        // Phone setup has a step left: "needs a fix" banner
+  const stScroll = (y) => ui.evaluate((y) => { const a = document.querySelector("#autoRow"), sc = a && a.closest(".scroll"); if (sc) sc.scrollTop = y; }, y);
+  await stScroll(1e6); await shot("09a-settings-bottom"); await stScroll(0);
+  { // Settings regrouped (15 Dec 2026): all set, Setup folded; then unfolded
+    await ui.evaluate(() => { window.AutoBookUi.phoneSetup = () => JSON.stringify({ notifications: true, alarms: true, battery: true }); });
+    await click('[data-tab="lessons"]'); await click('[data-tab="settings"]'); await shot("09b-settings-all-set");
+    await stScroll(700); await shot("09c-settings-middle");
+    await click("#setupToggle"); await stScroll(1e6); await shot("09d-settings-setup-open"); await stScroll(0);
+  }
   await click("#fbRow"); await shot("10-fitbit");
   await ui.evaluate(() => window.__abBack && window.__abBack()); await ui.waitForTimeout(400);
   if (BETA) { // testers' beta: Health row (no Fitbit), no Calendar row, beta footer, beta What's new
@@ -464,6 +472,7 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
     const file = await engine.evaluate(() => new Promise(r => { const o = window.__h_reply; window.__h_reply = (id, j) => { if (id !== "mv") return o(id, j); window.__h_reply = o; r(j); }; window.__abDispatch("mv", JSON.stringify({ cmd: "exportState", full: true }), "{}"); }));
     const d = JSON.parse(file).data;
     console.log("move file:", "version", d.version, "bytes", file.length, "extra keys", Object.keys(d.extra || {}).join(","));
+    if (!(await ui.locator("#impRow").isVisible())) await click("#setupToggle");
     await click("#impRow"); await ui.evaluate((j) => window.__abImported(j), JSON.stringify(d)); await ui.waitForTimeout(1500); await shot("10b-import-summary");
     await ui.evaluate(() => window.__abBack && window.__abBack()); await ui.waitForTimeout(400);
   }

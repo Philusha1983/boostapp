@@ -1163,6 +1163,52 @@ Object.assign(I18N.ar, {
   unofficialExt: "إضافة غير رسمية، ليست من BoostApp.", fullImport: "اضغط هنا مرة أخرى على الاستيراد من ملف.",
   h_dash: "اللوحة الكاملة"
 });
+// Settings, regrouped (15 Dec 2026)
+Object.assign(I18N.en, {
+  st_chipOpens: "Opens {h} h before", st_chipOpensMixed: "Opens {min}–{max} h before", st_chipLimitPlan: "{n} a day · your plan", st_chipPoll: "Checks every {m} min",
+  st_fixT: "Phone setup needs a fix", st_fixB: "Bookings can be late or missed until it's done.", st_connected: "BoostApp connected",
+  st_heroWhy: "Your weekly slots, booked for you", st_heroFix: "Bookings may be missed until setup is fixed",
+  st_around: "Around each lesson", st_before: "{v} min", st_after: "{v} min", st_weights: "Show weights", st_weightsNeeds: "Turns on with Ask how it went",
+  st_ask: "Ask how it went", st_askPhoneOn: "This phone only", st_askPhoneOff: "Off on this phone", st_askChromeOn: "This computer only", st_askChromeOff: "Off here: the phone asks",
+  st_inClass: "In class", st_kbOff: "Off: weights in kg only", st_app: "App", st_calendar: "Calendar", st_data: "Your data", st_backup: "Back up",
+  st_setup: "Setup", st_qa: "Q&A", st_feedback: "Feedback", st_new: "New"
+});
+Object.assign(I18N.he, {
+  st_chipOpens: "נפתח {h} שעות לפני", st_chipOpensMixed: "נפתח {min}–{max} שעות לפני", st_chipLimitPlan: "{n} ביום · לפי המנוי", st_chipPoll: "בדיקה כל {m} דק׳",
+  st_fixT: "הגדרת הטלפון צריכה תיקון", st_fixB: "הזמנות עלולות להתאחר או להתפספס עד שזה יסודר.", st_connected: "מחובר ל-BoostApp",
+  st_heroWhy: "המשבצות השבועיות שלך, נרשמות בשבילך", st_heroFix: "הזמנות עלולות להתפספס עד שההגדרה תתוקן",
+  st_around: "סביב כל שיעור", st_before: "{v} דק׳", st_after: "{v} דק׳", st_weights: "הצגת משקלים", st_weightsNeeds: "נדלק יחד עם השאלה איך היה",
+  st_ask: "לשאול איך היה", st_askPhoneOn: "רק בטלפון הזה", st_askPhoneOff: "כבוי בטלפון הזה", st_askChromeOn: "רק במחשב הזה", st_askChromeOff: "כבוי כאן: הטלפון שואל",
+  st_inClass: "בשיעור", st_kbOff: "כבוי: משקלים בק״ג בלבד", st_app: "אפליקציה", st_calendar: "יומן", st_data: "המידע שלך", st_backup: "גיבוי",
+  st_setup: "הגדרה ראשונית", st_qa: "שאלות ותשובות", st_feedback: "משוב", st_new: "חדש"
+});
+Object.assign(I18N.uk, {
+  st_chipOpens: "Відкривається за {h} год", st_chipOpensMixed: "Відкривається за {min}–{max} год", st_chipLimitPlan: "{n} на день · за абонементом", st_chipPoll: "Перевірка кожні {m} хв",
+  st_fixT: "Налаштування телефона треба виправити", st_fixB: "Доки це не зроблено, записи можуть запізнитися або пропасти.", st_connected: "BoostApp підключено",
+  st_heroWhy: "Ваші щотижневі слоти, записані за вас", st_heroFix: "Записи можуть пропасти, доки налаштування не виправлено",
+  st_around: "Навколо кожного заняття", st_before: "{v} хв", st_after: "{v} хв", st_weights: "Показувати ваги", st_weightsNeeds: "Вмикається разом із «Спитати, як пройшло»",
+  st_ask: "Спитати, як пройшло", st_askPhoneOn: "Лише цей телефон", st_askPhoneOff: "Вимкнено на цьому телефоні", st_askChromeOn: "Лише цей комп'ютер", st_askChromeOff: "Тут вимкнено: питає телефон",
+  st_inClass: "На занятті", st_kbOff: "Вимкнено: ваги лише в кг", st_app: "Застосунок", st_calendar: "Календар", st_data: "Ваші дані", st_backup: "Резервна копія",
+  st_setup: "Налаштування", st_qa: "Питання й відповіді", st_feedback: "Відгук", st_new: "Нове"
+});
+Object.assign(I18N.ru, {
+  st_chipOpens: "Открывается за {h} ч", st_chipOpensMixed: "Открывается за {min}–{max} ч", st_chipLimitPlan: "{n} в день · по абонементу", st_chipPoll: "Проверка каждые {m} мин",
+  st_fixT: "Настройку телефона нужно исправить", st_fixB: "Пока это не сделано, записи могут опоздать или пропасть.", st_connected: "BoostApp подключён",
+  st_heroWhy: "Ваши еженедельные слоты, записанные за вас", st_heroFix: "Записи могут пропасть, пока настройка не исправлена",
+  st_around: "Вокруг каждого занятия", st_before: "{v} мин", st_after: "{v} мин", st_weights: "Показывать веса", st_weightsNeeds: "Включается вместе с «Спросить, как прошло»",
+  st_ask: "Спросить, как прошло", st_askPhoneOn: "Только этот телефон", st_askPhoneOff: "Выключено на этом телефоне", st_askChromeOn: "Только этот компьютер", st_askChromeOff: "Здесь выключено: спрашивает телефон",
+  st_inClass: "На занятии", st_kbOff: "Выключено: веса только в кг", st_app: "Приложение", st_calendar: "Календарь", st_data: "Ваши данные", st_backup: "Резервная копия",
+  st_setup: "Настройка", st_qa: "Вопросы и ответы", st_feedback: "Отзыв", st_new: "Новое"
+});
+Object.assign(I18N.ar, {
+  st_chipOpens: "يفتح قبل {h} ساعة", st_chipOpensMixed: "يفتح قبل {min}–{max} ساعة", st_chipLimitPlan: "{n} يوميًا · حسب اشتراكك", st_chipPoll: "فحص كل {m} دقيقة",
+  st_fixT: "إعداد الهاتف يحتاج إلى إصلاح", st_fixB: "قد تتأخر الحجوزات أو تفوت حتى يتم ذلك.", st_connected: "BoostApp متصل",
+  st_heroWhy: "حصصك الأسبوعية، تُحجز لك", st_heroFix: "قد تفوت الحجوزات حتى يُصلح الإعداد",
+  st_around: "حول كل درس", st_before: "{v} د", st_after: "{v} د", st_weights: "عرض الأوزان", st_weightsNeeds: "يعمل مع «السؤال عن الدرس»",
+  st_ask: "السؤال عن الدرس", st_askPhoneOn: "هذا الهاتف فقط", st_askPhoneOff: "متوقف على هذا الهاتف", st_askChromeOn: "هذا الحاسوب فقط", st_askChromeOff: "متوقف هنا: الهاتف يسأل",
+  st_inClass: "في الدرس", st_kbOff: "متوقف: الأوزان بالكيلو فقط", st_app: "التطبيق", st_calendar: "التقويم", st_data: "بياناتك", st_backup: "نسخ احتياطي",
+  st_setup: "الإعداد", st_qa: "أسئلة وأجوبة", st_feedback: "ملاحظات", st_new: "جديد"
+});
 // Chrome's own wording where the phone app's says "phone" (same keys).
 var I18N_CHROME = {
   en: { importExt: "Import from a file", importWhy: "A backup from the phone app or another browser.",

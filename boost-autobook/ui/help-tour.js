@@ -452,6 +452,7 @@ function faqList() {
 function newsItems(e) { return e.items ? (e.items[LANG] || e.items.en) : t("whatsNewStage1").split("\n").map(x => x.replace(/^•\s*/, "")).filter(Boolean); }
 
 function openWhatsNew(sinceBuild) {
+  if (typeof whatsNewKey === "function") ls.set("wnOpened", whatsNewKey());   // Settings' What's new dot
   const mine = (S.app && S.app.build) || 0;
   const beta = isBeta(), myBeta = (S.app && S.app.beta) || 0;
   // On a beta, sinceBuild is the last beta number seen.

@@ -43,6 +43,8 @@ const ICON = {
   repeat: '<svg class="i" viewBox="0 0 24 24"><path d="m17 1 4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="m7 23-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>',
   refresh: '<svg class="i" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>',
   trash: '<svg class="i" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>',
+  warn: '<svg class="i" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3zM12 10v4M12 17.5v.5"/></svg>',
+  download: '<svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>',
   check: '<svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>',
   chev: '<svg class="i chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>',
   left: '<svg class="i chev" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg>',
@@ -1666,73 +1668,101 @@ function renderSubscription(p) {
 // History: history-app.js
 
 // ============================================================ Settings
+// Regrouped 15 Dec 2026 from Philip's design (artifact "Auto-Book settings redesign"):
+// profile line, Auto-book card, AROUND EACH LESSON timeline, IN CLASS, APP,
+// YOUR DATA tiles, a folding Setup group, HELP tiles, then Sign out and the build.
+// On the phone a "needs a fix" banner leads when Phone setup has steps left.
+// Kept ids (#autoRow, #setupRow, #fbRow, #calRow, #impRow, #faqRow, …) are used by
+// the ui-harness and the QA runner. Seasonal themes add their own block through
+// renderSeasonalSettings(slot, p) if that function exists.
 function renderSettings(p) {
   const c = cfg(), st = S.st || {}, client = st.client || {}, auth = st.auth || {};
-  const su = setupState(); const setupLeft = SETUP.filter(([k]) => !su[k]).length;
+  const su = setupState(); const setupLeft = CHROME ? 0 : SETUP.filter(([k]) => !su[k]).length;
   const upd = S.update;
   const mine = S.app.build || 0;
+  const autoOn = c.autoBook !== false, revOn = reviewOn(), hasRp = typeof rp === "function";
+  const needsFix = !CHROME && setupLeft > 0;
+  const sw = (on) => `<span class="switch ${on ? "on" : ""}"><span class="track"></span></span>`;
+  const w = st.studioWindow;
+  const chips = [];
+  if (w && w.hours != null) chips.push(w.mixed ? t("st_chipOpensMixed", { min: w.min, max: w.max }) : t("st_chipOpens", { h: w.hours }));
+  chips.push(Number(c.dailyLimitOverride) > 0 ? t("bk_limitN", { n: Number(c.dailyLimitOverride) }) : t("st_chipLimitPlan", { n: planLimit() }));
+  if (CHROME) chips.push(t("st_chipPoll", { m: Number(c.pollMinutes) || 1 }));
+  const wnKey = whatsNewKey();
+  const wnDot = ls.get("wnOpened", "") !== wnKey;
+  const setupOpen = !!S.setupOpen || needsFix;
+  const signedOut = auth.loggedIn === false || !client.clientId;
+  const privacyUrl = `https://philusha1983.github.io/boostapp/${CHROME ? (LANG === "he" ? "privacy-he.html" : "privacy.html") : (LANG === "he" ? "privacy-app-he.html" : "privacy-app.html")}`;
+  const KB_DOTS = ["#f2a5c0", "#2f6fd6", "#f5d32a", "#7b4fc4", "#2e9b4e", "#f08a24", "#d63a2f", "#8c9196"];
   p.innerHTML = `<header class="top"><div class="top-row"><div class="brand">${logo()}${esc(t("tab_settings"))}</div></div></header>
-  <div class="scroll"><div class="pad" style="padding-top:14px;display:flex;flex-direction:column;gap:12px">
+  <div class="scroll"><div class="pad st-pad">
     ${CHROME ? (upd && upd.newer ? `<div class="box2 anim-lift" style="display:flex;align-items:center;gap:12px;background:var(--info-bg);border-color:var(--line)"><div style="flex:1"><b>${esc(t("updExtT", { v: upd.latest }))}</b><div class="muted small">${esc(t("updExtB", { v: S.app.version || "" }))}</div></div><button class="btn primary" id="updBtn">${esc(t("updExtGet"))}</button></div>` : "")
     : upd && upd.build && upd.build > mine ? `<div class="box2 anim-lift" style="display:flex;align-items:center;gap:12px;background:var(--info-bg);border-color:var(--line)"><div style="flex:1"><b>${esc(t("updT", { n: upd.build }))}</b><div class="muted small">${esc(t("updB", { n: mine }))}</div></div><button class="btn primary" id="updBtn">${esc(t("install"))}</button></div>` : ""}
-    <div class="list">
-      <div class="li"><span class="avatar" style="width:36px;height:36px;font-size:calc(13px * var(--fs));background:var(--chip-on)">${client.photo ? `<img alt="" referrerpolicy="no-referrer" src="${esc(client.photo)}">` : esc(initials(client.name))}</span>
-        <div class="grow"><div class="lbl">${esc(client.name || t("notSignedIn"))}</div><div class="why"><span class="dot ${auth.loggedIn === false ? "bad" : auth.loggedIn ? "ok" : "wait"}"></span> ${esc(auth.loggedIn === false ? t("signedOut") : auth.loggedIn ? t("signedIn") : t("checking"))}</div></div>
-        ${auth.loggedIn === false || !client.clientId ? `<button class="btn pos" id="siBtn">${esc(t("signin"))}</button>` : `<button class="btn soft" id="soBtn2">${esc(t("signOut"))}</button>`}</div>
-    </div>
-    <div class="list">
-      <button class="li" id="autoRow" role="switch" aria-checked="${c.autoBook !== false}"><div class="grow"><div class="lbl">${esc(t("autobook"))}</div><div class="why">${esc(autoWhyLine())}</div></div><span class="switch ${c.autoBook !== false ? "on" : ""}"><span class="track"></span></span></button>
-      ${CHROME ? `<button class="li" id="bookRow"><div class="grow"><div class="lbl">${esc(t("bk_row"))}</div><div class="why">${esc(bookingLine())}</div></div>${ICON.chev}</button>`
-        : `<button class="li" id="setupRow"><div class="grow"><div class="lbl">${esc(t("phoneSetup"))}</div><div class="why">${esc(setupLeft ? t(setupLeft === 1 ? "su_left1s" : "su_leftNs", { n: setupLeft }) : t("su_alls"))}</div></div>${setupLeft ? `<span class="dot bad"></span>` : `<span class="ok-tick">${ICON.check}</span>`}${ICON.chev}</button>
-      <button class="li" id="bookRow"><div class="grow"><div class="lbl">${esc(t("bk_limit"))}</div><div class="why">${esc(limitLine())}</div></div>${ICON.chev}</button>`}
-      <button class="li" id="reviewRow" role="switch" aria-checked="${reviewOn()}"><div class="grow"><div class="lbl">${esc(t("rv_row"))}</div><div class="why">${esc(t(CHROME ? "rv_rowWhyChrome" : "rv_rowWhy"))}</div></div><span class="switch ${reviewOn() ? "on" : ""}"><span class="track"></span></span></button>
-      ${reviewOn() && typeof rp === "function" ? `<button class="li" id="repeatRow" role="switch" aria-checked="${cfg().repeatReminder !== false}"><div class="grow"><div class="lbl">${esc(rp("r_row"))}</div><div class="why">${esc(rp("r_why"))}</div></div><span class="switch ${cfg().repeatReminder !== false ? "on" : ""}"><span class="track"></span></span></button>
-      <button class="li" id="kbRow" role="switch" aria-checked="${cfg().kbColors !== false}"><div class="grow"><div class="lbl">${esc(rp("kb_row"))}</div><div class="why">${esc(rp("kb_why"))}</div></div><span class="switch ${cfg().kbColors !== false ? "on" : ""}"><span class="track"></span></span></button>` : ""}
-      ${isBeta() ? `<button class="li" id="fbRow"><div class="grow"><div class="lbl">${esc(t("healthRow"))}</div><div class="why">${esc(t("fb_betaLater"))}</div></div>${ICON.chev}</button>`
-        : `<button class="li" id="fbRow"><div class="grow"><div class="lbl">${esc(t("fitbitRow"))}</div><div class="why fbline">${esc(t("loading"))}</div></div>${ICON.chev}</button>
-      <button class="li" id="calRow"><div class="grow"><div class="lbl">${esc(t("calRow"))}</div><div class="why calline">${esc(t("loading"))}</div></div>${ICON.chev}</button>`}
-    </div>
-    <div class="list">
-      <button class="li" id="langRow"><div class="grow"><div class="lbl">${esc(t("language"))}</div></div><span class="val">${esc(LANGNAME[LANG])}</span>${ICON.chev}</button>
-      <button class="li" id="themeRow"><div class="grow"><div class="lbl">${esc(t("theme"))}</div></div><span class="val">${esc(t("theme_" + (c.theme || "system")))}</span>${ICON.chev}</button>
-      <div id="seasonalSlot"></div>
-    </div>
-    <div class="sect" style="margin:6px 2px -4px">${esc(t("yourSlots"))}</div>
-    <div class="list">
-      <button class="li" id="impRow"><div class="grow"><div class="lbl">${esc(t("importExt"))}</div><div class="why">${esc(t("importWhy"))}</div></div>${ICON.chev}</button>
-      <button class="li" id="expRow"><div class="grow"><div class="lbl">${esc(t("export"))}</div><div class="why">${esc(t("exportWhy"))}</div></div>${ICON.chev}</button>
-      <button class="li" id="reloadHist"><div class="grow"><div class="lbl">${esc(t("reloadHistory"))}</div><div class="why">${esc(t("reloadHistoryWhy"))}</div></div>${ICON.chev}</button>
-    </div>
-    <div class="sect" style="margin:6px 2px -4px">${esc(t("help"))}</div>
-    <div class="list">
-      <button class="li" id="newRow"><div class="grow"><div class="lbl">${esc(t("whatsNew"))}</div></div>${ICON.chev}</button>
-      <button class="li" id="faqRow"><div class="grow"><div class="lbl">${esc(t("faq"))}</div></div>${ICON.chev}</button>
-      <button class="li" id="reportRow"><div class="grow"><div class="lbl">${esc(t("feedback"))}</div><div class="why">${esc(t("feedbackWhy"))}</div></div>${ICON.chev}</button>
-      <button class="li" id="tourRow"><div class="grow"><div class="lbl">${esc(t("tour_replay"))}</div></div>${ICON.chev}</button>
-      <button class="li" data-url="https://philusha1983.github.io/boostapp/${CHROME ? (LANG === "he" ? "privacy-he.html" : "privacy.html") : (LANG === "he" ? "privacy-app-he.html" : "privacy-app.html")}"><div class="grow"><div class="lbl">${esc(t("privacy"))}</div></div>${ICON.chev}</button>
-    </div>
-    <p class="muted small" style="text-align:center;line-height:1.5;margin:4px 0 0">${CHROME ? `Auto-Book ${esc(S.app.version || "")} · Chrome<br>${esc(t("unofficialExt"))}` : `Auto-Book ${isBeta() ? esc(t("betaN", { n: S.app.beta || "" })) + " · " : ""}${esc(t("buildN", { n: mine }))} · ${esc(S.app.device || "")}<br>${esc(t("unofficial"))}`}</p>
+    ${needsFix ? `<div class="st-fix" role="alert">${ICON.warn}<div class="grow"><b>${esc(t("st_fixT"))}</b><div>${esc(t("st_fixB"))}</div></div><button class="st-fixbtn" id="fixBtn">${esc(t("su_fix"))}</button></div>` : ""}
+    <div class="st-me"><span class="avatar st-av">${client.photo ? `<img alt="" referrerpolicy="no-referrer" src="${esc(client.photo)}">` : esc(initials(client.name))}</span>
+      <div class="grow"><bdi class="st-name">${esc(client.name || t("notSignedIn"))}</bdi><div class="why"><span class="dot ${auth.loggedIn === false ? "bad" : auth.loggedIn ? "ok" : "wait"}"></span> ${esc(auth.loggedIn === false ? t("signedOut") : auth.loggedIn ? t("st_connected") : t("checking"))}</div></div>
+      ${signedOut ? `<button class="btn pos" id="siBtn">${esc(t("signin"))}</button>` : ""}</div>
+    <section class="st-hero ${needsFix && autoOn ? "dim" : ""}">
+      <button class="st-herorow" id="autoRow" role="switch" aria-checked="${autoOn}"><div class="grow"><div class="st-h">${esc(t("autobook"))}</div><div class="why">${esc(needsFix && autoOn ? t("st_heroFix") : t("st_heroWhy"))}</div></div>${sw(autoOn)}</button>
+      <div class="st-chips">${chips.map(x => `<button class="st-chip" data-bk="1" aria-label="${esc(x + " · " + t(CHROME ? "bk_row" : "bk_limit"))}">${esc(x)}</button>`).join("")}</div>
+    </section>
+    <section><h2 class="sect st-sect">${esc(t("st_around"))}</h2>
+      <div class="list st-tl">
+        ${hasRp ? `<button class="st-tli ${revOn ? "" : "off"}" id="repeatRow" role="switch" aria-checked="${revOn && c.repeatReminder !== false}" ${revOn ? "" : 'aria-disabled="true"'}><span class="st-when">${minsLabel("st_before", "−5")}</span><span class="st-rail"><i></i></span><div class="grow"><div class="lbl">${esc(t("st_weights"))}</div>${revOn ? "" : `<div class="why">${esc(t("st_weightsNeeds"))}</div>`}</div>${sw(revOn && c.repeatReminder !== false)}</button>` : ""}
+        <div class="st-tli st-lesson"><span class="st-when"></span><span class="st-rail"><i class="sq"></i></span><div class="grow"><div class="lbl">${esc(t("lesson"))}</div></div></div>
+        <button class="st-tli" id="reviewRow" role="switch" aria-checked="${revOn}"><span class="st-when">${minsLabel("st_after", "+75")}</span><span class="st-rail end"><i></i></span><div class="grow"><div class="lbl">${esc(t("st_ask"))}</div><div class="why">${esc(t(CHROME ? (revOn ? "st_askChromeOn" : "st_askChromeOff") : (revOn ? "st_askPhoneOn" : "st_askPhoneOff")))}</div></div>${sw(revOn)}</button>
+      </div></section>
+    ${hasRp ? `<section><h2 class="sect st-sect">${esc(t("st_inClass"))}</h2>
+      <div class="list"><button class="li" id="kbRow" role="switch" aria-checked="${c.kbColors !== false}"><div class="grow"><div class="lbl">${esc(rp("kb_row"))}</div>${c.kbColors !== false ? `<div class="st-kb" role="img" aria-label="${esc(rp("kb_why"))}">${KB_DOTS.map(x => `<i style="background:${x}"></i>`).join("")}</div>` : `<div class="why">${esc(t("st_kbOff"))}</div>`}</div>${sw(c.kbColors !== false)}</button></div></section>` : ""}
+    <section><h2 class="sect st-sect">${esc(t("st_app"))}</h2>
+      <div class="list st-app">
+        ${isBeta() ? `<button class="li" id="fbRow"><span class="st-ic">${ICON.chart}</span><div class="grow"><div class="lbl">${esc(t("healthRow"))}</div><div class="why">${esc(t("fb_betaLater"))}</div></div>${ICON.chev}</button>`
+          : `<button class="li" id="calRow"><span class="st-ic">${ICON.cal}</span><div class="grow"><div class="lbl">${esc(t("st_calendar"))}</div><div class="why calline">${esc(t("loading"))}</div></div>${ICON.chev}</button>
+        <button class="li" id="fbRow"><span class="st-ic">${ICON.chart}</span><div class="grow"><div class="lbl">${esc(t("fitbitRow"))}</div><div class="why fbline">${esc(t("loading"))}</div></div>${ICON.chev}</button>`}
+        <div class="st-two"><button id="langRow"><span class="why">${esc(t("language"))}</span><span class="lbl">${esc(LANGNAME[LANG])}</span></button><button id="themeRow"><span class="why">${esc(t("theme"))}</span><span class="lbl">${esc(t("theme_" + (c.theme || "system")))}</span></button></div>
+        <div id="seasonalSlot"></div>
+      </div></section>
+    <section><h2 class="sect st-sect">${esc(t("st_data"))}</h2>
+      <div class="st-tiles"><button class="st-tile" id="expRow">${ICON.download}<span>${esc(t("st_backup"))}</span></button><button class="st-tile" id="reloadHist">${ICON.refresh}<span>${esc(t("reloadHistory"))}</span></button></div></section>
+    <section class="list st-setup">
+      <button class="st-sethead" id="setupToggle" aria-expanded="${setupOpen}" aria-controls="setupBody"><span class="st-setic ${needsFix ? "bad" : ""}">${needsFix ? "!" : ICON.check}</span><div class="grow lbl">${esc(t("st_setup"))}</div><span class="val">${esc(needsFix ? t(setupLeft === 1 ? "su_left1s" : "su_leftNs", { n: setupLeft }) : t("su_alls"))}</span><span class="st-fold ${setupOpen ? "open" : ""}">${ICON.chev}</span></button>
+      <div id="setupBody" ${setupOpen ? "" : "hidden"}>
+        ${CHROME ? `<button class="li st-sub" id="bkRow2"><div class="grow"><div class="lbl">${esc(t("bk_row"))}</div><div class="why">${esc(bookingLine())}</div></div>${ICON.chev}</button>`
+          : `<button class="li st-sub" id="setupRow"><div class="grow"><div class="lbl">${esc(t("phoneSetup"))}</div><div class="why">${esc(setupLeft ? t(setupLeft === 1 ? "su_left1s" : "su_leftNs", { n: setupLeft }) : t("su_alls"))}</div></div>${setupLeft ? `<span class="dot bad"></span>` : `<span class="ok-tick">${ICON.check}</span>`}${ICON.chev}</button>
+        <button class="li st-sub" id="bkRow2"><div class="grow"><div class="lbl">${esc(t("bk_limit"))}</div><div class="why">${esc(limitLine())}</div></div>${ICON.chev}</button>`}
+        <button class="li st-sub" id="impRow"><div class="grow"><div class="lbl">${esc(t("importExt"))}</div><div class="why">${esc(t("importWhy"))}</div></div>${ICON.chev}</button>
+        <button class="li st-sub" id="tourRow"><div class="grow"><div class="lbl">${esc(t("tour_replay"))}</div></div>${ICON.chev}</button>
+      </div></section>
+    <section><h2 class="sect st-sect">${esc(t("help"))}</h2>
+      <div class="st-tiles st-help"><button class="st-tile" id="newRow"><span>${esc(t("whatsNew"))}</span>${wnDot ? `<i class="st-new" aria-label="${esc(t("st_new"))}"></i>` : ""}</button><button class="st-tile" id="faqRow"><span>${esc(t("st_qa"))}</span></button><button class="st-tile" id="reportRow"><span>${esc(t("st_feedback"))}</span></button><button class="st-tile" data-url="${privacyUrl}"><span>${esc(t("privacy"))}</span></button></div></section>
+    <div class="st-foot">${signedOut ? "" : `<button class="st-out" id="soBtn2">${esc(t("signOut"))}</button>`}
+      <p class="muted small">${CHROME ? `Auto-Book ${esc(S.app.version || "")} · Chrome<br>${esc(t("unofficialExt"))}` : `Auto-Book ${isBeta() ? esc(t("betaN", { n: S.app.beta || "" })) + " · " : ""}${esc(t("buildN", { n: mine }))} · ${esc(S.app.device || "")}<br>${esc(t("unofficial"))}`}</p></div>
   </div></div>`;
   const $p = (s) => $(s, p);
+  const flip = async (patch, msg) => { await send({ cmd: "updateConfig", config: patch }); await reloadState(); renderSettings(p); if (msg) toast(msg); };
   if ($p("#siBtn")) $p("#siBtn").onclick = signIn;
   if ($p("#soBtn2")) $p("#soBtn2").onclick = async () => {
     if (!(await confirmSheet(t("signOutQ"), t("signOutB"), t("signOut"), true))) return;
     await send({ cmd: "signOut" }); await reloadState(); renderWelcome();
   };
-  $p("#autoRow").onclick = async () => { const next = c.autoBook === false; await send({ cmd: "updateConfig", config: { autoBook: next } }); await reloadState(); renderSettings(p); toast(next ? t("autoOnToast") : t("autoOffToast")); };
-  $p("#bookRow").onclick = () => openBooking(p);
-  if ($p("#repeatRow")) $p("#repeatRow").onclick = async () => { await send({ cmd: "updateConfig", config: { repeatReminder: cfg().repeatReminder === false } }); await reloadState(); renderSettings(p); };
-  if ($p("#kbRow")) $p("#kbRow").onclick = async () => { await send({ cmd: "updateConfig", config: { kbColors: cfg().kbColors === false } }); await reloadState(); renderSettings(p); };
-  $p("#reviewRow").onclick = async () => { const next = !reviewOn(); await send({ cmd: "updateConfig", config: { workoutReview: next } }); await reloadState(); renderSettings(p); toast(t(next ? "rv_onToast" : "rv_offToast")); };
-  if ($p("#setupRow")) $p("#setupRow").onclick = () => { const l = openPush(t("phoneSetup"), t("tab_settings"), (host) => { S.setupHost = host; renderSetupInto(host); }); l.onClose = () => { S.setupHost = null; renderTab("settings"); }; };
+  const openSetup = () => { const l = openPush(t("phoneSetup"), t("tab_settings"), (host) => { S.setupHost = host; renderSetupInto(host); }); l.onClose = () => { S.setupHost = null; renderTab("settings"); }; };
+  $p("#autoRow").onclick = () => { const next = !autoOn; flip({ autoBook: next }, next ? t("autoOnToast") : t("autoOffToast")); };
+  $p("#bkRow2").onclick = () => openBooking(p);
+  on(p, "[data-bk]", "click", () => openBooking(p));
+  if ($p("#repeatRow")) $p("#repeatRow").onclick = () => { if (!revOn) { toast(t("st_weightsNeeds")); return; } flip({ repeatReminder: c.repeatReminder === false }); };
+  if ($p("#kbRow")) $p("#kbRow").onclick = () => flip({ kbColors: c.kbColors === false });
+  $p("#reviewRow").onclick = () => { const next = !revOn; flip({ workoutReview: next }, t(next ? "rv_onToast" : "rv_offToast")); };
+  if ($p("#setupRow")) $p("#setupRow").onclick = openSetup;
+  if ($p("#fixBtn")) $p("#fixBtn").onclick = openSetup;
+  $p("#setupToggle").onclick = () => { S.setupOpen = !setupOpen; renderSettings(p); };
   $p("#fbRow").onclick = openFitbit;
   if ($p("#calRow")) $p("#calRow").onclick = openCalendar;
   $p("#langRow").onclick = () => pickSheet(t("language"), ["en", "he", "uk", "ar", "ru"].map(l => [l, LANGNAME[l]]), LANG, async (v) => { await send({ cmd: "updateConfig", config: { lang: v } }); await reloadState(); startMain(); showTab("settings"); });
-  $p("#themeRow").onclick = () => pickSheet(t("theme"), ["system", "light", "dark"].map(v => [v, t("theme_" + v)]), c.theme || "system", async (v) => { await send({ cmd: "updateConfig", config: { theme: v } }); await reloadState(); renderSettings(p); });
+  $p("#themeRow").onclick = () => pickSheet(t("theme"), ["system", "light", "dark"].map(v => [v, t("theme_" + v)]), c.theme || "system", (v) => flip({ theme: v }));
   $p("#impRow").onclick = importFlow;
   $p("#expRow").onclick = exportFlow;
   $p("#reloadHist").onclick = async (e) => { const b = e.currentTarget; busy(b); await send({ cmd: "getHistory", fresh: true }); S.history = null; unbusy(b); toast(t("historyReloaded")); };
-  $p("#newRow").onclick = () => openWhatsNew();
+  $p("#newRow").onclick = () => { const d = $p(".st-new"); if (d) d.remove(); openWhatsNew(); };
   $p("#faqRow").onclick = () => openHelp("faq");
   $p("#reportRow").onclick = () => openHelp("form");
   $p("#tourRow").onclick = () => { showTab("lessons"); setTimeout(startTour, reduced() ? 50 : 350); };
@@ -1742,10 +1772,13 @@ function renderSettings(p) {
     send({ cmd: "fitbitStatus" }).then(s => { const el = $p(".fbline"); if (el && s) el.textContent = fbLine(s) || t("fb_not"); });
     send({ cmd: "calStatus" }).then(s => { const el = $p(".calline"); if (el && s) el.textContent = calRowLine(s); });
   }
-  // Seasonal themes row (seasons-ui.js), in a slot the Settings layout keeps for it.
-  if (typeof renderSeasonalSettings === "function") renderSeasonalSettings($p("#seasonalSlot"), p);
+  if (typeof renderSeasonalSettings === "function") { try { renderSeasonalSettings($p("#seasonalSlot"), p); } catch (e) { console.warn("seasonal settings", e); } }
   if (!S.update) send({ cmd: "phoneUpdateCheck" }).then(u => { if (u && u.ok) { S.update = u; if (S.tab === "settings" && (u.newer || u.build > mine)) renderSettings(p); } });
 }
+// "−5 min" / "+75 min" on the Settings timeline: the signed number keeps its order in Hebrew/Arabic.
+function minsLabel(key, v) { return esc(t(key, { v: "\u0001" })).replace("\u0001", `<bdi dir="ltr">${v}</bdi>`); }
+// What's new tile dot: shown until What's new has been opened on this build / version.
+function whatsNewKey() { return CHROME ? String(S.app.version || "") : String(isBeta() ? "b" + (S.app.beta || 0) : (S.app.build || 0)); }
 // ---- Booking details: Chrome's "Booking on this computer", the phone's "Daily limit" (signed 14 Dec 2026) ----
 // The review asks on one device: the phone unless switched off, Chrome only if switched on.
 function reviewOn() { const v = cfg().workoutReview; return CHROME ? v === true : v !== false; }
