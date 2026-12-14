@@ -1,14 +1,17 @@
 /*
- * Auto-Book for Android: the after-lesson review (signed 6 Dec 2026).
+ * Auto-Book: the after-lesson review (signed 6 Dec 2026; shared with Chrome since 2.0).
  * Copyright (C) 2026 Philip Lesarev. GPL-3.0-or-later (see LICENSE).
  *
- * Loaded after phone-engine.js. About 77 minutes after a booked lesson starts
+ * Runs in the phone app's engine page (after phone-engine.js) and in the
+ * extension's service worker (importScripts from background.js). The review
+ * asks on one device (signed 14 Dec 2026): on by default on the phone, off by
+ * default in Chrome (Settings switches it on). About 77 minutes after a booked lesson starts
  * (2 minutes after plans.js saves the final copy of its plan) the phone asks
  * "How did FUNCTIONAL go?". The notification opens a review built from that
  * lesson's own plan (workoutlog.js turns the plan into questions); its
  * buttons are Log now, Later (one more reminder, at 20:00) and I wasn't there.
  *
- * Everything stays on the phone, in bsab_workout_log:
+ * Everything stays on the device, in bsab_workout_log:
  *   { "<date> <time> <className>": {
  *       date, time, className, startAt,
  *       status: "pending" | "partial" | "done" | "absent" | "skipped",
@@ -20,9 +23,10 @@
  */
 (function () {
   "use strict";
-  const H = chrome.runtime._phone;
-  const K = window.AutoBookEngine;
-  const W = window.WorkoutLog, P = window.LessonPlanParser;
+  const G = typeof self !== "undefined" ? self : window;
+  const H = G.UI_HANDLERS = G.UI_HANDLERS || {};
+  const PHONE = G.AB_PLATFORM === "phone";
+  const W = G.WorkoutLog, P = G.LessonPlanParser;
   const LOG_KEY = "bsab_workout_log", QUEUE_KEY = "bsab_review_queue";
   const PREFIX = "review:", LATER = "reviewLater:";
   const AFTER_START_MS = 77 * 60e3;          // plans.js final capture runs at +75
@@ -53,7 +57,33 @@
     await chrome.storage.local.set({ [LOG_KEY]: log });
     return log[key];
   }
-  const enabled = async () => (await getConfig()).workoutReview !== false;
+  // Ask on one device: the phone asks unless switched off, Chrome only if switched on.
+  const enabled = async () => { const v = (await getConfig()).workoutReview; return PHONE ? v !== false : v === true; };
+
+  // ---- notifications: the phone app's own (buttons handled in Kotlin), or Chrome's ----
+  const NOTE = G.AB_REVIEW_NOTIFY || {
+    show(id, title, body, key, actions) {
+      // Chrome shows at most two buttons: Log now and Later (or I wasn't there on a reminder).
+      const btns = actions.filter(a => a.id !== "log").slice(0, 1);
+      const opts = { type: "basic", iconUrl: "icons/icon128.png", title, message: body, priority: 2,
+        buttons: [{ title: actions[0].label }].concat(btns.map(a => ({ title: a.label }))) };
+      chrome.storage.session.set({ ["rvnote:" + id]: { key, actions: ["log"].concat(btns.map(a => a.id)) } }).catch(() => {});
+      chrome.notifications.create(id, opts);
+    },
+    clear(id) { try { chrome.notifications.clear(id); } catch (e) {} }
+  };
+  if (!G.AB_REVIEW_NOTIFY && chrome.notifications && chrome.notifications.onButtonClicked) {
+    const openReview = (key) => chrome.tabs.create({ url: chrome.runtime.getURL("ui/index.html?full=1&review=" + encodeURIComponent(key)) });
+    const act = async (id, idx) => {
+      const o = await chrome.storage.session.get("rvnote:" + id), n = o["rvnote:" + id];
+      if (!n) return;
+      const a = n.actions[idx] || "log";
+      if (a === "log") openReview(n.key); else await H.workoutAction({ key: n.key, action: a });
+      NOTE.clear(id);
+    };
+    chrome.notifications.onButtonClicked.addListener((id, idx) => { if (id.startsWith(PREFIX)) act(id, idx); });
+    chrome.notifications.onClicked.addListener((id) => { if (id.startsWith(PREFIX)) act(id, 0); });
+  }
 
   // ---- 1. one alarm per booked lesson ------------------------------------------------
   // Booked = in BoostApp's registrations (synced hourly and after every booking).
@@ -113,8 +143,7 @@
       again ? { remindedAt: Date.now() } : { askedAt: Date.now() }));
     const actions = [{ id: "log", label: w.log }].concat(again ? [] : [{ id: "later", label: w.later }], [{ id: "absent", label: w.absent }]);
     const title = fill(again ? w.again : w.title, { cls: q.className });
-    if (K.notifyReview) K.notifyReview(PREFIX + q.startAt, title, body, key, JSON.stringify(actions));
-    else K.notify(PREFIX + q.startAt, title, body);
+    NOTE.show(PREFIX + q.startAt, title, body, key, actions);
     console.log("[Auto-Book] review asked", key, again ? "(reminder)" : "", n + " key lifts");
   }
 
@@ -146,7 +175,7 @@
   H.workoutAction = async (msg) => {
     const key = String(msg.key || ""), log = await getLog(), e = log[key];
     if (!e) return { ok: false };
-    if (K.notifyClear) K.notifyClear(PREFIX + e.startAt);
+    NOTE.clear(PREFIX + e.startAt);
     // "Wasn't there" and "Skip this lesson" (the My lessons card) close the review;
     // prevStatus lets the card's Undo put it back.
     if (msg.action === "absent" || msg.action === "skip") {
@@ -203,19 +232,37 @@
     const d = msg.data || {}, patch = { savedAt: Date.now(), status: msg.final ? "done" : "partial" };
     ["items", "parts", "effort", "hurt", "notes"].forEach(f => { if (f in d) patch[f] = d[f]; });
     const e = await putEntry(key, patch);
-    if (K.notifyClear) K.notifyClear(PREFIX + e.startAt);
+    NOTE.clear(PREFIX + e.startAt);
     await chrome.alarms.clear(LATER + e.startAt);
     return { ok: true, entry: e };
   };
 
-  // Re-arm whenever the bookings change (a booking from the app, the hourly sync).
-  // (The phone's storage has no onChanged events, so watch the writes.)
-  const local = chrome.storage.local, realSet = local.set;
-  let armTimer = null;
-  local.set = function (obj, cb) {
-    const r = realSet.call(local, obj, cb);
-    if (obj && obj.bsab_registrations) { clearTimeout(armTimer); armTimer = setTimeout(armReviews, 500); }
-    return r;
+  // A finished lesson you want to log yourself (Lesson info › Log workout):
+  // works on either device, whether or not this one asks after lessons.
+  H.workoutStart = async (msg) => {
+    const startAt = Number(msg.startAt) || 0, time = String(msg.time || "").slice(0, 5), className = String(msg.className || "");
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(msg.date || "") ? msg.date : (startAt ? lpStudioDate(startAt) : "");
+    if (!date || !time || !className) return { ok: false };
+    const key = lpKey(date, time, className), log = await getLog();
+    if (!log[key]) {
+      const n = keyLiftsOf(await planFor({ date, time, className, startAt: startAt || studioTimeMs(date, time) }));
+      await putEntry(key, { date, time, className, startAt: startAt || studioTimeMs(date, time), status: "pending", keyLifts: n, askedAt: Date.now(), self: true });
+    }
+    return { ok: true, key };
   };
+  // Re-arm whenever the bookings change (a booking, the hourly sync), or the switch moves.
+  let armTimer = null;
+  const rearm = () => { clearTimeout(armTimer); armTimer = setTimeout(armReviews, 500); };
+  if (PHONE) {
+    // The phone's storage has no onChanged events, so watch the writes.
+    const local = chrome.storage.local, realSet = local.set;
+    local.set = function (obj, cb) {
+      const r = realSet.call(local, obj, cb);
+      if (obj && (obj.bsab_registrations || obj.bsab_config)) rearm();
+      return r;
+    };
+  } else {
+    chrome.storage.onChanged.addListener((ch, areaName) => { if (areaName === "local" && (ch.bsab_registrations || ch.bsab_config)) rearm(); });
+  }
   armReviews();
 })();

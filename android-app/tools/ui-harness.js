@@ -33,7 +33,7 @@ function file(p) {
   if (!fs.existsSync(p) || fs.statSync(p).isDirectory()) return null;
   let body = fs.readFileSync(p);
   if (path.basename(p) === "history.html") // same filter as app/build.gradle.kts
-    body = Buffer.from(body.toString().replace("<head>", '<head>\n<script src="../ui/platform-ui.js"></script>\n<link rel="stylesheet" href="../ui/history-phone.css">'));
+    body = Buffer.from(body.toString().replace("<head>", '<head>\n<script src="../ui/platform-ui.js"></script>'));
   return { status: 200, contentType: TYPES[path.extname(p).slice(1)] || "application/octet-stream", body };
 }
 const requests = [];

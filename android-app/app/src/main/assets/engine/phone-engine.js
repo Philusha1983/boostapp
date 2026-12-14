@@ -19,6 +19,14 @@
   "use strict";
   const H = chrome.runtime._phone;
   const K = window.AutoBookEngine;
+  // The after-lesson review (review-engine.js, shared with Chrome) uses the
+  // phone's own notification, whose buttons Kotlin handles.
+  window.AB_REVIEW_NOTIFY = {
+    show(id, title, body, key, actions) {
+      if (K.notifyReview) K.notifyReview(id, title, body, key, JSON.stringify(actions)); else K.notify(id, title, body);
+    },
+    clear(id) { if (K.notifyClear) K.notifyClear(id); }
+  };
   // Update channel (tester rollout, 8 Dec 2026): Philip's test builds read the
   // pre-release "android-app" (every push); testers' beta builds read
   // "android-beta", which only gets the builds Philip promotes.
@@ -312,49 +320,6 @@
     return { ok: true, cookiesCleared: cleared };
   };
 
-  // Classes on one date. Up to ~2 weeks out the studio has published them
-  // ("published"); further out we show this week's timetable for that
-  // weekday ("expected"), the same pattern getSchedule caches.
-  H.getDayClasses = async (msg) => {
-    const cfg = await getConfig();
-    const date = String(msg.date || "");
-    const today = ymd(new Date());
-    const days = Math.round((new Date(date + "T00:00:00") - new Date(today + "T00:00:00")) / 864e5);
-    let classes = [];
-    let fetched = false;
-    if (days >= -1 && days <= 16) {
-      // Same call as fetchClassesForDate, but an answer without a class list
-      // (error page, signed out) falls back to the usual timetable instead of
-      // claiming the day is empty.
-      try {
-        const r = await api({ getUrl: cfg.getUrl, action: "getClassesData", start_date: date, end_date: date, sessionRequire: false, eventIds: [] });
-        if (r && r.data && Array.isArray(r.data.classes)) { classes = r.data.classes; fetched = true; }
-      } catch (e) {}
-    }
-    if (fetched && (classes.length || days <= 7)) {
-      return {
-        ok: true, date, source: "published",
-        classes: classes.map(c => {
-          const t = ClassTypes.of(c);
-          return {
-            time: String(c.startTime || "").slice(0, 5),
-            className: t ? t.name : c.className,
-            teacher: c.guideName || null,
-            classId: c.id || c.classId || null,
-            registered: c.clientRegister != null ? Number(c.clientRegister) : null,
-            capacity: c.maxClient != null ? Number(c.maxClient) : null
-          };
-        }).sort((a, b) => a.time.localeCompare(b.time))
-      };
-    }
-    const wd = new Date(date + "T00:00:00").getDay();
-    const { bsab_schedule } = await chrome.storage.local.get("bsab_schedule");
-    const slots = Object.values(bsab_schedule || {}).filter(s => s.weekday === wd)
-      .map(s => ({ time: s.time, className: s.className, teacher: s.teacher || null }))
-      .sort((a, b) => a.time.localeCompare(b.time));
-    return { ok: true, date, source: "expected", classes: slots };
-  };
-
   // The app's own updates: the GitHub pre-release of this install's channel carries the APK.
   async function phoneUpdateCheck(notifyIfNew) {
     try {
@@ -385,63 +350,6 @@
   };
 
   // Last hourly sync, for the "Checked n min ago" line.
-  // The lesson's plan = the description the studio posts with every lesson
-  // that's open to book (getClassInfo). Captured plans (plans.js) win when we
-  // have them; otherwise ask BoostApp, cached for 3 hours per lesson.
-  // Descriptions posted days ahead can still carry another day's plan
-  // (verified Sep 2026), so the plan's own date goes back with the text.
-  const PLAN_CACHE = "bsab_phone_plans", PLAN_TTL = 3 * 3600e3;
-  H.lessonPlan = async (msg) => {
-    const date = String(msg.date || ""), time = String(msg.time || "").slice(0, 5), name = String(msg.className || "");
-    const o = await chrome.storage.local.get([LP_KEY, DP_KEY, PLAN_CACHE]);
-    const e = lpPick(o[LP_KEY] || {}, date, time, name);
-    const type = lpDayType(name), d = type && lpDayPlan(o[DP_KEY] || {}, date, type);
-    const known = (e && e.text && e.dateMatches !== false && e.text) || (d && d.text) || null;
-    if (known) return { ok: true, published: true, text: known, headerDate: lpHeaderDate(known), source: "captured" };
-    const cache = o[PLAN_CACHE] || {}, key = date + " " + time + " " + (type || name);
-    const hit = cache[key];
-    if (hit && Date.now() - hit.at < PLAN_TTL && !msg.fresh) return hit.r;
-    const cfg = await getConfig();
-    let classId = msg.classId || null, published = false;
-    if (!classId) {
-      const r = await api({ getUrl: cfg.getUrl, action: "getClassesData", start_date: date, end_date: date, sessionRequire: false, eventIds: [] });
-      if (!(r && r.data && Array.isArray(r.data.classes))) return { ok: false };
-      const same = (c) => { const ct = ClassTypes.of(c); return (ct ? ct.name : c.className) === (type || name) || String(c.className || "").trim().toLowerCase() === name.trim().toLowerCase(); };
-      const c = r.data.classes.find(c => String(c.startTime || "").slice(0, 5) === time && same(c));
-      if (c) classId = c.id || c.classId;
-    }
-    let res;
-    if (!classId) res = { ok: true, published: false, text: null };
-    else {
-      const r = await api({ sessionRequire: false, action: "getClassInfo", classId: Number(classId), companyNum: Number(cfg.companyNum) });
-      if (!(r && r.success)) return { ok: false };
-      published = true;
-      const text = lpHtmlToText(r.data && r.data.description) || null;
-      res = { ok: true, published, text, headerDate: text ? lpHeaderDate(text) : null, source: "studio" };
-    }
-    if (res.text && (!res.headerDate || res.headerDate === date)) await keepPlan(date, time, name, classId, res);
-    Object.keys(cache).forEach(k => { if (Date.now() - cache[k].at > 2 * 864e5) delete cache[k]; });
-    cache[key] = { at: Date.now(), r: res };
-    await chrome.storage.local.set({ [PLAN_CACHE]: cache });
-    return res;
-  };
-  // Health reads plans from the captured store (plans.js). The extension only
-  // captures booked and attended lessons; on the phone every plan we fetch for
-  // the lesson's own date is kept there too, so a scheduled lesson has its plan
-  // later even if it was booked elsewhere. A plan dated for another day is
-  // never kept (same rule as capturePlan). Later captures still refresh it.
-  async function keepPlan(date, time, name, classId, res) {
-    try {
-      if (!lpIsStudioClass(name)) return;
-      const plans = await getLessonPlans(), key = lpKey(date, time, name), prev = plans[key];
-      if (prev && prev.text) return;
-      plans[key] = Object.assign({ date, time, className: name, revisions: [], tries: 0 }, prev || {}, {
-        classId: classId || (prev && prev.classId) || null, text: res.text, headerDate: res.headerDate || null,
-        dateMatches: res.headerDate ? true : null, capturedAt: Date.now(), phase: "day", final: false, error: null, lastError: null
-      });
-      await chrome.storage.local.set({ [LP_KEY]: plans });
-    } catch (e) {}
-  }
   // Scheduled lessons of today (weekly slots and one-offs, not skipped): fetch
   // their plan on the hourly sync, so it's kept even when the app isn't opened.
   async function keepScheduledPlans() {
@@ -450,7 +358,7 @@
       if (t.enabled === false || !t.time || !t.classFilter) continue;
       if ((t.skipDates || []).includes(today)) continue;
       if (t.mode === "date" ? t.date !== today : Number(t.weekday) !== wd) continue;
-      try { await H.lessonPlan({ date: today, time: t.time, className: t.classFilter }); } catch (e) {}
+      try { await self.UI_HANDLERS.lessonPlan({ date: today, time: t.time, className: t.classFilter }); } catch (e) {}
     }
   }
   H.phoneSyncInfo = async () => (await chrome.storage.local.get("bsab_phone_sync")).bsab_phone_sync || null;

@@ -14,6 +14,8 @@
  */
 /* global S, K, LANG, T, esc, $, h, on, send, toast, stack, syncBack, openSheet, openLink, reduced, wdName, dm, todayStr, addDays, renderCurrentTab, backArrow */
 "use strict";
+// A video still that fails to load just goes away (no inline onerror: Chrome's extension pages forbid inline handlers).
+document.addEventListener("error", (e) => { const n = e.target; if (n && n.hasAttribute && n.hasAttribute("data-drop-on-error")) n.remove(); }, true);
 
 // ---------------------------------------------------------------- words
 const RV = {
@@ -346,7 +348,7 @@ async function openReview(key) {
   function thumb(q) {
     if (!q.video) return "";
     const id = W && W.youtubeId(q.video);
-    const img = id ? `<img alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" src="${esc(W.youtubeThumb(id))}">` : "";
+    const img = id ? `<img alt="" loading="lazy" referrerpolicy="no-referrer" data-drop-on-error src="${esc(W.youtubeThumb(id))}">` : "";
     return `<button class="rv-vid ${id ? "" : "plain"}" data-play="${esc(q.key)}" aria-label="${esc(rt("play", { name: q.name }))}">${img}<span class="rv-play"><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M1 1l8 5-8 5z"/></svg></span></button>`;
   }
   function itemCard(q) {

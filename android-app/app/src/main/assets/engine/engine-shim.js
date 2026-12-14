@@ -19,6 +19,7 @@
 (function () {
   "use strict";
   const K = window.AutoBookEngine;          // Kotlin bridge (synchronous calls)
+  window.AB_PLATFORM = "phone";             // ui-engine.js / review-engine.js run on both platforms
   if (!K) { console.error("[Auto-Book] no engine bridge"); return; }
   const parse = (s, d) => { try { return s == null || s === "" ? d : JSON.parse(s); } catch (e) { return d; } };
   const clone = (v) => v === undefined ? undefined : JSON.parse(JSON.stringify(v));

@@ -14,6 +14,8 @@
 /* global S, LANG, LOCALE, t, esc, $, h, send, toast, logo, stack, syncBack, openSheet, ICON, busy, unbusy, K */
 "use strict";
 
+// Where the extension's own pages are: ../ext/ in the phone app, the folder's root in Chrome.
+const EXT_BASE = window.AB_EXT_BASE || "../ext/";
 const HX = { frame: null, fitObs: null, menu: null, checkedAt: 0 };
 
 function renderHistory(p) {
@@ -27,7 +29,7 @@ function renderHistory(p) {
       <div class="hx-segwrap"><div class="seg hx-seg" role="tablist">
         <button role="tab" data-hv="health" class="${S.hview === "health" ? "on" : ""}">${esc(t("h_health"))}</button>
         <button role="tab" data-hv="stats" class="${S.hview === "stats" ? "on" : ""}">${esc(t("h_stats"))}</button></div></div>
-      <div id="hxHealth" ${S.hview === "health" ? "" : "hidden"}><iframe id="historyFrame" scrolling="no" title="${esc(t("h_health"))}" src="../ext/history.html?phone=1&view=health&lang=${LANG}"></iframe></div>
+      <div id="hxHealth" ${S.hview === "health" ? "" : "hidden"}><iframe id="historyFrame" scrolling="no" title="${esc(t("h_health"))}" src="${EXT_BASE}history.html?phone=1&view=health&lang=${LANG}"></iframe></div>
       <div id="hxStats" ${S.hview === "stats" ? "" : "hidden"}></div>
     </div></div>`;
   const f = HX.frame = $("#historyFrame", p);
@@ -142,7 +144,7 @@ async function hxAction(p, k) {
 
 // ---- Story (the extension's, full screen) ---------------------------------------------
 function openStoryLayer() {
-  const el = h(`<div class="hx-story"><iframe title="${esc(t("h_story"))}" src="../ext/history.html?phone=1&view=story&lang=${LANG}"></iframe></div>`);
+  const el = h(`<div class="hx-story"><iframe title="${esc(t("h_story"))}" src="${EXT_BASE}history.html?phone=1&view=story&lang=${LANG}"></iframe></div>`);
   document.body.appendChild(el);
   let closed = false;
   const layer = { kind: "story", el, close() { if (closed) return; closed = true; const i = stack.indexOf(layer); if (i >= 0) stack.splice(i, 1); syncBack(); el.remove(); } };
