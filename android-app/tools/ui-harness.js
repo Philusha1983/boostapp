@@ -506,7 +506,10 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
     const asked = await engine.evaluate(() => window.__reviews || []);
     console.log("review notification:", JSON.stringify(asked.map(x => [x.t, x.b, x.actions.map(a => a.label).join("/")])));
     if (!asked.length) errors.push("review notification not shown (quiet hours 22-07 Israel time defer it)");
-    await ui.evaluate(async () => { await loadReviews(); renderCurrentTab(); }); await shot("15-review-banner");
+    // The banner must come by itself while the app is open (build 65): no reload, no resume.
+    await ui.evaluate(() => showTab("lessons")); await ui.waitForTimeout(1500);
+    if (!(await ui.evaluate(() => !!document.querySelector(".rvf")))) errors.push("review banner did not appear while the app was open");
+    await shot("15-review-banner");
     await click('[data-review]'); await ui.waitForTimeout(800); await shot("16-review-part-a");
     await click('.rv-card >> nth=0 >> [data-d="1"]'); await click('.rv-card >> nth=0 >> [data-d="1"]');
     await click('.rv-card >> nth=1 >> [data-st="skipped"]'); await ui.waitForTimeout(500); await shot("17-review-skip-sheet");

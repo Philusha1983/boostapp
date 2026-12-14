@@ -24,6 +24,12 @@
 // ---------------------------------------------------------------------------- What's new
 // Keyed by app build number (the test build N in the release title). Newest first.
 const WHATS_NEW = [
+  { build: 66, items: {
+    en: ["My lessons: the purple \"How did … go?\" card now appears as soon as the notification comes, while the app is open, without reopening the app."],
+    he: ["השיעורים שלי: הכרטיס הסגול \"איך היה …?\" מופיע עכשיו מיד כשמגיעה ההתראה, גם כשהאפליקציה פתוחה, בלי לפתוח אותה מחדש."],
+    uk: ["Мої заняття: фіолетова картка «Як пройшло …?» тепер з'являється одразу з приходом сповіщення, навіть коли застосунок відкритий, без його перезапуску."],
+    ru: ["Мои занятия: фиолетовая карточка «Как прошло …?» теперь появляется сразу с приходом уведомления, даже когда приложение открыто, без его перезапуска."],
+    ar: ["دروسي: البطاقة البنفسجية «كيف كان …؟» تظهر الآن فور وصول الإشعار، حتى والتطبيق مفتوح، دون إعادة فتحه."] } },
   { build: 65, items: {
     en: ["No more \"Signed out\" alarm when the phone just had no connection: if Auto-Book can't reach BoostApp at all (for example while the phone is asleep), it keeps you signed in and tries again later, instead of saying your session expired."],
     he: ["אין יותר התראת \"התנתקת\" כשלטלפון פשוט לא היה חיבור: אם Auto-Book לא מצליח להגיע ל-BoostApp בכלל (למשל כשהטלפון במצב שינה), הוא משאיר אתכם מחוברים ומנסה שוב אחר כך, במקום לומר שהחיבור פג."],

@@ -135,6 +135,9 @@ window.__abEvent = (kind, keys) => {
       // Back in the app: the plan too, not only the rules (a booking made while
       // the app was closed changes both), then redraw.
       if (S.screen === "main" && !S.refreshing) { await loadLessons(); if (typeof loadReviews === "function") await loadReviews(); renderCurrentTab(); }
+      // A refresh is still running: it redraws when done, but the review banner
+      // has nothing to do with it, so bring that in now.
+      else if (S.screen === "main") reviewLive();
     });
     if (S.screen === "main" && typeof loadReviews === "function") checkOpenReview();
     if (S.screen === "main") checkInvite();
@@ -147,7 +150,22 @@ window.__abEvent = (kind, keys) => {
     clearTimeout(liveTimer);
     liveTimer = setTimeout(liveReload, 700);
   }
+  // The after-lesson review asked "How did X go?" (or a reminder came back):
+  // show the floating banner now, not after the app is reopened.
+  if (kind === "changed" && S.screen === "main" && Array.isArray(keys) && keys.some(k => k === "*" || REVIEW_KEYS.has(k))) {
+    clearTimeout(reviewTimer);
+    reviewTimer = setTimeout(reviewLive, 400);
+  }
 };
+const REVIEW_KEYS = new Set(["bsab_workout_log", "bsab_review_queue"]);
+let reviewTimer = null;
+// Reload the pending reviews; redraw only when the banner would change.
+async function reviewLive() {
+  if (typeof loadReviews !== "function" || S.screen !== "main") return;
+  const was = JSON.stringify(S.reviews || []);
+  await loadReviews();
+  if (JSON.stringify(S.reviews || []) !== was) liveRender();
+}
 // While a refresh is running its answer may predate this change: wait for it, then reload.
 async function liveReload(tries) {
   if (S.refreshing && (tries || 0) < 60) { liveTimer = setTimeout(() => liveReload((tries || 0) + 1), 1500); return; }
@@ -590,7 +608,9 @@ async function startMain() {
     checkInvite();
     // A lesson that ends while the app is open leaves the Agenda without a refresh.
     let endedNow = endedToday();
-    const tick = () => { const n = endedToday(); if (n !== endedNow) { endedNow = n; if (S.screen === "main" && S.tab === "lessons" && !document.querySelector(".sheet")) renderTab("lessons"); } };
+    // The same minute tick brings back a review whose "Remind me later" time has passed.
+    const tick = () => { const n = endedToday(); if (n !== endedNow) { endedNow = n; if (S.screen === "main" && S.tab === "lessons" && !document.querySelector(".sheet")) renderTab("lessons"); }
+      if (!document.hidden) reviewLive(); };
     setInterval(tick, 60e3);
     document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
   }
