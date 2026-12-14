@@ -261,6 +261,27 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
   if (!FRESH && await click(".card >> nth=2 >> .more")) { await ui.waitForTimeout(500); await ui.locator(".sheet .act", { hasText: /Skip|דילוג|Пропуст|تخط/ }).first().click(); await ui.waitForTimeout(1500); await shot("02c-skipped"); }
   await ui.waitForTimeout(500);
   await click('.seg [data-v="month"]'); await shot("03-month");
+  // Month pulls to refresh like Agenda (14 Dec 2026); a sideways swipe never does.
+  { const pull = (dx, dy) => ui.evaluate(([dx, dy]) => {
+      const sc = document.getElementById("lessonsScroll"), g = document.querySelector(".mgrid-wrap") || sc;
+      const r = g.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + 20;
+      const ev = (type, cx, cy) => { const tc = new Touch({ identifier: 1, target: g, clientX: cx, clientY: cy });
+        g.dispatchEvent(new TouchEvent(type, { bubbles: true, touches: type === "touchend" ? [] : [tc], changedTouches: [tc] })); };
+      ev("touchstart", x, y); for (let i = 1; i <= 10; i++) ev("touchmove", x + dx * i / 10, y + dy * i / 10); ev("touchend", x + dx, y + dy);
+      const p = document.querySelector("#lessonsScroll .ptr");
+      return { spin: !!document.querySelector("#lessonsScroll .ptr .spin"), h: p ? p.style.height : "", month: document.querySelector(".mhead b").textContent };
+    }, [dx, dy]);
+    const side = await pull(-140, 30);
+    await ui.waitForTimeout(600);
+    if (side.spin) errors.push("Month: a sideways swipe started a refresh");
+    const back = await pull(140, 30); await ui.waitForTimeout(600);
+    const down = await pull(0, 160);
+    console.log("month pull-to-refresh:", JSON.stringify(down), down.spin ? "PASS" : "FAIL");
+    if (!down.spin) errors.push("Month: pull down did not refresh");
+    { const t0 = Date.now(); await ui.waitForFunction(() => !document.querySelector("#refreshBtn[disabled]"), null, { timeout: 120000 }).catch(() => errors.push("Month: refresh never finished")); console.log("month pull refresh took", Math.round((Date.now() - t0) / 1000), "s"); }
+    await ui.waitForTimeout(800);
+    if (!await ui.evaluate(() => S.view === "month" && !!document.querySelector(".mgrid"))) errors.push("Month: view changed after pull-to-refresh");
+  }
   // A skipped date must look like "won't happen" (striped bar, option A 12 Dec 2026), never like a grey lesson.
   { const sk = await ui.evaluate(() => { const i = document.querySelector(".cell .bars i.sk"); return i ? getComputedStyle(i).backgroundImage : ""; });
     if (!/repeating-linear-gradient/.test(sk)) errors.push("Month: skipped date has no striped bar"); }

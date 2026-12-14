@@ -24,6 +24,12 @@
 // ---------------------------------------------------------------------------- What's new
 // Keyed by app build number (the test build N in the release title). Newest first.
 const WHATS_NEW = [
+  { build: 64, items: {
+    en: ["Month: swipe down from the top to refresh, the same as in Agenda."],
+    he: ["חודש: החליקו למטה מלמעלה כדי לרענן, בדיוק כמו ברשימה."],
+    uk: ["Місяць: потягніть донизу від верху, щоб оновити, так само як у Списку."],
+    ru: ["Месяц: потяните вниз от верха, чтобы обновить, так же как в Списке."],
+    ar: ["شهر: اسحب للأسفل من الأعلى للتحديث، تمامًا كما في القائمة."] } },
   { build: 62, items: {
     en: ["Calendar: \"planned\" entries now always disappear once the lesson is booked. Earlier builds could leave extra copies of the Auto-Book · planned calendar that nothing updated; Auto-Book now keeps one and removes the spares."],
     he: ["יומן: רשומות \"מתוכנן\" נעלמות עכשיו תמיד אחרי שהשיעור נרשם. גרסאות קודמות יכלו להשאיר עותקים נוספים של היומן Auto-Book · planned שאף אחד לא עדכן; עכשיו Auto-Book שומר יומן אחד ומוחק את העודפים."],
