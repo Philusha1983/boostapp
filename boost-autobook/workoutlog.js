@@ -433,7 +433,7 @@
     const dn = rack.filter((b) => b < kg - 1e-9); return dn.length ? dn[dn.length - 1] : kg;
   }
   // Most a weight may go up in one week (guard): +5 kg bar, one step otherwise.
-  const maxJump = (eq, step) => eq === "barbell" ? Math.max(5, step) : step;
+  const maxJump = (eq, step) => eq === "barbell" || eq === "free" ? Math.max(5, step) : step;
 
   // hist: this exercise's earlier logs, oldest first: [{ date, week, kg, reps[], planned[], st, effort, hurt }]
   // Returns { dir: up|down|same|reps|swap|none, from, to, toReps, why: [codes], refDate, refWeek }.

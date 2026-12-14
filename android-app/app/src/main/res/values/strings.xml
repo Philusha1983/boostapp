@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="booking_now">Booking your lesson…</string>
+    <string name="getting_ready">Getting your lesson ready…</string>
 </resources>

@@ -238,7 +238,9 @@ function reviewDismiss(key) {
 // The notification opened the app: show that review once the main screen is up.
 function checkOpenReview() {
   const k = K && K.takeOpenReview ? K.takeOpenReview() : "";
-  if (k) openReview(k);
+  // The 5-minute weekly repeat reminder opens Today's plan instead of a review.
+  if (k && k.startsWith("plan:")) { if (typeof openPlanKey === "function") openPlanKey(k.slice(5)); }
+  else if (k) openReview(k);
 }
 
 // ---------------------------------------------------------------- the review
@@ -260,6 +262,9 @@ async function openReview(key) {
 
   // ---- what the member answered (saved answers win over the plan's defaults)
   const lastOf = lastByExercise(r.log || {}, e);
+  // Weekly repeat (signed 14 Dec 2026): today's target per lift; the weight starts there.
+  const TG = r.targets || {}, KBC = r.kbColors !== false;
+  const startKg = (q, last) => TG[q.key] && TG[q.key].to != null ? TG[q.key].to : (last && last.kg != null ? last.kg : null);
   const A = {
     items: {}, parts: Object.assign({}, e.parts || {}),
     effort: e.effort || null, hurt: e.hurt ? JSON.parse(JSON.stringify(e.hurt)) : null, notes: e.notes || ""
@@ -273,7 +278,7 @@ async function openReview(key) {
       const last = lastOf[q.ex];
       A.items[q.key] = saved ? JSON.parse(JSON.stringify(saved)) : {
         ex: q.ex, name: q.name, st: "done",
-        kg: q.kg ? (last && last.kg != null ? last.kg : null) : undefined,
+        kg: q.kg ? startKg(q, last) : undefined, planned: q.reps ? q.reps.slice() : undefined,
         reps: q.reps ? (q.kind === "max" && last && last.reps ? q.reps.map((v, i) => last.reps[i] != null ? last.reps[i] : v) : q.reps.slice()) : undefined,
         cal: q.cal !== undefined ? q.cal : undefined, holdSec: q.holdSec !== undefined ? q.holdSec : undefined,
         totalReps: q.totalReps !== undefined ? q.totalReps : undefined
@@ -361,7 +366,12 @@ async function openReview(key) {
     if (st === "skipped") {
       card.insertAdjacentHTML("beforeend", `<div class="rv-swap">${esc(rt("didInstead", { sub: a.sub || rt("rested") }))} · ${esc(a.reason ? rt("reasons")[REASON_IDS.indexOf(a.reason)] || a.reason : rt("noReason"))}</div>`);
     } else {
-      if (q.kg) card.appendChild(kgRow(q, a));
+      const tg = TG[q.key];
+      if (tg && tg.to != null && tg.from != null && typeof rp === "function") {
+        const arrow = { up: "▲", down: "▼", same: "=", reps: "▲" }[tg.dir] || "";
+        card.insertAdjacentHTML("beforeend", `<div class="rv-tgt">${esc(rp("today"))} ${arrow} ${weightHtml(tg.dir === "reps" ? tg.from : tg.to, q.equipment, KBC)} · ${esc(rp("last"))} ${weightHtml(tg.from, q.equipment, KBC)}</div>`);
+      }
+      if (q.kg) card.appendChild(q.equipment === "kettlebell" && KBC && typeof kbChipsEl === "function" && !a.kgOther && (a.kg == null || KB_HEX[a.kg]) ? kbRow(q, a) : kgRow(q, a));
       if (a.reps && q.reps) card.appendChild(repsRow(q, a));
       if (q.totalReps !== undefined) card.appendChild(numRow(rt("total"), a, "totalReps", q));
       if (q.cal !== undefined) card.appendChild(numRow(rt("cal"), a, "cal", q));
@@ -388,7 +398,19 @@ async function openReview(key) {
   }
   function defaultsFor(q) {
     const last = lastOf[q.ex];
-    return { kg: q.kg ? (last && last.kg != null ? last.kg : null) : undefined, reps: q.reps ? q.reps.slice() : undefined, cal: q.cal, holdSec: q.holdSec, totalReps: q.totalReps };
+    return { kg: q.kg ? startKg(q, last) : undefined, reps: q.reps ? q.reps.slice() : undefined, cal: q.cal, holdSec: q.holdSec, totalReps: q.totalReps };
+  }
+  // Kettlebells by colour (competition standard, kg on each chip); "Other weight…" opens the − / + row.
+  function kbRow(q, a) {
+    const unit = (rt("units") || {})[q.kg.unit] || q.kg.unit;
+    const wrap = h(`<div class="rv-kb"><div class="rv-pl">${esc(unit)}</div></div>`);
+    wrap.appendChild(kbChipsEl(a.kg, (v) => {
+      if (v == null) { a.kgOther = true; }
+      else { a.kg = v; a.kgOther = false; }
+      dirty = true;
+      const c = wrap.closest(".rv-card"); if (c) c.replaceWith(itemCard(q));
+    }));
+    return wrap;
   }
   const changed = (a) => { if (a.st === "done") a.st = "changed"; dirty = true; };
   const fmtKg = (v) => v == null ? "" : (Math.round(v * 100) / 100).toString();

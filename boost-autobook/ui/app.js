@@ -791,6 +791,8 @@ function cardEl(L) {
     $(".ppl .n", el).textContent = info.registered_max != null ? reg + "/" + info.registered_max : String(reg);
     $(".ppl", el).setAttribute("aria-label", t("participants") + " " + $(".ppl .n", el).textContent);
   });
+  // Weekly repeat (signed 14 Dec 2026): today's booked lesson shows last time → today per lift.
+  if (!L.ended && L.date === todayStr() && (L.state === "booked" || L.state === "onboost") && typeof repeatLine === "function") repeatLine(L, el);
   $(".cbody", el).onclick = () => openLesson(L, null, "info");
   $(".inf", el).onclick = () => openLesson(L, null, "info");
   $(".more", el).onclick = () => openLesson(L, null, "more");
@@ -1060,6 +1062,7 @@ function lessonActions(L) {
       else toast("⚠️ " + ((r && r.msg) || t("failed")));
       refreshAll(false); } },
     invite: { label: ivT("sendTitle"), sub: "", run: (sh) => { sh.close(); openInviteCompose({ date: L.date, time: L.time, className: L.className, classId: L.classId || null }); } },
+    repeat: { label: typeof rp === "function" ? rp("todayPlan") : "", sub: typeof rp === "function" ? rp("todayPlanSub") : "", run: (sh) => { sh.close(); openTodayPlan(L); } },
     log: { label: t("logWorkout"), sub: t("logWorkoutSub"), run: async (sh, b) => {
       busy(b); const r = await send({ cmd: "workoutStart", date: L.date, time: L.time, className: L.className, startAt: L.startAt || null });
       sh.close();
@@ -1088,6 +1091,7 @@ function lessonActions(L) {
     attended: [recent(L.date) ? "log" : null],
   }[L.state] || ["participants"];
   if (!L.ended && !L.past && L.state !== "skipped") list.push("invite");
+  if (!L.ended && L.date === todayStr() && (L.state === "booked" || L.state === "onboost") && typeof openTodayPlan === "function") list.unshift("repeat");
   return list.filter(Boolean).map(k => A[k]).filter(a => !(a === A.participants || a === A.info) || true);
 }
 // A lesson of the last week can still get its workout logged (Lesson › Log workout).
@@ -1677,6 +1681,8 @@ function renderSettings(p) {
         : `<button class="li" id="setupRow"><div class="grow"><div class="lbl">${esc(t("phoneSetup"))}</div><div class="why">${esc(setupLeft ? t(setupLeft === 1 ? "su_left1s" : "su_leftNs", { n: setupLeft }) : t("su_alls"))}</div></div>${setupLeft ? `<span class="dot bad"></span>` : `<span class="ok-tick">${ICON.check}</span>`}${ICON.chev}</button>
       <button class="li" id="bookRow"><div class="grow"><div class="lbl">${esc(t("bk_limit"))}</div><div class="why">${esc(limitLine())}</div></div>${ICON.chev}</button>`}
       <button class="li" id="reviewRow" role="switch" aria-checked="${reviewOn()}"><div class="grow"><div class="lbl">${esc(t("rv_row"))}</div><div class="why">${esc(t(CHROME ? "rv_rowWhyChrome" : "rv_rowWhy"))}</div></div><span class="switch ${reviewOn() ? "on" : ""}"><span class="track"></span></span></button>
+      ${reviewOn() && typeof rp === "function" ? `<button class="li" id="repeatRow" role="switch" aria-checked="${cfg().repeatReminder !== false}"><div class="grow"><div class="lbl">${esc(rp("r_row"))}</div><div class="why">${esc(rp("r_why"))}</div></div><span class="switch ${cfg().repeatReminder !== false ? "on" : ""}"><span class="track"></span></span></button>
+      <button class="li" id="kbRow" role="switch" aria-checked="${cfg().kbColors !== false}"><div class="grow"><div class="lbl">${esc(rp("kb_row"))}</div><div class="why">${esc(rp("kb_why"))}</div></div><span class="switch ${cfg().kbColors !== false ? "on" : ""}"><span class="track"></span></span></button>` : ""}
       ${isBeta() ? `<button class="li" id="fbRow"><div class="grow"><div class="lbl">${esc(t("healthRow"))}</div><div class="why">${esc(t("fb_betaLater"))}</div></div>${ICON.chev}</button>`
         : `<button class="li" id="fbRow"><div class="grow"><div class="lbl">${esc(t("fitbitRow"))}</div><div class="why fbline">${esc(t("loading"))}</div></div>${ICON.chev}</button>
       <button class="li" id="calRow"><div class="grow"><div class="lbl">${esc(t("calRow"))}</div><div class="why calline">${esc(t("loading"))}</div></div>${ICON.chev}</button>`}
@@ -1709,6 +1715,8 @@ function renderSettings(p) {
   };
   $p("#autoRow").onclick = async () => { const next = c.autoBook === false; await send({ cmd: "updateConfig", config: { autoBook: next } }); await reloadState(); renderSettings(p); toast(next ? t("autoOnToast") : t("autoOffToast")); };
   $p("#bookRow").onclick = () => openBooking(p);
+  if ($p("#repeatRow")) $p("#repeatRow").onclick = async () => { await send({ cmd: "updateConfig", config: { repeatReminder: cfg().repeatReminder === false } }); await reloadState(); renderSettings(p); };
+  if ($p("#kbRow")) $p("#kbRow").onclick = async () => { await send({ cmd: "updateConfig", config: { kbColors: cfg().kbColors === false } }); await reloadState(); renderSettings(p); };
   $p("#reviewRow").onclick = async () => { const next = !reviewOn(); await send({ cmd: "updateConfig", config: { workoutReview: next } }); await reloadState(); renderSettings(p); toast(t(next ? "rv_onToast" : "rv_offToast")); };
   if ($p("#setupRow")) $p("#setupRow").onclick = () => { const l = openPush(t("phoneSetup"), t("tab_settings"), (host) => { S.setupHost = host; renderSetupInto(host); }); l.onClose = () => { S.setupHost = null; renderTab("settings"); }; };
   $p("#fbRow").onclick = openFitbit;
