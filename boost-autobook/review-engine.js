@@ -37,19 +37,24 @@
   const REPEAT = PHONE ? "exact:repeat:" : "repeat:", REPEAT_BEFORE_MS = 5 * 60e3;
 
   const WORDS = {
-    en: { title: "How did {cls} go?", again: "Still want to log {cls}?", plan: "{day} · {n} key lifts to log · about 30 seconds", plan1: "{day} · 1 key lift to log · about 30 seconds",
+    en: { asPlanned: "Did it as planned", change: "Change something", savedQ: "Saved ✓ How hard was it?", easy: "😌 Easy", solid: "💪 Solid", brutal: "🥵 Brutal", resT: "{n} of {m} lessons logged this month", resLogged: "{cls} logged", bestL: "New best: {name} {w}", levelL: "First time on {c}! Next: {next}", open: "Open", undo: "Undo",
+          title: "How did {cls} go?", again: "Still want to log {cls}?", plan: "{day} · {n} key lifts to log · about 30 seconds", plan1: "{day} · 1 key lift to log · about 30 seconds",
           noPlan: "{day} · effort and notes · about 10 seconds", log: "Log now", later: "Later", absent: "I wasn't there", today: "Today {time}", yday: "Yesterday {time}",
           rTitle: "{cls} in 5 min · last time → today", rTitleW: "{cls} in 5 min · Week {n}: {phase}", newEx: "new exercise", moreReps: "same weight, more reps", beat: "beat {n} reps", same: "same", colors: { pink: "pink", blue: "blue", yellow: "yellow", purple: "purple", green: "green", orange: "orange", red: "red", grey: "grey" }, seePlan: "See plan" },
-    he: { title: "איך היה {cls}?", again: "עדיין רוצה לתעד את {cls}?", plan: "{day} · {n} תרגילי מפתח לתעד · כחצי דקה", plan1: "{day} · תרגיל מפתח אחד לתעד · כחצי דקה",
+    he: { asPlanned: "עשיתי לפי התוכנית", change: "לשנות משהו", savedQ: "נשמר ✓ כמה היה קשה?", easy: "😌 קל", solid: "💪 טוב", brutal: "🥵 קשוח", resT: "{n} מתוך {m} שיעורים תועדו החודש", resLogged: "{cls} תועד", bestL: "שיא חדש: {name} {w}", levelL: "פעם ראשונה על {c}! הבא: {next}", open: "לפתוח", undo: "לבטל",
+          title: "איך היה {cls}?", again: "עדיין רוצה לתעד את {cls}?", plan: "{day} · {n} תרגילי מפתח לתעד · כחצי דקה", plan1: "{day} · תרגיל מפתח אחד לתעד · כחצי דקה",
           noPlan: "{day} · מאמץ והערות · כעשר שניות", log: "לתעד עכשיו", later: "אחר כך", absent: "לא הייתי", today: "היום {time}", yday: "אתמול {time}",
           rTitle: "{cls} בעוד 5 דק׳ · בפעם הקודמת ← היום", rTitleW: "{cls} בעוד 5 דק׳ · שבוע {n}: {phase}", newEx: "תרגיל חדש", moreReps: "אותו משקל, יותר חזרות", beat: "לעבור {n} חזרות", same: "אותו דבר", colors: { pink: "ורוד", blue: "כחול", yellow: "צהוב", purple: "סגול", green: "ירוק", orange: "כתום", red: "אדום", grey: "אפור" }, seePlan: "לתוכנית" },
-    uk: { title: "Як пройшло {cls}?", again: "Ще хочете записати {cls}?", plan: "{day} · {n} ключових вправ · близько 30 секунд", plan1: "{day} · 1 ключова вправа · близько 30 секунд",
+    uk: { asPlanned: "Зробив за планом", change: "Щось змінити", savedQ: "Збережено ✓ Наскільки було важко?", easy: "😌 Легко", solid: "💪 Добре", brutal: "🥵 Жорстко", resT: "{n} з {m} занять записано цього місяця", resLogged: "{cls} записано", bestL: "Новий рекорд: {name} {w}", levelL: "Уперше {c}! Далі: {next}", open: "Відкрити", undo: "Скасувати",
+          title: "Як пройшло {cls}?", again: "Ще хочете записати {cls}?", plan: "{day} · {n} ключових вправ · близько 30 секунд", plan1: "{day} · 1 ключова вправа · близько 30 секунд",
           noPlan: "{day} · зусилля й нотатки · близько 10 секунд", log: "Записати", later: "Пізніше", absent: "Мене не було", today: "Сьогодні {time}", yday: "Учора {time}",
           rTitle: "{cls} за 5 хв · минулого разу → сьогодні", rTitleW: "{cls} за 5 хв · тиждень {n}: {phase}", newEx: "нова вправа", moreReps: "та сама вага, більше повторів", beat: "побити {n} повт.", same: "так само", colors: { pink: "рожева", blue: "синя", yellow: "жовта", purple: "фіолетова", green: "зелена", orange: "помаранчева", red: "червона", grey: "сіра" }, seePlan: "План" },
-    ru: { title: "Как прошло {cls}?", again: "Ещё хотите записать {cls}?", plan: "{day} · {n} ключевых упражнений · около 30 секунд", plan1: "{day} · 1 ключевое упражнение · около 30 секунд",
+    ru: { asPlanned: "Сделал по плану", change: "Что-то изменить", savedQ: "Сохранено ✓ Насколько было тяжело?", easy: "😌 Легко", solid: "💪 Нормально", brutal: "🥵 Жёстко", resT: "{n} из {m} занятий записано в этом месяце", resLogged: "{cls} записано", bestL: "Новый рекорд: {name} {w}", levelL: "Впервые {c}! Дальше: {next}", open: "Открыть", undo: "Отменить",
+          title: "Как прошло {cls}?", again: "Ещё хотите записать {cls}?", plan: "{day} · {n} ключевых упражнений · около 30 секунд", plan1: "{day} · 1 ключевое упражнение · около 30 секунд",
           noPlan: "{day} · усилие и заметки · около 10 секунд", log: "Записать", later: "Позже", absent: "Меня не было", today: "Сегодня {time}", yday: "Вчера {time}",
           rTitle: "{cls} через 5 мин · в прошлый раз → сегодня", rTitleW: "{cls} через 5 мин · неделя {n}: {phase}", newEx: "новое упражнение", moreReps: "тот же вес, больше повторов", beat: "побить {n} повт.", same: "так же", colors: { pink: "розовая", blue: "синяя", yellow: "жёлтая", purple: "фиолетовая", green: "зелёная", orange: "оранжевая", red: "красная", grey: "серая" }, seePlan: "План" },
-    ar: { title: "كيف كان {cls}؟", again: "هل ما زلت تريد تسجيل {cls}؟", plan: "{day} · {n} تمارين أساسية للتسجيل · نحو 30 ثانية", plan1: "{day} · تمرين أساسي واحد للتسجيل · نحو 30 ثانية",
+    ar: { asPlanned: "نفّذت حسب الخطة", change: "تغيير شيء", savedQ: "تم الحفظ ✓ ما مدى الصعوبة؟", easy: "😌 سهل", solid: "💪 جيد", brutal: "🥵 قاسٍ", resT: "سُجّل {n} من {m} دروس هذا الشهر", resLogged: "تم تسجيل {cls}", bestL: "رقم جديد: {name} {w}", levelL: "أول مرة على {c}! التالي: {next}", open: "فتح", undo: "تراجع",
+          title: "كيف كان {cls}؟", again: "هل ما زلت تريد تسجيل {cls}؟", plan: "{day} · {n} تمارين أساسية للتسجيل · نحو 30 ثانية", plan1: "{day} · تمرين أساسي واحد للتسجيل · نحو 30 ثانية",
           noPlan: "{day} · الجهد والملاحظات · نحو 10 ثوانٍ", log: "سجّل الآن", later: "لاحقًا", absent: "لم أحضر", today: "اليوم {time}", yday: "أمس {time}",
           rTitle: "{cls} بعد 5 دقائق · المرة الماضية ← اليوم", rTitleW: "{cls} بعد 5 دقائق · الأسبوع {n}: {phase}", newEx: "تمرين جديد", moreReps: "نفس الوزن، تكرارات أكثر", beat: "تجاوز {n} تكرارات", same: "نفسه", colors: { pink: "وردي", blue: "أزرق", yellow: "أصفر", purple: "بنفسجي", green: "أخضر", orange: "برتقالي", red: "أحمر", grey: "رمادي" }, seePlan: "الخطة" }
   };
@@ -70,13 +75,14 @@
 
   // ---- notifications: the phone app's own (buttons handled in Kotlin), or Chrome's ----
   const NOTE = G.AB_REVIEW_NOTIFY || {
+    // Chrome shows at most two buttons; a click on the body opens the review.
+    maxButtons: 2,
     show(id, title, body, key, actions) {
-      // Chrome shows at most two buttons: Log now and Later (or I wasn't there on a reminder).
-      const btns = actions.filter(a => a.id !== "log").slice(0, 1);
+      const btns = actions.slice(0, 2);
       const opts = { type: "basic", iconUrl: "icons/icon128.png", title, message: body, priority: 2,
-        buttons: [{ title: actions[0].label }].concat(btns.map(a => ({ title: a.label }))) };
-      chrome.storage.session.set({ ["rvnote:" + id]: { key, actions: ["log"].concat(btns.map(a => a.id)) } }).catch(() => {});
-      chrome.notifications.create(id, opts);
+        buttons: btns.map(a => ({ title: a.label })) };
+      chrome.storage.session.set({ ["rvnote:" + id]: { key, actions: btns.map(a => a.id) } }).catch(() => {});
+      chrome.notifications.clear(id, () => chrome.notifications.create(id, opts));
     },
     clear(id) { try { chrome.notifications.clear(id); } catch (e) {} }
   };
@@ -85,13 +91,14 @@
     const act = async (id, idx) => {
       const o = await chrome.storage.session.get("rvnote:" + id), n = o["rvnote:" + id];
       if (!n) return;
-      const a = n.actions[idx] || "log";
-      if (a === "log") openReview(n.key); else await H.workoutAction({ key: n.key, action: a });
-      NOTE.clear(id);
+      const a = idx < 0 ? "log" : (n.actions[idx] || "log");
+      if (a === "log" || a === "sheet" || a === "open") { openReview(n.key); NOTE.clear(id); }
+      else await H.workoutAction({ key: n.key, action: a });
     };
     chrome.notifications.onButtonClicked.addListener((id, idx) => { if (id.startsWith(PREFIX)) act(id, idx); });
-    chrome.notifications.onClicked.addListener((id) => { if (id.startsWith(PREFIX)) act(id, 0); });
+    chrome.notifications.onClicked.addListener((id) => { if (id.startsWith(PREFIX)) act(id, -1); });
   }
+  const MAX_BTN = NOTE.maxButtons || 3;
 
   // ---- 1. one alarm per booked lesson ------------------------------------------------
   // Booked = in BoostApp's registrations (synced hourly and after every booking).
@@ -146,7 +153,7 @@
   }
 
   // ---- 3. the notification ---------------------------------------------------------
-  async function ask(q, again) {
+  async function ask(q, again, reshow) {
     const key = keyOf(q), log = await getLog(), cur = log[key];
     if (cur && cur.status && cur.status !== "pending") return;     // logged, partly logged or "wasn't there"
     const cfg = await getConfig(), w = WORDS[cfg.lang] || WORDS.en;
@@ -154,9 +161,11 @@
     const today = lpStudioDate(Date.now()) === q.date;
     const day = fill(today ? w.today : w.yday, { time: q.time });
     const body = fill(n === 1 ? w.plan1 : n ? w.plan : w.noPlan, { day, n });
-    await putEntry(key, Object.assign({ date: q.date, time: q.time, className: q.className, startAt: q.startAt, status: "pending", keyLifts: n },
+    if (!reshow) await putEntry(key, Object.assign({ date: q.date, time: q.time, className: q.className, startAt: q.startAt, status: "pending", keyLifts: n },
       again ? { remindedAt: Date.now() } : { askedAt: Date.now() }));
-    const actions = [{ id: "log", label: w.log }].concat(again ? [] : [{ id: "later", label: w.later }], [{ id: "absent", label: w.absent }]);
+    // Quick log (signed 15 Dec 2026): one tap saves the lesson as planned; the
+    // notification itself asks the next question. The body opens the small sheet.
+    const actions = [{ id: "asPlanned", label: w.asPlanned }, { id: "sheet", label: w.change }, again ? { id: "absent", label: w.absent } : { id: "later", label: w.later }];
     const title = fill(again ? w.again : w.title, { cls: q.className });
     NOTE.show(PREFIX + q.startAt, title, body, key, actions);
     console.log("[Auto-Book] review asked", key, again ? "(reminder)" : "", n + " key lifts");
@@ -191,6 +200,25 @@
   H.workoutAction = async (msg) => {
     const key = String(msg.key || ""), log = await getLog(), e = log[key];
     if (!e) return { ok: false };
+    const qa = String(msg.action || "");
+    if (qa === "asPlanned") {
+      // Already logged (the full review, or the other device): keep those answers.
+      if (e.status === "done" || e.status === "partial") { await noteResult(e); return { ok: true, entry: e }; }
+      const r = await quickSave(key, {});
+      if (r.ok) await (MAX_BTN >= 3 ? noteEffort(r.entry) : noteResult(r.entry));
+      return r;
+    }
+    if (qa.startsWith("effort:")) {
+      const n = Math.max(1, Math.min(10, Number(qa.slice(7)) || 0));
+      const en = await putEntry(key, { effort: n });
+      await noteResult(en);
+      return { ok: true };
+    }
+    if (qa === "undoQuick") {
+      const r = await quickUndo(key);
+      if (r.ok && r.entry.status === "pending") await ask(r.entry, false, true);
+      return r;
+    }
     NOTE.clear(PREFIX + e.startAt);
     // "Wasn't there" and "Skip this lesson" (the My lessons card) close the review;
     // prevStatus lets the card's Undo put it back.
@@ -272,6 +300,116 @@
     }
     return { ok: true, key };
   };
+
+
+  // ---- 3b. quick log (signed 15 Dec 2026) -------------------------------------------
+  // "Did it as planned" from the notification, or the small sheet over any app:
+  // the same answers the full review would start from (today's target, else last
+  // time's weight; planned reps; other parts done), saved in one go.
+  const EFFORT = { easy: 4, solid: 7, brutal: 9 };
+  async function planned(e, log) {
+    const plan = await planFor(e), cfg = await getConfig();
+    let review = null;
+    try { if (plan.text) review = W.buildReview(P.parsePlan(plan.text, { date: e.date }), plan.links || [], cfg.workoutSteps || undefined); } catch (x) {}
+    const targets = {};
+    try { const pv = await preview(e, { log }); (pv.lifts || []).forEach(l => { if (l.to != null) targets[l.key] = l.to; }); } catch (x) {}
+    const items = {}, parts = {}, lifts = [];
+    if (review) review.parts.forEach(p => {
+      if (!p.keyPart) { if (!p.stretch) parts[p.key] = "done"; return; }
+      p.items.forEach(q => {
+        const hist = histFor(log, q.ex, e);
+        const lastKg = hist.filter(x => x.kg != null).pop(), lastReps = hist.filter(x => x.reps && x.reps.length).pop();
+        const kg = q.kg ? (targets[q.key] != null ? targets[q.key] : lastKg ? lastKg.kg : null) : undefined;
+        items[q.key] = { ex: q.ex, name: q.name, st: "done", kg,
+          planned: q.reps ? q.reps.slice() : undefined,
+          reps: q.reps ? (q.kind === "max" && lastReps ? q.reps.map((v, i) => lastReps.reps[i] != null ? lastReps.reps[i] : v) : q.reps.slice()) : undefined,
+          cal: q.cal, holdSec: q.holdSec, totalReps: q.totalReps };
+        const prev = hist.filter(x => x.kg != null).map(x => x.kg);
+        lifts.push({ key: q.key, name: q.name, ex: q.ex, equipment: q.equipment || null, kind: q.kind,
+          unit: q.kg ? q.kg.unit : null, step: q.kg ? q.kg.step : null, target: kg != null ? kg : null,
+          prevBest: prev.length ? Math.max.apply(null, prev) : null });
+      });
+    });
+    return { items, parts, lifts, hasPlan: !!review };
+  }
+  // Month count, new bests and kettlebell colour level-ups for a saved lesson.
+  async function quickSum(key, lifts) {
+    const log = await getLog(), e = log[key], cfg = await getConfig(), now = Date.now();
+    const month = String(e.date).slice(0, 7);
+    const inMonth = Object.values(log).filter(x => x && x.date && String(x.date).slice(0, 7) === month && x.status !== "absent" && x.status !== "skipped" && (x.startAt || 0) <= now);
+    const logged = inMonth.filter(x => x.status === "done" || x.status === "partial").length;
+    const bests = [];
+    (lifts || []).forEach(l => {
+      const it = e.items && e.items[l.key];
+      if (!it || it.kg == null || l.prevBest == null || !(it.kg > l.prevBest + 1e-9)) return;
+      const bell = l.equipment === "kettlebell" && cfg.kbColors !== false;
+      const c = bell ? W.kbColor(it.kg) : null, nx = bell ? W.nextBell(it.kg, 1) : null;
+      bests.push({ key: l.key, name: l.name, kg: it.kg, eq: l.equipment, color: c, next: nx, nextColor: nx != null ? W.kbColor(nx) : null });
+    });
+    return { logged, of: Math.max(logged, inMonth.length), bests };
+  }
+  async function quickSave(key, opts) {
+    const log = await fillWeeks(await getLog()), e = log[key];
+    if (!e) return { ok: false };
+    if (!isoDay(e.date) && e.startAt) e.date = lpStudioDate(e.startAt);
+    const pl = await planned(e, log);
+    const items = pl.items, kg = (opts && opts.kg) || {};
+    Object.keys(kg).forEach(k => { if (items[k] && kg[k] != null && isFinite(kg[k])) items[k].kg = Math.max(0, Number(kg[k])); });
+    const patch = { status: "done", savedAt: Date.now(), quick: true, laterAt: null,
+      quickPrev: { status: e.status || "pending", items: e.items || null, parts: e.parts || null, effort: e.effort || null },
+      items, parts: Object.assign({}, pl.parts, e.parts || {}) };
+    if (opts && opts.effort) patch.effort = opts.effort;
+    await putEntry(key, patch);
+    await chrome.alarms.clear(LATER + e.startAt);
+    const sum = await quickSum(key, pl.lifts);
+    const en = await putEntry(key, { quickSum: sum });
+    return { ok: true, entry: en, summary: sum };
+  }
+  async function quickUndo(key) {
+    const log = await getLog(), e = log[key];
+    if (!e || !e.quickPrev) return { ok: false };
+    const p = e.quickPrev;
+    log[key] = Object.assign({}, e, { status: p.status, items: p.items || undefined, parts: p.parts || undefined, effort: p.effort || undefined, quick: undefined, quickPrev: undefined, quickSum: undefined, savedAt: undefined });
+    Object.keys(log[key]).forEach(k => { if (log[key][k] === undefined) delete log[key][k]; });
+    await chrome.storage.local.set({ [LOG_KEY]: log });
+    return { ok: true, entry: log[key] };
+  }
+  const kgText = (b, w) => b.color ? (w.colors[b.color] || b.color) + " " + fmtKg(b.kg) : fmtKg(b.kg) + " kg";
+  async function noteEffort(e) {
+    const w = WORDS[(await getConfig()).lang] || WORDS.en;
+    const today = lpStudioDate(Date.now()) === e.date;
+    NOTE.show(PREFIX + e.startAt, w.savedQ, e.className + " · " + fill(today ? w.today : w.yday, { time: e.time }), keyOf(e),
+      [{ id: "effort:" + EFFORT.easy, label: w.easy }, { id: "effort:" + EFFORT.solid, label: w.solid }, { id: "effort:" + EFFORT.brutal, label: w.brutal }]);
+  }
+  async function noteResult(e) {
+    const w = WORDS[(await getConfig()).lang] || WORDS.en, s = e.quickSum || { logged: 1, of: 1, bests: [] };
+    const lines = (s.bests || []).map(b => {
+      const name = b.name.length > 26 ? b.name.split(/\s+/).slice(-3).join(" ") : b.name;
+      let t = fill(w.bestL, { name, w: kgText(b, w) });
+      if (b.color && b.nextColor) t += "\n" + fill(w.levelL, { c: w.colors[b.color] || b.color, next: (w.colors[b.nextColor] || b.nextColor) + " " + fmtKg(b.next) });
+      return t;
+    });
+    NOTE.show(PREFIX + e.startAt, fill(w.resT, { n: s.logged, m: s.of }), lines.length ? lines.join("\n") : fill(w.resLogged, { cls: e.className }), keyOf(e),
+      [{ id: "open", label: w.open }, { id: "undoQuick", label: w.undo }]);
+  }
+  // The sheet over any app (phone) asks for this.
+  H.workoutQuickGet = async (msg) => {
+    const key = String(msg.key || ""), log = await fillWeeks(await getLog()), e = log[key];
+    if (!e) return { ok: false };
+    if (!isoDay(e.date) && e.startAt) e.date = lpStudioDate(e.startAt);
+    const cfg = await getConfig(), pl = await planned(e, log);
+    const lifts = pl.lifts.map(l => Object.assign({}, l, { kg: e.items && e.items[l.key] && e.items[l.key].kg != null ? e.items[l.key].kg : l.target }));
+    return { ok: true, key, date: e.date, time: e.time, className: e.className, status: e.status, effort: e.effort || null,
+      hasPlan: pl.hasPlan, lifts, summary: e.quickSum || null, lang: cfg.lang || "en", theme: cfg.theme || "system", kbColors: cfg.kbColors !== false, efforts: EFFORT };
+  };
+  H.workoutQuickSave = async (msg) => {
+    const key = String(msg.key || "");
+    const effort = Number(msg.effort) || null;
+    const r = await quickSave(key, { kg: msg.kg || {}, effort: effort ? Math.max(1, Math.min(10, effort)) : null });
+    if (r.ok) NOTE.clear(PREFIX + r.entry.startAt);
+    return r;
+  };
+  H.workoutQuickUndo = async (msg) => quickUndo(String(msg.key || ""));
 
   // ---- 4. weekly repeat: last time → today, per lift (signed 14 Dec 2026) -----------------
   // Each logged lesson gets its plan's week number once, so "Week 1's KBs" can find Week 1.

@@ -24,6 +24,22 @@
 // ---------------------------------------------------------------------------- What's new
 // Keyed by app build number (the test build N in the release title). Newest first.
 const WHATS_NEW = [
+  { build: 69, items: {
+    en: ["Quick log after a lesson: answer \"Did it as planned\" right in the notification (even on the lock screen), then pick Easy, Solid or Brutal. Two taps, the app doesn't open.",
+      "Tap the notification for a small sheet over whatever app you're in: today's weights are filled in, − / + changes one (kettlebells in their colours), and Open full review is one tap away.",
+      "After saving: how many of this month's lessons you've logged, and a note when you set a new best or move up to a new kettlebell colour."],
+    he: ["תיעוד מהיר אחרי שיעור: עונים \"עשיתי לפי התוכנית\" ישר בהתראה (גם במסך הנעילה), ואז בוחרים קל, טוב או קשוח. שתי נגיעות, בלי לפתוח את האפליקציה.",
+      "נגיעה בהתראה פותחת חלונית קטנה מעל כל אפליקציה: המשקלים של היום כבר ממולאים, − / + משנים משקל (קטלבלים בצבעים שלהם), והביקורת המלאה במרחק נגיעה.",
+      "אחרי השמירה: כמה מהשיעורים של החודש תיעדתם, והודעה כשקובעים שיא חדש או עולים לצבע קטלבל חדש."],
+    uk: ["Швидкий запис після заняття: відповідайте «Зробив за планом» просто в сповіщенні (навіть на заблокованому екрані), потім оберіть Легко, Добре або Жорстко. Два дотики, застосунок не відкривається.",
+      "Дотик до сповіщення відкриває невелику панель поверх будь-якого застосунку: сьогоднішні ваги вже заповнено, − / + змінює вагу (гирі у своїх кольорах), а повний огляд за один дотик.",
+      "Після збереження: скільки занять цього місяця ви записали, і позначка, коли ставите новий рекорд або переходите на гирю нового кольору."],
+    ru: ["Быстрая запись после занятия: ответьте «Сделал по плану» прямо в уведомлении (даже на экране блокировки), затем выберите Легко, Нормально или Жёстко. Два касания, приложение не открывается.",
+      "Касание уведомления открывает небольшую панель поверх любого приложения: сегодняшние веса уже заполнены, − / + меняет вес (гири в своих цветах), а полный обзор в одно касание.",
+      "После сохранения: сколько занятий этого месяца вы записали, и отметка, когда ставите новый рекорд или переходите на гирю нового цвета."],
+    ar: ["تسجيل سريع بعد الدرس: أجب «نفّذت حسب الخطة» مباشرة في الإشعار (حتى على شاشة القفل)، ثم اختر سهل أو جيد أو قاسٍ. لمستان، دون فتح التطبيق.",
+      "لمس الإشعار يفتح لوحة صغيرة فوق أي تطبيق: أوزان اليوم معبّأة، و− / + يغيّر الوزن (الكيتل بيل بألوانه)، والمراجعة الكاملة على بعد لمسة.",
+      "بعد الحفظ: كم درسًا من دروس هذا الشهر سجّلت، وملاحظة عند تحقيق رقم جديد أو الانتقال إلى لون كيتل بيل جديد."] } },
   { build: 67, items: {
     en: ["Weekly repeat: 5 minutes before a booked lesson, a reminder shows the weights you lifted last time on the same exercises, and today's number from the plan: up when the plan progresses, down on a deload week.",
       "Today's plan on the lesson card: last time and today side by side, \"Why this number?\", earlier weeks, and a large gym view with the screen kept on.",

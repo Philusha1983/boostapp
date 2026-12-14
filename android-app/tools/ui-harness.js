@@ -185,6 +185,8 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
         setTimeout(() => window.__abPicked && window.__abPicked([{ id: "shot-1-0.jpg", thumb: "data:image/svg+xml," + svg }].slice(0, max)), 50); },
       postReport(url, fields, fileField, ids) { window.__h_post = { url, fields: JSON.parse(fields), fileField, ids: JSON.parse(ids) }; setTimeout(() => window.__abPosted && window.__abPosted(true), 50); },
       clearShots() {},
+      // Quick log sheet (QuickActivity, build 69)
+      close() { window.__h_closed = true; }, openFull(k) { window.__h_full = k; }, night: () => document.documentElement.dataset.h_dark === "1", bottomInset: () => 24, clearNote() {},
     };
     window.__h_forminit = true;   // show screenshots even before the Forminit form ID is filled in
   }, [FRESH, BETA, SAMSUNG]);
@@ -606,6 +608,48 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
     if (!(lt.laterAt > Date.now()) || await ui.evaluate(() => !!document.querySelector(".rvf"))) errors.push("remind later did not hide the card until the reminder");
     await act("undo");
     console.log("later:", await act("later"), "absent:", await act("absent"));
+
+    // Quick log (signed 15 Dec 2026): one tap from the notification, effort as the next
+    // question, then the month count; Undo brings the question back. Then the sheet.
+    const fresh = () => engine.evaluate((k) => chrome.storage.local.get("bsab_workout_log").then(o => { const e = o.bsab_workout_log[k];
+      ["items", "parts", "effort", "hurt", "notes", "quick", "quickPrev", "quickSum", "savedAt", "laterAt"].forEach(f => delete e[f]); e.status = "pending"; return chrome.storage.local.set(o); }), key);
+    const lastNote = () => engine.evaluate(() => (window.__reviews || []).filter(x => !String(x.key).startsWith("plan:")).slice(-1)[0]);
+    await fresh();
+    await engine.evaluate(() => { window.__reviews = []; });
+    await engine.evaluate((k) => new Promise(r => { const al = { name: "review:" + globalThis.__rvStart, scheduledTime: Date.now() };
+      const o = window.__h_reply; window.__h_reply = (id, j) => { if (id !== "rq") return o(id, j); window.__h_reply = o; r(); }; window.__abFireAlarm("rq", JSON.stringify(al)); }), key);
+    let n0 = await lastNote();
+    console.log("quick 1:", n0 ? n0.t + " | " + n0.actions.map(a => a.id).join("/") : "(quiet hours: none)");
+    if (n0 && n0.actions[0].id !== "asPlanned") errors.push("quick log: first button is not Did it as planned");
+    await act("asPlanned");
+    let q = await st(), n1 = await lastNote();
+    console.log("quick asPlanned:", JSON.stringify({ status: q.status, quick: q.quick, A1: q.items && q.items.A1, B2: q.items && q.items.B2, parts: q.parts, sum: q.quickSum }), "| note:", n1 && n1.t, n1 && n1.actions.map(a => a.label).join("/"));
+    if (q.status !== "done" || !q.quick || !q.items || !q.items.A1 || q.items.A1.kg == null) errors.push("quick log: as planned did not save the lifts");
+    if (!n1 || !String(n1.actions[0].id).startsWith("effort:")) errors.push("quick log: effort question not shown after as planned");
+    await act("effort:7");
+    q = await st(); const n2 = await lastNote();
+    console.log("quick effort:", q.effort, "| note:", n2 && n2.t, "|", n2 && n2.b, "|", n2 && n2.actions.map(a => a.id).join("/"));
+    if (q.effort !== 7 || !n2 || n2.actions[1].id !== "undoQuick") errors.push("quick log: effort not saved or result not shown");
+    await act("undoQuick");
+    q = await st(); const n3 = await lastNote();
+    if (q.status !== "pending" || q.items || !n3 || n3.actions[0].id !== "asPlanned") errors.push("quick log: undo did not bring the question back");
+    // The sheet over any app: change A1 one step, pick Solid, save.
+    await ui.evaluate((d) => { document.documentElement.dataset.h_dark = d ? "1" : ""; }, DARK);
+    await ui.goto("https://appassets.androidplatform.net/ui/quick.html#" + encodeURIComponent(key));
+    await ui.evaluate(() => { document.body.style.background = "repeating-linear-gradient(0deg,#dfe7ef 0 40px,#eef2f6 40px 80px)"; });
+    await ui.waitForTimeout(1200); await shot("37-quick-sheet");
+    const tgt = await ui.evaluate(() => document.querySelector(".big").textContent);
+    for (let i = 0; i < 6; i++) await click('.stp[data-d="1"]');   // 67.5 → 82.5: above last week's 80, a new best
+    await click('[data-eff="solid"]'); await ui.waitForTimeout(300); await shot("38-quick-sheet-changed");
+    if (tgt === (await ui.evaluate(() => document.querySelector(".big").textContent))) errors.push("quick sheet: button did not change to Save changes");
+    await click('.big'); await ui.waitForTimeout(1200); await shot("39-quick-saved");
+    q = await st();
+    console.log("quick sheet saved:", JSON.stringify({ status: q.status, effort: q.effort, A1: q.items && q.items.A1, sum: q.quickSum }));
+    if (q.status !== "done" || q.effort !== 7) errors.push("quick sheet did not save");
+    // A new best (A1 went up a step) shows on the done screen.
+    if (!(q.quickSum && q.quickSum.bests && q.quickSum.bests.length) || !(await ui.evaluate(() => !!document.querySelector(".pill")))) errors.push("quick sheet: new best not shown");
+    await click('[data-a="edit"]');
+    if (!(await ui.evaluate(() => window.__h_full))) errors.push("quick sheet: Open full review did not hand over");
   }
   const t0 = Date.now();
   await ui.waitForFunction(() => !document.querySelector("#refreshBtn .spin"), null, { timeout: 120000 }).catch(() => errors.push("refresh still spinning after 120 s"));

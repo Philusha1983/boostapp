@@ -6,4 +6,12 @@
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher_legacy</item>
     </style>
     <style name="LoginTheme" parent="@android:style/Theme.Material.Light.NoActionBar" />
+    <!-- Quick log sheet: see-through, no title, no window animation (the page slides the sheet itself). -->
+    <style name="QuickTheme" parent="@android:style/Theme.Translucent.NoTitleBar">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:backgroundDimEnabled">false</item>
+    </style>
 </resources>

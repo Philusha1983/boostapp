@@ -49,31 +49,48 @@ object Notifier {
     }
 
     /**
-     * The after-lesson question. Tapping it, or its "log" button, opens the
-     * review screen for [key]; the other buttons (later, absent) are answered
-     * by [ReviewActionReceiver] without opening the app.
+     * The after-lesson question. Quick log (signed 15 Dec 2026): tapping it, or
+     * its "sheet" / "open" button, opens the small sheet over whatever app is on
+     * screen ([QuickActivity]); "log" (the weekly repeat's See plan) opens the app.
+     * Every other button (asPlanned, effort:N, undoQuick, later, absent) is
+     * answered by [ReviewActionReceiver] without opening anything, also on a
+     * locked phone. The engine updates the same notification for the next step.
      */
     fun showReview(ctx: Context, id: String, title: String, message: String, key: String, actionsJson: String): String {
         val nm = ctx.getSystemService(NotificationManager::class.java) ?: return id
         val code = id.hashCode()
-        fun openIntent(req: Int) = PendingIntent.getActivity(ctx, req,
+        val toApp = key.startsWith("plan:")
+        fun openApp(req: Int) = PendingIntent.getActivity(ctx, req,
             Intent(ctx, MainActivity::class.java).putExtra(EXTRA_REVIEW, key)
                 .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        fun openSheet(req: Int) = PendingIntent.getActivity(ctx, req,
+            Intent(ctx, QuickActivity::class.java).putExtra(EXTRA_REVIEW, key)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val actions = runCatching { org.json.JSONArray(actionsJson) }.getOrDefault(org.json.JSONArray())
+        var result = false
+        for (i in 0 until actions.length()) if (actions.optJSONObject(i)?.optString("id") == "undoQuick") result = true
         val b = Notification.Builder(ctx, CHANNEL_REVIEW)
             .setSmallIcon(R.drawable.ic_stat)
             .setContentTitle(title)
-            .setContentText(message)
+            .setContentText(message.lineSequence().firstOrNull() ?: "")
             .setStyle(Notification.BigTextStyle().bigText(message))
-            .setContentIntent(openIntent(code))
+            .setContentIntent(if (toApp) openApp(code) else openSheet(code))
             .setAutoCancel(true)
-        val actions = runCatching { org.json.JSONArray(actionsJson) }.getOrDefault(org.json.JSONArray())
+            .setOnlyAlertOnce(true)                 // the next step replaces it quietly
+            .setCategory(Notification.CATEGORY_REMINDER)
+        if (result) b.setTimeoutAfter(30 * 60_000L)  // "7 of 9 logged" goes away by itself
         for (i in 0 until actions.length()) {
             val a = actions.optJSONObject(i) ?: continue
             val act = a.optString("id"); val label = a.optString("label")
-            val pi = if (act == "log") openIntent(code + 1) else PendingIntent.getBroadcast(ctx, code + 2 + i,
-                Intent(ctx, ReviewActionReceiver::class.java).putExtra("key", key).putExtra("action", act).putExtra("nid", id),
-                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+            val pi = when (act) {
+                "log" -> openApp(code + 1)
+                "sheet", "open" -> openSheet(code + 1)
+                else -> PendingIntent.getBroadcast(ctx, code + 2 + i,
+                    Intent(ctx, ReviewActionReceiver::class.java).putExtra("key", key).putExtra("action", act).putExtra("nid", id),
+                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+            }
             @Suppress("DEPRECATION") b.addAction(Notification.Action.Builder(null, label, pi).build())
         }
         runCatching { nm.notify(code, b.build()) }
@@ -85,12 +102,14 @@ object Notifier {
     }
 }
 
-/** "Later" and "I wasn't there" on the after-lesson notification: answered by the engine, app stays closed. */
+/** The after-lesson notification's answers (Did it as planned, effort, Undo, Later, I wasn't there): answered by the engine, app stays closed. */
 class ReviewActionReceiver : android.content.BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
         val key = intent.getStringExtra("key") ?: return
         val action = intent.getStringExtra("action") ?: return
-        Notifier.clear(ctx, intent.getStringExtra("nid") ?: "")
+        // Quick-log steps replace the notification themselves; the others close it.
+        val quick = action == "asPlanned" || action == "undoQuick" || action.startsWith("effort:")
+        if (!quick) Notifier.clear(ctx, intent.getStringExtra("nid") ?: "")
         val pending = goAsync()
         val main = android.os.Handler(android.os.Looper.getMainLooper())
         var done = false
