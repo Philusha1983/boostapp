@@ -132,6 +132,36 @@
   // page: BoostApp's start page (indexnew.php), up to 45 s. Only when that
   // can't get in either (BoostApp wants the phone number + SMS code) does the
   // "signed out" banner and notification go out, as before.
+  // 14 Dec 2026, Philip's log (build 64, 19:50): the check and the quiet restore
+  // both said "signed out" while every request failed ("Failed to fetch" at the
+  // same second): the phone had no connection for the app (background job in
+  // Doze). The extension's in-page check can't tell "no answer" from "signed
+  // out". This copy can: offline = no request got any answer from BoostApp.
+  function confirmAuthOrOffline(timeoutMs) {
+    return (async () => {
+      const deadline = Date.now() + timeoutMs;
+      const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+      let answered = false;
+      for (;;) {
+        const h = document.getElementById("clientHeaderId");
+        if (h && h.dataset.id) return { loggedIn: true, how: "header" };
+        try {
+          const ctrl = new AbortController();
+          const t = setTimeout(() => ctrl.abort(), 8000);
+          let res;
+          try { res = await fetch("/ClassHistory.php", { credentials: "include", signal: ctrl.signal }); }
+          finally { clearTimeout(t); }
+          if (res) answered = true;
+          if (res && res.ok && !(res.redirected && !/ClassHistory\.php/i.test(res.url))) return { loggedIn: true, how: "probe" };
+        } catch (e) { /* no answer: offline, or BoostApp is down */ }
+        if (Date.now() >= deadline) return { loggedIn: false, offline: !answered };
+        await sleep(1500);
+      }
+    })();
+  }
+  // eslint-disable-next-line no-global-assign
+  confirmAuthInPage = confirmAuthOrOffline;
+
   const RESTORE_URL = SITE + "/indexnew.php";
   const RESTORE_WAIT_MS = 45000, RESTORE_RETRY_MS = 10 * 60e3;
   let restoring = null, lastRestoreFail = 0, heldNote = null;
@@ -142,7 +172,7 @@
     restoring = (async () => {
       console.log("[Auto-Book] sign-in check failed (" + why + "): restoring the session quietly");
       const t0 = Date.now();
-      let tab = null, ok = false, how = "";
+      let tab = null, ok = false, how = "", answered = false;
       try {
         tab = await chrome.tabs.create({ url: RESTORE_URL, active: false });
         await waitForTabComplete(tab.id);
@@ -153,6 +183,7 @@
           try {
             const r = await execInTabWithTimeout(tab.id, confirmAuthInPage, [Math.max(2000, Math.min(15000, deadline - Date.now()))], 20000);
             if (r && r.loggedIn) { ok = true; how = r.how || ""; }
+            else if (r && r.offline === false) answered = true;
           } catch (e) { await pause(1500); }
         }
       } catch (e) {
@@ -165,6 +196,10 @@
         rawSet({ bsab_auth: { loggedIn: true, checkedAt: Date.now(), reason: "restored quietly on the phone" } });
         try { await clearAuthFail(); } catch (e) {}
         console.log("[Auto-Book] quiet restore: signed in again (" + how + ", " + secs + " s), no notification");
+      } else if (!answered) {
+        // Nothing reached BoostApp: not a sign-out. Keep the current state, say nothing.
+        console.warn("[Auto-Book] quiet restore: no connection to BoostApp (" + secs + " s), not treated as signed out");
+        return "offline";
       } else {
         lastRestoreFail = Date.now();
         console.warn("[Auto-Book] quiet restore: BoostApp wants a real sign-in (" + secs + " s)");
@@ -195,7 +230,7 @@
           delete obj.bsab_auth;
           const since = Date.now();
           quietRestore(a.reason || "?").then(ok => {
-            if (ok) { heldNote = null; return; }
+            if (ok) { heldNote = null; return; }       // true, or "offline": keep "signed in"
             let now = null;
             local.get("bsab_auth", r => { now = r && r.bsab_auth; });
             // Signed in by hand meanwhile? Then the old verdict is stale.
@@ -217,19 +252,27 @@
   // Before an action (booking, cancel, history): if the check fails but the
   // quiet restore gets in, load the page again and carry on, instead of
   // failing the action ("auth" stops the booking loop).
-  const realAuthGate = authGate;
   // eslint-disable-next-line no-global-assign
   authGate = async function (tabId, waitMs) {
-    const denied = await realAuthGate(tabId, waitMs);
-    if (!denied) return null;
-    if (!(await quietRestore("check before an action"))) return denied;
+    const gate = await execInTabWithTimeout(tabId, confirmAuthOrOffline, [waitMs], waitMs + 10000);
+    if (!(gate && gate.loggedIn === false)) { await clearAuthFail(); return null; }   // as the extension: only a clear "no" stops
+    if (gate.offline) {
+      // Not "auth": the booking loop keeps retrying and the state stays signed in.
+      console.warn("[Auto-Book] sign-in check: no connection to BoostApp, not treated as signed out");
+      return { ok: false, offline: true, reason: "no connection to BoostApp" };
+    }
+    errRunTab("auth gate: could not confirm sign-in within", waitMs, "ms");
+    const denied = { ok: false, authFailed: true, reason: "not signed in (session could not be confirmed)" };
+    const r = await quietRestore("check before an action");
+    if (r === "offline") return { ok: false, offline: true, reason: "no connection to BoostApp" };
+    if (!r) { await recordAuthFail(); return denied; }
     try {
       const t = await chrome.tabs.get(tabId);
       await chrome.tabs.update(tabId, { url: t.url });
       await pause(1500);                       // let the reload start before waiting for it
       await waitForTabComplete(tabId);
-      const gate = await execInTabWithTimeout(tabId, confirmAuthInPage, [25000], 35000);
-      if (gate && gate.loggedIn) { await clearAuthFail(); console.log("[Auto-Book] action page signed in after the quiet restore"); return null; }
+      const g2 = await execInTabWithTimeout(tabId, confirmAuthOrOffline, [25000], 35000);
+      if (g2 && g2.loggedIn) { await clearAuthFail(); console.log("[Auto-Book] action page signed in after the quiet restore"); return null; }
     } catch (e) {}
     console.warn("[Auto-Book] restored, but the action page still isn't signed in");
     return denied;
@@ -242,7 +285,7 @@
     let st = null;
     local.get("bsab_auth", r => { st = r && r.bsab_auth; });
     if (st && st.reason === "signed out on the phone") return false;
-    return (await quietRestore("no session cookie")) || realHasSessionCookie();
+    return ((await quietRestore("no session cookie")) === true) || realHasSessionCookie();
   };
 
   // ---- 2. the hourly phone sync --------------------------------------------------

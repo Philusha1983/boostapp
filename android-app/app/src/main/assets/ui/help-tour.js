@@ -24,6 +24,12 @@
 // ---------------------------------------------------------------------------- What's new
 // Keyed by app build number (the test build N in the release title). Newest first.
 const WHATS_NEW = [
+  { build: 65, items: {
+    en: ["No more \"Signed out\" alarm when the phone just had no connection: if Auto-Book can't reach BoostApp at all (for example while the phone is asleep), it keeps you signed in and tries again later, instead of saying your session expired."],
+    he: ["אין יותר התראת \"התנתקת\" כשלטלפון פשוט לא היה חיבור: אם Auto-Book לא מצליח להגיע ל-BoostApp בכלל (למשל כשהטלפון במצב שינה), הוא משאיר אתכם מחוברים ומנסה שוב אחר כך, במקום לומר שהחיבור פג."],
+    uk: ["Більше жодного сповіщення «Ви вийшли», коли телефон просто був без зв'язку: якщо Auto-Book взагалі не може дістатися BoostApp (наприклад, коли телефон спить), він лишає вас у акаунті й пробує пізніше, а не каже, що сеанс завершився."],
+    ru: ["Больше никакого уведомления «Вы вышли», когда у телефона просто не было связи: если Auto-Book вообще не может достучаться до BoostApp (например, пока телефон спит), он оставляет вас в аккаунте и пробует позже, а не говорит, что сеанс истёк."],
+    ar: ["لا مزيد من تنبيه «سجّلت الخروج» عندما يكون الهاتف بلا اتصال فقط: إذا لم يستطع Auto-Book الوصول إلى BoostApp إطلاقًا (مثلًا أثناء سكون الهاتف)، يبقيك مسجّلًا ويحاول لاحقًا بدل أن يقول إن الجلسة انتهت."] } },
   { build: 64, items: {
     en: ["Month: swipe down from the top to refresh, the same as in Agenda."],
     he: ["חודש: החליקו למטה מלמעלה כדי לרענן, בדיוק כמו ברשימה."],
