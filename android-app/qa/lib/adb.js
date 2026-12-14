@@ -33,8 +33,8 @@ function useDevice(serial) { SERIAL = serial; }
 
 // ---------------------------------------------------------------- the app's words
 // i18n.js runs as is, so the guard and the finders work in every language.
-const I18N_FILE = path.resolve(__dirname, "../../app/src/main/assets/ui/i18n.js");
-const ctx = vm.createContext({ console });
+const I18N_FILE = path.resolve(__dirname, "../../../boost-autobook/ui/i18n.js");
+const ctx = vm.createContext({ console, window: {} });
 vm.runInContext(fs.readFileSync(I18N_FILE, "utf8") + "\n;this.__I18N = I18N; this.__setLang = setLang; this.__t = t; this.__getT = () => T;", ctx);
 const LANGS = ["en", "he", "uk", "ar", "ru"];
 let lang = "en";
@@ -208,13 +208,16 @@ function launch() {
 }
 function pid() { try { return sh(`pidof ${PKG}`).trim(); } catch (e) { return ""; } }
 /** The app's own exact booking alarms (SnipeReceiver), as epoch ms. */
-function snipeAlarms() {
+function exactAlarms() {
   const o = sh("dumpsys alarm");
   const out = [];
   const re = /RTC_WAKEUP #\d+: Alarm\{\S+ type \d+ origWhen (\d+) [^}]*app\.autobook\.android\}\s*\n\s*tag=\S*SnipeReceiver/g; let m;
   while ((m = re.exec(o))) out.push(+m[1]);
   return [...new Set(out)].sort();
 }
+// Booking alarms fire 20 s before the open time (:40 s); lesson reminders (exact:repeat:) fire on the minute, 5 min before start.
+function snipeAlarms() { return exactAlarms().filter(t => t % 60000 !== 0); }
+function reminderAlarms() { return exactAlarms().filter(t => t % 60000 === 0); }
 function permissions() {
   const o = sh(`dumpsys package ${PKG}`);
   const g = (p) => { const m = new RegExp(p.replace(/\./g, "\\.") + ": granted=(\\w+)").exec(o); return m ? m[1] === "true" : null; };
@@ -230,5 +233,5 @@ function logcat(since) {
 function deviceTime() { return sh("date '+%m-%d %H:%M:%S.000'").trim(); }
 
 module.exports = { PKG, adb, sh, sleep, devices, useDevice, setLang, t, tre, allLangs, LANGS, dump, dumpOnce, find, findAll, waitFor, match,
-  tap, tapXY, back, swipe, scrollDown, scrollUp, screen, screenshot, focused, appVersion, launch, pid, snipeAlarms, permissions,
+  tap, tapXY, back, swipe, scrollDown, scrollUp, screen, screenshot, focused, appVersion, launch, pid, snipeAlarms, reminderAlarms, permissions,
   logcat, deviceTime, guard, allow, forbiddenReason, SafetyError, get lastDump() { return lastDump; } };

@@ -25,7 +25,7 @@
  */
 "use strict";
 const fs = require("fs"), path = require("path"), vm = require("vm");
-const UI = path.resolve(__dirname, "../app/src/main/assets/ui");
+const UI = path.resolve(__dirname, "../../boost-autobook/ui");
 const TZ = "Asia/Jerusalem";
 
 // ---------------------------------------------------------------- helpers
@@ -122,7 +122,7 @@ const PLAN = [
     expect: ["Every file in assets/ui and assets/engine passes node --check"],
     run(q) {
       const { execFileSync } = require("child_process");
-      for (const dir of ["../app/src/main/assets/ui", "../app/src/main/assets/engine"]) {
+      for (const dir of ["../../boost-autobook/ui", "../app/src/main/assets/ui", "../app/src/main/assets/engine"]) {
         for (const f of fs.readdirSync(path.resolve(__dirname, dir)).filter(f => f.endsWith(".js"))) {
           let err = null; try { execFileSync(process.execPath, ["--check", path.resolve(__dirname, dir, f)], { stdio: "pipe" }); } catch (e) { err = String(e.stderr || e).split("\n").slice(0, 4).join(" "); }
           q.check(!err, "parses: " + f, "fail", err);
@@ -205,7 +205,7 @@ const PLAN = [
       q.check(pats.length === 2, `${pats.length} code patterns`);
       for (const [m, want] of [["קוד האימות שלך: 4829", "4829"], ["Your code is 482913. Call +972501234567", "482913"],
         ["12.12.2026 code 7781", "7781"], ["053-1234567, code 99887", "99887"]]) q.check(pick(m) === want, `${JSON.stringify(m)} → ${pick(m)}`);
-      const i18n = fs.readFileSync(path.join(root, "app/src/main/assets/ui/i18n.js"), "utf8");
+      const i18n = fs.readFileSync(path.join(root, "../boost-autobook/ui/i18n.js"), "utf8");
       q.check((i18n.match(/si_smsCopied: "[^"]*\{code\}/g) || []).length === 5, "si_smsCopied in 5 languages with {code}");
       const eng = fs.readFileSync(path.join(root, "app/src/main/assets/engine/phone-engine.js"), "utf8");
       const ekt = fs.readFileSync(path.join(root, "app/src/main/java/app/autobook/Engine.kt"), "utf8");
@@ -270,7 +270,8 @@ const PLAN = [
       const alarms = q.A.snipeAlarms();
       q.note("booking alarms: " + (alarms.map(a => new Date(a).toLocaleString("en-GB", { timeZone: TZ })).join(", ") || "none"));
       await q.home(); const autoOff = q.has({ text: q.tre("autoOffBanner") });
-      if (autoOff) { q.note("Auto-book is off on this phone"); q.check(!alarms.length, "no booking alarm while Auto-book is off", "fail", alarms.map(x => new Date(x).toISOString()).join(", ")); return; }
+      if (autoOff) { q.note("Auto-book is off on this phone"); q.check(!alarms.length, "no booking alarm while Auto-book is off", "fail", alarms.map(x => new Date(x).toISOString()).join(", "));
+        const rem = q.A.reminderAlarms ? q.A.reminderAlarms() : []; if (rem.length) q.note("lesson reminders (5 min before, not bookings): " + rem.map(a => new Date(a).toLocaleString("en-GB", { timeZone: TZ })).join(", ")); return; }
       const firstOfSlot = new Map();
       for (const c of list) { const k = c.cls + "|" + new Date(c.date + "T12:00:00Z").getUTCDay() + "|" + c.time; if (!firstOfSlot.has(k)) firstOfSlot.set(k, c); }
       const matched = new Set();

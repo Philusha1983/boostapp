@@ -660,7 +660,7 @@ html[dir="rtl"] .lgrp .chev { transform: rotate(135deg); }
 .rv-tgt { font-size: calc(12.5px * var(--fs)); color: var(--info-text); background: var(--info-bg); border-radius: 8px; padding: 6px 8px; }
 
 /* History › Workouts */
-.wx { display: flex; flex-direction: column; gap: 10px; }
+.wx { display: flex; flex-direction: column; gap: 10px; padding-top: 12px; }
 .wx-chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
 .rp-chip.on { background: var(--chip-on); border-color: var(--chip-on-bd); color: var(--chip-on-text); }
 .wx-cols { display: flex; justify-content: center; align-items: flex-end; gap: 6px; height: 150px; margin: 8px 0; border-bottom: 1px solid var(--line); }
