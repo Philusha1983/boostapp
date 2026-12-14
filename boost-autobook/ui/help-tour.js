@@ -343,20 +343,56 @@ const BETA_NEW = [
     ru: ["Добро пожаловать в бету Auto-Book, и спасибо за тестирование!", "Добавьте свои постоянные занятия в Мои занятия › Еженедельные слоты. Auto-Book записывает вас в момент открытия записи, даже с выключенным экраном.", "Что-то не так или есть идея? Настройки › Помощь отправляет это прямо Филиппу с нужными подробностями.", "Пульса из Fitbit и запланированных занятий в Google Calendar в бете пока нет."],
     ar: ["أهلًا بك في نسخة بيتا من Auto-Book، وشكرًا على التجربة!", "أضف دروسك الثابتة في حصصي › المواعيد الأسبوعية. يحجزها Auto-Book لحظة فتح التسجيل، حتى والشاشة مطفأة.", "هل هناك مشكلة أو لديك فكرة؟ الإعدادات › المساعدة يرسلها مباشرة إلى فيليب مع التفاصيل التي يحتاجها.", "نبض Fitbit والدروس المخططة في Google Calendar ليست في البيتا بعد."] } }
 ];
+
+// ---- Chrome (extension 2.0): its own What's new and the FAQ answers that differ ----------
+const CHROME_NEW = [
+  { ver: "2.0.0", items: {
+    en: ["Auto-Book in Chrome now has the same screens as the phone app: My lessons with Agenda and Month, Subscription, History and Settings at the bottom.", "Add lesson shows every day's classes with free spots, who's in and Book now. Weekly slots and Share sit next to it.", "New here: Calendar placeholders, Invite a friend, the muscle map's week ranges and 3D style, in-popup Help with screenshots.", "Your old settings moved to Settings › Booking on this computer. ⛶ opens Auto-Book as a full page.", "After-lesson review: your phone asks by default. Switch it on here in Settings if you log workouts on this computer."],
+    he: ["ל-Auto-Book ב-Chrome יש עכשיו אותם מסכים כמו באפליקציה לטלפון: השיעורים שלי עם סדר יום וחודש, מנוי, היסטוריה והגדרות בתחתית.", "הוספת שיעור מציגה את השיעורים של כל יום עם מקומות פנויים, מי רשום והזמנה מיידית. משבצות שבועיות ושיתוף לידה.", "חדש כאן: שיעורים מתוכננים ביומן, הזמנת חבר, טווחי שבוע ותצוגת תלת-ממד במפת השרירים, ועזרה עם צילומי מסך בתוך החלון.", "ההגדרות הישנות עברו להגדרות › הזמנה במחשב הזה. ⛶ פותח את Auto-Book כעמוד מלא.", "סיכום אחרי שיעור: כברירת מחדל הטלפון שואל. אפשר להפעיל כאן בהגדרות אם מתעדים אימונים במחשב הזה."],
+    uk: ["Auto-Book у Chrome тепер має ті самі екрани, що й застосунок на телефоні: Мої заняття з Розкладом і Місяцем, Абонемент, Історія та Налаштування внизу.", "Додати заняття показує заняття кожного дня з вільними місцями, хто записаний і Записатися зараз. Поруч Щотижневі слоти й Поділитися.", "Нове тут: заплановані заняття в календарі, Запросити друга, тижневі діапазони й 3D у карті м'язів, Допомога зі знімками екрана у вікні.", "Старі налаштування тепер у Налаштування › Запис на цьому комп'ютері. ⛶ відкриває Auto-Book на всю сторінку.", "Підсумок після заняття: за замовчуванням питає телефон. Увімкніть тут у Налаштуваннях, якщо записуєте тренування на цьому комп'ютері."],
+    ru: ["Auto-Book в Chrome теперь с теми же экранами, что и приложение на телефоне: Мои занятия с Расписанием и Месяцем, Абонемент, История и Настройки внизу.", "Добавить занятие показывает занятия каждого дня со свободными местами, кто записан и Записаться сейчас. Рядом Еженедельные слоты и Поделиться.", "Новое здесь: запланированные занятия в календаре, Пригласить друга, недельные диапазоны и 3D в карте мышц, Помощь со снимками экрана в окне.", "Старые настройки теперь в Настройки › Запись на этом компьютере. ⛶ открывает Auto-Book на всю страницу.", "Итог после занятия: по умолчанию спрашивает телефон. Включите здесь в Настройках, если записываете тренировки на этом компьютере."],
+    ar: ["صار لـ Auto-Book في Chrome نفس شاشات تطبيق الهاتف: حصصي مع الجدول والشهر، والاشتراك، والسجل، والإعدادات في الأسفل.", "إضافة درس تعرض حصص كل يوم مع الأماكن الشاغرة ومن سجّل واحجز الآن. وبجانبها المواعيد الأسبوعية والمشاركة.", "جديد هنا: الدروس المخططة في التقويم، ودعوة صديق، ونطاقات الأسبوع والعرض ثلاثي الأبعاد في خريطة العضلات، والمساعدة مع لقطات الشاشة داخل النافذة.", "انتقلت إعداداتك القديمة إلى الإعدادات › الحجز على هذا الحاسوب. ⛶ يفتح Auto-Book كصفحة كاملة.", "مراجعة ما بعد الدرس: الهاتف يسأل افتراضيًا. فعّلها هنا في الإعدادات إذا كنت تسجل التمارين على هذا الحاسوب."] } }
+];
+const CHROME_FAQ = {
+  en: [["Does Chrome book my lessons?", "Yes, while Chrome is open and the computer is awake. Auto-Book checks BoostApp regularly and starts trying a few minutes before registration opens (Settings › Booking on this computer). To book with the screen off, use the phone app as well."],
+    ["Where is my data kept?", "In this browser, on this computer. Nothing goes to a server of ours. Settings › Export saves a file you can import in the phone app."],
+    ["How do I update the extension?", "From the Chrome Web Store it updates by itself. If you installed the zip, Settings shows when a new version is out: download it and load it again."]],
+  he: [["האם Chrome מזמין לי שיעורים?", "כן, כל עוד Chrome פתוח והמחשב ער. Auto-Book בודק את BoostApp באופן קבוע ומתחיל לנסות כמה דקות לפני פתיחת ההרשמה (הגדרות › הזמנה במחשב הזה). כדי להזמין גם כשהמסך כבוי, כדאי להשתמש גם באפליקציה לטלפון."],
+    ["איפה נשמר המידע שלי?", "בדפדפן הזה, במחשב הזה. שום דבר לא עובר לשרת שלנו. הגדרות › ייצוא שומר קובץ שאפשר לייבא באפליקציה לטלפון."],
+    ["איך מעדכנים את התוסף?", "מחנות האינטרנט של Chrome הוא מתעדכן לבד. אם התקנת מקובץ zip, ההגדרות מראות כשיש גרסה חדשה: מורידים אותה וטוענים שוב."]],
+  uk: [["Chrome записує мене на заняття?", "Так, поки Chrome відкритий і комп'ютер не спить. Auto-Book регулярно перевіряє BoostApp і починає спроби за кілька хвилин до відкриття запису (Налаштування › Запис на цьому комп'ютері). Щоб записуватися з вимкненим екраном, користуйтеся також застосунком на телефоні."],
+    ["Де зберігаються мої дані?", "У цьому браузері, на цьому комп'ютері. Нічого не йде на наш сервер. Налаштування › Експорт зберігає файл, який можна імпортувати в застосунок на телефоні."],
+    ["Як оновити розширення?", "Із Chrome Web Store воно оновлюється саме. Якщо ви встановили zip, Налаштування покажуть, коли вийде нова версія: завантажте її й завантажте розширення знову."]],
+  ru: [["Chrome записывает меня на занятия?", "Да, пока Chrome открыт и компьютер не спит. Auto-Book регулярно проверяет BoostApp и начинает попытки за несколько минут до открытия записи (Настройки › Запись на этом компьютере). Чтобы записываться с выключенным экраном, пользуйтесь также приложением на телефоне."],
+    ["Где хранятся мои данные?", "В этом браузере, на этом компьютере. Ничего не уходит на наш сервер. Настройки › Экспорт сохраняет файл, который можно импортировать в приложение на телефоне."],
+    ["Как обновить расширение?", "Из Chrome Web Store оно обновляется само. Если вы ставили zip, Настройки покажут, когда выйдет новая версия: скачайте её и загрузите расширение заново."]],
+  ar: [["هل يحجز Chrome دروسي؟", "نعم، ما دام Chrome مفتوحًا والحاسوب غير نائم. يفحص Auto-Book موقع BoostApp بانتظام ويبدأ المحاولة قبل فتح التسجيل ببضع دقائق (الإعدادات › الحجز على هذا الحاسوب). للحجز والشاشة مطفأة، استخدم تطبيق الهاتف أيضًا."],
+    ["أين تُحفظ بياناتي؟", "في هذا المتصفح، على هذا الحاسوب. لا يذهب شيء إلى خادم لنا. الإعدادات › التصدير يحفظ ملفًا يمكنك استيراده في تطبيق الهاتف."],
+    ["كيف أحدّث الإضافة؟", "من سوق Chrome الإلكتروني تتحدث تلقائيًا. إذا ثبّتها من ملف zip، تُظهر الإعدادات صدور إصدار جديد: نزّله وحمّله مرة أخرى."]]
+};
+// Chrome's FAQ: its own answers, plus the phone's that apply everywhere (double booking, the plan, feedback).
+function faqList() {
+  const ph = FAQ[LANG] || FAQ.en;
+  if (window.AB_PLATFORM !== "chrome") return ph;
+  const c = CHROME_FAQ[LANG] || CHROME_FAQ.en;
+  return [c[0], ph[1], c[1], ph[5], c[2], ph[9]].filter(Boolean);
+}
 function newsItems(e) { return e.items ? (e.items[LANG] || e.items.en) : t("whatsNewStage1").split("\n").map(x => x.replace(/^•\s*/, "")).filter(Boolean); }
 
 function openWhatsNew(sinceBuild) {
   const mine = (S.app && S.app.build) || 0;
   const beta = isBeta(), myBeta = (S.app && S.app.beta) || 0;
   // On a beta, sinceBuild is the last beta number seen.
-  const list = beta ? BETA_NEW.filter(e => e.beta <= myBeta && (sinceBuild == null || e.beta > sinceBuild)).map(e => ({ ...e, build: e.beta }))
+  const chrome = window.AB_PLATFORM === "chrome";
+  const list = chrome ? CHROME_NEW.filter(e => sinceBuild == null || e.ver !== sinceBuild)
+    : beta ? BETA_NEW.filter(e => e.beta <= myBeta && (sinceBuild == null || e.beta > sinceBuild)).map(e => ({ ...e, build: e.beta }))
     : WHATS_NEW.filter(e => sinceBuild == null ? true : e.build > sinceBuild && (!mine || e.build <= mine));
-  const head = (e) => beta ? t("betaN", { n: e.beta }) : t("buildN", { n: e.build });
+  const head = (e) => chrome ? "Auto-Book " + e.ver : beta ? t("betaN", { n: e.beta }) : t("buildN", { n: e.build });
   if (!list.length) return null;
   const u = S.update;
   const go = sinceBuild != null ? (list.find(e => e.go) || {}).go : null;
   const el = h(`<div><div class="sh-t"><b>${esc(t("whatsNew"))}</b></div>
-    ${sinceBuild != null ? `<div class="sh-sub">${esc(beta ? t("betaN", { n: myBeta }) : t("wn_updated", { n: mine }))}</div>` : ""}
+    ${sinceBuild != null && !chrome ? `<div class="sh-sub">${esc(beta ? t("betaN", { n: myBeta }) : t("wn_updated", { n: mine }))}</div>` : ""}
     ${list.map(e => `${sinceBuild == null || list.length > 1 ? `<div class="sect">${esc(head(e))}</div>` : ""}<ul class="wn-list">${newsItems(e).map(x => `<li>${esc(x)}</li>`).join("")}</ul>`).join("")}
     ${sinceBuild == null && u && u.notes && u.build > mine ? `<div class="sect">${esc(t("latestBuild", { n: u.build }))}</div><div class="note" style="white-space:pre-line">${esc(u.notes)}</div>` : ""}
     ${sinceBuild != null ? `<div class="wn-btns"><button class="btn big soft" data-a="ok">${esc(t("wn_gotIt"))}</button>${go ? `<button class="btn big primary" data-a="show">${esc(t("wn_show"))}</button>` : ""}</div>` : ""}</div>`);
@@ -366,6 +402,13 @@ function openWhatsNew(sinceBuild) {
 }
 // After an update: show what's new once. A fresh install starts at its own build.
 function maybeWhatsNew() {
+  if (window.AB_PLATFORM === "chrome") {
+    // Once per version that has notes, existing installs included (2.0 changes the whole popup).
+    const v = (S.app && S.app.version) || "", seenV = ls.get("seenVer", "");
+    ls.set("seenVer", v);
+    if (seenV !== v && CHROME_NEW.some(e => e.ver === v)) openWhatsNew(seenV || "0");
+    return;
+  }
   if (isBeta()) {
     const b = (S.app && S.app.beta) || 0, seenB = ls.get("seenBeta", 0);
     ls.set("seenBeta", Math.max(seenB, b));
@@ -542,7 +585,7 @@ function openHelp(view) {
   let host;
   const canShots = !!(K && K.pickImages && K.postReport) && (!/FORMINIT_ID/.test(FORMINIT_URL) || !!window.__h_forminit);   // hidden until the ID is set (harness excepted)
   const faqHtml = () => {
-    const list = (FAQ[LANG] || FAQ.en).filter(([qq, a]) => !(isBeta() && /fitbit/i.test(qq + " " + a)))   // beta hides Fitbit for now
+    const list = faqList().filter(([qq, a]) => !(isBeta() && /fitbit/i.test(qq + " " + a)))   // beta hides Fitbit for now
       .filter(([qq, a]) => !q || (qq + " " + a).toLowerCase().includes(q.toLowerCase()));
     return `<input class="inp" id="faqQ" type="search" placeholder="${esc(t("faq_search"))}" value="${esc(q)}" aria-label="${esc(t("faq_search"))}">
       <div class="list faq">${list.map(([qq, a]) => `<details><summary>${esc(qq)}</summary><p>${esc(a)}</p></details>`).join("") || `<p class="muted" style="padding:12px 0">${esc(t("faq_none"))}</p>`}</div>`;

@@ -1076,13 +1076,135 @@ I18N.ar = {
   fb_note: "بيانات النبض تنتقل مباشرة من Google إلى هاتفك.", fb_synced: "تمت المزامنة، أُضيف {n}"
 };
 
+
+// ---- Extension 2.0 / parity (signed 14 Dec 2026): words for both platforms ----------------
+Object.assign(I18N.en, {
+  fullPage: "Open as a full page", logWorkout: "Log workout", logWorkoutSub: "Weights, reps and how it felt",
+  signInChrome: "Sign in on the BoostApp tab, then open Auto-Book again.",
+  updExtT: "Auto-Book {v} is out", updExtB: "You have {v}.", updExtGet: "Get it",
+  bk_row: "Booking on this computer", bk_limit: "Daily limit", bk_limitN: "{n} a day", bk_limitPlan: "From your plan ({n} a day)",
+  bk_limitWhy: "Your plan allows {n} a day. Change it only if the studio lets you book more.",
+  bk_limitSub: "Auto-Book reads it from your plan. The studio still checks its own limit.",
+  bk_line: "Checks every {m} min · starts {s} min early", bk_poll: "Check BoostApp every", bk_pollWhy: "How often Chrome looks for new lessons and changes.",
+  bk_lead: "Start before registration opens", bk_leadWhy: "Chrome starts trying this long before the second it opens.",
+  bk_lead_sub: "Only Chrome needs these. The phone books with an exact alarm instead.",
+  bk_studio: "Studio", bk_studioWhy: "Found when you sign in to BoostApp. Change only if it picked the wrong one: studio number and token.", bk_token: "Studio token", bk_min: "{n} min",
+  rv_row: "Ask how lessons went", rv_rowWhy: "About 75 minutes after a booked lesson. Turn it on only on the device you use after class.",
+  rv_rowWhyChrome: "Off in Chrome: your phone asks. Turn it on only if you log workouts on this computer.",
+  rv_onToast: "Auto-Book will ask after your lessons here", rv_offToast: "Auto-Book won't ask after lessons here",
+  unofficialExt: "Unofficial extension, not made by BoostApp.", fullImport: "Tap Import from a file again here.",
+  h_dash: "Full dashboard"
+});
+Object.assign(I18N.he, {
+  fullPage: "לפתוח כעמוד מלא", logWorkout: "לתעד אימון", logWorkoutSub: "משקלים, חזרות ואיך הרגיש",
+  signInChrome: "יש להתחבר בלשונית של BoostApp, ואז לפתוח שוב את Auto-Book.",
+  updExtT: "Auto-Book {v} יצא", updExtB: "הגרסה שלך: {v}.", updExtGet: "להוריד",
+  bk_row: "הזמנה במחשב הזה", bk_limit: "מגבלה יומית", bk_limitN: "{n} ביום", bk_limitPlan: "לפי המנוי ({n} ביום)",
+  bk_limitWhy: "המנוי מאפשר {n} ביום. לשנות רק אם הסטודיו מאפשר להזמין יותר.",
+  bk_limitSub: "Auto-Book קורא אותה מהמנוי. הסטודיו עדיין בודק את המגבלה שלו.",
+  bk_line: "בדיקה כל {m} דק׳ · מתחיל {s} דק׳ מוקדם", bk_poll: "לבדוק ב-BoostApp כל", bk_pollWhy: "באיזו תדירות Chrome מחפש שיעורים ושינויים חדשים.",
+  bk_lead: "להתחיל לפני פתיחת ההרשמה", bk_leadWhy: "Chrome מתחיל לנסות כמה זמן לפני השנייה שבה ההרשמה נפתחת.",
+  bk_lead_sub: "רק Chrome צריך את אלה. בטלפון ההזמנה נעשית בהתראה מדויקת.",
+  bk_studio: "סטודיו", bk_studioWhy: "מזוהה כשמתחברים ל-BoostApp. לשנות רק אם נבחר סטודיו שגוי: מספר סטודיו ומפתח.", bk_token: "מפתח סטודיו", bk_min: "{n} דק׳",
+  rv_row: "לשאול איך היה השיעור", rv_rowWhy: "כ-75 דקות אחרי שיעור שהוזמן. להפעיל רק במכשיר שבו משתמשים אחרי האימון.",
+  rv_rowWhyChrome: "כבוי ב-Chrome: הטלפון שואל. להפעיל רק אם מתעדים אימונים במחשב הזה.",
+  rv_onToast: "Auto-Book ישאל כאן אחרי השיעורים", rv_offToast: "Auto-Book לא ישאל כאן אחרי השיעורים",
+  unofficialExt: "תוסף לא רשמי, לא של BoostApp.", fullImport: "יש להקיש כאן שוב על ייבוא מקובץ.",
+  h_dash: "לוח מלא"
+});
+Object.assign(I18N.uk, {
+  fullPage: "Відкрити на всю сторінку", logWorkout: "Записати тренування", logWorkoutSub: "Вага, повтори й самопочуття",
+  signInChrome: "Увійдіть на вкладці BoostApp, потім знову відкрийте Auto-Book.",
+  updExtT: "Вийшов Auto-Book {v}", updExtB: "У вас {v}.", updExtGet: "Отримати",
+  bk_row: "Запис на цьому комп'ютері", bk_limit: "Денний ліміт", bk_limitN: "{n} на день", bk_limitPlan: "З абонемента ({n} на день)",
+  bk_limitWhy: "Абонемент дозволяє {n} на день. Змінюйте, лише якщо студія дозволяє більше.",
+  bk_limitSub: "Auto-Book бере його з абонемента. Студія все одно перевіряє свій ліміт.",
+  bk_line: "Перевірка кожні {m} хв · старт за {s} хв", bk_poll: "Перевіряти BoostApp кожні", bk_pollWhy: "Як часто Chrome шукає нові заняття та зміни.",
+  bk_lead: "Починати до відкриття запису", bk_leadWhy: "За скільки до секунди відкриття Chrome починає спроби.",
+  bk_lead_sub: "Це потрібно лише Chrome. Телефон записує за точним будильником.",
+  bk_studio: "Студія", bk_studioWhy: "Визначається, коли ви входите в BoostApp. Змінюйте, лише якщо вибрано не ту: номер студії та токен.", bk_token: "Токен студії", bk_min: "{n} хв",
+  rv_row: "Питати, як пройшло заняття", rv_rowWhy: "Приблизно через 75 хвилин після заброньованого заняття. Вмикайте лише на пристрої, яким користуєтеся після тренування.",
+  rv_rowWhyChrome: "У Chrome вимкнено: питає телефон. Вмикайте, лише якщо записуєте тренування на цьому комп'ютері.",
+  rv_onToast: "Auto-Book питатиме тут після занять", rv_offToast: "Auto-Book не питатиме тут після занять",
+  unofficialExt: "Неофіційне розширення, не від BoostApp.", fullImport: "Натисніть тут ще раз «Імпорт із файлу».",
+  h_dash: "Повна панель"
+});
+Object.assign(I18N.ru, {
+  fullPage: "Открыть на всю страницу", logWorkout: "Записать тренировку", logWorkoutSub: "Вес, повторы и самочувствие",
+  signInChrome: "Войдите на вкладке BoostApp, затем снова откройте Auto-Book.",
+  updExtT: "Вышел Auto-Book {v}", updExtB: "У вас {v}.", updExtGet: "Получить",
+  bk_row: "Запись на этом компьютере", bk_limit: "Дневной лимит", bk_limitN: "{n} в день", bk_limitPlan: "Из абонемента ({n} в день)",
+  bk_limitWhy: "Абонемент позволяет {n} в день. Меняйте, только если студия разрешает больше.",
+  bk_limitSub: "Auto-Book берёт его из абонемента. Студия всё равно проверяет свой лимит.",
+  bk_line: "Проверка каждые {m} мин · старт за {s} мин", bk_poll: "Проверять BoostApp каждые", bk_pollWhy: "Как часто Chrome ищет новые занятия и изменения.",
+  bk_lead: "Начинать до открытия записи", bk_leadWhy: "За сколько до секунды открытия Chrome начинает попытки.",
+  bk_lead_sub: "Это нужно только Chrome. Телефон записывает по точному будильнику.",
+  bk_studio: "Студия", bk_studioWhy: "Определяется при входе в BoostApp. Меняйте, только если выбрана не та: номер студии и токен.", bk_token: "Токен студии", bk_min: "{n} мин",
+  rv_row: "Спрашивать, как прошло занятие", rv_rowWhy: "Примерно через 75 минут после забронированного занятия. Включайте только на устройстве, которым пользуетесь после тренировки.",
+  rv_rowWhyChrome: "В Chrome выключено: спрашивает телефон. Включайте, только если записываете тренировки на этом компьютере.",
+  rv_onToast: "Auto-Book будет спрашивать здесь после занятий", rv_offToast: "Auto-Book не будет спрашивать здесь после занятий",
+  unofficialExt: "Неофициальное расширение, не от BoostApp.", fullImport: "Нажмите здесь ещё раз «Импорт из файла».",
+  h_dash: "Полная панель"
+});
+Object.assign(I18N.ar, {
+  fullPage: "فتح كصفحة كاملة", logWorkout: "تسجيل التمرين", logWorkoutSub: "الأوزان والتكرارات وكيف شعرت",
+  signInChrome: "سجّل الدخول في تبويب BoostApp، ثم افتح Auto-Book مرة أخرى.",
+  updExtT: "صدر Auto-Book {v}", updExtB: "لديك {v}.", updExtGet: "تنزيل",
+  bk_row: "الحجز على هذا الحاسوب", bk_limit: "الحد اليومي", bk_limitN: "{n} في اليوم", bk_limitPlan: "حسب اشتراكك ({n} في اليوم)",
+  bk_limitWhy: "يسمح اشتراكك بـ {n} في اليوم. غيّره فقط إذا كان الاستوديو يسمح بأكثر.",
+  bk_limitSub: "يقرأه Auto-Book من اشتراكك. ويبقى الاستوديو يتحقق من حده الخاص.",
+  bk_line: "فحص كل {m} د · يبدأ قبل {s} د", bk_poll: "فحص BoostApp كل", bk_pollWhy: "عدد مرات بحث Chrome عن دروس وتغييرات جديدة.",
+  bk_lead: "البدء قبل فتح التسجيل", bk_leadWhy: "كم قبل لحظة الفتح يبدأ Chrome المحاولة.",
+  bk_lead_sub: "يحتاجها Chrome فقط. الهاتف يحجز بمنبّه دقيق.",
+  bk_studio: "الاستوديو", bk_studioWhy: "يُعرف عند تسجيل الدخول إلى BoostApp. غيّره فقط إذا اختير استوديو خاطئ: رقم الاستوديو والرمز.", bk_token: "رمز الاستوديو", bk_min: "{n} د",
+  rv_row: "السؤال عن الدرس", rv_rowWhy: "بعد نحو 75 دقيقة من درس محجوز. فعّله فقط على الجهاز الذي تستخدمه بعد التمرين.",
+  rv_rowWhyChrome: "متوقف في Chrome: الهاتف يسأل. فعّله فقط إذا كنت تسجل التمارين على هذا الحاسوب.",
+  rv_onToast: "سيسأل Auto-Book هنا بعد دروسك", rv_offToast: "لن يسأل Auto-Book هنا بعد الدروس",
+  unofficialExt: "إضافة غير رسمية، ليست من BoostApp.", fullImport: "اضغط هنا مرة أخرى على الاستيراد من ملف.",
+  h_dash: "اللوحة الكاملة"
+});
+// Chrome's own wording where the phone app's says "phone" (same keys).
+var I18N_CHROME = {
+  en: { importExt: "Import from a file", importWhy: "A backup from the phone app or another browser.",
+    bodyHintPhone: "Used for the muscle map. Stays in this browser.", w_small: "Unofficial. You sign in with your own BoostApp account, and your data stays in this browser.",
+    signOutB: "Your weekly slots and settings stay in this browser. You'll sign in to BoostApp again on its own page.", theme_system: "Same as the computer",
+    namesNote: "Names come from the studio and stay in this browser.", cal_onWhy: "Off: this computer stops adding them and removes the ones it added.",
+    fb_note: "Heart-rate data goes straight from Google to this browser.", rp_diagWhy: "Extension version, browser, last check. E-mails and phone numbers are removed.",
+    engineDown: "Auto-Book couldn't reach its background. Close this window and open Auto-Book again." },
+  he: { importExt: "ייבוא מקובץ", importWhy: "גיבוי מהאפליקציה לטלפון או מדפדפן אחר.",
+    bodyHintPhone: "משמש למפת השרירים. נשאר בדפדפן הזה.", w_small: "לא רשמי. מתחברים עם חשבון BoostApp שלך, והמידע נשאר בדפדפן הזה.",
+    signOutB: "המשבצות השבועיות וההגדרות נשארות בדפדפן הזה. ההתחברות הבאה ל-BoostApp תהיה בעמוד שלו.", theme_system: "כמו במחשב",
+    namesNote: "השמות מגיעים מהסטודיו ונשארים בדפדפן הזה.", cal_onWhy: "כבוי: המחשב הזה מפסיק להוסיף אותם ומסיר את אלה שהוסיף.",
+    fb_note: "נתוני הדופק עוברים ישירות מ-Google לדפדפן הזה.", rp_diagWhy: "גרסת התוסף, הדפדפן והבדיקה האחרונה. כתובות מייל ומספרי טלפון מוסרים.",
+    engineDown: "Auto-Book לא הצליח להגיע לרכיב הרקע. יש לסגור את החלון ולפתוח שוב." },
+  uk: { importExt: "Імпорт із файлу", importWhy: "Резервна копія з застосунку на телефоні або іншого браузера.",
+    bodyHintPhone: "Для карти м'язів. Лишається в цьому браузері.", w_small: "Неофіційно. Ви входите своїм акаунтом BoostApp, а дані лишаються в цьому браузері.",
+    signOutB: "Щотижневі слоти й налаштування лишаються в цьому браузері. Наступний вхід у BoostApp буде на його сторінці.", theme_system: "Як на комп'ютері",
+    namesNote: "Імена надходять від студії й лишаються в цьому браузері.", cal_onWhy: "Вимкнено: цей комп'ютер більше не додає їх і прибирає додані.",
+    fb_note: "Дані пульсу йдуть прямо від Google у цей браузер.", rp_diagWhy: "Версія розширення, браузер, остання перевірка. Пошту й номери телефонів прибрано.",
+    engineDown: "Auto-Book не зміг зв'язатися з фоновою частиною. Закрийте вікно й відкрийте знову." },
+  ru: { importExt: "Импорт из файла", importWhy: "Резервная копия из приложения на телефоне или другого браузера.",
+    bodyHintPhone: "Для карты мышц. Остаётся в этом браузере.", w_small: "Неофициально. Вы входите своим аккаунтом BoostApp, а данные остаются в этом браузере.",
+    signOutB: "Еженедельные слоты и настройки остаются в этом браузере. Следующий вход в BoostApp будет на его странице.", theme_system: "Как на компьютере",
+    namesNote: "Имена приходят от студии и остаются в этом браузере.", cal_onWhy: "Выключено: этот компьютер больше не добавляет их и убирает добавленные.",
+    fb_note: "Данные пульса идут прямо от Google в этот браузер.", rp_diagWhy: "Версия расширения, браузер, последняя проверка. Почта и номера телефонов удалены.",
+    engineDown: "Auto-Book не смог связаться с фоновой частью. Закройте окно и откройте снова." },
+  ar: { importExt: "استيراد من ملف", importWhy: "نسخة احتياطية من تطبيق الهاتف أو من متصفح آخر.",
+    bodyHintPhone: "لخريطة العضلات. يبقى في هذا المتصفح.", w_small: "غير رسمي. تسجّل الدخول بحساب BoostApp الخاص بك، وتبقى بياناتك في هذا المتصفح.",
+    signOutB: "تبقى حصصك الأسبوعية وإعداداتك في هذا المتصفح. سيكون تسجيل الدخول التالي إلى BoostApp في صفحته.", theme_system: "مثل الحاسوب",
+    namesNote: "الأسماء من الاستوديو وتبقى في هذا المتصفح.", cal_onWhy: "متوقف: يتوقف هذا الحاسوب عن إضافتها ويزيل ما أضافه.",
+    fb_note: "تنتقل بيانات النبض مباشرة من Google إلى هذا المتصفح.", rp_diagWhy: "إصدار الإضافة والمتصفح وآخر فحص. تُحذف عناوين البريد وأرقام الهواتف.",
+    engineDown: "تعذّر على Auto-Book الوصول إلى جزئه الخلفي. أغلق النافذة وافتحه مرة أخرى." }
+};
+
 function setLang(lang) {
   LANG = I18N[lang] ? lang : "en";
   T = WDS[LANG] || WDS.en;
 }
 function t(key, params) {
   const d = I18N[LANG] || I18N.en;
-  let s = d[key] != null ? d[key] : (I18N.en[key] != null ? I18N.en[key] : key);
+  const c = window.AB_PLATFORM === "chrome" ? (I18N_CHROME[LANG] || I18N_CHROME.en) : null;
+  let s = c && c[key] != null ? c[key] : d[key] != null ? d[key] : (I18N.en[key] != null ? I18N.en[key] : key);
   if (params) for (const k in params) s = s.split("{" + k + "}").join(params[k] == null ? "" : params[k]);
   return s;
 }

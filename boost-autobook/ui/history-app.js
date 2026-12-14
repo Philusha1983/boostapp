@@ -102,6 +102,7 @@ function closeHxMenu() { if (HX.menu) { HX.menu.remove(); HX.menu = null; docume
 function toggleHxMenu(p) {
   if (HX.menu) { closeHxMenu(); return; }
   const m = HX.menu = h(`<div class="hx-menu" role="menu">
+    <button role="menuitem" data-m="dash">${esc(t("h_dash"))}</button>
     <button role="menuitem" data-m="share">${esc(t("h_share"))}</button>
     <button role="menuitem" data-m="csv">${esc(t("h_csv"))}</button>
     <button role="menuitem" data-m="refresh">${esc(t("refresh"))}</button>
@@ -115,6 +116,9 @@ function toggleHxMenu(p) {
 }
 async function hxAction(p, k) {
   const w = frameWin();
+  // The extension's whole dashboard (punch card, badges, by class and teacher, Compare):
+  // its own tab in Chrome, a full-screen layer on the phone (parity, signed 14 Dec 2026).
+  if (k === "dash") { if (window.AB_PLATFORM === "chrome") openLink(chrome.runtime.getURL("history.html")); else openStoryLayer("dashboard"); return; }
   if (k === "csv") { if (w && w.exportCsvFile) w.exportCsvFile(); return; }
   if (k === "share") {
     const tpls = ["wrapped", "streak", "badges", "weekday"];
@@ -143,8 +147,9 @@ async function hxAction(p, k) {
 }
 
 // ---- Story (the extension's, full screen) ---------------------------------------------
-function openStoryLayer() {
-  const el = h(`<div class="hx-story"><iframe title="${esc(t("h_story"))}" src="${EXT_BASE}history.html?phone=1&view=story&lang=${LANG}"></iframe></div>`);
+function openStoryLayer(view) {
+  view = view === "dashboard" ? "dashboard" : "story";
+  const el = h(`<div class="hx-story"><iframe title="${esc(t(view === "story" ? "h_story" : "h_dash"))}" src="${EXT_BASE}history.html?phone=1&view=${view}&lang=${LANG}"></iframe></div>`);
   document.body.appendChild(el);
   let closed = false;
   const layer = { kind: "story", el, close() { if (closed) return; closed = true; const i = stack.indexOf(layer); if (i >= 0) stack.splice(i, 1); syncBack(); el.remove(); } };
@@ -154,7 +159,7 @@ function openStoryLayer() {
     try {
       const w = f.contentWindow, orig = w.setView;
       // The story's Close and its last Next go back to the dashboard: here they close the layer.
-      w.setView = function (v) { if (v === "story") return orig.call(this, v); layer.close(); };
+      w.setView = function (v) { if (v === view || view === "dashboard") return orig.call(this, v); layer.close(); };
     } catch (e) {}
   });
 }
