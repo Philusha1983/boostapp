@@ -73,7 +73,7 @@
 <header>
   <h1>Privacy Policy: Android app</h1>
   <div class="sub">Auto-Book for Android, a free, open-source app.<br>
-  Effective 6 December 2026.
+  Effective 14 December 2026.
   This policy is also available <a href="privacy-app-he.html" hreflang="he">in Hebrew</a>.
   The Chrome extension has <a href="privacy.html">its own privacy policy</a>.</div>
 </header>
@@ -83,7 +83,7 @@
 <div class="callout">
   <strong>The short version.</strong> There is no server. Everything the app
   knows lives on your own phone. Nothing is sent to the developer unless you send
-  a problem report yourself, nothing is sold, and there is no account to create. The app talks to your studio's own
+  feedback yourself, nothing is sold, and there is no account to create. The app talks to your studio's own
   website as you, using the session you created by signing in there, and, only
   if you choose to connect one, to your own Fitbit / Google health account.
 </div>
@@ -114,22 +114,30 @@ this page can be checked:
     <tr><td>Health data: heart rate, heart-rate zones, calories and steps around a class</td>
         <td>Your own Fitbit / Google health account, only if you connect it</td>
         <td>The app's private storage on your phone, and back to your own health account as a workout</td></tr>
-    <tr><td>Lessons you plan to book (name, date, time, when registration opens), only if you connect Google Calendar</td>
-        <td>Your own rules in the app</td>
-        <td>A calendar the app creates in your own Google account, "Auto-Book · planned"</td></tr>
-    <tr><td>A problem report: what you write, an optional e-mail for a reply, and diagnostic info unless you switch it off</td>
-        <td>You, in Settings › Report a problem, only when you tap Send</td>
-        <td>E-mailed to the developer through Web3Forms</td></tr>
+    <tr><td>Your after-lesson log: what you did in each part of the lesson, weights and reps, effort, any pain you note</td>
+        <td>You, when you answer the app's "How did it go?" question after a lesson</td>
+        <td>The app's private storage on your phone only</td></tr>
+    <tr><td>Planned lessons, as placeholder events (lesson name, time and when registration opens)</td>
+        <td>Your weekly slots and the studio's schedule</td>
+        <td>A calendar called "Auto-Book · planned" in your own Google Calendar, only if you connect it</td></tr>
+    <tr><td>Feedback (a problem or a feature idea): what you write, an optional e-mail for a reply, diagnostic info if you leave it on, and up to 3 screenshots you pick</td>
+        <td>You, in Settings › Send feedback, only when you tap Send</td>
+        <td>The developer: through Web3Forms, or through Forminit when you add screenshots</td></tr>
   </tbody>
 </table>
 
 <h2>What is never collected</h2>
 <ul>
-  <li>No analytics, telemetry, automatic crash reporting or usage statistics. A problem report is sent only when you write one and tap Send.</li>
+  <li>No analytics, telemetry, automatic crash reporting or usage statistics. Feedback is sent only when you write it and tap Send.</li>
   <li>No account, sign-up, email address or profile with the developer.</li>
   <li>No advertising identifiers, no location, no contacts, and no data sold or shared with anyone.</li>
   <li>No passwords. You sign in on the studio's own page with a one-time code,
       and on Google's own page in your phone's browser. The app never sees either password.</li>
+  <li>No text messages. The app has no SMS permission. When the studio's sign-in code
+      arrives by SMS, Android itself asks whether Auto-Book may read that one message.
+      If you allow it, the app takes the code out of it, puts it into the studio's code
+      box on your phone, and keeps nothing: the message and the code are not stored or
+      sent anywhere. If you decline, you type the code yourself.</li>
 </ul>
 
 <h2>Health data</h2>
@@ -145,36 +153,43 @@ without it. You can disconnect at any time in Settings › Fitbit Air &amp; heal
 which cancels the app's access to your Google account. Heart-rate results already
 saved for past classes stay in the app until you clear its storage or uninstall it.</p>
 
-<h2>Calendar placeholders</h2>
-<p>Optional, off until you connect it. If you connect Google Calendar in Settings › Calendar: planned lessons, the app creates one
-calendar in your own Google account, "Auto-Book · planned", and adds an entry for each
-lesson a rule of yours will book: the lesson name, date and time, when registration
-opens, and whether you ended up on a waiting list or the lesson was full. Each entry is
-removed once the booking is confirmed (BoostApp then adds its own event) and after the
-lesson has passed.</p>
-<p>The permission asked for (<code>calendar.app.created</code>) only lets the app see and
-change calendars it created itself. It cannot read your other calendars, BoostApp's
-calendar or anyone else's. The entries go straight from your phone to your Google account and
-are never sent to the developer; the sign-in token stays on your phone. Disconnecting in
-Settings › Calendar: planned lessons deletes the "Auto-Book · planned" calendar with everything in it and cancels the
-access. Auto-Book's use of information received from Google APIs adheres to the
-<a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>,
-including the Limited Use requirements.</p>
+<h2>Google Calendar</h2>
+<p>If you connect Google Calendar (Settings › Calendar: planned lessons), the app
+creates one calendar in your Google account, "Auto-Book · planned", and adds a
+placeholder for each lesson it plans to book in the next 2, 4 or 8 weeks. When the
+studio confirms a booking, the placeholder is removed; the studio's own calendar
+event takes over. Google lets the app see and change only the calendar it created.
+It never reads or changes your other calendars or the studio's.</p>
+<p>Connecting is optional. Disconnecting deletes the "Auto-Book · planned" calendar
+with every placeholder in it, and cancels the app's access to your Google account.</p>
 
-<h2>Problem reports</h2>
-<p>Settings › Report a problem lets you write to the developer from inside the app.
-Nothing is sent until you tap Send report. The report contains what you wrote, the
+<h2>Feedback</h2>
+<p>Settings › Send feedback lets you write to the developer from inside the app,
+about a problem or a feature idea. Nothing is sent until you tap Send. Feedback
+contains what you wrote (for an idea, also how it would help you, if you say), the
 app's language, and an e-mail address only if you give one for a reply.</p>
-<p>By default it also includes diagnostic info, which you can switch off and can read
-in full before sending (See what's included): the app build and version, Android
-version, phone model, your studio's number, whether you are signed in, whether
-auto-book is on, how many weekly, one-off and booked lessons you have, the time and
-result of the last check, and the last 50 lines of the app's log. The log can mention
-lesson names and times. E-mail addresses, phone numbers and long codes such as
-sign-in tokens are blanked out of it before it leaves the phone.</p>
-<p>The report goes through Web3Forms, a form-to-email service, to the developer's
-inbox. The developer uses it only to answer you and fix the problem, and never
-shares it. Web3Forms handles it under its own privacy policy.</p>
+<p>It can also include diagnostic info. It is on by default for a problem and off
+for an idea, you can switch it either way, and you can read it in full before
+sending (See what's included): the app build and version, Android version, phone
+model, your studio's number, whether you are signed in, whether auto-book is on,
+how many weekly, one-off and booked lessons you have, the time and result of the
+last check, and the last 50 lines of the app's log. The log can mention lesson
+names and times. E-mail addresses, phone numbers and long codes such as sign-in
+tokens are blanked out of it before it leaves the phone.</p>
+<p>You can add up to 3 screenshots, picked with Android's photo picker, so the app
+gets only the pictures you choose and needs no access to your photos. It makes a
+smaller copy of each in its own temporary folder, which Android clears.</p>
+<p>How it is sent depends on screenshots:</p>
+<ul>
+  <li><strong>Without screenshots</strong>, it goes through Web3Forms, a form-to-email
+      service, to the developer's inbox.</li>
+  <li><strong>With screenshots</strong>, it goes with the pictures to Forminit, a form
+      service. Forminit keeps the feedback and screenshots in the developer's account
+      and e-mails the developer that it arrived. The developer deletes them once they
+      are no longer needed.</li>
+</ul>
+<p>The developer uses feedback only to answer you and improve the app, and never
+shares it. Web3Forms and Forminit handle it under their own privacy policies.</p>
 
 <h2>Who else is involved</h2>
 <p>When you use the app, data moves between your phone and these parties only.
@@ -193,9 +208,19 @@ Each is governed by its own privacy policy, not this one:</p>
       no personal data, but like any web request it reaches GitHub from your
       phone's internet address.</li>
   <li><strong>Google Fonts</strong>, which serves the typeface the app's screens use.</li>
-  <li><strong>Web3Forms</strong>, only if you send a problem report: it delivers
-      the report described above to the developer by e-mail. Like any web request,
-      it reaches Web3Forms from your phone's internet address.</li>
+  <li><strong>YouTube</strong>, only when you tap a video link in a lesson plan: the
+      video plays inside the app from youtube-nocookie.com, YouTube's privacy-enhanced
+      mode. YouTube receives what any video view sends (your phone's internet address,
+      device details and that the video was opened from Auto-Book). The app sends
+      YouTube nothing else.</li>
+  <li><strong>Google Play services</strong>, on your phone, while the studio's sign-in
+      page is open: it watches for the text with your sign-in code and shows Android's
+      "Allow Auto-Book to read this message?" prompt. The app receives only a message
+      you allowed, and nothing leaves your phone for it.</li>
+  <li><strong>Web3Forms</strong>, only if you send feedback without screenshots: it
+      e-mails it to the developer.</li>
+  <li><strong>Forminit</strong>, only if you send feedback with screenshots: it keeps
+      the feedback and pictures for the developer and e-mails a notice.</li>
 </ul>
 
 <h2>Permissions, and why each one exists</h2>
@@ -218,7 +243,10 @@ Each is governed by its own privacy policy, not this one:</p>
 
 <h2>Your data, your control</h2>
 <ul>
-  <li><strong>Export</strong>: Settings › Export saves your slots and settings to a file you choose.</li>
+  <li><strong>Export</strong>: Settings › Export saves everything the app keeps, except
+      sign-in details, to a file you choose: slots, settings, class history, lesson
+      plans, heart-rate data and your after-lesson log. The file is not encrypted, so
+      keep it private.</li>
   <li><strong>Import</strong>: Settings › Import brings in a file exported from the extension or the app.
       The extension's "Save file for the phone" file also carries your class history,
       saved lesson plans and heart-rate data, so the app can show them. It never
@@ -251,7 +279,7 @@ project's <a href="https://github.com/Philusha1983/boostapp/blob/main/CHANGELOG.
 
 <h2>Contact</h2>
 <p>Questions about this policy, or about anything the app does: use Settings ›
-Report a problem in the app, <a href="https://github.com/Philusha1983/boostapp/issues" target="_blank" rel="noopener">GitHub Issues</a>,
+Send feedback in the app, <a href="https://github.com/Philusha1983/boostapp/issues" target="_blank" rel="noopener">GitHub Issues</a>,
 or write through the feedback form on <a href="./">this site</a>.</p>
 
 </main>
