@@ -123,6 +123,128 @@
     });
   }
 
+  // ---- 1b. quiet session restore (14 Dec 2026, option A) ----------------------------
+  // The extension's sign-in checks wait 25-30 s in a hidden page for BoostApp to
+  // show the signed-in header. On an idle phone that page can be too slow, so
+  // the app said "signed out" although tapping Sign in got straight back in
+  // (BoostApp's own start page restored the session, no SMS). Now, before the
+  // app tells you you're signed out, it does that same step itself, in a hidden
+  // page: BoostApp's start page (indexnew.php), up to 45 s. Only when that
+  // can't get in either (BoostApp wants the phone number + SMS code) does the
+  // "signed out" banner and notification go out, as before.
+  const RESTORE_URL = SITE + "/indexnew.php";
+  const RESTORE_WAIT_MS = 45000, RESTORE_RETRY_MS = 10 * 60e3;
+  let restoring = null, lastRestoreFail = 0, heldNote = null;
+  const pause = (ms) => new Promise(r => setTimeout(r, ms));
+  function quietRestore(why) {
+    if (restoring) return restoring;
+    if (Date.now() - lastRestoreFail < RESTORE_RETRY_MS) return Promise.resolve(false);
+    restoring = (async () => {
+      console.log("[Auto-Book] sign-in check failed (" + why + "): restoring the session quietly");
+      const t0 = Date.now();
+      let tab = null, ok = false, how = "";
+      try {
+        tab = await chrome.tabs.create({ url: RESTORE_URL, active: false });
+        await waitForTabComplete(tab.id);
+        const deadline = t0 + RESTORE_WAIT_MS;
+        // BoostApp's start page may move on to Home by itself, which ends an
+        // injected check; then inject again until the time is up.
+        while (!ok && Date.now() < deadline) {
+          try {
+            const r = await execInTabWithTimeout(tab.id, confirmAuthInPage, [Math.max(2000, Math.min(15000, deadline - Date.now()))], 20000);
+            if (r && r.loggedIn) { ok = true; how = r.how || ""; }
+          } catch (e) { await pause(1500); }
+        }
+      } catch (e) {
+        console.warn("[Auto-Book] quiet restore could not open BoostApp:", String(e && e.message || e));
+      } finally {
+        if (tab) { try { await chrome.tabs.remove(tab.id); } catch (e) {} }
+      }
+      const secs = Math.round((Date.now() - t0) / 1000);
+      if (ok) {
+        rawSet({ bsab_auth: { loggedIn: true, checkedAt: Date.now(), reason: "restored quietly on the phone" } });
+        try { await clearAuthFail(); } catch (e) {}
+        console.log("[Auto-Book] quiet restore: signed in again (" + how + ", " + secs + " s), no notification");
+      } else {
+        lastRestoreFail = Date.now();
+        console.warn("[Auto-Book] quiet restore: BoostApp wants a real sign-in (" + secs + " s)");
+      }
+      return ok;
+    })();
+    restoring.then(() => { restoring = null; }, () => { restoring = null; });
+    return restoring;
+  }
+
+  // Every "signed out" verdict goes through storage, from three places in the
+  // extension's code: the 25 s check before an action (authGate), Home in a
+  // hidden page not showing the header within 30 s (syncFromPage), and the
+  // session cookie missing (verifyAuth). While you were signed in, such a write
+  // is held back and the quiet restore runs first; the verdict is written (and
+  // its notification shown) only if the restore fails. Signing out yourself in
+  // Settings is never held.
+  const local = chrome.storage.local;
+  const rawSet = local.set.bind(local);
+  local.set = function (obj, cb) {
+    try {
+      const a = obj && obj.bsab_auth;
+      if (a && a.loggedIn === false && a.reason !== "signed out on the phone") {
+        let cur = null;
+        local.get("bsab_auth", r => { cur = r && r.bsab_auth; });   // the shim answers at once
+        if (cur && cur.loggedIn === true) {
+          obj = Object.assign({}, obj);
+          delete obj.bsab_auth;
+          const since = Date.now();
+          quietRestore(a.reason || "?").then(ok => {
+            if (ok) { heldNote = null; return; }
+            let now = null;
+            local.get("bsab_auth", r => { now = r && r.bsab_auth; });
+            // Signed in by hand meanwhile? Then the old verdict is stale.
+            if (!(now && now.loggedIn === true && (now.checkedAt || 0) > since)) rawSet({ bsab_auth: Object.assign({}, a, { checkedAt: Date.now() }) });
+            if (heldNote) { const n = heldNote; heldNote = null; realNotify(n.title, n.message); }
+          });
+        }
+      }
+    } catch (e) {}
+    return rawSet(obj, cb);
+  };
+  // The "Signed out of BoostApp" notification waits for the restore's answer.
+  const realNotify = notify;
+  // eslint-disable-next-line no-global-assign
+  notify = function (title, message) {
+    if (restoring && /Signed out of BoostApp/.test(String(title))) { heldNote = { title, message }; return; }
+    return realNotify(title, message);
+  };
+  // Before an action (booking, cancel, history): if the check fails but the
+  // quiet restore gets in, load the page again and carry on, instead of
+  // failing the action ("auth" stops the booking loop).
+  const realAuthGate = authGate;
+  // eslint-disable-next-line no-global-assign
+  authGate = async function (tabId, waitMs) {
+    const denied = await realAuthGate(tabId, waitMs);
+    if (!denied) return null;
+    if (!(await quietRestore("check before an action"))) return denied;
+    try {
+      const t = await chrome.tabs.get(tabId);
+      await chrome.tabs.update(tabId, { url: t.url });
+      await pause(1500);                       // let the reload start before waiting for it
+      await waitForTabComplete(tabId);
+      const gate = await execInTabWithTimeout(tabId, confirmAuthInPage, [25000], 35000);
+      if (gate && gate.loggedIn) { await clearAuthFail(); console.log("[Auto-Book] action page signed in after the quiet restore"); return null; }
+    } catch (e) {}
+    console.warn("[Auto-Book] restored, but the action page still isn't signed in");
+    return denied;
+  };
+  // No session cookie: try the restore before the booking gives up.
+  const realHasSessionCookie = hasSessionCookie;
+  // eslint-disable-next-line no-global-assign
+  hasSessionCookie = async function () {
+    if (await realHasSessionCookie()) return true;
+    let st = null;
+    local.get("bsab_auth", r => { st = r && r.bsab_auth; });
+    if (st && st.reason === "signed out on the phone") return false;
+    return (await quietRestore("no session cookie")) || realHasSessionCookie();
+  };
+
   // ---- 2. the hourly phone sync --------------------------------------------------
   let syncing = null;
   async function phoneSync(reason) {
@@ -130,6 +252,11 @@
     syncing = (async () => {
       const cfg = await getConfig();
       const out = { reason, at: Date.now() };
+      // Shown as signed out (not by you)? Try the quiet restore first, at most every 10 min.
+      try {
+        const { bsab_auth: a } = await chrome.storage.local.get("bsab_auth");
+        if (a && a.loggedIn === false && a.reason !== "signed out on the phone") out.restored = await quietRestore("still signed out at the " + reason + " sync");
+      } catch (e) {}
       try { out.home = await syncHome(); } catch (e) { out.home = String(e); }
       try { await getSchedule(cfg); out.schedule = true; } catch (e) { out.schedule = String(e); }
       try { await pollAll(); } catch (e) {}
