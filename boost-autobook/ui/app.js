@@ -121,6 +121,7 @@ function applyTheme(theme) {
   document.documentElement.dataset.theme = eff;
   const bg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim() || "#f5f7f6";
   if (K && K.theme) K.theme(eff === "dark", bg);
+  if (typeof seasonApply === "function" && S.screen === "main") seasonApply();
 }
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => applyTheme(cfg().theme));
 const cfg = () => (S.st && S.st.config) || {};
@@ -174,6 +175,7 @@ async function reviewLive() {
 async function liveReload(tries) {
   if (S.refreshing && (tries || 0) < 60) { liveTimer = setTimeout(() => liveReload((tries || 0) + 1), 1500); return; }
   await reloadState(); await loadLessons();
+  if (typeof seasonCheckBackground === "function") seasonCheckBackground();
   liveRender();
 }
 const LIVE_KEYS = new Set(["bsab_targets", "bsab_registrations", "bsab_subscription", "bsab_config"]);
@@ -276,6 +278,8 @@ function openPush(title, backLabel, build) {
 const reduced = () => document.documentElement.classList.contains("no-motion") || matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 let toastTimer = null;
+// A booking went through: seasons-ui.js adds the theme's greeting and moment (signed 15 Dec 2026).
+const seasonToast = (msg) => typeof seasonBooked === "function" ? seasonBooked(msg) : toast(msg);
 function toast(msg) {
   document.querySelectorAll(".toast").forEach(x => x.remove());
   const el = h(`<div class="toast" role="status"></div>`); el.textContent = msg;
@@ -608,6 +612,7 @@ async function startMain() {
   if (!syncedAt || Date.now() - syncedAt > 30 * 60e3) refreshAll(true);
   if (!startMain.once) {
     startMain.once = true; afterMainStart();
+    if (typeof seasonStart === "function") seasonStart();
     // After-lesson review (review.js): open the one the notification asked for, list the rest.
     if (typeof loadReviews === "function") { checkOpenReview(); loadReviews().then(renderCurrentTab); }
     checkInvite();
@@ -761,7 +766,7 @@ function renderAgenda(body) {
     const label = d === today ? t("today") + " · " + dm(d) : d === addDays(today, 1) ? t("tomorrow") + " · " + dm(d) : wdName(d) + " " + dm(d);
     // An empty today is one line: "TODAY · 6/12 · No lessons".
     const none = list.length ? "" : ` <span class="none">· ${esc(t((by[d] || []).length ? "noneLeftToday" : "noneToday"))}</span>`;
-    wrap.appendChild(h(`<div class="dayh"><span>${esc(label)}${none}</span></div>`));
+    wrap.appendChild(h(`<div class="dayh"><span>${esc(label)}${none}</span>${typeof seasonMarkHtml === "function" ? seasonMarkHtml(d) : ""}</div>`));
     list.forEach(L => wrap.appendChild(cardEl(L)));
   }
   if (!any) wrap.appendChild(h(`<div class="empty">${esc(weeklyRules().length ? t("agendaEmpty") : t("agendaEmptyNoSlots"))}</div>`));
@@ -905,7 +910,7 @@ function renderMonth(body) {
   for (let d = startGrid; d <= endGrid; d = addDays(d, 1)) {
     const list = by[d] || [];
     const isChg = d >= today && chgWd.has(wdOf(d)) && d <= addDays(today, 21);
-    const cell = h(`<button class="cell ${d.slice(0, 7) !== S.month ? "other" : ""} ${d === today ? "today" : ""} ${d === S.mSel ? "sel" : ""}" data-d="${d}" aria-label="${esc(wdName(d) + " " + dm(d))}">
+    const cell = h(`<button class="cell ${d.slice(0, 7) !== S.month ? "other" : ""} ${d === today ? "today" : ""} ${d === S.mSel ? "sel" : ""} ${typeof seasonCellClass === "function" ? seasonCellClass(d) : ""}" data-d="${d}" aria-label="${esc(wdName(d) + " " + dm(d))}">
       <span class="n">${+d.slice(8)}${isChg ? `<span class="cd"></span>` : ""}</span>
       <span class="bars">${list.slice(0, 3).map(L => { const s = STYLE[L.state] || STYLE.will; return L.state === "open" || L.state === "unpub" ? `<i style="box-shadow:inset 0 0 0 2px ${s.edge}"></i>` : L.state === "skipped" ? `<i class="sk"></i>` : `<i style="background:${s.edge}"></i>`; }).join("")}</span>
     </button>`);
@@ -913,7 +918,7 @@ function renderMonth(body) {
   }
   const drawDay = () => {
     const d = S.mSel, list = by[d] || [], box = $(".dayl", wrap);
-    box.innerHTML = `<div class="dayl-h"><span>${esc((d === today ? t("today") + " · " : "") + wdName(d) + " " + dm(d))}</span><button class="btn soft small" data-sched>${esc(t("daySchedule"))}</button></div>`;
+    box.innerHTML = `<div class="dayl-h"><span>${esc((d === today ? t("today") + " · " : "") + wdName(d) + " " + dm(d))}${typeof seasonMarkHtml === "function" ? seasonMarkHtml(d) : ""}</span><button class="btn soft small" data-sched>${esc(t("daySchedule"))}</button></div>`;
     if (!list.length) box.appendChild(h(`<div class="none">${esc(t("mNone"))}</div>`));
     list.forEach(L => {
       const s = STYLE[L.state] || STYLE.will;
@@ -1056,7 +1061,7 @@ function lessonActions(L) {
     book: { label: t("bookNow"), sub: info.status === "open" ? t("regOpen") : "", run: async (sh, b) => {
       busy(b); const r = await send({ cmd: "bookNow", id: tg.id });
       sh.close();
-      if (r && r.ok) toast(t("bookedToast", { cls: L.className, date: dm(L.date), time: L.time }));
+      if (r && r.ok) seasonToast(t("bookedToast", { cls: L.className, date: dm(L.date), time: L.time }));
       else if (r && r.kind === "waitlisted") toast(t("waitlistToast"));
       else if (r && r.kind === "limit") toast(t("limitToast"));
       else toast("⚠️ " + ((r && r.msg) || t("failed")));
@@ -1271,7 +1276,7 @@ async function dayClasses(date) {
   return v;
 }
 async function openDay(date) {
-  const el = h(`<div><div class="dayh" style="margin-top:0"><span>${esc(wdName(date) + " " + dm(date))}</span><span class="src" style="letter-spacing:0;font-weight:600"></span></div>
+  const el = h(`<div><div class="dayh" style="margin-top:0"><span>${esc(wdName(date) + " " + dm(date))}${typeof seasonMarkHtml === "function" ? seasonMarkHtml(date) : ""}</span><span class="src" style="letter-spacing:0;font-weight:600"></span></div>
     <div class="exp"></div><div class="box rows"><div class="skel" style="margin:10px 0"></div><div class="skel" style="margin:10px 0"></div></div></div>`);
   const sheet = openSheet(el);
   const d = await dayClasses(date);
@@ -1425,7 +1430,7 @@ async function addBookNow(sheet, b, wd, s, date) {
     res = tg ? await send({ cmd: "bookNow", id: tg.id }) : { ok: false, msg: (r && r.error) || t("failed") };
   }
   sheet.close();
-  if (res && res.ok) toast(t("bookedToast", { cls: s.className, date: dm(date), time: s.time }));
+  if (res && res.ok) seasonToast(t("bookedToast", { cls: s.className, date: dm(date), time: s.time }));
   else if (res && res.kind === "waitlisted") toast(t("waitlistToast"));
   else if (res && res.kind === "limit") toast(t("limitToast"));
   else toast("⚠️ " + ((res && res.msg) || t("failed")));
@@ -1690,6 +1695,7 @@ function renderSettings(p) {
     <div class="list">
       <button class="li" id="langRow"><div class="grow"><div class="lbl">${esc(t("language"))}</div></div><span class="val">${esc(LANGNAME[LANG])}</span>${ICON.chev}</button>
       <button class="li" id="themeRow"><div class="grow"><div class="lbl">${esc(t("theme"))}</div></div><span class="val">${esc(t("theme_" + (c.theme || "system")))}</span>${ICON.chev}</button>
+      <div id="seasonalSlot"></div>
     </div>
     <div class="sect" style="margin:6px 2px -4px">${esc(t("yourSlots"))}</div>
     <div class="list">
@@ -1736,6 +1742,8 @@ function renderSettings(p) {
     send({ cmd: "fitbitStatus" }).then(s => { const el = $p(".fbline"); if (el && s) el.textContent = fbLine(s) || t("fb_not"); });
     send({ cmd: "calStatus" }).then(s => { const el = $p(".calline"); if (el && s) el.textContent = calRowLine(s); });
   }
+  // Seasonal themes row (seasons-ui.js), in a slot the Settings layout keeps for it.
+  if (typeof renderSeasonalSettings === "function") renderSeasonalSettings($p("#seasonalSlot"), p);
   if (!S.update) send({ cmd: "phoneUpdateCheck" }).then(u => { if (u && u.ok) { S.update = u; if (S.tab === "settings" && (u.newer || u.build > mine)) renderSettings(p); } });
 }
 // ---- Booking details: Chrome's "Booking on this computer", the phone's "Daily limit" (signed 14 Dec 2026) ----

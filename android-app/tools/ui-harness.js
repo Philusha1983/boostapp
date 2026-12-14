@@ -25,6 +25,7 @@ const HIDE_PLANS = args.includes("--noplans");
 const SIGNOUT = args.includes("--signout"); // Sign out, sign back in, check the tabs are drawn (build 37), then stop
 const HISTNEW = args.includes("--histnew"); // History: saved list at once, slow BoostApp check brings one new lesson (build 39)
 let HIST_OPENED = false; // the new lesson "happens" once History is opened
+const SEASONS = args.includes("--seasons"); // seasonal themes (15 Dec 2026): one screen per theme at a pretend date, then stop
 const DUMP = args.includes("--dump"); // also save each screen's DOM, for drafts // first run: welcome, then phone setup
 fs.mkdirSync(OUT, { recursive: true });
 
@@ -209,6 +210,44 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
     await ui.evaluate(() => window.__abBack && window.__abBack()); await ui.waitForTimeout(400);
   }
   await shot("01-agenda");
+  if (SEASONS) {
+    // Pretend dates (the screens' clock only; the engine keeps today's data).
+    const days = [["hanukkah", "2027-12-27T10:00:00+02:00"], ["winter", "2026-12-21T10:00:00+02:00"], ["newyear", "2027-01-02T10:00:00+02:00"],
+      ["tubishvat", "2027-01-23T10:00:00+02:00"], ["purim", "2027-03-23T10:00:00+02:00"], ["erev-pesach", "2027-04-21T10:00:00+03:00"],
+      ["passover", "2027-04-23T10:00:00+03:00"], ["memorial-day", "2027-05-11T10:00:00+03:00"], ["independence-eve", "2027-05-11T19:00:00+03:00"],
+      ["shavuot", "2027-06-11T10:00:00+03:00"], ["summer", "2027-07-19T10:00:00+03:00"], ["october-plain", "2027-10-02T10:00:00+03:00"],
+      ["sukkot", "2027-10-18T10:00:00+03:00"], ["first-rain", "2027-10-26T10:00:00+02:00"]];
+    const want = { hanukkah: "hanukkah", winter: "winter", newyear: "newyear", tubishvat: "tubishvat", purim: "purim", "erev-pesach": "", passover: "passover",
+      "memorial-day": "", "independence-eve": "independence", shavuot: "shavuot", summer: "summer", "october-plain": "", sukkot: "sukkot", "first-rain": "rain" };
+    const go = async (tab) => ui.evaluate((tb) => { seasonApply(); showTab(tb); renderCurrentTab(); }, tab);
+    for (const [name, iso] of days) {
+      await ui.clock.setFixedTime(new Date(iso));
+      await go("lessons"); await ui.waitForTimeout(300);
+      const got = await ui.evaluate(() => document.documentElement.dataset.season || "");
+      if (got !== want[name]) errors.push(`season ${name}: got "${got}", want "${want[name]}"`);
+      await shot("s-" + name);
+    }
+    // The rest at Hanukkah, night 3.
+    await ui.clock.setFixedTime(new Date("2027-12-26T18:30:00+02:00"));
+    await go("lessons");
+    await click('.seg [data-v="month"]'); await shot("s-hanukkah-month");
+    await click('.seg [data-v="agenda"]');
+    for (const tb of ["sub", "history", "settings"]) { await go(tb); await ui.waitForTimeout(500); await shot("s-hanukkah-" + tb); }
+    await click("#ssnRow"); await ui.waitForTimeout(500); await shot("s-settings-page");
+    await click('[data-try="purim"]'); await ui.waitForTimeout(350); await ui.screenshot({ path: path.join(OUT, `${LANG}${DARK ? "-dark" : ""}-s-try-purim-burst.png`) });
+    await ui.evaluate(() => window.__abBack && window.__abBack()); await ui.waitForTimeout(400);
+    await ui.evaluate(() => { localStorage.removeItem("ab_seasonTry"); localStorage.removeItem("ab_ssnSeen"); seasonApply(); showTab("lessons"); seasonFirstDay(); });
+    await shot("s-first-day-sheet");
+    await ui.evaluate(() => window.__abBack && window.__abBack()); await ui.waitForTimeout(400);
+    await ui.evaluate(() => seasonBooked("Booked: FUNCTIONAL, Tue 28/12 11:00")); await ui.waitForTimeout(350);
+    await ui.screenshot({ path: path.join(OUT, `${LANG}${DARK ? "-dark" : ""}-s-booked-moment.png`) });
+    // Plain all year when switched off.
+    await ui.evaluate(() => chrome.runtime.sendMessage({ cmd: "updateConfig", config: { seasonal: false } }).then(() => reloadState()).then(() => { seasonApply(); }));
+    if (await ui.evaluate(() => !!document.documentElement.dataset.season)) errors.push("seasonal off: theme still shown");
+    await ui.evaluate(() => chrome.runtime.sendMessage({ cmd: "updateConfig", config: { seasonal: true } }));
+    console.log(errors.length ? "ERRORS:\n" + errors.join("\n") : "No errors.");
+    await browser.close(); return;
+  }
   if (!(await ui.evaluate(() => { const c = document.querySelector(".card.skr .t > span"); return !!c && /line-through/.test(getComputedStyle(c).textDecorationLine); }))) errors.push("Agenda: skipped card not crossed out");
   { // A booking made in the background (snipe alarm) while My lessons is open:
     // the card must flip to Booked without a refresh or a resume.

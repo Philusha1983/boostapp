@@ -290,6 +290,10 @@ class MainActivity : Activity() {
         @JavascriptInterface fun canGoBack(can: Boolean) = runOnUiThread { setCanGoBack(can) }
 
         @JavascriptInterface fun haptic() = runOnUiThread { web.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK) }
+        // Seasonal themes: the booking jingle stays quiet when the phone is on silent or vibrate.
+        @JavascriptInterface fun ringerSilent(): Boolean = runCatching {
+            (getSystemService(AUDIO_SERVICE) as android.media.AudioManager).ringerMode != android.media.AudioManager.RINGER_MODE_NORMAL
+        }.getOrDefault(true)
 
         @JavascriptInterface fun theme(isDark: Boolean, bg: String) = runOnUiThread {
             dark = isDark

@@ -7,6 +7,19 @@ Format: [Keep a Changelog](https://keepachangelog.com/) · Versioning: [SemVer](
 ## [Unreleased]
 
 ### Changed (branch feat/android-app, not released yet)
+- **Seasonal themes (signed 15 Dec 2026).** Holidays and seasons change the
+  header, a few accent colours and the moment a lesson is booked (2 seconds of
+  confetti, sparks or snow, and a greeting in the toast and the booking
+  notification), in the Android app and the extension's shared screens.
+  Israel's calendar: Hebrew-date holidays come from the browser's own Hebrew
+  calendar (`seasons.js`), start at 17:00 the evening before, and follow the
+  official shifts of Memorial Day / Independence Day / Holocaust Remembrance
+  Day / Tisha B'Av. Memorial days, Tisha B'Av, Yom Kippur and 1–10 October
+  always stay plain. My lessons labels holiday and eve days ("Erev Pesach ·
+  hours may change"). Settings › Seasonal themes: on/off, celebrate, booking
+  sound (off by default; the phone stays quiet on silent), holiday labels,
+  personal milestones (50th/100th lesson, studio anniversary, birthday only if
+  added), and "Try a theme" for a minute. Lesson states keep their colours.
 - **Planned lessons in Google Calendar (placeholders).** Optional, in
   Settings › Calendar: planned lessons (extension and Android app). Auto-Book
   creates its own calendar, "Auto-Book · planned", in your Google account and

@@ -39,6 +39,7 @@ importScripts("lessonplan-parse.js");
 importScripts("workoutlog.js");
 importScripts("plans.js");
 importScripts("invite.js");
+importScripts("seasons.js");   // seasonal greeting on the booking notification (15 Dec 2026)
 // bsab_lesson_parts { "<date> <time> <className>": { savedAt, guess, segs:[{key,t0,t1}], auto } }
 const LPARTS_KEY = "bsab_lesson_parts";
 // bsab_body { pref: "auto"|"male"|"female"|"neutral", detected: "male"|"female"|null, checkedAt }
@@ -1727,7 +1728,10 @@ async function attemptBook(cfg, target, info) {
     };
     if (target.recurrence === "once") patch.enabled = false;   // 'once' rule complete
     await updateTarget(target.id, patch);
-    notify("✅ Booked!", `${info.className} · ${target.time} · ${info.resolvedDate}\n${res.msg || ""}`);
+    // Seasonal themes (signed 15 Dec 2026): the theme's greeting under the booking.
+    let greet = "";
+    try { if (typeof AbSeasons !== "undefined") greet = AbSeasons.bookingGreeting(cfg); } catch (e) {}
+    notify("✅ Booked!", `${info.className} · ${target.time} · ${info.resolvedDate}${greet ? "\n" + greet : ""}\n${res.msg || ""}`);
     try { await syncHome(); } catch (e) {}
     try { await gcalSync(); } catch (e) {}   // drop the placeholder now, while the booking job is still awake
     return { ok: true, kind: "booked", msg: res.msg };
