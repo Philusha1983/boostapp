@@ -6,7 +6,30 @@ Format: [Keep a Changelog](https://keepachangelog.com/) · Versioning: [SemVer](
 
 ## [Unreleased]
 
-### Changed (branch site/2.0-refresh, goes live with extension 2.0)
+## [2.0.0] — 2026-12-14 — Same screens as the phone app
+
+### Changed
+- **The popup is the Android app's screens.** Chrome and the phone app now
+  share one set of screens (`boost-autobook/ui/`): My lessons with Agenda and
+  Month, Subscription, History and Settings as bottom tabs. Add lesson shows
+  each day's classes with free spots, who's in and Book now; Weekly slots and
+  Share sit next to it. The top tabs, Week grid, Period view and weekday
+  scheduler of 1.9 are gone. The ⛶ button opens Auto-Book as a full page (a
+  centred column); importing a file and attaching screenshots open there,
+  because a file dialog closes the popup.
+- **Settings › Booking on this computer** holds what the old Settings tab had:
+  daily limit, how often Auto-Book checks BoostApp, how early it starts
+  trying, and the manual studio number and token.
+- **What's new and Help in the popup.** A short What's new once per version,
+  and Help with a FAQ and Send feedback (problem or idea, optional screenshots).
+- **After-lesson review asks on one device.** The phone asks by default;
+  Settings › Ask how lessons went turns it on in Chrome (off by default).
+  Lesson › Log workout logs a lesson from the last 7 days by hand.
+- History › ⋯ › Full dashboard opens the full History page.
+- Booking itself is unchanged: same rules, same "already booked?" check.
+  Your slots, settings and history carry over; nothing to redo.
+
+### Changed (website, READMEs, privacy)
 - **Website for Chrome and Android.** The homepage now presents Auto-Book as
   one product on two platforms: a laptop popup and a phone in the hero, Add to
   Chrome (the Chrome Web Store) as the main button with the zip in a "Prefer
@@ -34,7 +57,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/) · Versioning: [SemVer](
   screens, files and stored keys. The README said the popup's Feedback link
   opened a GitHub issue; it opens the feedback form.
 
-### Changed (branch feat/android-app, not released yet)
+### Changed (also in the Android app)
 - **Planned lessons in Google Calendar (placeholders).** Optional, in
   Settings › Calendar: planned lessons (extension and Android app). Auto-Book
   creates its own calendar, "Auto-Book · planned", in your Google account and
@@ -62,7 +85,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/) · Versioning: [SemVer](
   figure is chosen in Settings only. Without a tracker, one note at the top
   says how to add heart rate.
 
-### Added (branch feat/android-app, not released yet)
+### Added
 - **Move to the phone app.** Settings › Backup has a new "Save file for the
   phone" button. It saves one file (backup version 2) with your slots and
   settings plus what only lives in this browser: class history, saved lesson
