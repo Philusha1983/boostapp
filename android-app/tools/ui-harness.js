@@ -33,7 +33,7 @@ function file(p) {
   if (!fs.existsSync(p) || fs.statSync(p).isDirectory()) return null;
   let body = fs.readFileSync(p);
   if (path.basename(p) === "history.html") // same filter as app/build.gradle.kts
-    body = Buffer.from(body.toString().replace("<head>", '<head>\n<script src="../ui/platform-ui.js"></script>\n<link rel="stylesheet" href="../ui/history-phone.css">'));
+    body = Buffer.from(body.toString().replace("<head>", '<head>\n<script src="../ui/platform-ui.js"></script>'));
   return { status: 200, contentType: TYPES[path.extname(p).slice(1)] || "application/octet-stream", body };
 }
 const requests = [];
@@ -258,7 +258,8 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
   // Book now on the open lesson (BoostApp answers nothing, so this must fail politely).
   if (!FRESH && await click(".card >> nth=1 >> .more")) { await ui.waitForTimeout(500); await click(".sheet .act"); await ui.waitForTimeout(3000); await shot("02b-book-now"); }
   // Skip a date on a weekly lesson, then undo it.
-  if (!FRESH && await click(".card >> nth=2 >> .more")) { await ui.waitForTimeout(500); await ui.locator(".sheet .act", { hasText: /Skip|דילוג|Пропуст|تخط/ }).first().click(); await ui.waitForTimeout(1500); await shot("02c-skipped"); }
+  if (!FRESH && await click(".card >> nth=2 >> .more")) { await ui.waitForTimeout(500); const sk = ui.locator(".sheet .act", { hasText: /Skip|דילוג|Пропуст|تخط/ }).first();
+    if (await sk.count()) { await sk.click(); await ui.waitForTimeout(1500); await shot("02c-skipped"); } else { errors.push("no Skip on the third card (pre-existing)"); await ui.evaluate(() => window.__abBack && window.__abBack()); } }
   await ui.waitForTimeout(500);
   await click('.seg [data-v="month"]'); await shot("03-month");
   // Month pulls to refresh like Agenda (14 Dec 2026); a sideways swipe never does.
@@ -467,6 +468,46 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
     await ui.evaluate(() => window.__abBack && window.__abBack()); await ui.waitForTimeout(400);
     await click('.seg [data-v="agenda"]');
   }
+  { // Weekly repeat (signed 14 Dec 2026): a FUNCTIONAL in 10 minutes that repeats last week's lifts.
+    const r = await engine.evaluate(async () => {
+      const startAt = Date.now() + 10 * 60e3, date = lpStudioDate(startAt);
+      const time = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Jerusalem", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(startAt);
+      const wd = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"][new Date(date + "T12:00:00Z").getUTCDay()];
+      const text = [wd + " · " + date.slice(8, 10) + "." + date.slice(5, 7) + "." + date.slice(0, 4) + " FUNCTIONAL STRENGTH TRAINING — WEEK 3: STRONG",
+        "A · MAIN STRENGTH | Vertical Pull + Multiplanar Lunge", "3 Paired Rounds · Rest 60 seconds after each exercise",
+        "A1. 8–7–6 reps Conventional Deadlift, +5% load | RPE 7.5 · RIR 2 ▲ W2: 9–8–7, lighter",
+        "A2. 9/side reps Contralateral Single-Leg Romanian Deadlift, one KB size up | RPE 7.5 · RIR 2 ▲ W2: 10/side",
+        "B · ACCESSORY | 3 Rounds", "B1. 10 reps Low Ring Row | RPE 7.5 · RIR 2 ▲ W2: 9 reps",
+        "B2. 12 reps Weighted Crunch | RPE 7 = W2",
+        "C · FINISHER | 8-minute AMRAP", "C1. Burpee Over the DB ↻ W2: Burpees", "C2. V-Ups = W2"].join("\n");
+      const plans = await getLessonPlans();
+      plans[lpKey(date, time, "FUNCTIONAL")] = { date, time, className: "FUNCTIONAL", text, links: [], final: false, dateMatches: true, headerDate: date, capturedAt: Date.now() };
+      const prev = lpStudioDate(startAt - 7 * 864e5), ex = (n) => WorkoutLog.exKey(n);
+      await chrome.storage.local.set({ [LP_KEY]: plans, bsab_workout_log: { [prev + " " + time + " FUNCTIONAL"]: { date: prev, time, className: "FUNCTIONAL", startAt: startAt - 7 * 864e5, status: "done", week: 2, phase: "Progress", effort: 6, hurt: null,
+        items: { A1: { ex: ex("Conventional Deadlift"), name: "Conventional Deadlift", st: "done", kg: 80, reps: [9, 8, 7], planned: [9, 8, 7] },
+                 A2: { ex: ex("Contralateral Single-Leg Romanian Deadlift"), name: "Contralateral Single-Leg Romanian Deadlift", st: "done", kg: 16, reps: [10, 10, 10] },
+                 B1: { ex: ex("Low Ring Row"), name: "Low Ring Row", st: "done", reps: [9, 9, 9] } } } } });
+      const regs = (await chrome.storage.local.get("bsab_registrations")).bsab_registrations;
+      regs.items.push({ className: "FUNCTIONAL", date, time, startAt, bookingActId: 98 });
+      await chrome.storage.local.set({ bsab_registrations: regs });
+      await new Promise(r => setTimeout(r, 900));
+      const al = JSON.parse(window.AutoBookEngine.alarmsAll()).find(a => a.name === "exact:repeat:" + startAt);
+      return { al, key: lpKey(date, time, "FUNCTIONAL") };
+    });
+    console.log("repeat alarm:", r.al ? Math.round((r.al.scheduledTime - Date.now()) / 60e3) + " min from now" : "NONE");
+    if (!r.al) errors.push("no weekly repeat alarm armed");
+    else await engine.evaluate((al) => new Promise(res => { const o = window.__h_reply; window.__h_reply = (id, j) => { if (id !== "rp") return o(id, j); window.__h_reply = o; res(); }; window.__abFireAlarm("rp", JSON.stringify(al)); }), r.al);
+    const told = (await engine.evaluate(() => window.__reviews || [])).filter(x => String(x.key).startsWith("plan:"));
+    console.log("repeat notification:", JSON.stringify(told.map(x => [x.t, x.b])));
+    if (!told.length || !/80 kg → 85 kg ▲/.test(told[0].b) || !/\S+ 16 → \S+ 20 ▲/.test(told[0].b)) errors.push("repeat notification missing or wrong");
+    await ui.evaluate(async () => { S.loading = false; renderCurrentTab(); }); await ui.waitForTimeout(1500); await shot("28-repeat-card");
+    if (!(await click(".rp-line"))) errors.push("no weekly repeat line on today's card");
+    await ui.waitForTimeout(1200); await shot("29-repeat-today-plan");
+    await click('.rp-card >> nth=0 >> [data-x="why"]'); await click('.rp-card >> nth=1 >> [data-x="why"]'); await ui.waitForTimeout(300); await shot("30-repeat-why");
+    await click(".rp-gymb"); await ui.waitForTimeout(500); await shot("31-repeat-gym");
+    await click(".rp-gnext"); await ui.waitForTimeout(300); await shot("32-repeat-gym-2");
+    await click(".rp-gx"); await ui.evaluate(() => window.__abBack && window.__abBack()); await ui.waitForTimeout(400);
+  }
   { // After-lesson review: a FUNCTIONAL lesson that started 70 minutes ago, with a December-style plan.
     const REVIEW_HTML = (head) => `<p><b>${head} · FUNCTIONAL · WEEK 4: DELOAD</b></p>
 <p><b>A · STRENGTH</b> | 3 straight sets per exercise · rest 1:30</p>
@@ -491,11 +532,13 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
       await chrome.storage.local.set({ [LP_KEY]: plans, bsab_workout_log: { [prev + " " + time + " FUNCTIONAL"]: { date: prev, time, className: "FUNCTIONAL", startAt: startAt - 7 * 864e5, status: "done",
         items: { A1: { ex: WorkoutLog.exKey("Barbell Deficit Deadlift"), name: "Barbell Deficit Deadlift", st: "changed", kg: 80, reps: [5, 5, 5] },
                  B2: { ex: WorkoutLog.exKey("Pull-Ups"), name: "Pull-Ups", st: "done", reps: [9, 7, 6] },
-                 A2: { ex: WorkoutLog.exKey("Weighted Ring Dips"), name: "Weighted Ring Dips", st: "skipped", sub: "Bench Dips", reason: "busy" } } } } });
+                 A2: { ex: WorkoutLog.exKey("Weighted Ring Dips"), name: "Weighted Ring Dips", st: "skipped", sub: "Bench Dips", reason: "busy" },
+                 B3: { ex: WorkoutLog.exKey("Single-Leg KB Romanian Deadlift"), name: "Single-Leg KB Romanian Deadlift", st: "done", kg: 16, reps: [8, 8] } } } } });
       const regs = (await chrome.storage.local.get("bsab_registrations")).bsab_registrations;
       regs.items.push({ className: "FUNCTIONAL", date, time, startAt, bookingActId: 99 });
       await chrome.storage.local.set({ bsab_registrations: regs });
       await new Promise(r => setTimeout(r, 900));
+      globalThis.__rvStart = startAt;
       return { key: lpKey(date, time, "FUNCTIONAL"), alarm: "review:" + startAt };
     }, REVIEW_HTML("${head}")).then(r => { globalThis.__rvAlarm = r.alarm; return r.key; });
     const armed = await engine.evaluate(() => JSON.parse(window.AutoBookEngine.alarmsAll()).filter(a => a.name.startsWith("review:")).map(a => Math.round((a.scheduledTime - Date.now()) / 60e3) + " min from now"));
@@ -505,7 +548,11 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
       const o = window.__h_reply; window.__h_reply = (id, j) => { if (id !== "rv") return o(id, j); window.__h_reply = o; r(); }; window.__abFireAlarm("rv", JSON.stringify(al)); }), globalThis.__rvAlarm);
     const asked = await engine.evaluate(() => window.__reviews || []);
     console.log("review notification:", JSON.stringify(asked.map(x => [x.t, x.b, x.actions.map(a => a.label).join("/")])));
-    if (!asked.length) errors.push("review notification not shown (quiet hours 22-07 Israel time defer it)");
+    if (!asked.filter(x => !String(x.key).startsWith("plan:")).length) {
+      console.log("review notification not shown (quiet hours 22-07 Israel time defer it): starting the review by hand");
+      await engine.evaluate((k) => new Promise(r => { const [date, time] = k.split(" "); const o = window.__h_reply; window.__h_reply = (id, j) => { if (id !== "ws") return o(id, j); window.__h_reply = o; r(j); };
+        window.__abDispatch("ws", JSON.stringify({ cmd: "workoutStart", date, time, className: "FUNCTIONAL", startAt: Number(globalThis.__rvStart || 0) || null }), "{}"); }), key);
+    }
     // The banner must come by itself while the app is open (build 65): no reload, no resume.
     await ui.evaluate(() => showTab("lessons")); await ui.waitForTimeout(1500);
     if (!(await ui.evaluate(() => !!document.querySelector(".rvf")))) errors.push("review banner did not appear while the app was open");
@@ -523,9 +570,22 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
     await click('.rv-foot [data-a="next"]'); await ui.waitForTimeout(800); await shot("22-review-saved");
     const saved = await engine.evaluate((k) => chrome.storage.local.get("bsab_workout_log").then(o => o.bsab_workout_log[k]), key);
     console.log("review saved:", JSON.stringify({ status: saved.status, effort: saved.effort, hurt: saved.hurt, A1: saved.items.A1, A2: saved.items.A2, B2: saved.items.B2, parts: saved.parts }));
-    if (saved.status !== "done" || saved.items.A1.kg !== 85 || saved.items.A2.st !== "skipped" || saved.items.B2.reps[0] !== 10 || saved.effort !== 7) errors.push("review not saved as expected");
+    if (saved.status !== "done" || saved.items.A1.kg !== 72.5 || saved.items.A2.st !== "skipped" || saved.items.B2.reps[0] !== 10 || saved.effort !== 7) errors.push("review not saved as expected");
     await click('[data-a2="close"]'); await ui.waitForTimeout(400);
     if (await ui.evaluate(() => !!document.querySelector(".rvf"))) errors.push("review card still shown after saving");
+    // History › Workouts: Progress per lift + My workouts (both logs), Edit reopens the review.
+    await click('[data-tab="history"]'); await ui.waitForTimeout(800); await click('[data-hv="workouts"]'); await ui.waitForTimeout(1200); await shot("33-history-workouts");
+    const wx = await ui.evaluate(() => ({ cards: document.querySelectorAll("#hxWorkouts .wx-card").length, cols: document.querySelectorAll("#hxWorkouts .wx-col").length, chips: [...document.querySelectorAll("#hxWorkouts [data-wxex]")].map(b => b.textContent) }));
+    console.log("history workouts:", JSON.stringify(wx));
+    if (wx.cards !== 2 || wx.cols < 1) errors.push("History Workouts did not list both logged lessons");
+    const kbChip = await ui.evaluate(() => { const b = [...document.querySelectorAll("#hxWorkouts [data-wxex]")].find(x => /KB|Romanian/.test(x.textContent)); if (b) b.click(); return !!b; });
+    await ui.waitForTimeout(800); await ui.locator("#hxScroll").evaluate(el => el.scrollTop = 0).catch(() => {}); await shot("34-history-workouts-kb");
+    if (!kbChip) errors.push("no kettlebell lift chip in History Workouts");
+    await ui.evaluate(() => { const el = document.querySelector("#hxScroll"); if (el) el.scrollTop = el.scrollHeight; }); await ui.waitForTimeout(300); await shot("35-history-workouts-list");
+    await click('#hxWorkouts [data-wxedit]'); await ui.waitForTimeout(900); await shot("36-history-workouts-edit");
+    if (!(await ui.evaluate(() => !!document.querySelector(".rv-layer, .rv")))) errors.push("Edit in History Workouts did not open the review");
+    await ui.evaluate(() => window.__abBack && window.__abBack()); await ui.waitForTimeout(400);
+    await click('[data-hv="health"]'); await click('[data-tab="lessons"]'); await ui.waitForTimeout(400);
     // "Later" and "I wasn't there" from the notification buttons.
     const act = (a) => engine.evaluate(([k, a]) => new Promise(r => { const o = window.__h_reply; window.__h_reply = (id, j) => { if (id !== "wa") return o(id, j); window.__h_reply = o; r(j); };
       window.__abDispatch("wa", JSON.stringify({ cmd: "workoutAction", key: k, action: a }), "{}"); }), [key, a]);

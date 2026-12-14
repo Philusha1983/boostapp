@@ -547,6 +547,8 @@ let ALL_RECORDS = [], META = {}, STATE = {};
 let FILTERS = { range: "all", types: new Set(), teachers: new Set() };
 // ?view= opens a given view (the Android app shows Health and Story on their own).
 const PHONE = new URLSearchParams(location.search).get("phone") === "1";
+// Inside the phone-sized screens (the app, and the extension popup since 2.0) History uses the phone stylesheet.
+if (PHONE) { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "ui/history-phone.css"; document.head.appendChild(l); }
 // Testers' beta of the phone app hides Fitbit for now (tester rollout, 8 Dec 2026).
 const PHONE_BETA = PHONE && (() => { try { return window.parent.__abChannel === "beta"; } catch (e) { return false; } })();
 let CURRENT_VIEW = (() => { const v = new URLSearchParams(location.search).get("view"); return ["dashboard", "story", "compare", "health"].includes(v) ? v : "dashboard"; })();

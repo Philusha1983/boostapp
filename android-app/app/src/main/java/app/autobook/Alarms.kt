@@ -81,7 +81,8 @@ object Alarms {
     }
 
     /** Take the alarms due now and move each to its next run (or drop a one-shot). */
-    private fun isSnipe(name: String) = name.startsWith("snipe:")
+    // "exact:*" (the 5-minute lesson reminder) takes the same on-time path.
+    private fun isSnipe(name: String) = name.startsWith("snipe:") || name.startsWith("exact:")
 
     /** [snipes] true: only booking alarms, false: only the rest, null: all. */
     private fun takeDue(ctx: Context, snipes: Boolean?): List<JSONObject> = synchronized(lock) {
@@ -102,6 +103,13 @@ object Alarms {
         write(ctx, all)
         // Same order the extension would see them in: earliest first.
         due.sortedBy { it.optLong("scheduledTime") }
+    }
+
+    /** True when the next exact alarm is a reminder, not a booking (for the service's notice). */
+    fun nextExactIsReminder(ctx: Context): Boolean = synchronized(lock) {
+        val all = read(ctx)
+        val next = all.keys().asSequence().filter { isSnipe(it) }.minByOrNull { all.getJSONObject(it).optLong("scheduledTime") }
+        next?.startsWith("exact:") == true
     }
 
     fun nextDue(ctx: Context, snipes: Boolean): Long? = synchronized(lock) {
@@ -191,7 +199,7 @@ class BookingService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val n = Notification.Builder(this, Notifier.CHANNEL_WORK)
             .setSmallIcon(R.drawable.ic_stat)
-            .setContentTitle(getString(R.string.booking_now))
+            .setContentTitle(getString(if (Alarms.nextExactIsReminder(this)) R.string.getting_ready else R.string.booking_now))
             .setOngoing(true)
             .build()
         if (Build.VERSION.SDK_INT >= 34) startForeground(7, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SHORT_SERVICE)

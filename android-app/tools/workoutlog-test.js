@@ -110,7 +110,7 @@ B1. AMRAP Dual DB Bench Row — controlled reps | RPE 8 · RIR 1–2 ▲ W3: 50 
 B2. Max Reps Strict Bar Pull Ups | RPE 8`);
   const [b1, b2] = W.buildReview(plan).parts[0].items;
   assert.equal(b1.kind, "max"); assert.equal(b1.rounds, 3); assert.deepEqual(b1.reps, [null, null, null]);
-  assert.equal(b1.kg.unit, "kg per hand"); assert.deepEqual(b1.lastWeek, { week: 3, note: "50 / 30" });
+  assert.equal(b1.kg.unit, "kg per hand"); assert.deepEqual(b1.lastWeek, { week: 3, note: "50 / 30", mark: "up" });
   assert.equal(b2.kind, "max"); assert.equal(b2.kg, undefined);
 });
 t("weight steps follow Settings (decision 4/9)", () => {
@@ -119,8 +119,8 @@ t("weight steps follow Settings (decision 4/9)", () => {
   assert.equal(r.parts[1].items[0].kg.step, 1);
 });
 t("empty / missing plan", () => {
-  assert.deepEqual(W.buildReview(null), { parts: [], keyLifts: 0 });
-  assert.deepEqual(W.buildReview(P.parsePlan("")), { parts: [], keyLifts: 0 });
+  assert.deepEqual(W.buildReview(null), { parts: [], week: null, phase: null, prose: "", keyLifts: 0 });
+  assert.deepEqual(W.buildReview(P.parsePlan("")), { parts: [], week: null, phase: null, prose: "", keyLifts: 0 });
 });
 
 // --- the studio's real December markup: the exercise name itself is the link ---------------
@@ -156,6 +156,55 @@ t("real markup: every linked exercise gets its video, the complex gets both", ()
   assert.equal(q.C1.kind, "max"); assert.equal(q.C1.kg.unit, "kg (dumbbell)");    // the DB is named only in the coaching text
   assert.equal(q.C2.kind, "max"); assert.equal(q.C2.rounds, 3);
   assert.equal(q.D1.kind, "machine"); assert.notEqual(q.D2.kind, "machine");      // "… on Rower" is not a rowing machine piece
+});
+
+
+// --- weekly repeat: which way, how much (signed 14 Dec 2026) ----------------------------
+const Q = (o) => Object.assign({ key: "A1", name: "Lift", ex: "lift", kind: "load", equipment: "barbell", kg: { unit: "kg", step: 2.5 }, reps: [8, 8, 8], cueText: "" }, o);
+const H = (kg, o) => Object.assign({ date: "2026-10-01", week: 2, kg, reps: [8, 8, 8], planned: [8, 8, 8], st: "done", effort: 7, hurt: null }, o);
+t("cue: marks and load words", () => {
+  assert.equal(W.cueOf(Q({ cueText: "Barbell Hip Thrust, +2.5–5% load", lastWeek: { mark: "up", note: "x" } })).dir, "up");
+  assert.deepEqual(W.cueOf(Q({ cueText: "Hip Thrust", lastWeek: { mark: "up", note: "same reps, +2.5–5% load" } })).pct, [2.5, 5]);
+  assert.equal(W.cueOf(Q({ cueText: "Curtsy Lunge, +2.5–5% load again", lastWeek: { mark: "up", note: "x" } })).text, "+2.5–5% load");
+  assert.equal(W.cueOf(Q({ cueText: "Low Ring Row", lastWeek: { mark: "up", note: "9 reps" } })).dir, "reps");
+  assert.equal(W.cueOf(Q({ cueText: "Unders", lastWeek: { mark: "same", note: "same as" } })).dir, "same");
+  assert.deepEqual(W.cueOf(Q({ cueText: "KB Squat Clean", lastWeek: { mark: "swap", note: "KB Swing" } })), { dir: "swap", was: "KB Swing" });
+  assert.equal(W.cueOf(Q({ cueText: "SL RDL, one KB size up", equipment: "kettlebell" })).size, 1);
+  assert.deepEqual(W.cueOf(Q({ cueText: "Spoto complex, about 15% under Week 3's load" })), { mark: null, dir: "down", pct: [15, 15], refWeek: 3, text: "about 15% under Week 3" });
+  assert.deepEqual(W.cueOf(Q({ cueText: "Dual KB Lunges · 6/side, Week 1's KBs", equipment: "kettlebell" })), { mark: null, dir: "ref", refWeek: 1, text: "Week 1's KBs" });
+  const deload = { phase: "Deload", prose: "Same exercises, lighter: bars about 15% under Week 3, DBs, KBs and bodyweight back to Week 1." };
+  assert.equal(W.cueOf(Q({ cueText: "Bench Press" }), deload).refWeek, 3);
+  assert.equal(W.cueOf(Q({ cueText: "Goblet Squat", equipment: "kettlebell" }), deload).dir, "ref");
+  assert.equal(W.cueOf(Q({ cueText: "Something" }), { phase: "Strong", prose: "" }), null);
+});
+t("suggest: up by the plan, at least one step, capped", () => {
+  const up = { dir: "up", pct: [2.5, 5] };
+  assert.equal(W.suggest(Q(), up, [H(30)]).to, 32.5);                         // +0.75 kg → one 2.5 step
+  assert.equal(W.suggest(Q({ kg: { step: 1.25 } }), up, [H(30)]).to, 31.25);
+  assert.equal(W.suggest(Q(), up, [H(100)]).to, 102.5);                       // 2.5% of 100 = 2.5
+  assert.equal(W.suggest(Q(), { dir: "up", pct: [10, 10] }, [H(100)]).to, 105); // capped at +5 on a bar
+  assert.equal(W.suggest(Q({ equipment: "kettlebell", kg: { step: 4 } }), { dir: "up", size: 1 }, [H(16)]).to, 20);
+  assert.equal(W.suggest(Q({ equipment: "dumbbell", kg: { step: 2 } }), { dir: "up", size: 1 }, [H(12)]).to, 14);
+});
+t("suggest: deload and week references", () => {
+  const hist = [H(40, { week: 1, date: "2026-11-16" }), H(45, { week: 2, date: "2026-11-23" }), H(47.5, { week: 3, date: "2026-11-30" })];
+  const d = W.suggest(Q(), { dir: "down", pct: [15, 15], refWeek: 3 }, hist);
+  assert.equal(d.dir, "down"); assert.equal(d.to, 40);                          // 47.5 × 0.85 = 40.4 → 40
+  const kb = W.suggest(Q({ equipment: "kettlebell", kg: { step: 4 } }), { dir: "ref", refWeek: 1 }, [H(12, { week: 1 }), H(16, { week: 2 }), H(16, { week: 3 })]);
+  assert.equal(kb.dir, "down"); assert.equal(kb.to, 12);
+});
+t("suggest: guards", () => {
+  const up = { dir: "up", pct: [2.5, 5] };
+  assert.equal(W.suggest(Q(), up, [H(30, { hurt: { areas: ["knee"], during: null } })]).dir, "same");
+  assert.equal(W.suggest(Q(), up, [H(30, { effort: 9 })]).dir, "same");
+  assert.equal(W.suggest(Q(), up, [H(30, { reps: [8, 7, 6] })]).dir, "same");
+  const two = W.suggest(Q(), up, [H(30, { reps: [8, 7, 6] }), H(30, { reps: [8, 6, 6] })]);
+  assert.equal(two.dir, "down"); assert.equal(two.to, 27.5);
+  assert.equal(W.suggest(Q(), null, [H(30)]).to, 32.5);                       // the plan says nothing: own rule
+  assert.equal(W.suggest(Q(), null, [H(30, { effort: 8 })]).dir, "same");
+  assert.equal(W.suggest(Q(), up, []).dir, "none");
+  assert.equal(W.suggest(Q(), { dir: "swap", was: "KB Swing" }, [H(16)]).dir, "swap");
+  assert.equal(W.kbColor(16), "yellow"); assert.equal(W.kbColor(14), null);
 });
 
 // --- captured plans (optional corpus) ------------------------------------------------------

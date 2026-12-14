@@ -26,15 +26,15 @@ val extDir = rootProject.file("../boost-autobook")
 val genAssets = layout.buildDirectory.dir("generated/extAssets")
 val copyExtension by tasks.registering(Copy::class) {
     from(extDir) {
-        include("*.js", "*.html", "manifest.json", "icons/*.png")
-        exclude("popup.html", "popup.js", "walkthrough.js", "content.js")
+        include("*.js", "*.html", "manifest.json", "icons/*.png", "ui/*.js", "ui/*.css")
+        exclude("popup.html", "popup.js", "walkthrough.js", "content.js", "ui/platform-chrome.js")
     }
     // history.html runs inside the phone shell: give it the chrome.* bridge
-    // and the phone stylesheet before any of its own scripts load.
+    // before any of its own scripts load (history.html adds ui/history-phone.css itself).
     filesMatching("history.html") {
         filter { line ->
             line.replace("<head>",
-                "<head>\n<script src=\"../ui/platform-ui.js\"></script>\n<link rel=\"stylesheet\" href=\"../ui/history-phone.css\">")
+                "<head>\n<script src=\"../ui/platform-ui.js\"></script>")
         }
     }
     into(genAssets.map { it.dir("ext") })

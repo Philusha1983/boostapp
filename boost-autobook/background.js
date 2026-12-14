@@ -35,6 +35,7 @@
 importScripts("classtypes.js");
 importScripts("fitbit.js");
 importScripts("calendar.js");
+importScripts("lessonplan-parse.js");
 importScripts("workoutlog.js");
 importScripts("plans.js");
 importScripts("invite.js");
@@ -2180,7 +2181,13 @@ async function addSlotCore(s, extra) {
   return { targets: await getTargets(), added };
 }
 
-chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+// Commands of the shared screens (ui-engine.js, review-engine.js) are asked first.
+function bgOnMessage(msg, sender, sendResponse) {
+  const uh = self.UI_HANDLERS && msg && self.UI_HANDLERS[msg.cmd];
+  if (uh) {
+    Promise.resolve().then(() => uh(msg, sender)).then((r) => sendResponse(r === undefined ? null : r), (e) => sendResponse({ error: String(e && e.message || e) }));
+    return true;
+  }
   (async () => {
     try {
       switch (msg.cmd) {
@@ -2753,4 +2760,9 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     }
   })();
   return true; // async
-});
+}
+chrome.runtime.onMessage.addListener(bgOnMessage);
+
+// The shared screens' own commands and the after-lesson review (extension 2.0).
+// Last, so every function above exists when they start.
+importScripts("ui-engine.js", "review-engine.js");

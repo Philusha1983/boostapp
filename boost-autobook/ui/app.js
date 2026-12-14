@@ -10,6 +10,10 @@
 
 // ============================================================ basics
 const K = window.AutoBookUi || null;
+// Same screens in Chrome since extension 2.0 (platform-chrome.js): the few
+// differences are behind CHROME. FULLPAGE = Chrome's tab, not the popup.
+const CHROME = window.AB_PLATFORM === "chrome";
+const FULLPAGE = CHROME && !!window.AB_FULL;
 const SITE = "https://app.boostapp.co.il";
 const send = (msg) => chrome.runtime.sendMessage(msg);
 const $ = (s, r) => (r || document).querySelector(s);
@@ -529,6 +533,7 @@ function renderWelcome() {
   on(el, "[data-l]", "click", async (e, b) => { await send({ cmd: "updateConfig", config: { lang: b.dataset.l } }); await reloadState(); renderWelcome(); });
 }
 function signIn() {
+  if (CHROME) { K.signIn(); toast(t("signInChrome")); return; }
   if (K) K.signIn(t("si_banner"), t("close"), document.dir, t("si_smsCopied"));
   else toast("Sign-in opens BoostApp's page in the app.");
 }
@@ -652,6 +657,7 @@ function headerHtml() {
   return `<header class="top"><div class="top-row">
       <div class="who"><span class="avatar">${c.photo ? `<img alt="" referrerpolicy="no-referrer" src="${esc(c.photo)}">` : esc(initials(c.name))}</span>
         <div class="who2"><b class="nm">${esc(c.name || "Auto-Book")}</b>${hdrStatusHtml()}</div></div>
+      ${CHROME && !FULLPAGE ? `<button class="iconbtn" id="fullBtn" title="${esc(t("fullPage"))}" aria-label="${esc(t("fullPage"))}"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>` : ""}
       <button class="switch ${auto ? "on" : ""}" id="autoSw" role="switch" aria-checked="${auto}">${esc(t("autobook"))}<span class="track"></span></button></div></header>`;
 }
 const lastChecked = () => Math.max((S.sync && S.sync.at) || 0, (S.st && S.st.registrations && S.st.registrations.syncedAt) || 0);
@@ -704,6 +710,7 @@ function wireHeader(p) {
     toast(next ? t("autoOnToast") : t("autoOffToast"));
   };
   const so = $("#soBtn", p); if (so) so.onclick = signIn;
+  const fb = $("#fullBtn", p); if (fb) fb.onclick = () => K.openFull();
   wireStatus();
   const ok = $("#chgOk", p); if (ok) ok.onclick = async () => { await send({ cmd: "dismissScheduleChanges" }); S.changes = []; renderLessons(p); };
   const st = $("#stageOk", p); if (st) st.onclick = () => { ls.set("stage1Seen", true); renderLessons(p); };
@@ -784,6 +791,8 @@ function cardEl(L) {
     $(".ppl .n", el).textContent = info.registered_max != null ? reg + "/" + info.registered_max : String(reg);
     $(".ppl", el).setAttribute("aria-label", t("participants") + " " + $(".ppl .n", el).textContent);
   });
+  // Weekly repeat (signed 14 Dec 2026): today's booked lesson shows last time → today per lift.
+  if (!L.ended && L.date === todayStr() && (L.state === "booked" || L.state === "onboost") && typeof repeatLine === "function") repeatLine(L, el);
   $(".cbody", el).onclick = () => openLesson(L, null, "info");
   $(".inf", el).onclick = () => openLesson(L, null, "info");
   $(".more", el).onclick = () => openLesson(L, null, "more");
@@ -1053,6 +1062,11 @@ function lessonActions(L) {
       else toast("⚠️ " + ((r && r.msg) || t("failed")));
       refreshAll(false); } },
     invite: { label: ivT("sendTitle"), sub: "", run: (sh) => { sh.close(); openInviteCompose({ date: L.date, time: L.time, className: L.className, classId: L.classId || null }); } },
+    repeat: { label: typeof rp === "function" ? rp("todayPlan") : "", sub: typeof rp === "function" ? rp("todayPlanSub") : "", run: (sh) => { sh.close(); openTodayPlan(L); } },
+    log: { label: t("logWorkout"), sub: t("logWorkoutSub"), run: async (sh, b) => {
+      busy(b); const r = await send({ cmd: "workoutStart", date: L.date, time: L.time, className: L.className, startAt: L.startAt || null });
+      sh.close();
+      if (r && r.ok && typeof openReview === "function") openReview(r.key); else toast("⚠️ " + t("failed")); } },
     weekly: { label: t("makeWeekly"), sub: t("everyWd", { wd: wdName(L.date) }), run: (sh) => (tg && tg.recurrence === "once")
       ? act(sh, { cmd: "setRecurrence", id: tg.id, recurrence: "weekly" }, t("weeklyToast", { cls: L.className, wd: wdName(L.date), time: L.time }))
       : act(sh, { cmd: "addSlot", slot: { weekday: wdOf(L.date), time: L.time, className: L.className } }, t("weeklyToast", { cls: L.className, wd: wdName(L.date), time: L.time })) },
@@ -1073,10 +1087,15 @@ function lessonActions(L) {
     onboost: ["participants", "weekly", canCancel ? "cancel" : "cancelSite"],
     open: ["book", L.weekly ? null : "weekly", "participants"],
     moved: ["move", "slots"],
+    ended: [recent(L.date) ? "log" : null, "participants"],
+    attended: [recent(L.date) ? "log" : null],
   }[L.state] || ["participants"];
   if (!L.ended && !L.past && L.state !== "skipped") list.push("invite");
+  if (!L.ended && L.date === todayStr() && (L.state === "booked" || L.state === "onboost") && typeof openTodayPlan === "function") list.unshift("repeat");
   return list.filter(Boolean).map(k => A[k]).filter(a => !(a === A.participants || a === A.info) || true);
 }
+// A lesson of the last week can still get its workout logged (Lesson › Log workout).
+function recent(date) { const d = (Date.now() - new Date(date + "T12:00:00").getTime()) / 864e5; return d >= -1 && d <= 7; }
 function busy(b) { if (!b) return; b.disabled = true; b.dataset.label = b.innerHTML; b.insertAdjacentHTML("beforeend", `<span class="spin"></span>`); }
 function unbusy(b) { if (!b) return; b.disabled = false; if (b.dataset.label) b.innerHTML = b.dataset.label; }
 async function act(sheet, msg, okText) {
@@ -1649,7 +1668,8 @@ function renderSettings(p) {
   const mine = S.app.build || 0;
   p.innerHTML = `<header class="top"><div class="top-row"><div class="brand">${logo()}${esc(t("tab_settings"))}</div></div></header>
   <div class="scroll"><div class="pad" style="padding-top:14px;display:flex;flex-direction:column;gap:12px">
-    ${upd && upd.build && upd.build > mine ? `<div class="box2 anim-lift" style="display:flex;align-items:center;gap:12px;background:var(--info-bg);border-color:var(--line)"><div style="flex:1"><b>${esc(t("updT", { n: upd.build }))}</b><div class="muted small">${esc(t("updB", { n: mine }))}</div></div><button class="btn primary" id="updBtn">${esc(t("install"))}</button></div>` : ""}
+    ${CHROME ? (upd && upd.newer ? `<div class="box2 anim-lift" style="display:flex;align-items:center;gap:12px;background:var(--info-bg);border-color:var(--line)"><div style="flex:1"><b>${esc(t("updExtT", { v: upd.latest }))}</b><div class="muted small">${esc(t("updExtB", { v: S.app.version || "" }))}</div></div><button class="btn primary" id="updBtn">${esc(t("updExtGet"))}</button></div>` : "")
+    : upd && upd.build && upd.build > mine ? `<div class="box2 anim-lift" style="display:flex;align-items:center;gap:12px;background:var(--info-bg);border-color:var(--line)"><div style="flex:1"><b>${esc(t("updT", { n: upd.build }))}</b><div class="muted small">${esc(t("updB", { n: mine }))}</div></div><button class="btn primary" id="updBtn">${esc(t("install"))}</button></div>` : ""}
     <div class="list">
       <div class="li"><span class="avatar" style="width:36px;height:36px;font-size:calc(13px * var(--fs));background:var(--chip-on)">${client.photo ? `<img alt="" referrerpolicy="no-referrer" src="${esc(client.photo)}">` : esc(initials(client.name))}</span>
         <div class="grow"><div class="lbl">${esc(client.name || t("notSignedIn"))}</div><div class="why"><span class="dot ${auth.loggedIn === false ? "bad" : auth.loggedIn ? "ok" : "wait"}"></span> ${esc(auth.loggedIn === false ? t("signedOut") : auth.loggedIn ? t("signedIn") : t("checking"))}</div></div>
@@ -1657,7 +1677,12 @@ function renderSettings(p) {
     </div>
     <div class="list">
       <button class="li" id="autoRow" role="switch" aria-checked="${c.autoBook !== false}"><div class="grow"><div class="lbl">${esc(t("autobook"))}</div><div class="why">${esc(autoWhyLine())}</div></div><span class="switch ${c.autoBook !== false ? "on" : ""}"><span class="track"></span></span></button>
-      <button class="li" id="setupRow"><div class="grow"><div class="lbl">${esc(t("phoneSetup"))}</div><div class="why">${esc(setupLeft ? t(setupLeft === 1 ? "su_left1s" : "su_leftNs", { n: setupLeft }) : t("su_alls"))}</div></div>${setupLeft ? `<span class="dot bad"></span>` : `<span class="ok-tick">${ICON.check}</span>`}${ICON.chev}</button>
+      ${CHROME ? `<button class="li" id="bookRow"><div class="grow"><div class="lbl">${esc(t("bk_row"))}</div><div class="why">${esc(bookingLine())}</div></div>${ICON.chev}</button>`
+        : `<button class="li" id="setupRow"><div class="grow"><div class="lbl">${esc(t("phoneSetup"))}</div><div class="why">${esc(setupLeft ? t(setupLeft === 1 ? "su_left1s" : "su_leftNs", { n: setupLeft }) : t("su_alls"))}</div></div>${setupLeft ? `<span class="dot bad"></span>` : `<span class="ok-tick">${ICON.check}</span>`}${ICON.chev}</button>
+      <button class="li" id="bookRow"><div class="grow"><div class="lbl">${esc(t("bk_limit"))}</div><div class="why">${esc(limitLine())}</div></div>${ICON.chev}</button>`}
+      <button class="li" id="reviewRow" role="switch" aria-checked="${reviewOn()}"><div class="grow"><div class="lbl">${esc(t("rv_row"))}</div><div class="why">${esc(t(CHROME ? "rv_rowWhyChrome" : "rv_rowWhy"))}</div></div><span class="switch ${reviewOn() ? "on" : ""}"><span class="track"></span></span></button>
+      ${reviewOn() && typeof rp === "function" ? `<button class="li" id="repeatRow" role="switch" aria-checked="${cfg().repeatReminder !== false}"><div class="grow"><div class="lbl">${esc(rp("r_row"))}</div><div class="why">${esc(rp("r_why"))}</div></div><span class="switch ${cfg().repeatReminder !== false ? "on" : ""}"><span class="track"></span></span></button>
+      <button class="li" id="kbRow" role="switch" aria-checked="${cfg().kbColors !== false}"><div class="grow"><div class="lbl">${esc(rp("kb_row"))}</div><div class="why">${esc(rp("kb_why"))}</div></div><span class="switch ${cfg().kbColors !== false ? "on" : ""}"><span class="track"></span></span></button>` : ""}
       ${isBeta() ? `<button class="li" id="fbRow"><div class="grow"><div class="lbl">${esc(t("healthRow"))}</div><div class="why">${esc(t("fb_betaLater"))}</div></div>${ICON.chev}</button>`
         : `<button class="li" id="fbRow"><div class="grow"><div class="lbl">${esc(t("fitbitRow"))}</div><div class="why fbline">${esc(t("loading"))}</div></div>${ICON.chev}</button>
       <button class="li" id="calRow"><div class="grow"><div class="lbl">${esc(t("calRow"))}</div><div class="why calline">${esc(t("loading"))}</div></div>${ICON.chev}</button>`}
@@ -1678,9 +1703,9 @@ function renderSettings(p) {
       <button class="li" id="faqRow"><div class="grow"><div class="lbl">${esc(t("faq"))}</div></div>${ICON.chev}</button>
       <button class="li" id="reportRow"><div class="grow"><div class="lbl">${esc(t("feedback"))}</div><div class="why">${esc(t("feedbackWhy"))}</div></div>${ICON.chev}</button>
       <button class="li" id="tourRow"><div class="grow"><div class="lbl">${esc(t("tour_replay"))}</div></div>${ICON.chev}</button>
-      <button class="li" data-url="https://philusha1983.github.io/boostapp/${LANG === "he" ? "privacy-app-he.html" : "privacy-app.html"}"><div class="grow"><div class="lbl">${esc(t("privacy"))}</div></div>${ICON.chev}</button>
+      <button class="li" data-url="https://philusha1983.github.io/boostapp/${CHROME ? (LANG === "he" ? "privacy-he.html" : "privacy.html") : (LANG === "he" ? "privacy-app-he.html" : "privacy-app.html")}"><div class="grow"><div class="lbl">${esc(t("privacy"))}</div></div>${ICON.chev}</button>
     </div>
-    <p class="muted small" style="text-align:center;line-height:1.5;margin:4px 0 0">Auto-Book ${isBeta() ? esc(t("betaN", { n: S.app.beta || "" })) + " · " : ""}${esc(t("buildN", { n: mine }))} · ${esc(S.app.device || "")}<br>${esc(t("unofficial"))}</p>
+    <p class="muted small" style="text-align:center;line-height:1.5;margin:4px 0 0">${CHROME ? `Auto-Book ${esc(S.app.version || "")} · Chrome<br>${esc(t("unofficialExt"))}` : `Auto-Book ${isBeta() ? esc(t("betaN", { n: S.app.beta || "" })) + " · " : ""}${esc(t("buildN", { n: mine }))} · ${esc(S.app.device || "")}<br>${esc(t("unofficial"))}`}</p>
   </div></div>`;
   const $p = (s) => $(s, p);
   if ($p("#siBtn")) $p("#siBtn").onclick = signIn;
@@ -1689,7 +1714,11 @@ function renderSettings(p) {
     await send({ cmd: "signOut" }); await reloadState(); renderWelcome();
   };
   $p("#autoRow").onclick = async () => { const next = c.autoBook === false; await send({ cmd: "updateConfig", config: { autoBook: next } }); await reloadState(); renderSettings(p); toast(next ? t("autoOnToast") : t("autoOffToast")); };
-  $p("#setupRow").onclick = () => { const l = openPush(t("phoneSetup"), t("tab_settings"), (host) => { S.setupHost = host; renderSetupInto(host); }); l.onClose = () => { S.setupHost = null; renderTab("settings"); }; };
+  $p("#bookRow").onclick = () => openBooking(p);
+  if ($p("#repeatRow")) $p("#repeatRow").onclick = async () => { await send({ cmd: "updateConfig", config: { repeatReminder: cfg().repeatReminder === false } }); await reloadState(); renderSettings(p); };
+  if ($p("#kbRow")) $p("#kbRow").onclick = async () => { await send({ cmd: "updateConfig", config: { kbColors: cfg().kbColors === false } }); await reloadState(); renderSettings(p); };
+  $p("#reviewRow").onclick = async () => { const next = !reviewOn(); await send({ cmd: "updateConfig", config: { workoutReview: next } }); await reloadState(); renderSettings(p); toast(t(next ? "rv_onToast" : "rv_offToast")); };
+  if ($p("#setupRow")) $p("#setupRow").onclick = () => { const l = openPush(t("phoneSetup"), t("tab_settings"), (host) => { S.setupHost = host; renderSetupInto(host); }); l.onClose = () => { S.setupHost = null; renderTab("settings"); }; };
   $p("#fbRow").onclick = openFitbit;
   if ($p("#calRow")) $p("#calRow").onclick = openCalendar;
   $p("#langRow").onclick = () => pickSheet(t("language"), ["en", "he", "uk", "ar", "ru"].map(l => [l, LANGNAME[l]]), LANG, async (v) => { await send({ cmd: "updateConfig", config: { lang: v } }); await reloadState(); startMain(); showTab("settings"); });
@@ -1702,12 +1731,46 @@ function renderSettings(p) {
   $p("#reportRow").onclick = () => openHelp("form");
   $p("#tourRow").onclick = () => { showTab("lessons"); setTimeout(startTour, reduced() ? 50 : 350); };
   on(p, "[data-url]", "click", (e, b) => { if (K) K.openUrl(b.dataset.url); else window.open(b.dataset.url); });
-  if ($p("#updBtn")) $p("#updBtn").onclick = () => { if (K) K.installUpdate(upd.apkUrl, upd.build); toast(t("downloading")); };
+  if ($p("#updBtn")) $p("#updBtn").onclick = () => { if (CHROME) { K.installUpdate(upd.url); return; } if (K) K.installUpdate(upd.apkUrl, upd.build); toast(t("downloading")); };
   if (!isBeta()) {
     send({ cmd: "fitbitStatus" }).then(s => { const el = $p(".fbline"); if (el && s) el.textContent = fbLine(s) || t("fb_not"); });
     send({ cmd: "calStatus" }).then(s => { const el = $p(".calline"); if (el && s) el.textContent = calRowLine(s); });
   }
-  if (!S.update) send({ cmd: "phoneUpdateCheck" }).then(u => { if (u && u.ok) { S.update = u; if (S.tab === "settings" && u.build > mine) renderSettings(p); } });
+  if (!S.update) send({ cmd: "phoneUpdateCheck" }).then(u => { if (u && u.ok) { S.update = u; if (S.tab === "settings" && (u.newer || u.build > mine)) renderSettings(p); } });
+}
+// ---- Booking details: Chrome's "Booking on this computer", the phone's "Daily limit" (signed 14 Dec 2026) ----
+// The review asks on one device: the phone unless switched off, Chrome only if switched on.
+function reviewOn() { const v = cfg().workoutReview; return CHROME ? v === true : v !== false; }
+function planLimit() {
+  const items = (S.st && S.st.subscription && S.st.subscription.items) || [];
+  let max = 0; items.forEach(x => { const d = x.daily && x.daily.max; if (typeof d === "number") max = Math.max(max, d); });
+  return max || 1;
+}
+function limitLine() { const o = Number(cfg().dailyLimitOverride) || 0; return o > 0 ? t("bk_limitN", { n: o }) : t("bk_limitPlan", { n: planLimit() }); }
+function bookingLine() { const c = cfg(); return t("bk_line", { m: Number(c.pollMinutes) || 1, s: Number(c.snipeWindowMin) || 5 }) + " · " + limitLine(); }
+function openBooking(p) {
+  const c = cfg(), o = Number(c.dailyLimitOverride) || 0;
+  const sel = (id, opts, cur) => `<select id="${id}" style="min-height:44px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--text);padding:0 8px">${opts.map(([v, l]) => `<option value="${v}" ${String(v) === String(cur) ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
+  const limitRow = `<div class="li stack"><div class="grow"><label class="lbl" for="bkLimit">${esc(t("bk_limit"))}</label><div class="why">${esc(t("bk_limitWhy", { n: planLimit() }))}</div></div>
+      ${sel("bkLimit", [[0, t("bk_limitPlan", { n: planLimit() })], [1, t("bk_limitN", { n: 1 })], [2, t("bk_limitN", { n: 2 })], [3, t("bk_limitN", { n: 3 })]], o)}</div>`;
+  const chromeRows = CHROME ? `<div class="li stack"><div class="grow"><label class="lbl" for="bkPoll">${esc(t("bk_poll"))}</label><div class="why">${esc(t("bk_pollWhy"))}</div></div>
+      ${sel("bkPoll", [1, 2, 5, 10, 30, 60].map(m => [m, t("bk_min", { n: m })]), Number(c.pollMinutes) || 1)}</div>
+    <div class="li stack"><div class="grow"><label class="lbl" for="bkLead">${esc(t("bk_lead"))}</label><div class="why">${esc(t("bk_leadWhy"))}</div></div>
+      ${sel("bkLead", [1, 2, 3, 5, 10].map(m => [m, t("bk_min", { n: m })]), Number(c.snipeWindowMin) || 5)}</div>` : "";
+  const studioRow = CHROME ? `<div class="li stack"><div class="grow"><label class="lbl" for="bkStudio">${esc(t("bk_studio"))}</label><div class="why">${esc(t("bk_studioWhy"))}</div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="bkStudio" class="inp" inputmode="numeric" style="min-height:44px;flex:1 1 7em" value="${esc(c.companyNum || "")}" aria-label="${esc(t("bk_studio"))}">
+      <input id="bkToken" class="inp" style="min-height:44px;flex:2 1 10em" value="${esc(c.getUrl || "")}" aria-label="${esc(t("bk_token"))}" placeholder="${esc(t("bk_token"))}"></div></div>` : "";
+  const el = h(`<div><div class="sh-t"><b>${esc(t(CHROME ? "bk_row" : "bk_limit"))}</b></div>
+    <div class="sh-sub" style="margin-bottom:10px">${esc(t(CHROME ? "bk_lead_sub" : "bk_limitSub"))}</div>
+    <div class="list">${chromeRows}${limitRow}${studioRow}</div></div>`);
+  const s = openSheet(el);
+  const save = async (patch) => { await send({ cmd: "updateConfig", config: patch }); await reloadState(); toast(t("saved")); renderSettings(p); };
+  $("#bkLimit", el).onchange = (e) => save({ dailyLimitOverride: Number(e.target.value) || 0 });
+  if ($("#bkPoll", el)) $("#bkPoll", el).onchange = (e) => save({ pollMinutes: Number(e.target.value) || 1 });
+  if ($("#bkLead", el)) $("#bkLead", el).onchange = (e) => save({ snipeWindowMin: Number(e.target.value) || 5 });
+  if ($("#bkStudio", el)) $("#bkStudio", el).onchange = (e) => { const v = e.target.value.replace(/\D/g, ""); if (v) save({ companyNum: v }); };
+  if ($("#bkToken", el)) $("#bkToken", el).onchange = (e) => { const v = e.target.value.trim(); if (/^[A-Za-z0-9]{6,32}$/.test(v)) save({ getUrl: v }); else toast("⚠️ " + t("failed")); };
+  return s;
 }
 function pickSheet(title, opts, cur, cb) {
   const el = h(`<div><div class="sh-t"><b>${esc(title)}</b></div><div style="margin-top:8px">${opts.map(([v, l]) => `<button class="act" data-v="${esc(v)}"><span class="grow">${esc(l)}</span>${v === cur ? `<span class="ok-tick">${ICON.check}</span>` : ""}</button>`).join("")}</div></div>`);
@@ -1891,6 +1954,7 @@ function openFitbit() {
   const fs = 1.25 * Math.min(1.5, Math.max(0.85, +S.app.fontScale || 1));
   document.documentElement.style.setProperty("--fs", fs.toFixed(3));
   S.view = ls.get("view", "agenda");
+  if (CHROME && !ls.get("setupDone", 0)) ls.set("setupDone", Date.now());   // no phone settings in Chrome
   applyLang(guessLang());
   applyTheme("system");
   $("#app").innerHTML = `<div class="screen" style="display:grid;place-items:center"><span class="spin" style="width:28px;height:28px;color:var(--muted)"></span></div>`;
@@ -1900,5 +1964,8 @@ function openFitbit() {
   if (!st.config.lang || !ls.get("langSet", false)) { ls.set("langSet", true); if (!st.config.lang || st.config.lang === "en") { const g = guessLang(); if (g !== "en") { await send({ cmd: "updateConfig", config: { lang: g } }); await reloadState(); } } }
   if (!(st.client && st.client.clientId)) { if (!ls.get("introSeen", 0) && !ls.get("setupDone", 0)) renderIntro(); else renderWelcome(); return; }
   if (!ls.get("setupDone", 0)) { renderSetupScreen(); return; }
-  startMain();
+  await startMain();
+  // The popup sent us here for something a file dialog needs (it would close the popup).
+  if (CHROME && window.AB_START === "import") { showTab("settings"); toast(t("fullImport")); }
+  if (CHROME && window.AB_START === "feedback" && typeof openHelp === "function") { showTab("settings"); openHelp("form"); }
 })();

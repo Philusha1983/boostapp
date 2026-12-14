@@ -14,6 +14,8 @@
 /* global S, LANG, LOCALE, t, esc, $, h, send, toast, logo, stack, syncBack, openSheet, ICON, busy, unbusy, K */
 "use strict";
 
+// Where the extension's own pages are: ../ext/ in the phone app, the folder's root in Chrome.
+const EXT_BASE = window.AB_EXT_BASE || "../ext/";
 const HX = { frame: null, fitObs: null, menu: null, checkedAt: 0 };
 
 function renderHistory(p) {
@@ -26,9 +28,11 @@ function renderHistory(p) {
     <div class="scroll" id="hxScroll"><div class="pad" style="padding-top:12px">
       <div class="hx-segwrap"><div class="seg hx-seg" role="tablist">
         <button role="tab" data-hv="health" class="${S.hview === "health" ? "on" : ""}">${esc(t("h_health"))}</button>
-        <button role="tab" data-hv="stats" class="${S.hview === "stats" ? "on" : ""}">${esc(t("h_stats"))}</button></div></div>
-      <div id="hxHealth" ${S.hview === "health" ? "" : "hidden"}><iframe id="historyFrame" scrolling="no" title="${esc(t("h_health"))}" src="../ext/history.html?phone=1&view=health&lang=${LANG}"></iframe></div>
+        <button role="tab" data-hv="stats" class="${S.hview === "stats" ? "on" : ""}">${esc(t("h_stats"))}</button>
+        ${typeof renderWorkouts === "function" ? `<button role="tab" data-hv="workouts" class="${S.hview === "workouts" ? "on" : ""}">${esc(rp("h_tab"))}</button>` : ""}</div></div>
+      <div id="hxHealth" ${S.hview === "health" ? "" : "hidden"}><iframe id="historyFrame" scrolling="no" title="${esc(t("h_health"))}" src="${EXT_BASE}history.html?phone=1&view=health&lang=${LANG}"></iframe></div>
       <div id="hxStats" ${S.hview === "stats" ? "" : "hidden"}></div>
+      <div id="hxWorkouts" class="wx" ${S.hview === "workouts" ? "" : "hidden"}></div>
     </div></div>`;
   const f = HX.frame = $("#historyFrame", p);
   HX.checkedAt = Date.now();             // the frame checks for new lessons as it loads
@@ -36,6 +40,7 @@ function renderHistory(p) {
   p.querySelectorAll("[data-hv]").forEach(b => b.addEventListener("click", () => setHView(p, b.dataset.hv)));
   $("#hxMore", p).addEventListener("click", (e) => { e.stopPropagation(); toggleHxMenu(p); });
   if (S.hview === "stats") renderStats(p);
+  if (S.hview === "workouts") renderWorkouts($("#hxWorkouts", p));
 }
 
 // Each visit to History: saved lessons stay on screen; the page checks for new
@@ -43,6 +48,7 @@ function renderHistory(p) {
 // app's own re-renders don't hit BoostApp again and again).
 function historyShown(p) {
   if (S.hview === "stats") renderStats(p);
+  if (S.hview === "workouts" && typeof renderWorkouts === "function") renderWorkouts($("#hxWorkouts", p));
   if (Date.now() - (HX.checkedAt || 0) < 60e3) return;
   const w = frameWin();
   if (w && typeof w.loadAndRender === "function") { HX.checkedAt = Date.now(); w.loadAndRender().then(syncStatsFromFrame).catch(() => {}); }
@@ -64,8 +70,9 @@ function setHView(p, v) {
   p.querySelectorAll("[data-hv]").forEach(b => b.classList.toggle("on", b.dataset.hv === v));
   $("#hxHealth", p).hidden = v !== "health";
   $("#hxStats", p).hidden = v !== "stats";
+  if ($("#hxWorkouts", p)) $("#hxWorkouts", p).hidden = v !== "workouts";
   $("#hxScroll", p).scrollTop = 0;
-  if (v === "stats") renderStats(p); else if (HX.frame) fitFrame(HX.frame);
+  if (v === "stats") renderStats(p); else if (v === "workouts") renderWorkouts($("#hxWorkouts", p)); else if (HX.frame) fitFrame(HX.frame);
 }
 
 // The frame takes the height of its page, so the app's list does the scrolling.
@@ -100,6 +107,7 @@ function closeHxMenu() { if (HX.menu) { HX.menu.remove(); HX.menu = null; docume
 function toggleHxMenu(p) {
   if (HX.menu) { closeHxMenu(); return; }
   const m = HX.menu = h(`<div class="hx-menu" role="menu">
+    <button role="menuitem" data-m="dash">${esc(t("h_dash"))}</button>
     <button role="menuitem" data-m="share">${esc(t("h_share"))}</button>
     <button role="menuitem" data-m="csv">${esc(t("h_csv"))}</button>
     <button role="menuitem" data-m="refresh">${esc(t("refresh"))}</button>
@@ -113,6 +121,9 @@ function toggleHxMenu(p) {
 }
 async function hxAction(p, k) {
   const w = frameWin();
+  // The extension's whole dashboard (punch card, badges, by class and teacher, Compare):
+  // its own tab in Chrome, a full-screen layer on the phone (parity, signed 14 Dec 2026).
+  if (k === "dash") { if (window.AB_PLATFORM === "chrome") openLink(chrome.runtime.getURL("history.html")); else openStoryLayer("dashboard"); return; }
   if (k === "csv") { if (w && w.exportCsvFile) w.exportCsvFile(); return; }
   if (k === "share") {
     const tpls = ["wrapped", "streak", "badges", "weekday"];
@@ -141,8 +152,9 @@ async function hxAction(p, k) {
 }
 
 // ---- Story (the extension's, full screen) ---------------------------------------------
-function openStoryLayer() {
-  const el = h(`<div class="hx-story"><iframe title="${esc(t("h_story"))}" src="../ext/history.html?phone=1&view=story&lang=${LANG}"></iframe></div>`);
+function openStoryLayer(view) {
+  view = view === "dashboard" ? "dashboard" : "story";
+  const el = h(`<div class="hx-story"><iframe title="${esc(t(view === "story" ? "h_story" : "h_dash"))}" src="${EXT_BASE}history.html?phone=1&view=${view}&lang=${LANG}"></iframe></div>`);
   document.body.appendChild(el);
   let closed = false;
   const layer = { kind: "story", el, close() { if (closed) return; closed = true; const i = stack.indexOf(layer); if (i >= 0) stack.splice(i, 1); syncBack(); el.remove(); } };
@@ -152,7 +164,7 @@ function openStoryLayer() {
     try {
       const w = f.contentWindow, orig = w.setView;
       // The story's Close and its last Next go back to the dashboard: here they close the layer.
-      w.setView = function (v) { if (v === "story") return orig.call(this, v); layer.close(); };
+      w.setView = function (v) { if (v === view || view === "dashboard") return orig.call(this, v); layer.close(); };
     } catch (e) {}
   });
 }
