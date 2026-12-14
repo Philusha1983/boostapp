@@ -6,6 +6,34 @@ Format: [Keep a Changelog](https://keepachangelog.com/) · Versioning: [SemVer](
 
 ## [Unreleased]
 
+### Changed (branch site/2.0-refresh, goes live with extension 2.0)
+- **Website for Chrome and Android.** The homepage now presents Auto-Book as
+  one product on two platforms: a laptop popup and a phone in the hero, Add to
+  Chrome (the Chrome Web Store) as the main button with the zip in a "Prefer
+  the zip?" panel, the Android app as a beta by invitation, and a Chrome |
+  Android switch in the install section. New feature list (My lessons, Add
+  lesson, Invite a friend, Calendar placeholders, muscle map ranges and 3D,
+  after-lesson log, Help), a "look inside" strip of the real screens, three new
+  FAQ answers (Chrome and phone together, moving to the phone, iPhone) and
+  updated ones (booking settings, computer asleep). All 5 languages.
+- **Images are rendered, never retouched.** `scripts/screenshots/popup.js`
+  renders the 2.0 popup from the unpacked extension with invented data;
+  `site.sh` renders the website and README images (popup and phone, English
+  and Hebrew) into `docs/assets/v2/`; `store.js` now frames the 2.0 popup for
+  the Chrome Web Store; the social preview card says Chrome + Android.
+- **Extension privacy policy** (English and Hebrew) covers what 2.0 adds:
+  Calendar placeholders, participant names, the after-lesson log, Help ›
+  Send feedback (Web3Forms, Forminit with screenshots, diagnostic info),
+  Invite a friend links, YouTube videos from lesson plans, and an Export that
+  carries everything except sign-in keys and imports into the Android app.
+- **Android install page**: the Chrome extension and the app can both stay
+  on (each checks "already booked?", and BoostApp refuses a second
+  registration); it said to switch one off. Links back to the website.
+- **READMEs**: the root README is a short overview of both platforms with a
+  developer map; the extension README and DOCUMENTATION.md describe the 2.0
+  screens, files and stored keys. The README said the popup's Feedback link
+  opened a GitHub issue; it opens the feedback form.
+
 ### Changed (branch feat/android-app, not released yet)
 - **Planned lessons in Google Calendar (placeholders).** Optional, in
   Settings › Calendar: planned lessons (extension and Android app). Auto-Book

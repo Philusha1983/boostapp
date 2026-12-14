@@ -49,7 +49,7 @@ p.tag{margin-top:40px;font-size:30px;line-height:1.42;font-weight:400;color:#9FB
 <p class="tag">Your BoostApp classes, booked the second registration opens.</p>
 <div class="chips">
   <div class="chip">Free &amp; open source</div>
-  <div class="chip">Chrome · Manifest V3</div>
+  <div class="chip">Chrome + Android</div>
   <div class="chip">5 languages · RTL</div>
 </div>
 <div class="foot"><span class="a">philusha1983.github.io/boostapp</span>

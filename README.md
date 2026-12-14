@@ -6,116 +6,90 @@
 
 **Your BoostApp classes, booked the second registration opens.**
 
-A free, open-source Chrome extension that watches your favorite BoostApp group
-lessons and registers you automatically the instant your studio's registration
-window opens — no more refreshing the page at midnight.
+Free and open source, for Chrome and Android. Auto-Book watches your regular
+BoostApp group lessons and registers you the instant your studio's registration
+opens: in Chrome on your computer, and on your Android phone even with the
+screen off.
 
-[![Latest release](https://img.shields.io/github/v/release/Philusha1983/boostapp?label=latest&color=00a87a)](https://github.com/Philusha1983/boostapp/releases/latest)
+[![Latest release](https://img.shields.io/github/v/release/Philusha1983/boostapp?label=extension&color=00a87a)](https://github.com/Philusha1983/boostapp/releases/latest)
+[![Android beta](https://img.shields.io/badge/Android-beta%2C%20by%20invitation-00a87a)](https://philusha1983.github.io/boostapp/#android)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-00a87a)](LICENSE)
-[![Chrome - Manifest V3](https://img.shields.io/badge/Chrome-Manifest%20V3-00a87a)](boost-autobook/manifest.json)
 
-**[🌐 Website & easy install guide](https://philusha1983.github.io/boostapp/)** ·
-**[⬇ Download](https://github.com/Philusha1983/boostapp/releases/latest)** ·
+**[🌐 Website](https://philusha1983.github.io/boostapp/)** ·
+**[🧩 Chrome Web Store](https://chromewebstore.google.com/detail/ogpmefjgodclpkjgplgkihfebgoehlph)** ·
 **[📝 Changelog](CHANGELOG.md)** ·
-**[💬 Feedback](https://github.com/Philusha1983/boostapp/issues/new)**
+**[💬 Feedback](https://philusha1983.github.io/boostapp/#feedback)**
 
 </div>
 
 <p align="center">
-  <img src="docs/assets/popup.png" width="860" alt="The Auto-Book popup on My weekly slots: three weekly classes, one already booked and two counting down to the moment their registration opens">
+  <img src="docs/assets/v2/popup-agenda.webp" width="300" alt="The Auto-Book popup in Chrome: My lessons, with a booked lesson, an open one and one Auto-Book will book when registration opens">
+  &nbsp;&nbsp;
+  <img src="docs/assets/v2/phone-month.webp" width="225" alt="Auto-Book on an Android phone: the Month view with booked, planned and skipped days">
   <br>
-  <em>Three weekly slots: one already booked, two waiting — each showing the exact moment its registration opens, and how long until then.</em>
+  <em>The same screens in the Chrome popup and on the phone. Rendered from invented data with
+  <code>scripts/screenshots/site.sh</code>, never retouched.</em>
 </p>
-
-<!-- The popup images are RENDERED, not screenshotted:
-       node scripts/screenshots/render.js all
-     Fixtures are invented, so no real member, coach or account can leak into
-     them - see scripts/screenshots/README.md. Output is byte-identical across
-     runs, so a regenerated image only shows in git diff when the UI changed.
-     Also available: popup-upcoming.png, popup-subscription.png,
-     popup-settings.png, and `... all store` for 1280x800 store assets. -->
 
 ---
 
 ## ✨ What it does
 
-- 🎯 **Snipes registration** — fires the exact moment your studio's booking window opens, with fast retries until it succeeds
-- 📅 **Weekly slots** — tick the classes you attend every week and they're booked for you again and again
-- 🗓️ **Three views** — list, week grid, or a full calendar of your subscription period (with a preview of the next one)
-- 💳 **Subscription at a glance** — entries left, daily cap, validity, all synced live
-- 📊 **History dashboard** — a "Wrapped"-style page of your past classes with monthly stats, streaks and achievements
-- ⌚ **Fitbit & Health Connect sync** — attended lessons are logged to Fitbit automatically minutes after class, with your tracker's heart rate, zones and calories, and flow on to Health Connect for all your health apps
-- 📈 **Heart rate, lesson by lesson** — a Health tab with each lesson's heart-rate curve in your own Fitbit zones, with the workout plan laid on top: which part (and in timed parts, which exercise) you were doing at every minute
-- 💪 **Muscle map** — which muscles each lesson works, part by part, on a body figure (male, female or neutral) — before you book, after class, and for the whole week
-- 🧭 **No tracker needed** — the Health tab works without one: every lesson you attended with the muscles its workout plan worked, per class and lesson by lesson. Connect a tracker later and heart rate, zones and steps appear on top
-- 🔔 **Keeps up when the studio changes** — classes get renamed, moved to another hour, added and dropped; the extension compares the weekly schedule to the last one it saw and tells you what changed, and offers to move a weekly slot whose class shifted hour
-- 🎓 **Guided tour** — a walkthrough on first run, plus a "What's new" card after every update
-- 🌍 **5 languages** — English, Hebrew, Russian, Ukrainian, Arabic, with full RTL support and light/dark themes
+- 🎯 **Books on time.** Fires the exact moment your studio's registration opens, and keeps retrying for a minute and a half
+- 📅 **My lessons.** An agenda of the next two weeks and a month view; every lesson shows Booked, Will book, Open or Skipped
+- ➕ **Add lesson.** Every day's classes with free spots, who's in and Book now; tick Weekly to book it every week
+- 💳 **Subscription at a glance.** Entries left, what's booked and planned, and when your plan runs out
+- 🤝 **Invite a friend.** Share a lesson, a week or a month as a message; friends with Auto-Book add them in one tap
+- 🗓️ **Calendar placeholders.** Optional: planned lessons in your Google Calendar until BoostApp confirms the booking
+- 📈 **History and heart rate.** Past lessons, stats and streaks; with Fitbit, each lesson's heart-rate curve, logged to Fitbit and Health Connect
+- 💪 **Muscle map.** Which muscles each lesson works, from the studio's posted plan, by week or month, flat or 3D. No tracker needed
+- 📝 **After-lesson log.** A 30-second check-in: effort, the key lifts, anything that hurt
+- 🔔 **Keeps up with the studio.** Tells you when one of your lessons is renamed or moved, and offers to follow it
+- 💬 **Help inside.** Questions and answers, and a feedback form that takes screenshots
+- 🌍 **5 languages.** English, Hebrew, Russian, Ukrainian, Arabic, right to left where needed, light and dark
 
-<p align="center">
-  <img src="docs/assets/fitbit-crossfit.png" width="235" alt="A CrossFit lesson synced to the Fitbit app with heart-rate zones and calories">
-  &nbsp;&nbsp;
-  <img src="docs/assets/fitbit-stretching.png" width="235" alt="A stretching lesson synced to the Fitbit app with heart-rate zones and calories">
-  <br>
-  <em>Real synced lessons in the Fitbit app — logged automatically, with heart-rate zones and calories from your tracker.</em>
-</p>
+| | Chrome extension | Android app |
+|---|---|---|
+| Books | while Chrome is open and the computer is awake | with the screen off |
+| Extras | full-page History dashboard, Fitbit, Google Calendar | fills in the sign-in code, reminds you to log a lesson |
+| Get it | [Chrome Web Store](https://chromewebstore.google.com/detail/ogpmefjgodclpkjgplgkihfebgoehlph) or the [zip](https://github.com/Philusha1983/boostapp/releases/latest) | beta by invitation: [ask on the website](https://philusha1983.github.io/boostapp/#android) |
 
-<p align="center">
-  <img src="docs/assets/health-lesson.webp" width="720" alt="A lesson in the Health tab: the heart-rate curve with the workout plan's parts on top, and a body figure showing the muscles part C worked">
-  <br>
-  <em>A real lesson in the Health tab: the heart-rate curve with the plan's parts on top, and the muscles each part worked.</em>
-</p>
+Use one or both: each checks whether you're already booked before it tries.
 
-<p align="center">
-  <img src="docs/assets/health-no-tracker.webp" width="720" alt="The Health tab with no tracker connected: a per-class table of lessons and the muscles each class works most, and a lesson opened to its muscle map and workout plan">
-  <br>
-  <em>The same tab with no tracker connected — lessons, muscles worked and the full workout plan, all from the studio's posted plan.</em>
-</p>
+## 🚀 Install
 
-Works out of the box with **Training Harmony** (`app.boostapp.co.il`) and is
-configurable for any BoostApp studio. Full feature and technical details:
-[`boost-autobook/README.md`](boost-autobook/README.md) and
-[`boost-autobook/DOCUMENTATION.md`](boost-autobook/DOCUMENTATION.md).
+**Chrome.** Add it from the
+**[Chrome Web Store](https://chromewebstore.google.com/detail/ogpmefjgodclpkjgplgkihfebgoehlph)**
+(it updates by itself), pin the icon, sign in to BoostApp once, and add your
+lessons in My lessons › Add lesson. Prefer the zip? Download it from the
+[latest release](https://github.com/Philusha1983/boostapp/releases/latest),
+unzip it into a folder you'll keep, open `chrome://extensions`, turn on
+**Developer mode** and **Load unpacked** that folder. A zip install doesn't
+update itself; Settings shows when a new version is out.
 
-## 🚀 Install (2 minutes)
-
-The friendly step-by-step guide lives on the
-**[website](https://philusha1983.github.io/boostapp/)**. The short version:
-
-1. Download the zip from the [latest release](https://github.com/Philusha1983/boostapp/releases/latest) and unzip it into a folder you'll keep
-2. Open `chrome://extensions` in Chrome
-3. Turn on **Developer mode** (top corner)
-4. Click **Load unpacked**, choose the unzipped folder, pin the icon — done
-
-Prefer the store? Auto-Book is also on the
-**[Chrome Web Store](https://chromewebstore.google.com/detail/ogpmefjgodclpkjgplgkihfebgoehlph)**. A new version reaches the store only after
-Google reviews it, so the store copy can be a version behind the zip. The two
-installs are separate extensions to Chrome: moving from one to the other, use
-Settings → Export and then Import to bring your slots and settings along.
-
-Then open BoostApp, sign in once, and the extension takes it from there.
-It checks for updates daily and shows a banner in the popup when a new
-version is out.
+**Android.** The app is in beta, by invitation. Ask through the
+[form on the website](https://philusha1983.github.io/boostapp/#android) and
+you'll get the install link. Coming from Chrome? Settings › Export there, then
+Settings › Import from the extension on the phone.
 
 ## ⚠️ Disclaimer
 
 Auto-Book is an **independent, unofficial project**. It is not made by,
-affiliated with, or endorsed by Boost / BoostApp (Training Harmony) or any
-studio.
+affiliated with, or endorsed by BoostApp, Training Harmony or any other studio.
 
-Nothing is hacked and nothing shady happens: the extension only uses the same
-data the BoostApp website itself shows you once you sign in, and everything it
-does — registering, cancelling, viewing your history — is something you could
-do by hand on the website. It just does it faster, and while you sleep.
+Nothing is hacked and nothing shady happens: Auto-Book only uses the same data
+the BoostApp website itself shows you once you sign in, and everything it does
+(registering, cancelling, viewing your history) is something you could do by
+hand on the website. It just does it faster, and while you sleep.
 
 ## 🔒 Privacy
 
-No servers, no analytics, no accounts. Everything the extension knows —
-including your class history, which is fetched from your own profile — lives
-**only in your browser's local storage on your computer**. It is never
-uploaded, shared, or sent anywhere. The code is open source, so anyone can
-verify this. The full policy is at
-[philusha1983.github.io/boostapp/privacy.html](https://philusha1983.github.io/boostapp/privacy.html).
+No servers, no analytics, no accounts. What Auto-Book knows stays in your
+browser or on your phone. The optional extras talk to other services only when
+you use them: Fitbit and Google Calendar (your own Google account), and the
+feedback form (Web3Forms, or Forminit with screenshots). Full policies:
+[Chrome extension](https://philusha1983.github.io/boostapp/privacy.html) ·
+[Android app](https://philusha1983.github.io/boostapp/privacy-app.html).
 
 ## 📄 License
 
@@ -126,28 +100,37 @@ distribute a modified version, it has to stay open under the same license.
 
 ## 🛠 For developers
 
-Repo layout: `boost-autobook/` is the extension (MV3), `docs/` is the GitHub
-Pages website, `scripts/build.sh` builds the versioned release zip into `dist/`,
-`scripts/screenshots/` renders the README and store images.
+| Folder | What it is |
+|---|---|
+| `boost-autobook/` | The Chrome extension (MV3). Engine in `background.js`; details in [its README](boost-autobook/README.md) and [DOCUMENTATION.md](boost-autobook/DOCUMENTATION.md) |
+| `boost-autobook/ui/` | The screens, shared by the extension popup and the Android app (`platform-chrome.js` is the Chrome stand-in for the app's bridge) |
+| `android-app/` | The Android app: Kotlin shell that runs the extension's engine and the shared screens in WebViews. See [its README](android-app/README.md) |
+| `docs/` | The GitHub Pages website, privacy policies, the Android install page and the invite landing page |
+| `scripts/` | `build.sh` builds the extension zip; `screenshots/` renders every image (`site.sh` for the website and READMEs) |
 
-**Versioning** — `boost-autobook/manifest.json` `version` is the single source
+**Versioning.** `boost-autobook/manifest.json` `version` is the single source
 of truth (SemVer): patch = fixes · minor = features · major = anything that
 changes stored user data (bump `SCHEMA_VERSION` in `background.js` and add a
 migration in `migrateSchema()`).
 
-**Releasing:**
+**Releasing the extension:**
 
-1. Add a `WHATS_NEW["x.y.z"]` entry in `boost-autobook/walkthrough.js`
-   (5 languages; optionally a tour step tagged `addedIn`) — users see it once
-   after updating
+1. Add a `CHROME_NEW` entry for the version in `boost-autobook/ui/help-tour.js`
+   (5 languages); users see it once after updating
 2. Bump `version` in `manifest.json`; move `[Unreleased]` notes in
-   `CHANGELOG.md` into a new `[x.y.z] — date` section
-3. Commit, tag `vX.Y.Z`, push with tags — the tag triggers
+   `CHANGELOG.md` into a new `[x.y.z] — date` section; update the website,
+   both READMEs and `DOCUMENTATION.md`
+3. Commit, tag `vX.Y.Z`, push the tag on its own: it triggers
    `.github/workflows/release.yml`, which builds the zip and publishes the
-   GitHub Release (tag must match the manifest version)
+   GitHub Release (the tag must match the manifest version)
+4. Upload the same zip to the Chrome Web Store
 
-Installed extensions surface the new version via the daily update check.
-To build a zip locally without releasing: `./scripts/build.sh` → `dist/`.
+**The Android app** builds in GitHub Actions (`.github/workflows/android-app.yml`):
+every push to `feat/android-app` is a test build (pre-release `android-app`);
+a promoted build pushed to `android-beta` becomes the next beta (pre-release
+`android-beta`, What's new in `BETA_NEW`). Neither is ever marked "latest", so
+the website's download button keeps serving the extension.
 
-**Feedback** — GitHub Issues. The popup's Feedback link opens a prefilled
-issue including the user's extension version and browser.
+**Feedback** reaches the developer through the in-app Help form and the
+website's form; GitHub Issues are for developers.
+

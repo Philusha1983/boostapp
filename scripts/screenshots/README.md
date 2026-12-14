@@ -1,5 +1,24 @@
 # Marketing screenshots
 
+## Since 2.0
+
+```bash
+node scripts/screenshots/popup.js [outDir] [--lang=he] [--dark]   # the 2.0 popup, from the unpacked extension
+scripts/screenshots/site.sh                                       # website + README images → docs/assets/v2/*.webp
+node scripts/screenshots/store.js                                 # 1280x800 store cards from popup.js
+node scripts/screenshots/social.js                                # docs/assets/social-preview.png
+```
+
+`popup.js` loads `boost-autobook/` unpacked in Chromium, seeds invented data
+(the same members, coaches and lessons as `android-app/tools/ui-harness.js`)
+and answers every BoostApp request with nothing. `site.sh` runs it and the
+Android harness in English and Hebrew. Needs Playwright's full Chromium
+(`channel: "chromium"`): the headless shell cannot load extensions.
+
+`render.js` below renders the 1.x popup (`popup.html`) and is SUPERSEDED by
+`popup.js` for every image the site, READMEs and store use.
+
+
 Renders the real popup against invented data and writes the images the README
 and the Chrome Web Store listing use.
 

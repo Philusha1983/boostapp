@@ -1,99 +1,84 @@
-# Auto-Book
+# Auto-Book for Chrome
 
-A Chrome extension (Manifest V3) that watches BoostApp group lessons and
-**automatically registers you the instant the studio's registration window
-opens** — however many hours ahead your studio sets, read from its own schedule.
+A Chrome extension (Manifest V3) that watches your BoostApp group lessons and
+**registers you the instant the studio's registration window opens**, however
+many hours ahead your studio sets, read from its own schedule. Since 2.0 the
+popup runs the same screens as the [Android app](../android-app/README.md)
+(`ui/`), with a Chrome stand-in for the app's bridge (`ui/platform-chrome.js`).
 
-It works for **Training Harmony** (`app.boostapp.co.il`, studio token
-`6284d298e4b18`, company `256826`) out of the box, and is configurable for any
-BoostApp studio.
+It finds your studio from your BoostApp sign-in; Settings › Booking on this
+computer can override the company number and studio token by hand.
 
 ---
 
 ## What it does
 
-- **Watchlist by date or weekday + time.** You don't have to pick a specific
-  lesson instance — mark "Thursday 12:00" (or a specific date) and optionally
-  filter by class name / teacher.
-- **Live enrichment.** Every poll it pulls the real lesson and shows: class
-  name, teacher, how many are registered, capacity, full/open status, and the
-  exact moment registration opens.
-- **Auto-register on open.** When the window opens and a spot is available, it
-  books automatically using your logged-in session and active membership.
-- **Precise sniping.** A few minutes before the open moment it schedules a
-  one-shot alarm and then fast-retries every ~1.5s until it succeeds.
-- **One-click cancel** of anything it booked.
-- **My subscription + balance.** Shows your active subscription with the monthly
-  balance (e.g. "Monthly: 0/13 left"), renewal text, and validity. Refreshed live
-  in the background via `getClientActivitiesForHomePage` (using your client id).
-- **Upcoming registrations.** Shows your booked lessons, read from the BoostApp
-  Home page widget each time you open it (the home events feed is minified, so the
-  extension reads what the page renders rather than a fragile endpoint).
-- **Sign-in verification.** Every poll (and right before each snipe) it checks
-  your BoostApp session. If you're signed out it pauses auto-booking, shows a red
-  banner + toolbar badge, sends a notification, and offers a one-click **Sign in**.
-- **Class history dashboard.** A "Wrapped"-style full-tab page (open via **History**
-  in the popup) that walks `ClassHistory.php` backward month by month, caches it,
-  and turns it into stats, achievements, a punch-card heatmap, and a Story mode —
-  see `DOCUMENTATION.md` for how the sync, caching, and filters work.
-- **Fitbit sync + Health tab.** Attended lessons are logged to Fitbit as
-  workouts minutes after class. The history page's **Health** tab shows each
-  lesson's heart-rate curve in your own Fitbit zones, with the studio's
-  workout plan laid on top (parts estimated from your heart rate; drag to fix).
-- **Muscle map.** Which muscles each lesson works, part by part, on a body
-  figure: on Upcoming lessons (Lesson info), under each Health-tab chart, and
-  as a This-week view.
-- **No tracker needed.** The Health tab works without one: every lesson you
-  attended, with the muscles its workout plan worked — a per-class summary and
-  a lesson-by-lesson list that opens to the full map. Connect a tracker later
-  and heart rate, zones and steps appear on top of the same page.
-- **Keeps up when the studio changes.** Each refresh compares the weekly
-  schedule to the last one and reports what moved hour, was added or dropped,
-  was renamed, or changed teacher — above your weekly slots. A rule whose
-  class moved to another hour offers to follow it.
+- **My lessons.** Agenda (the next 14 days) and Month. Every lesson shows its
+  state: Booked, Will book (with the moment registration opens), Open, Full,
+  Skipped or Not posted yet. Per lesson: participants, Lesson info (the plan the
+  studio posted, with a muscle map), Book now, Cancel booking, Skip / Don't skip,
+  Only this date.
+- **Add lesson.** The studio's timetable day by day, with free spots, who's in
+  and Book now for lessons already open; Weekly or Once for the rest.
+- **Weekly slots** (the old watchlist): a weekday + time rule, optionally
+  filtered by class or teacher, booked every week. Skipped dates stay visible.
+- **Auto-register on open.** A few minutes before the open moment it switches
+  to fast retries (every ~1.5 s for about 90 s) until it succeeds, the class is
+  full, or the studio refuses.
+- **Subscription.** Your plan, entries left, used / booked / planned lessons, and
+  a warning when later lessons would run past the plan.
+- **History.** Health (lessons with the muscles they worked, heart rate with
+  Fitbit, muscle map ranges this week / last week / 30 days, flat or 3D) and
+  Stats; ⋯ › Full dashboard opens the full-page history (`history.html`).
+- **Invite a friend.** Share a lesson, a week or a month as a message with a
+  link (`docs/join/`); the lessons travel in the link's `#fragment`.
+- **Calendar placeholders.** Optional, Settings › Calendar: planned lessons in
+  an "Auto-Book · planned" Google calendar until BoostApp confirms the booking.
+- **After-lesson log.** Off in Chrome by default (the phone asks); Settings ›
+  Ask how lessons went turns it on here.
+- **Sign-in check.** Every poll and right before each snipe. Signed out: a red
+  banner, a notification and a one-click Sign in.
+- **Timetable changes.** Renamed, moved or dropped classes that touch your
+  lessons are reported, and a rule whose class moved hour offers to follow it.
+- **Help.** FAQ and Send feedback (text via Web3Forms, with screenshots via
+  Forminit), What's new after each update, a short tour on first run.
+- **Full page.** ⛶ in the header opens the same screens in a tab (Import and
+  screenshots for feedback need it, because a file dialog closes the popup).
 
-> ⚠️ It **cannot** beat the studio's gate — the server rejects bookings
-> before the window opens. The extension simply fires the instant it legitimately
-> can, far faster and more reliably than by hand.
+> ⚠️ It **cannot** beat the studio's gate: the server rejects bookings before
+> the window opens. The extension simply fires the instant it legitimately can,
+> far faster and more reliably than by hand.
 
 ---
 
 ## Install (unpacked)
 
-Auto-Book is also on the [Chrome Web Store](https://chromewebstore.google.com/detail/ogpmefjgodclpkjgplgkihfebgoehlph); the store copy can be a
-version behind while Google reviews an update. To run from source:
+Auto-Book is on the [Chrome Web Store](https://chromewebstore.google.com/detail/ogpmefjgodclpkjgplgkihfebgoehlph);
+the store copy can be a version behind while Google reviews an update. To run
+from source:
 
 1. Open `chrome://extensions`.
 2. Toggle **Developer mode** (top-right) on.
 3. Click **Load unpacked** and select this `boost-autobook` folder.
-4. Pin the extension and **make sure you're signed in to BoostApp** in this
-   Chrome profile (the extension reuses your session cookie).
+4. Pin the extension and **sign in to BoostApp** in this Chrome profile (the
+   extension reuses your session cookie).
 
 Chrome must be running for background polling to occur.
 
 ---
 
-## Use
-
-1. Click the toolbar icon.
-2. Under **Add a lesson to watch**, choose a date (or weekday) + time, optional
-   class/teacher filter, and click **Add to watchlist**.
-3. Each card shows live status:
-   - `Opens later` — before the window opens; shows the exact open time + countdown.
-   - `OPEN` — bookable now (auto-books if the master switch is on).
-   - `FULL` — open but no spots.
-   - `BOOKED` — registered; offers **Cancel booking**.
-4. Toggle **Auto-book** in the header to arm/disarm automatic registration.
-   Use **Book now** to force an immediate attempt, **Check now** to refresh.
-
----
-
 ## Settings
 
-- **Company #** / **Studio token (GetUrl)** — prefilled for Training Harmony.
-- **Poll every (minutes)** — enrichment/detection cadence (min 1; Chrome alarm limit).
-- **Snipe lead (minutes)** — how early before open to switch to fast-retry.
-- **Body figure** — for the muscle map: from your BoostApp profile (default), male, female, or not specified (neutral).
+- **Auto-book** — the master switch (also in the header).
+- **Booking on this computer** — check BoostApp every N minutes; start trying N
+  minutes before registration opens; daily limit (read from your plan); studio
+  number / token override.
+- **Ask how lessons went** — the after-lesson log on this computer.
+- **Fitbit Air & health** — optional tracker, plus body figure, age and muscle-map style.
+- **Calendar: planned lessons** — optional Google Calendar placeholders.
+- **Language**, **Theme**.
+- **Export / Import** — one file with everything except sign-in keys; the
+  Android app imports the same file.
 
 ---
 
@@ -161,10 +146,17 @@ extension opens a hidden tab at the open moment, which costs a couple of seconds
 
 ## Files
 
-- `manifest.json` — MV3 manifest
-- `background.js` — service worker: polling, detection, booking, alarms, messaging, history sync
-- `popup.html` / `popup.js` — watchlist UI
-- `history.html` / `history.js` — class history dashboard (Dashboard/Story/Compare/Health views, i18n, share/export)
+- `manifest.json` — MV3 manifest (popup: `ui/index.html`)
+- `background.js` — service worker: polling, detection, booking, alarms, history sync; its message listener asks `UI_HANDLERS` first
+- `ui-engine.js` — engine commands the shared screens need (day schedules, lesson plans, sign-out, update check, diagnostics)
+- `review-engine.js` — the after-lesson review (shared with the phone)
+- `ui/` — the shared screens: `app.js`, `i18n.js`, `help-tour.js` (FAQ, feedback, What's new: `CHROME_NEW`), `history-app.js`, `review.js`, CSS; `platform-chrome.js` is the Chrome stand-in for the Android bridge
+- `history.html` / `history.js` — the full-page history dashboard (Dashboard / Story / Compare / Health)
 - `fitbit.js` / `plans.js` — Fitbit / Google Health sync and per-lesson health data; workout-plan capture
+- `calendar.js` — Google Calendar placeholders
+- `invite.js` / `invite-ui.js` / `invite-page.js` / `invite.html` / `invite-i18n.js` — Invite a friend
+- `workoutlog.js` — after-lesson log storage
 - `lessonplan-parse.js` / `lessonparts.js` — plan parser; plan parts on the heart-rate chart
 - `muscles.js` / `body.js` / `musclepanel.js` — muscle map (exercise → muscles, body figure, shared UI)
+- `classtypes.js`, `content.js` — class-type grouping; the BoostApp content script
+- `popup.html` / `popup.js` / `walkthrough.js` — SUPERSEDED in 2.0 by `ui/` (kept, unused)

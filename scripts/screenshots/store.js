@@ -11,12 +11,12 @@
 // that the README images also depend on, so the framing lives here instead and
 // render.js is untouched.
 //
-// This script shells out to render.js for the actual popup rendering (so the
-// fixtures, the chrome.* shim, the pinned clock and the untranslated-key check
-// all stay in one place), then composes each PNG onto a captioned 1280x800
-// canvas.
+// Since 2.0 this script shells out to popup.js (the real extension, loaded
+// unpacked, with invented data) for the popup rendering, then composes each
+// PNG onto a captioned 1280x800 canvas. render.js renders the 1.x popup and is
+// SUPERSEDED for the store.
 //
-// Output: docs/assets/store-<n>-<view>.png
+// Output: docs/assets/store-<n>-<view>.png (2.0: store-1-lessons … store-5-settings)
 
 const { chromium } = require("playwright");
 const { execFileSync } = require("child_process");
@@ -30,14 +30,16 @@ const OUTDIR = path.join(REPO, "docs", "assets");
 // Order matters: this is the order they appear in the listing, and the first
 // one is the thumbnail a browsing user sees.
 const SHOTS = [
-  { src: "popup.png",              out: "store-1-slots",        title: "Your classes, booked while you sleep",
-    sub: "Tick the classes you attend every week. Auto-Book registers you the instant your studio's window opens." },
-  { src: "popup-upcoming.png",     out: "store-2-upcoming",     title: "Always know what's booked",
-    sub: "Everything coming up, with the registration window counting down beside it." },
-  { src: "popup-subscription.png", out: "store-3-subscription", title: "Your subscription at a glance",
-    sub: "Entries left, daily cap and validity, read straight from your studio and kept in sync." },
-  { src: "popup-settings.png",     out: "store-4-settings",     title: "Five languages, and nothing leaves your browser",
-    sub: "English, Hebrew, Russian, Ukrainian and Arabic with full RTL. No servers, no analytics, no account." },
+  { src: "popup-agenda.png",       out: "store-1-lessons",      title: "Your classes, booked the second registration opens",
+    sub: "My lessons shows what's booked, what Auto-Book will book and when registration opens." },
+  { src: "popup-add.png",          out: "store-2-add",          title: "Add a lesson in a tap",
+    sub: "Every day's classes with free spots and who's in. Book now, or tick Weekly to book it every week." },
+  { src: "popup-month.png",        out: "store-3-month",        title: "Your month at a glance",
+    sub: "Booked, planned and skipped lessons on one calendar, with the studio's schedule for any day." },
+  { src: "popup-subscription.png", out: "store-4-subscription", title: "Your subscription, in sync",
+    sub: "Entries left, what's booked and planned, and a warning before your plan runs out." },
+  { src: "popup-settings.png",     out: "store-5-settings",     title: "Five languages, and nothing leaves your browser",
+    sub: "English, Hebrew, Russian, Ukrainian and Arabic. No servers, no analytics, no account. Also on Android." },
 ];
 
 function fontCss() {
@@ -93,7 +95,7 @@ window.ready = (async () => {
   };
   let last = h - 1;
   while (last > h * 0.35 && !differs(last)) last--;
-  const pad = Math.round(28 * (w / 660));           // keep the panel's own breathing room
+  const pad = Math.round(28 * (w / 800));           // keep the panel's own breathing room
   const cut = Math.min(h, last + pad);
   const o = document.createElement("canvas");
   o.width = w; o.height = cut;
@@ -110,10 +112,11 @@ window.ready = (async () => {
 </body></html>`;
 
 (async () => {
-  // Regenerate the natural-size popup PNGs. Deterministic, so this is a no-op
-  // in git unless the UI actually changed.
-  console.log("rendering popup views via render.js ...");
-  execFileSync(process.execPath, [path.join(HERE, "render.js"), "all"], { stdio: "inherit" });
+  // Render the 2.0 popup (ui/index.html in the unpacked extension, invented
+  // data) into a scratch folder; only the framed 1280x800 cards land in docs/.
+  console.log("rendering popup views via popup.js ...");
+  const SRC = fs.mkdtempSync(path.join(require("os").tmpdir(), "ab-store-"));
+  execFileSync(process.execPath, [path.join(HERE, "popup.js"), SRC], { stdio: "inherit" });
 
   const css = fontCss();
   const browser = await chromium.launch(
@@ -121,7 +124,7 @@ window.ready = (async () => {
   const p = await browser.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
 
   for (const shot of SHOTS) {
-    const srcPath = path.join(OUTDIR, shot.src);
+    const srcPath = path.join(SRC, shot.src);
     if (!fs.existsSync(srcPath)) { console.error(`!! missing ${shot.src}`); process.exit(1); }
     const b64 = fs.readFileSync(srcPath).toString("base64");
     await p.setContent(page(shot, b64, css), { waitUntil: "load" });

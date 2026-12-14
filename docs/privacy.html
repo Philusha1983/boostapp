@@ -73,7 +73,7 @@
 <header>
   <h1>Privacy Policy</h1>
   <div class="sub">Auto-Book — a free, open-source Chrome extension.<br>
-  Effective 3 December 2026.
+  Effective 14 December 2026.
   This policy is also available <a href="privacy-he.html" hreflang="he">in Hebrew</a>.
   The Android app has <a href="privacy-app.html">its own privacy policy</a>.</div>
 </header>
@@ -86,7 +86,8 @@
   developer, nothing is sold, and there is no account to create. The extension
   talks only to your studio's own website — as you, using the session you are
   already signed in with — and, if you choose to connect one, to your own fitness
-  tracker account.
+  tracker account and your own Google Calendar. Feedback reaches the developer
+  only when you write it and press Send.
 </div>
 
 <h2>Who this is from</h2>
@@ -119,6 +120,21 @@ this page can be checked:
     <td>Health data — heart rate, heart-rate zones, calories and steps around a class</td>
     <td>Your own tracker account, only if you connect one</td>
     <td>Your browser's local storage, and back to your own health account</td>
+  </tr>
+  <tr>
+    <td>Names of other members signed up for a lesson</td>
+    <td>Your studio's website, when you open a lesson's participant list</td>
+    <td>Shown on your screen. Not stored or sent anywhere</td>
+  </tr>
+  <tr>
+    <td>Your after-lesson log: what you did in each part of the lesson, weights and reps, effort, any pain you note (off in Chrome unless you turn it on)</td>
+    <td>You, when you answer "How did it go?" after a lesson</td>
+    <td>Your browser's local storage only</td>
+  </tr>
+  <tr>
+    <td>Feedback: what you write, an optional e-mail, diagnostic info if you leave it on, up to 3 screenshots</td>
+    <td>You, in Help › Send feedback, only when you press Send</td>
+    <td>The developer, through Web3Forms, or Forminit when you add screenshots</td>
   </tr>
 </table>
 
@@ -161,6 +177,31 @@ access. Auto-Book's use of information received from Google APIs adheres to the
 <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>,
 including the Limited Use requirements.</p>
 
+<h2>Feedback</h2>
+<p>Help › Send feedback in the extension lets you write to the developer about a
+problem or a feature idea. Nothing is sent until you press Send. It contains what
+you wrote, the extension's language, and an e-mail address only if you give one
+for a reply.</p>
+<p>It can also include diagnostic info, on by default for a problem and off for an
+idea; you can switch it either way and read it in full before sending: the
+extension version, your browser's user-agent string, your studio's number, whether
+you are signed in, whether auto-book is on, how many weekly, one-off and booked
+lessons you have, and the time of the last check.</p>
+<p>You can add up to 3 screenshots you pick yourself. Without screenshots the
+feedback goes through Web3Forms, a form-to-email service, to the developer's inbox.
+With screenshots it goes to Forminit, a form service that keeps the feedback and
+pictures in the developer's account and e-mails a notice; the developer deletes them
+once they are no longer needed. The feedback form on this website works the same
+way as the text-only route. The developer uses feedback only to answer you and
+improve Auto-Book, and never shares it.</p>
+
+<h2>Invite a friend</h2>
+<p>Invite a friend writes a message with the lessons you picked and a link. The
+lessons, and the first name you choose to sign with, are inside the link itself,
+after the <code>#</code>, which browsers never send to a server. You send the
+message with whatever app you like; the developer never receives it. When your
+friend opens the link, the page on this site reads it in their own browser.</p>
+
 <h2>Who else is involved</h2>
 <p>When you use the extension, data moves between your browser and these parties
 only. Each is governed by its own privacy policy, not this one:</p>
@@ -179,19 +220,23 @@ only. Each is governed by its own privacy policy, not this one:</p>
       version.</li>
   <li><strong>Google Fonts</strong>, which serves the typeface this page and the
       extension's interface use.</li>
-  <li><strong>Web3Forms</strong>, only if you send feedback — the feedback form
-      on this site, which is where the extension's Feedback link opens, delivers
-      your message to the developer through this form-to-email service. It sends
-      what you type (your message, and a name and email only if you give them),
-      plus the extension version, the page language and your browser's
-      user-agent string. Nothing is sent until you press Send.</li>
+  <li><strong>Web3Forms</strong>, only if you send feedback without screenshots,
+      from the extension's Help or from the form on this site: it e-mails it to the
+      developer. The site's form sends what you type (your message, and a name and
+      email only if you give them), the page language and your browser's
+      user-agent string.</li>
+  <li><strong>Forminit</strong>, only if you send feedback with screenshots: it keeps
+      the feedback and pictures for the developer and e-mails a notice.</li>
+  <li><strong>YouTube</strong>, only when you play a video link from a lesson plan:
+      the video plays inside the extension from youtube-nocookie.com, YouTube's
+      privacy-enhanced mode, and YouTube receives what any video view sends.</li>
 </ul>
 
 <h2>Permissions, and why each one exists</h2>
 <ul>
   <li><code>storage</code> — keeps your slots, settings and cached history in your browser.</li>
   <li><code>alarms</code> — wakes the extension at the exact moment a registration window opens.</li>
-  <li><code>notifications</code> — tells you a class was booked, you were put on a waiting list, a booking failed, or you have been signed out.</li>
+  <li><code>notifications</code> — tells you a class was booked, you were put on a waiting list, a booking failed, or you have been signed out, and, if you turn it on, asks how a lesson went.</li>
   <li><code>cookies</code> — checks only whether your existing session for the studio site is still valid, so auto-booking can pause instead of failing silently. Cookie values are never stored or transmitted.</li>
   <li><code>scripting</code> and <code>tabs</code> — read the studio's own rendered pages for your bookings and balance, and open the history dashboard.</li>
   <li><code>identity</code> — runs the Google sign-in for the tracker or calendar you choose to connect. Unused otherwise.</li>
@@ -199,9 +244,9 @@ only. Each is governed by its own privacy policy, not this one:</p>
 
 <h2>Your data, your control</h2>
 <ul>
-  <li><strong>Back it up:</strong> Settings → Export writes your slots and settings to a file you can read.</li>
+  <li><strong>Back it up:</strong> Settings › Export saves everything the extension keeps, except sign-in details, to a file you choose: slots, settings, class history, lesson plans, heart-rate data and your after-lesson log. The file is not encrypted, so keep it private.</li>
   <li><strong>Delete it:</strong> uninstalling the extension removes all of it, including saved health data. Disconnecting a tracker stops any new health data from being read.</li>
-  <li><strong>Move it:</strong> Settings → Import restores an exported file on another computer.</li>
+  <li><strong>Move it:</strong> Settings › Import restores an exported file on another computer, and the Android app imports the same file. It never contains your studio sign-in or your Fitbit / Google sign-in keys. Delete the file once it is imported.</li>
 </ul>
 <p>Because nothing is stored on a server, there is no account for the developer
 to delete and no request to file — removing the extension is the deletion.</p>

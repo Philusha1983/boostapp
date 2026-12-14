@@ -4,20 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Auto-Book — never miss a class again</title>
-<meta name="description" content="Free Chrome extension that books your BoostApp group lessons automatically the instant your studio's registration window opens.">
+<meta name="description" content="Free Chrome extension and Android app that book your BoostApp group lessons the instant your studio's registration opens.">
 <link rel="canonical" href="https://philusha1983.github.io/boostapp/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://philusha1983.github.io/boostapp/">
 <meta property="og:site_name" content="Auto-Book">
 <meta property="og:title" content="Auto-Book — never miss a class again">
-<meta property="og:description" content="Your BoostApp classes, booked the second registration opens. Free &amp; open source Chrome extension.">
+<meta property="og:description" content="Your BoostApp classes, booked the second registration opens. Free &amp; open source, for Chrome and Android.">
 <meta property="og:image" content="https://philusha1983.github.io/boostapp/assets/social-preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Auto-Book — your BoostApp classes, booked the second registration opens">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Auto-Book — never miss a class again">
-<meta name="twitter:description" content="Your BoostApp classes, booked the second registration opens. Free &amp; open source Chrome extension.">
+<meta name="twitter:description" content="Your BoostApp classes, booked the second registration opens. Free &amp; open source, for Chrome and Android.">
 <meta name="twitter:image" content="https://philusha1983.github.io/boostapp/assets/social-preview.png">
 <meta name="twitter:image:alt" content="Auto-Book — your BoostApp classes, booked the second registration opens">
 <meta name="theme-color" content="#00e0a0">
@@ -92,46 +92,47 @@
   .badge { font-size:12px; font-weight:600; color:var(--muted); background:var(--card);
     border:1px solid var(--line); border-radius:99px; padding:5px 12px; }
 
-  /* ── popup replica ────────────────────────────────── */
-  .hero-shot { flex:1; min-width:0; display:flex; justify-content:center; perspective:1200px; }
-  .popup { width:352px; max-width:100%; background:var(--card); border:1px solid var(--line);
-    border-radius:16px; overflow:hidden; box-shadow:var(--shadow), 0 30px 80px rgba(6,58,43,.18);
-    transform:rotateY(-6deg) rotateX(2deg); font-size:13px; animation:float 7s ease-in-out infinite; }
-  @keyframes float { 0%,100%{ transform:rotateY(-6deg) rotateX(2deg) translateY(0);} 50%{ transform:rotateY(-6deg) rotateX(2deg) translateY(-9px);} }
-  @media (prefers-reduced-motion: reduce){ .popup{ animation:none; } }
-  [dir="rtl"] .popup { transform:rotateY(6deg) rotateX(2deg); }
-  [dir="rtl"] .popup { animation:floatr 7s ease-in-out infinite; }
-  @keyframes floatr { 0%,100%{ transform:rotateY(6deg) rotateX(2deg) translateY(0);} 50%{ transform:rotateY(6deg) rotateX(2deg) translateY(-9px);} }
-  .p-head { background:var(--green); color:var(--ink); padding:11px 14px; }
-  .p-head-top { display:flex; align-items:center; justify-content:space-between; }
-  .p-title { display:flex; align-items:center; gap:7px; font-weight:700; font-size:13.5px; }
-  .p-title img { width:19px; height:19px; border-radius:4px; }
-  .p-sw { display:flex; align-items:center; gap:6px; font-size:11px; font-weight:600; }
-  .p-toggle { width:34px; height:19px; background:#fff; border-radius:99px; position:relative; }
-  .p-toggle::after { content:""; position:absolute; width:13px; height:13px; border-radius:50%;
-    background:var(--green-deep); top:3px; inset-inline-end:3px; }
-  .p-status { display:flex; align-items:center; gap:7px; margin-top:9px; font-size:11.5px; }
-  .p-ava { width:20px; height:20px; border-radius:50%; background:rgba(6,58,43,.25); display:flex;
-    align-items:center; justify-content:center; font-size:9px; font-weight:800; }
-  .p-dot { width:8px; height:8px; border-radius:50%; background:#0c9e5e; }
-  .p-chip { margin-inline-start:auto; background:rgba(6,58,43,.14); border-radius:6px; padding:2px 7px; font-size:10.5px; font-weight:600; }
-  .p-tabs { display:flex; gap:2px; border-bottom:1px solid var(--line); padding:6px 10px 0; font-size:11px; color:var(--muted); }
-  .p-tab { padding:6px 7px; border-bottom:2px solid transparent; white-space:nowrap; display:flex; gap:4px; align-items:center; }
-  .p-tab.on { color:var(--green-deep); border-color:var(--green); font-weight:700; }
-  .p-tab b { background:var(--ghost); border-radius:99px; font-size:9.5px; padding:0 5px; font-weight:700; }
-  .p-tab.on b { background:var(--ok-bg); color:var(--green-deep); }
-  .p-body { padding:10px 12px 13px; display:flex; flex-direction:column; gap:7px; }
-  .p-card { border:1px solid var(--line); border-radius:10px; padding:8px 10px; border-inline-start:4px solid var(--green-deep); }
-  .p-card.amber { border-inline-start-color:#caa024; }
-  .p-row1 { display:flex; justify-content:space-between; align-items:center; gap:8px; }
-  .p-cls { font-weight:700; font-size:12.5px; }
-  .p-pill { font-size:9.5px; font-weight:700; color:#fff; background:var(--green-deep); border-radius:99px; padding:2px 8px; white-space:nowrap; }
-  .p-pill.amber { background:#caa024; }
-  .p-meta { font-size:10.5px; color:var(--muted); margin-top:2px; }
-  .p-sub { display:flex; align-items:center; justify-content:space-between; background:var(--ghost);
-    border-radius:10px; padding:7px 10px; font-size:11px; font-weight:600; }
-  .p-sub b { color:var(--green-deep); font-size:12px; }
-
+  /* ── devices (rendered screens: scripts/screenshots/site.sh) ── */
+  .hero-shot { flex:1; min-width:0; display:flex; justify-content:center; }
+  .devices { position:relative; width:100%; max-width:470px; aspect-ratio:47/40; }
+  .laptop { position:absolute; inset-inline-start:0; top:7%; width:82%; }
+  .laptop .lid { background:#1b2320; border-radius:14px 14px 4px 4px; padding:9px 9px 13px; box-shadow:0 22px 50px rgba(6,58,43,.28); }
+  .laptop .scr { position:relative; aspect-ratio:16/10.4; background:linear-gradient(180deg,#eef2f0,#e2e8e5); border-radius:6px; overflow:hidden; }
+  .laptop .tb { height:9%; background:#dfe5e2; display:flex; align-items:center; gap:4px; padding:0 6px; }
+  .laptop .tb i { width:6px; height:6px; border-radius:50%; background:#b9c3be; }
+  .laptop .tb span { flex:1; height:52%; margin-inline-start:6px; background:#fff; border-radius:5px; }
+  .laptop .ln { position:absolute; inset-inline-start:5%; height:5%; width:38%; background:#cfd8d3; border-radius:4px; }
+  .laptop .pop { position:absolute; inset-inline-end:24%; top:11%; width:40%; border-radius:7px; overflow:hidden; box-shadow:0 10px 26px rgba(0,0,0,.28); }
+  .laptop .pop img, .phone img { width:100%; height:auto; }
+  .laptop .base { height:12px; margin:0 -5%; background:linear-gradient(#c9d1cd,#a9b3ae); border-radius:0 0 12px 12px; }
+  .phone { position:absolute; inset-inline-end:0; top:0; width:34%; border:7px solid #111; border-radius:26px; overflow:hidden; background:#111; box-shadow:0 22px 50px rgba(0,0,0,.35); }
+  @media (prefers-color-scheme: dark) { .laptop .scr { background:linear-gradient(180deg,#1f2a26,#18221f); } .laptop .tb { background:#24302b; } .laptop .tb span { background:#2f3c37; } .laptop .ln { background:#2a3631; } }
+  .cta2 { background:var(--card); color:var(--text); border:1px solid var(--line); box-shadow:none; }
+  .cta2:hover { background:var(--ghost); color:var(--text); }
+  /* look inside: native scroller */
+  .look { display:flex; gap:18px; overflow-x:auto; scroll-snap-type:x mandatory; padding:8px 4px 18px; }
+  .look figure { flex:none; width:210px; margin:0; scroll-snap-align:start; min-width:0; }
+  .look img { width:100%; height:auto; border:6px solid #111; border-radius:22px; background:#111; }
+  .look img.pop { border:1px solid var(--line); border-radius:12px; background:var(--card); }
+  .look figcaption { font-size:13px; color:var(--muted); margin-top:8px; text-align:center; }
+  .look-nav { display:flex; gap:8px; justify-content:center; }
+  .look-nav button { border:1px solid var(--line); background:var(--card); color:var(--text); border-radius:10px; min-width:44px; min-height:40px; font-size:18px; cursor:pointer; }
+  /* install: platform switch */
+  .pf { display:flex; justify-content:center; margin:0 auto 34px; }
+  .pf div { display:inline-flex; background:var(--ghost); border:1px solid var(--line); border-radius:12px; padding:4px; }
+  .pf button { border:0; background:transparent; color:var(--muted); font-family:var(--font); font-weight:700; font-size:14px; padding:9px 22px; border-radius:9px; min-height:40px; cursor:pointer; }
+  .pf button.on { background:var(--green); color:var(--ink); }
+  .zip { max-width:820px; margin:22px auto 0; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:0 18px; }
+  .zip summary { cursor:pointer; font-weight:600; padding:14px 0; }
+  .zip .steps { margin:16px 0 12px; }
+  .zip-foot { display:flex; gap:14px; align-items:center; flex-wrap:wrap; padding-bottom:16px; font-size:13px; color:var(--muted); }
+  .zip .dl { padding:10px 20px; font-size:14.5px; }
+  .note { margin-top:22px; background:var(--warn-bg); border:1px solid var(--warn-bd); border-radius:12px; padding:13px 16px; font-size:13.5px; text-align:center; }
+  .cmp { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; max-width:820px; margin:30px auto 0; }
+  .cmp div { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px 18px; font-size:13.5px; }
+  .cmp h4 { font-size:14.5px; margin-bottom:6px; }
+  .cmp ul { margin:0; padding-inline-start:18px; color:var(--muted); }
+  .center { text-align:center; margin-top:22px; }
   /* ── sections ─────────────────────────────────────── */
   section { padding:70px 0; }
   /* Fitbit sync screenshots (features section) */
@@ -216,6 +217,7 @@
 
   @media (max-width:900px){
     .hero-in { flex-direction:column; gap:44px; }
+    .hero-shot { width:100%; }
     .hero-copy { text-align:center; }
     .sub { margin-inline:auto; }
     .cta-row, .badges { justify-content:center; }
@@ -229,6 +231,7 @@
     <span class="brand"><img src="assets/logo128.png" alt="">Auto-Book</span>
     <div class="nav-links">
       <a href="#features" data-i18n="nav_features">Features</a>
+      <a href="#android" data-i18n="nav_app">Phone app</a>
       <a href="#install" data-i18n="nav_install">Install</a>
       <a href="#faq" data-i18n="nav_faq">FAQ</a>
       <a href="#disclaimer" data-i18n="nav_disclaimer">Disclaimer</a>
@@ -251,17 +254,20 @@
     <div class="hero-copy">
       <span class="eyebrow">✦ <span data-i18n="eyebrow">Unofficial companion for BoostApp studios</span></span>
       <h1 data-i18n-html="h1">Your classes, booked <em>the second</em> registration opens</h1>
-      <p class="sub" data-i18n="sub">Auto-Book is a free Chrome extension that watches your favorite BoostApp group lessons and registers you automatically the instant your studio's registration window opens — no more midnight refreshing.</p>
+      <p class="sub" data-i18n="sub">Auto-Book watches your regular BoostApp group lessons and registers you the instant your studio's registration opens. In Chrome on your computer, and now on your Android phone, even with the screen off.</p>
       <div class="cta-row">
-        <a class="dl" id="dlBtn" href="https://github.com/Philusha1983/boostapp/releases/latest">
-          <span data-i18n="btn_download">⬇ Download for Chrome</span>
-          <small id="dlMeta" data-i18n="btn_loading">checking latest version…</small>
+        <a class="dl" id="storeBtn" href="https://chromewebstore.google.com/detail/ogpmefjgodclpkjgplgkihfebgoehlph" target="_blank" rel="noopener">
+          <span data-i18n="btn_store">Add to Chrome</span>
+          <small data-i18n="btn_store_meta">Chrome Web Store · free</small>
         </a>
-        <a class="all-rel" href="https://github.com/Philusha1983/boostapp/releases" target="_blank" rel="noopener" data-i18n="all_releases">All versions &amp; release notes</a>
-        <a class="all-rel" id="storeLink" href="https://chromewebstore.google.com/detail/ogpmefjgodclpkjgplgkihfebgoehlph" target="_blank" rel="noopener" data-i18n="store_link">or install from the Chrome Web Store</a>
+        <a class="dl cta2" href="#android" data-plat="android">
+          <span data-i18n="btn_android">Android app</span>
+          <small data-i18n="btn_android_meta">Beta, by invitation</small>
+        </a>
       </div>
       <div class="badges">
         <span class="badge" data-i18n="badge_free">🆓 Free &amp; open source</span>
+        <span class="badge" data-i18n="badge_platforms">📱 Chrome + Android</span>
         <span class="badge" data-i18n="badge_langs">🌍 5 languages · RTL</span>
         <span class="badge" data-i18n="badge_theme">🌗 Light &amp; dark</span>
         <span class="badge" data-i18n="badge_local">🔒 Data stays on your device</span>
@@ -269,36 +275,13 @@
     </div>
 
     <div class="hero-shot">
-      <div class="popup" aria-hidden="true">
-        <div class="p-head">
-          <div class="p-head-top">
-            <span class="p-title"><img src="assets/logo128.png" alt="">Auto-Book</span>
-            <span class="p-sw"><span data-i18n="r_autobook">Auto-book</span> <span class="p-toggle"></span></span>
-          </div>
-          <div class="p-status">
-            <span class="p-ava">✓</span>
-            <span class="p-dot"></span>
-            <span data-i18n="r_signedin">Signed in · synced just now</span>
-            <span class="p-chip">📊 <span data-i18n="r_history">History</span></span>
-          </div>
-        </div>
-        <div class="p-tabs">
-          <span class="p-tab on"><span data-i18n="r_tab_up">Upcoming</span> <b>3</b></span>
-          <span class="p-tab"><span data-i18n="r_tab_slots">My weekly slots</span> <b>2</b></span>
-          <span class="p-tab" data-i18n="r_tab_sub">Subscription</span>
-          <span class="p-tab" data-i18n="r_tab_set">Settings</span>
-        </div>
-        <div class="p-body">
-          <div class="p-card">
-            <div class="p-row1"><span class="p-cls" data-i18n="r_les1">Pilates — Reformer</span><span class="p-pill" data-i18n="r_pill_booked">Booked ✓</span></div>
-            <div class="p-meta" data-i18n="r_les1m">Monday · 18:00 · Studio 2</div>
-          </div>
-          <div class="p-card amber">
-            <div class="p-row1"><span class="p-cls" data-i18n="r_les2">Yoga Flow</span><span class="p-pill amber" data-i18n="r_pill_sched">Scheduled</span></div>
-            <div class="p-meta" data-i18n="r_les2m">Wednesday · 19:30 · opens in 2d 3h — will book automatically</div>
-          </div>
-          <div class="p-sub"><span data-i18n="r_balance">Subscription balance</span><b>9/12</b></div>
-        </div>
+      <div class="devices">
+        <div class="laptop" aria-hidden="true"><div class="lid"><div class="scr">
+          <div class="tb"><i></i><i></i><i></i><span></span></div>
+          <div class="ln" style="top:18%"></div><div class="ln" style="top:28%;width:30%"></div><div class="ln" style="top:38%"></div><div class="ln" style="top:48%;width:26%"></div><div class="ln" style="top:58%"></div>
+          <div class="pop"><img data-shot="popup-agenda" src="assets/v2/popup-agenda.webp" alt="" width="800" height="1200"></div>
+        </div></div><div class="base"></div></div>
+        <div class="phone"><img data-shot="phone-month" src="assets/v2/phone-month.webp" alt="Auto-Book in the Chrome popup on a laptop and on an Android phone" width="412" height="915"></div>
       </div>
     </div>
   </div>
@@ -307,19 +290,20 @@
 <section id="features">
   <div class="wrap">
     <h2 class="sec-title rv" data-i18n="feat_title">What it does</h2>
-    <p class="sec-sub rv" data-i18n="feat_sub">Everything you already do on the BoostApp website — automated, organized, and a little bit magical.</p>
+    <p class="sec-sub rv" data-i18n="feat_sub">The same screens on your computer and on your phone.</p>
     <div class="grid">
-      <div class="feat rv"><div class="ico">🎯</div><h3 data-i18n="f1t">Sniping, done right</h3><p data-i18n="f1b">The extension fires the exact moment your studio's registration window opens — however many hours ahead it sets. Set it and forget it.</p></div>
-      <div class="feat rv"><div class="ico">📅</div><h3 data-i18n="f2t">Weekly slots</h3><p data-i18n="f2b">Tick the classes you attend every week — they're booked for you again and again, automatically.</p></div>
-      <div class="feat rv"><div class="ico">🗓️</div><h3 data-i18n="f3t">Three views</h3><p data-i18n="f3b">A list, a week grid, or a full calendar of your subscription period — including a preview of the next one.</p></div>
-      <div class="feat rv"><div class="ico">💳</div><h3 data-i18n="f4t">Subscription at a glance</h3><p data-i18n="f4b">Entries left, daily cap, validity dates — always in sync with your BoostApp account.</p></div>
-      <div class="feat rv"><div class="ico">📊</div><h3 data-i18n="f5t">History dashboard</h3><p data-i18n="f5b">A full-page dashboard of all your past classes with monthly stats, streaks and personal highlights.</p></div>
-      <div class="feat rv"><div class="ico">🌍</div><h3 data-i18n="f6t">Speaks your language</h3><p data-i18n="f6b">English, Hebrew, Russian, Ukrainian and Arabic — with full right-to-left support and a guided tour for new users.</p></div>
-      <div class="feat rv"><div class="ico">⌚</div><h3 data-i18n="f7t">Synced to Fitbit &amp; Health Connect</h3><p data-i18n="f7b">Attended lessons are logged to Fitbit automatically minutes after class — with your tracker's heart rate, zones and calories — and flow on to Health Connect for all your health apps.</p></div>
-      <div class="feat rv"><div class="ico">📈</div><h3 data-i18n="f8t">Heart rate, lesson by lesson</h3><p data-i18n="f8b">A Health tab with each lesson's heart-rate curve in your own Fitbit zones — and the workout plan laid on top, so you can see which part (and in timed parts, which exercise) you were doing at every minute.</p></div>
-      <div class="feat rv"><div class="ico">💪</div><h3 data-i18n="f9t">Muscle map</h3><p data-i18n="f9b">See which muscles each lesson works, part by part, on a body figure — before you book, after class, and for the whole week. Male, female or neutral figure.</p></div>
-      <div class="feat rv"><div class="ico">🧭</div><h3 data-i18n="f10t">No tracker needed</h3><p data-i18n="f10b">The Health tab works without a fitness tracker: every lesson you attended, with the muscles its workout plan worked — per class and lesson by lesson. Connect a tracker later and heart rate, zones and steps appear on top.</p></div>
-      <div class="feat rv"><div class="ico">🔔</div><h3 data-i18n="f11t">Keeps up when the studio changes</h3><p data-i18n="f11b">Classes get renamed, moved to another hour, added and dropped. The extension compares the weekly schedule to the last one it saw and tells you what changed — and if one of your weekly slots points at a class that moved, it offers to follow it.</p></div>
+      <div class="feat rv"><div class="ico">🎯</div><h3 data-i18n="f1t">Books on time</h3><p data-i18n="f1b">Fires the exact moment your studio&#x27;s registration opens, however many hours ahead it sets, and keeps retrying for a minute and a half. Set it and forget it.</p></div>
+      <div class="feat rv"><div class="ico">📅</div><h3 data-i18n="f2t">My lessons</h3><p data-i18n="f2b">An agenda of the next two weeks and a month view. Every lesson says where it stands: Booked, Will book, Open or Skipped.</p></div>
+      <div class="feat rv"><div class="ico">➕</div><h3 data-i18n="f3t">Add lesson</h3><p data-i18n="f3b">Every day&#x27;s classes with free spots, who&#x27;s in and Book now. Tick Weekly and it&#x27;s booked for you every week.</p></div>
+      <div class="feat rv"><div class="ico">💳</div><h3 data-i18n="f4t">Subscription at a glance</h3><p data-i18n="f4b">Entries left, what&#x27;s booked and planned, and the date your plan runs out, in sync with your BoostApp account.</p></div>
+      <div class="feat rv"><div class="ico">🤝</div><h3 data-i18n="f5t">Invite a friend</h3><p data-i18n="f5b">Share a lesson, a week or a month as a message. Friends who use Auto-Book add the same lessons in one tap.</p></div>
+      <div class="feat rv"><div class="ico">🗓️</div><h3 data-i18n="f6t">Calendar placeholders</h3><p data-i18n="f6b">Optional: planned lessons show in your Google Calendar until BoostApp confirms the booking and adds its own event.</p></div>
+      <div class="feat rv"><div class="ico">📈</div><h3 data-i18n="f7t">History &amp; heart rate</h3><p data-i18n="f7b">Your past lessons with monthly stats and streaks. With Fitbit: each lesson&#x27;s heart-rate curve in your own zones, logged to Fitbit and Health Connect minutes after class.</p></div>
+      <div class="feat rv"><div class="ico">💪</div><h3 data-i18n="f8t">Muscle map</h3><p data-i18n="f8b">Which muscles each lesson works, part by part, from the studio&#x27;s posted plan: this week, last week or a month, on a flat or 3D body figure. No tracker needed.</p></div>
+      <div class="feat rv"><div class="ico">📝</div><h3 data-i18n="f9t">After-lesson log</h3><p data-i18n="f9b">A 30-second check-in after class: how hard it felt, the weights of the key lifts, anything that hurt.</p></div>
+      <div class="feat rv"><div class="ico">🔔</div><h3 data-i18n="f10t">Keeps up with the studio</h3><p data-i18n="f10b">Classes get renamed, moved and dropped. Auto-Book tells you when one of your lessons changes and offers to follow it.</p></div>
+      <div class="feat rv"><div class="ico">💬</div><h3 data-i18n="f11t">Help inside</h3><p data-i18n="f11b">Answers to common questions and a feedback form that takes screenshots, right in the app.</p></div>
+      <div class="feat rv"><div class="ico">🌍</div><h3 data-i18n="f12t">Speaks your language</h3><p data-i18n="f12b">English, Hebrew, Russian, Ukrainian and Arabic, right to left where needed, light and dark.</p></div>
     </div>
     <div class="fitshots">
       <img class="rv" src="assets/fitbit-crossfit.png" alt="A CrossFit lesson synced to the Fitbit app with heart-rate zones and calories" loading="lazy">
@@ -328,22 +312,55 @@
     <p class="sec-sub rv fitshots-cap" data-i18n="fit_cap">Real synced lessons in the Fitbit app — logged automatically, with heart-rate zones and calories from your tracker.</p>
     <div class="healthshot rv"><img src="assets/health-lesson.webp" alt="A lesson in the Health tab: the heart-rate curve with the workout plan's parts on top, and a body figure showing the muscles part C worked" loading="lazy" width="1341" height="1041"></div>
     <p class="sec-sub rv fitshots-cap" data-i18n="hl_cap">A real lesson in the Health tab: the heart-rate curve with the plan's parts on top, and the muscles each part worked.</p>
-    <div class="healthshot rv"><img src="assets/health-no-tracker.webp" alt="The Health tab with no tracker connected: a per-class table of lessons and the muscles each class works most, and a lesson opened to its muscle map and workout plan" loading="lazy" width="2192" height="1800"></div>
-    <p class="sec-sub rv fitshots-cap" data-i18n="nt_cap">The same tab with no tracker connected — lessons, muscles worked and the full workout plan, all from the studio's posted plan.</p>
+    <h2 class="sec-title rv" style="margin-top:70px" data-i18n="look_title">A look inside</h2>
+    <p class="sec-sub rv" data-i18n="look_sub">The real screens, rendered with invented data. Same in the Chrome popup and on the phone.</p>
+    <div class="look" id="look" tabindex="0"></div>
+    <div class="look-nav"><button type="button" id="lookPrev" aria-label="Previous">‹</button><button type="button" id="lookNext" aria-label="Next">›</button></div>
   </div>
 </section>
 
 <section id="install" style="background:var(--card); border-block:1px solid var(--line);">
   <div class="wrap">
-    <h2 class="sec-title rv" data-i18n="inst_title">Installed in 2 minutes</h2>
-    <p class="sec-sub rv" data-i18n="inst_sub">No account — it's a simple folder you load into Chrome once. Prefer the Chrome Web Store? Use the link under the download button.</p>
+    <h2 class="sec-title rv" data-i18n="inst_title">Get Auto-Book</h2>
+    <p class="sec-sub rv" data-i18n="inst_sub">Use one or both: each checks whether you&#x27;re already booked before it tries.</p>
+    <div class="pf" id="android"><div role="tablist"><button type="button" role="tab" data-plat="chrome" class="on" data-i18n="tab_chrome">Chrome</button><button type="button" role="tab" data-plat="android" data-i18n="tab_android">Android</button></div></div>
+    <div id="plat-chrome">
     <div class="steps">
-      <div class="step rv"><h4 data-i18n="s1t">Download &amp; unzip</h4><p data-i18n="s1b">Hit the green button above, then unzip the file into a folder you'll keep (e.g. Documents).</p></div>
-      <div class="step rv"><h4 data-i18n="s2t">Open the extensions page</h4><p data-i18n-html="s2b">In Chrome, copy <code>chrome://extensions</code> into the address bar and press Enter.</p></div>
-      <div class="step rv"><h4 data-i18n="s3t">Turn on Developer mode</h4><p data-i18n="s3b">It's the small switch in the top corner of that page.</p></div>
-      <div class="step rv"><h4 data-i18n="s4t">Load unpacked</h4><p data-i18n="s4b">Click "Load unpacked", choose the unzipped folder, and pin the icon to your toolbar. Done!</p></div>
+      <div class="step rv"><h4 data-i18n="c1t">Add it from the Chrome Web Store</h4><p data-i18n="c1b">Click Add to Chrome above. It updates by itself.</p></div>
+      <div class="step rv"><h4 data-i18n="c2t">Pin the icon</h4><p data-i18n="c2b">Click the puzzle piece in Chrome&#x27;s toolbar and pin Auto-Book.</p></div>
+      <div class="step rv"><h4 data-i18n="c3t">Sign in to BoostApp once</h4><p data-i18n="c3b">Open BoostApp in Chrome and sign in. Auto-Book finds your studio and your plan.</p></div>
+      <div class="step rv"><h4 data-i18n="c4t">Add your lessons</h4><p data-i18n="c4b">My lessons › Add lesson. Tick Weekly for the ones you go to every week.</p></div>
     </div>
-    <div class="tip rv" data-i18n="inst_tip">💡 Then just open BoostApp and sign in once — the extension takes it from there. A guided tour will show you around, and it checks for new versions daily and shows a banner when an update is out.</div>
+    <div class="tip rv" data-i18n="inst_tip">💡 Chrome has to be open and the computer awake when registration opens. A short tour shows you around, and What&#x27;s new tells you about each update.</div>
+    <details class="zip">
+      <summary data-i18n="zip_title">Prefer the zip? Four steps</summary>
+      <div class="steps">
+      <div class="step"><h4 data-i18n="s1t">Download &amp; unzip</h4><p data-i18n="s1b">Download the zip with the button below, then unzip it into a folder you&#x27;ll keep (e.g. Documents).</p></div>
+      <div class="step"><h4 data-i18n="s2t">Open the extensions page</h4><p data-i18n-html="s2b">In Chrome, copy <code>chrome://extensions</code> into the address bar and press Enter.</p></div>
+      <div class="step"><h4 data-i18n="s3t">Turn on Developer mode</h4><p data-i18n="s3b">It's the small switch in the top corner of that page.</p></div>
+      <div class="step"><h4 data-i18n="s4t">Load unpacked</h4><p data-i18n="s4b">Click "Load unpacked", choose the unzipped folder, and pin the icon to your toolbar. Done!</p></div>
+      </div>
+      <div class="zip-foot">
+        <a class="dl" id="dlBtn" href="https://github.com/Philusha1983/boostapp/releases/latest"><span data-i18n="btn_zip">⬇ Download the zip</span><small id="dlMeta" data-i18n="btn_loading">checking latest version…</small></a>
+        <a class="all-rel" href="https://github.com/Philusha1983/boostapp/releases" target="_blank" rel="noopener" data-i18n="all_releases">All versions &amp; release notes</a>
+        <span data-i18n="zip_note">A zip install doesn&#x27;t update by itself: Settings shows when a new version is out.</span>
+      </div>
+    </details>
+    </div>
+    <div id="plat-android" hidden>
+    <div class="steps">
+      <div class="step rv"><h4 data-i18n="a1t">Ask to join the beta</h4><p data-i18n="a1b">Write in the feedback form below which studio you train at and your phone model. You&#x27;ll get the install link.</p></div>
+      <div class="step rv"><h4 data-i18n="a2t">Install the app</h4><p data-i18n="a2b">About 5 minutes on Android 8 or newer. It isn&#x27;t in the Play Store, so the install page walks you through it.</p></div>
+      <div class="step rv"><h4 data-i18n="a3t">Sign in with your phone number</h4><p data-i18n="a3b">The code from BoostApp&#x27;s text message fills itself in.</p></div>
+      <div class="step rv"><h4 data-i18n="a4t">Bring your lessons</h4><p data-i18n="a4b">In Chrome: Settings › Export. On the phone: Settings › Import from the extension. Or just add them again.</p></div>
+    </div>
+    <div class="note" data-i18n="and_note">The phone books with the screen off, so it doesn&#x27;t need your computer. Not in the beta yet: Fitbit and Google Calendar.</div>
+    <div class="center"><a class="dl" href="#feedback" id="joinBeta"><span data-i18n="and_cta">Ask to join the beta</span></a></div>
+    </div>
+    <div class="cmp">
+      <div><h4 data-i18n="cmp_chrome">Chrome extension</h4><ul><li data-i18n="cmp_c1"></li><li data-i18n="cmp_c2"></li><li data-i18n="cmp_c3"></li></ul></div>
+      <div><h4 data-i18n="cmp_android">Android app</h4><ul><li data-i18n="cmp_a1"></li><li data-i18n="cmp_a2"></li><li data-i18n="cmp_a3"></li></ul></div>
+    </div>
   </div>
 </section>
 
@@ -358,6 +375,9 @@
       <details class="rv"><summary data-i18n="faq_q4">When exactly does registration open?</summary><p data-i18n="faq_a4">Your studio decides, per class — often 72 hours before the class starts, but it varies by studio and by class. The extension reads the real value from the schedule: every waiting slot shows its own opening time, and Settings shows your studio&#39;s usual window.</p></details>
       <details class="rv"><summary data-i18n="faq_q5">Will it put me on the waiting list if the class is already full?</summary><p data-i18n="faq_a5">Not on purpose. It only tries when the class shows a free spot, and stops when the class is full. But if someone cancels and BoostApp holds that spot for people already waiting, BoostApp may put you at the end of the waiting list instead of giving you the spot. Since version 1.9.3 the extension recognizes that reply: it notifies “⏳ Added to the waiting list” and doesn’t mark the date as booked. The BoostApp app is still the place to confirm your seat. Joining the waiting list on purpose is planned.</p></details>
       <details class="rv"><summary data-i18n="faq_q6">Why is a date marked as skipped?</summary><p data-i18n="faq_a6">Usually your subscription&#39;s daily limit — if the studio refuses the booking because you&#39;ve already used your entry for that day, the extension marks the date skipped instead of retrying all day. It also marks a date done when you&#39;re already registered, by hand or by the extension.</p></details>
+      <details class="rv"><summary data-i18n="faq_q7">Can I use Chrome and the phone together?</summary><p data-i18n="faq_a7">Yes. Both check whether you&#x27;re already booked before they try, and BoostApp itself refuses a second registration for the same lesson, so each lesson is booked once.</p></details>
+      <details class="rv"><summary data-i18n="faq_q8">How do I move my lessons and history to the phone?</summary><p data-i18n="faq_a8">In Chrome: Settings › Export saves one file with your lessons, settings, history and lesson plans (never your sign-in). Send it to the phone and open Settings › Import from the extension. Delete the file afterwards.</p></details>
+      <details class="rv"><summary data-i18n="faq_q9">Is there an iPhone version?</summary><p data-i18n="faq_a9">No, and none is planned: an iPhone doesn&#x27;t let an app wake up in the background at the exact second to book.</p></details>
     </div>
   </div>
 </section>
@@ -404,7 +424,8 @@
       <a href="https://github.com/Philusha1983/boostapp/releases/latest" target="_blank" rel="noopener" data-i18n="foot_latest">Latest release</a>
       <a href="https://github.com/Philusha1983/boostapp/blob/main/CHANGELOG.md" target="_blank" rel="noopener" data-i18n="foot_changelog">Changelog</a>
       <a href="#feedback" data-i18n="foot_issue">Leave feedback</a>
-      <a href="privacy.html" id="privLink" data-i18n="foot_privacy">Privacy</a>
+      <a href="privacy.html" id="privLink" data-i18n="foot_privacy">Privacy (Chrome)</a>
+      <a href="privacy-app.html" id="privAppLink" data-i18n="foot_privacy_app">Privacy (Android app)</a>
       <a href="https://github.com/Philusha1983/boostapp/issues" target="_blank" rel="noopener" data-i18n="foot_ghdev">GitHub issues (developers)</a>
     </div>
     <div data-i18n="foot_unaff">Not affiliated with BoostApp or Training Harmony.</div>
@@ -418,63 +439,83 @@ const RTL = ["he", "ar"];
 
 const I18N = {
 en: {
-  nav_features:"Features", nav_install:"Install", nav_disclaimer:"Disclaimer",
+  nav_features:"Features",
+  nav_install:"Install",
+  nav_disclaimer:"Disclaimer",
   eyebrow:"Unofficial companion for BoostApp studios",
   h1:"Your classes, booked <em>the second</em> registration opens",
-  sub:"Auto-Book is a free Chrome extension that watches your favorite BoostApp group lessons and registers you automatically the instant your studio's registration window opens — no more midnight refreshing.",
-  btn_download:"⬇ Download for Chrome", btn_loading:"checking latest version…", btn_meta:"v{v} · {s} · zip",
-  all_releases:"All versions & release notes", store_link:"or install from the Chrome Web Store",
-  badge_free:"🆓 Free & open source", badge_langs:"🌍 5 languages · RTL", badge_theme:"🌗 Light & dark", badge_local:"🔒 Data stays on your device",
-  r_autobook:"Auto-book", r_signedin:"Signed in · synced just now", r_history:"History",
-  r_tab_up:"Upcoming", r_tab_slots:"My weekly slots", r_tab_sub:"Subscription", r_tab_set:"Settings",
-  r_les1:"Pilates — Reformer", r_les1m:"Monday · 18:00 · Studio 2", r_pill_booked:"Booked ✓",
-  r_les2:"Yoga Flow", r_les2m:"Wednesday · 19:30 · opens in 2d 3h — will book automatically", r_pill_sched:"Scheduled",
-  r_balance:"Subscription balance",
+  sub:"Auto-Book watches your regular BoostApp group lessons and registers you the instant your studio's registration opens. In Chrome on your computer, and now on your Android phone, even with the screen off.",
+  btn_loading:"checking latest version…",
+  btn_meta:"v{v} · {s} · zip",
+  all_releases:"All versions & release notes",
+  badge_free:"🆓 Free & open source",
+  badge_langs:"🌍 5 languages · RTL",
+  badge_theme:"🌗 Light & dark",
+  badge_local:"🔒 Data stays on your device",
   feat_title:"What it does",
-  feat_sub:"Everything you already do on the BoostApp website — automated, organized, and a little bit magical.",
-  f1t:"Sniping, done right", f1b:"The extension fires the exact moment your studio's registration window opens — however many hours ahead it sets. Set it and forget it.",
-  f2t:"Weekly slots", f2b:"Tick the classes you attend every week — they're booked for you again and again, automatically.",
-  f3t:"Three views", f3b:"A list, a week grid, or a full calendar of your subscription period — including a preview of the next one.",
-  f4t:"Subscription at a glance", f4b:"Entries left, daily cap, validity dates — always in sync with your BoostApp account.",
-  f5t:"History dashboard", f5b:"A full-page dashboard of all your past classes with monthly stats, streaks and personal highlights.",
-  f6t:"Speaks your language", f6b:"English, Hebrew, Russian, Ukrainian and Arabic — with full right-to-left support and a guided tour for new users.",
-  f7t:"Synced to Fitbit & Health Connect", f7b:"Attended lessons are logged to Fitbit automatically minutes after class — with your tracker's heart rate, zones and calories — and flow on to Health Connect for all your health apps.",
+  feat_sub:"The same screens on your computer and on your phone.",
+  f1t:"Books on time",
+  f1b:"Fires the exact moment your studio's registration opens, however many hours ahead it sets, and keeps retrying for a minute and a half. Set it and forget it.",
+  f2t:"My lessons",
+  f2b:"An agenda of the next two weeks and a month view. Every lesson says where it stands: Booked, Will book, Open or Skipped.",
+  f3t:"Add lesson",
+  f3b:"Every day's classes with free spots, who's in and Book now. Tick Weekly and it's booked for you every week.",
+  f4t:"Subscription at a glance",
+  f4b:"Entries left, what's booked and planned, and the date your plan runs out, in sync with your BoostApp account.",
+  f5t:"Invite a friend",
+  f5b:"Share a lesson, a week or a month as a message. Friends who use Auto-Book add the same lessons in one tap.",
+  f6t:"Calendar placeholders",
+  f6b:"Optional: planned lessons show in your Google Calendar until BoostApp confirms the booking and adds its own event.",
+  f7t:"History & heart rate",
+  f7b:"Your past lessons with monthly stats and streaks. With Fitbit: each lesson's heart-rate curve in your own zones, logged to Fitbit and Health Connect minutes after class.",
   fit_cap:"Real synced lessons in the Fitbit app — logged automatically, with heart-rate zones and calories from your tracker.",
-  f8t:"Heart rate, lesson by lesson", f8b:"A Health tab with each lesson's heart-rate curve in your own Fitbit zones — and the workout plan laid on top, so you can see which part (and in timed parts, which exercise) you were doing at every minute.",
-  f9t:"Muscle map", f9b:"See which muscles each lesson works, part by part, on a body figure — before you book, after class, and for the whole week. Male, female or neutral figure.",
+  f8t:"Muscle map",
+  f8b:"Which muscles each lesson works, part by part, from the studio's posted plan: this week, last week or a month, on a flat or 3D body figure. No tracker needed.",
+  f9t:"After-lesson log",
+  f9b:"A 30-second check-in after class: how hard it felt, the weights of the key lifts, anything that hurt.",
   hl_cap:"A real lesson in the Health tab: the heart-rate curve with the plan's parts on top, and the muscles each part worked.",
-  f10t:"No tracker needed", f10b:"The Health tab works without a fitness tracker: every lesson you attended, with the muscles its workout plan worked — per class and lesson by lesson. Connect a tracker later and heart rate, zones and steps appear on top.",
-  nt_cap:"The same tab with no tracker connected — lessons, muscles worked and the full workout plan, all from the studio's posted plan.",
-  f11t:"Keeps up when the studio changes", f11b:"Classes get renamed, moved to another hour, added and dropped. The extension compares the weekly schedule to the last one it saw and tells you what changed — and if one of your weekly slots points at a class that moved, it offers to follow it.",
-  inst_title:"Installed in 2 minutes", inst_sub:"No account — it's a simple folder you load into Chrome once. Prefer the Chrome Web Store? Use the link under the download button.",
-  s1t:"Download & unzip", s1b:"Hit the green button above, then unzip the file into a folder you'll keep (e.g. Documents).",
-  s2t:"Open the extensions page", s2b:"In Chrome, copy <code>chrome://extensions</code> into the address bar and press Enter.",
-  s3t:"Turn on Developer mode", s3b:"It's the small switch in the top corner of that page.",
-  s4t:"Load unpacked", s4b:"Click “Load unpacked”, choose the unzipped folder, and pin the icon to your toolbar. Done!",
-  inst_tip:"💡 Then just open BoostApp and sign in once — the extension takes it from there. A guided tour will show you around, and it checks for new versions daily and shows a banner when an update is out.",
+  f10t:"Keeps up with the studio",
+  f10b:"Classes get renamed, moved and dropped. Auto-Book tells you when one of your lessons changes and offers to follow it.",
+  f11t:"Help inside",
+  f11b:"Answers to common questions and a feedback form that takes screenshots, right in the app.",
+  inst_title:"Get Auto-Book",
+  inst_sub:"Use one or both: each checks whether you're already booked before it tries.",
+  s1t:"Download & unzip",
+  s1b:"Download the zip with the button below, then unzip it into a folder you'll keep (e.g. Documents).",
+  s2t:"Open the extensions page",
+  s2b:"In Chrome, copy <code>chrome://extensions</code> into the address bar and press Enter.",
+  s3t:"Turn on Developer mode",
+  s3b:"It's the small switch in the top corner of that page.",
+  s4t:"Load unpacked",
+  s4b:"Click “Load unpacked”, choose the unzipped folder, and pin the icon to your toolbar. Done!",
+  inst_tip:"💡 Chrome has to be open and the computer awake when registration opens. A short tour shows you around, and What's new tells you about each update.",
   nav_faq:"FAQ",
   faq_title:"Questions I get asked",
   faq_sub:"The short answers. Still stuck? Write to me in the box below — I read everything.",
   faq_q1:"It didn’t book my class — what happened?",
-  faq_a1:"Look at the notification it sent. “Class full at open” means the extension did fire on time and every spot was taken in the first second — nobody beat you by being faster, the class simply filled. “Snipe skipped — signed out” or “Signed out of BoostApp” means your BoostApp session had expired. “⏳ Added to the waiting list” means BoostApp put you on the waiting list instead of booking you (see below). No notification at all usually means Chrome wasn’t running, or the computer was asleep, at the moment registration opened.",
+  faq_a1:"Look at the notification it sent. “Class full at open” means Auto-Book fired on time and every spot was taken in the first second. “Snipe skipped — signed out” or “Signed out of BoostApp” means your BoostApp session had expired. “⏳ Added to the waiting list” means BoostApp put you on the waiting list instead of booking you (see below). No notification at all usually means Chrome wasn't running or the computer was asleep. On the phone, open Settings › Phone setup and fix anything it marks.",
   faq_q2:"Can I change the settings to improve my chances?",
-  faq_a2:"Not really — the defaults are already as fast as the extension goes: auto-book on, a check every minute, and a 5-minute lead before opening. It wakes up 3 seconds before the window opens and retries every 1.5 seconds for a minute and a half. Raising those numbers won’t book you sooner; what actually matters is the next question.",
+  faq_a2:"Not really: the defaults are already as fast as Auto-Book goes. In Chrome it starts trying 5 minutes before the window opens and retries every 1.5 seconds for a minute and a half (Settings › Booking on this computer). The phone wakes 20 seconds before and keeps trying for two and a half minutes. Raising numbers won't book you sooner; what matters is the next question.",
   faq_q3:"Does my computer have to be awake?",
-  faq_a3:"Yes. Chrome has to be running and the computer awake at the exact moment registration opens — the extension lives in your browser, not on a server. Two things help: keep a BoostApp tab open, and exclude the site from Chrome’s Memory Saver so the tab isn’t put to sleep.",
+  faq_a3:"For the Chrome extension, yes: Chrome has to be running and the computer awake at the exact moment registration opens. Keep a BoostApp tab open and exclude the site from Chrome's Memory Saver. The Android app doesn't need your computer: it wakes on its own and books with the screen off.",
   faq_q4:"When exactly does registration open?",
-  faq_a4:"Your studio decides, per class — often 72 hours before the class starts, but it varies by studio and by class. The extension reads the real value from the schedule: every waiting slot shows its own opening time, and Settings shows your studio’s usual window.",
+  faq_a4:"Your studio decides, per class: often 72 hours before the class starts, but it varies by studio and by class. Auto-Book reads the real value from the schedule, and every lesson it will book shows its own opening time.",
   faq_q5:"Will it put me on the waiting list if the class is already full?",
-  faq_a5:"Not on purpose. It only tries when the class shows a free spot, and stops when the class is full. But if someone cancels and BoostApp holds that spot for people already waiting, BoostApp may put you at the end of the waiting list instead of giving you the spot. Since version 1.9.3 the extension recognizes that reply: it notifies “⏳ Added to the waiting list” and doesn’t mark the date as booked. The BoostApp app is still the place to confirm your seat. Joining the waiting list on purpose is planned.",
+  faq_a5:"Not on purpose. It only tries when the class shows a free spot, and stops when the class is full. But if someone cancels and BoostApp holds that spot for people already waiting, BoostApp may put you at the end of the waiting list instead of giving you the spot. Since version 1.9.3 Auto-Book recognizes that reply: it notifies “⏳ Added to the waiting list” and doesn't mark the date as booked. The BoostApp app is still the place to confirm your seat. Joining the waiting list on purpose is planned.",
   faq_q6:"Why is a date marked as skipped?",
-  faq_a6:"Usually your subscription’s daily limit — if the studio refuses the booking because you’ve already used your entry for that day, the extension marks the date skipped instead of retrying all day. It also marks a date done when you’re already registered, by hand or by the extension.",
+  faq_a6:"Usually your subscription's daily limit: if the studio refuses the booking because you've already used your entry for that day, Auto-Book marks the date skipped instead of retrying all day. It's also skipped when you tapped Skip for that date, and marked done when you're already registered.",
   disc_title:"The honest fine print",
   disc_1:"Auto-Book is an independent, unofficial project. It is not made by, affiliated with, or endorsed by BoostApp, Training Harmony or your studio.",
-  disc_2:"Nothing is hacked and nothing shady happens: the extension only uses the same data the BoostApp website itself shows you once you sign in, and every action it performs — registering, cancelling, viewing your history — is something you could do by hand on the website. It just does it faster, and while you sleep.",
-  disc_3:"Your class history is fetched from your own profile and stored only on your computer. It is never uploaded, shared, or sent anywhere.",
+  disc_2:"Nothing is hacked and nothing shady happens: Auto-Book only uses the same data the BoostApp website itself shows you once you sign in, and every action it performs — registering, cancelling, viewing your history — is something you could do by hand on the website. It just does it faster, and while you sleep.",
+  disc_3:"Your class history is fetched from your own profile and stored only on your computer or phone. It is never uploaded to a server of ours.",
   priv_title:"Your data stays yours",
-  priv_1:"No servers, no analytics, no accounts. Everything the extension knows lives in your browser's local storage on your computer.",
-  priv_2:"You can export it, import it on another computer, or delete the extension — and it's all gone. The code is open source, so anyone can verify this.",
-  foot_privacy:"Privacy", foot_free:"free & open source", foot_latest:"Latest release", foot_changelog:"Changelog", foot_issue:"Leave feedback",
+  priv_1:"No servers, no analytics, no accounts. Everything Auto-Book knows stays in your browser or on your phone.",
+  priv_2:"You can export it, move it to another device, or uninstall, and it's all gone. Optional extras (Fitbit, Google Calendar, the feedback form) are listed in the privacy policies. The code is open source, so anyone can verify this.",
+  foot_privacy:"Privacy (Chrome)",
+  foot_free:"free & open source",
+  foot_latest:"Latest release",
+  foot_changelog:"Changelog",
+  foot_issue:"Leave feedback",
   foot_ghdev:"GitHub issues (developers)",
   foot_unaff:"Not affiliated with BoostApp or Training Harmony.",
   nav_feedback:"Feedback",
@@ -483,69 +524,149 @@ en: {
   fb_name:"Your name (optional)",
   fb_email:"Email — only if you'd like a reply (optional)",
   fb_msg:"What's on your mind?",
-  fb_send:"Send feedback", fb_sending:"Sending…",
+  fb_send:"Send feedback",
+  fb_sending:"Sending…",
   fb_ok:"✅ Sent — thank you!",
   fb_err:"⚠️ Couldn't send right now. Please try again in a minute.",
-  fb_empty:"Please write a message first 🙂"
+  fb_empty:"Please write a message first 🙂",
+  nav_app:"Phone app",
+  btn_store:"Add to Chrome",
+  btn_store_meta:"Chrome Web Store · free",
+  btn_android:"Android app",
+  btn_android_meta:"Beta, by invitation",
+  badge_platforms:"📱 Chrome + Android",
+  f12t:"Speaks your language",
+  f12b:"English, Hebrew, Russian, Ukrainian and Arabic, right to left where needed, light and dark.",
+  look_title:"A look inside",
+  look_sub:"The real screens, rendered with invented data. Same in the Chrome popup and on the phone.",
+  cap_agenda:"My lessons · Agenda",
+  cap_month:"Month",
+  cap_add:"Add lesson",
+  cap_sub:"Subscription",
+  cap_invite:"Invite a friend",
+  cap_health:"History › Health",
+  cap_cal:"Calendar placeholders",
+  cap_review:"After-lesson log",
+  cap_help:"Help",
+  cap_settings:"Settings in Chrome",
+  tab_chrome:"Chrome",
+  tab_android:"Android",
+  c1t:"Add it from the Chrome Web Store",
+  c1b:"Click Add to Chrome above. It updates by itself.",
+  c2t:"Pin the icon",
+  c2b:"Click the puzzle piece in Chrome's toolbar and pin Auto-Book.",
+  c3t:"Sign in to BoostApp once",
+  c3b:"Open BoostApp in Chrome and sign in. Auto-Book finds your studio and your plan.",
+  c4t:"Add your lessons",
+  c4b:"My lessons › Add lesson. Tick Weekly for the ones you go to every week.",
+  zip_title:"Prefer the zip? Four steps",
+  zip_note:"A zip install doesn't update by itself: Settings shows when a new version is out.",
+  btn_zip:"⬇ Download the zip",
+  a1t:"Ask to join the beta",
+  a1b:"Write in the feedback form below which studio you train at and your phone model. You'll get the install link.",
+  a2t:"Install the app",
+  a2b:"About 5 minutes on Android 8 or newer. It isn't in the Play Store, so the install page walks you through it.",
+  a3t:"Sign in with your phone number",
+  a3b:"The code from BoostApp's text message fills itself in.",
+  a4t:"Bring your lessons",
+  a4b:"In Chrome: Settings › Export. On the phone: Settings › Import from the extension. Or just add them again.",
+  and_note:"The phone books with the screen off, so it doesn't need your computer. Not in the beta yet: Fitbit and Google Calendar.",
+  and_cta:"Ask to join the beta",
+  and_prefill:"I'd like to join the Android beta. My studio: … My phone: …",
+  cmp_chrome:"Chrome extension",
+  cmp_c1:"Books while Chrome is open",
+  cmp_c2:"Full-page History dashboard",
+  cmp_c3:"Fitbit and Google Calendar",
+  cmp_android:"Android app",
+  cmp_a1:"Books with the screen off",
+  cmp_a2:"Fills in the sign-in code",
+  cmp_a3:"Reminds you to log the lesson",
+  faq_q7:"Can I use Chrome and the phone together?",
+  faq_a7:"Yes. Both check whether you're already booked before they try, and BoostApp itself refuses a second registration for the same lesson, so each lesson is booked once.",
+  faq_q8:"How do I move my lessons and history to the phone?",
+  faq_a8:"In Chrome: Settings › Export saves one file with your lessons, settings, history and lesson plans (never your sign-in). Send it to the phone and open Settings › Import from the extension. Delete the file afterwards.",
+  faq_q9:"Is there an iPhone version?",
+  faq_a9:"No, and none is planned: an iPhone doesn't let an app wake up in the background at the exact second to book.",
+  foot_privacy_app:"Privacy (Android app)"
 },
 he: {
-  nav_features:"יכולות", nav_install:"התקנה", nav_disclaimer:"גילוי נאות",
-  eyebrow:"תוסף לא־רשמי לסטודיו שלכם ב‑BoostApp",
+  nav_features:"יכולות",
+  nav_install:"התקנה",
+  nav_disclaimer:"גילוי נאות",
+  eyebrow:"עוזר לא־רשמי לסטודיו שלכם ב‑BoostApp",
   h1:"השיעור שלך מוזמן אוטומטית <em>ברגע</em> שההרשמה נפתחת",
-  sub:"Auto-Book הוא תוסף כרום חינמי שעוקב אחרי השיעורים האהובים עליך ב‑BoostApp ורושם אותך אוטומטית ברגע שחלון ההרשמה של המועדון שלך נפתח — בלי לרענן את הדף בחצות.",
-  btn_download:"⬇ הורדה לכרום", btn_loading:"בודק גרסה אחרונה…", btn_meta:"גרסה {v} · {s} · zip",
-  all_releases:"כל הגרסאות והעדכונים", store_link:"או התקינו מחנות האינטרנט של Chrome",
-  badge_free:"🆓 חינמי וקוד פתוח", badge_langs:"🌍 5 שפות · RTL", badge_theme:"🌗 בהיר וכהה", badge_local:"🔒 הנתונים נשארים אצלך",
-  r_autobook:"הזמנה אוטומטית", r_signedin:"מחובר · סונכרן הרגע", r_history:"היסטוריה",
-  r_tab_up:"שיעורים קרובים", r_tab_slots:"המשבצות שלי", r_tab_sub:"המנוי", r_tab_set:"הגדרות",
-  r_les1:"פילאטיס — רפורמר", r_les1m:"יום שני · 18:00 · סטודיו 2", r_pill_booked:"הוזמן ✓",
-  r_les2:"יוגה פלואו", r_les2m:"יום רביעי · 19:30 · נפתח בעוד יומיים ו־3 שעות — יוזמן אוטומטית", r_pill_sched:"מתוזמן",
-  r_balance:"יתרת המנוי",
+  sub:"Auto-Book עוקב אחרי השיעורים הקבועים שלכם ב‑BoostApp ורושם אתכם ברגע שההרשמה בסטודיו נפתחת. בכרום במחשב, ועכשיו גם בטלפון אנדרואיד, אפילו כשהמסך כבוי.",
+  btn_loading:"בודק גרסה אחרונה…",
+  btn_meta:"גרסה {v} · {s} · zip",
+  all_releases:"כל הגרסאות והעדכונים",
+  badge_free:"🆓 חינמי וקוד פתוח",
+  badge_langs:"🌍 5 שפות · RTL",
+  badge_theme:"🌗 בהיר וכהה",
+  badge_local:"🔒 הנתונים נשארים אצלך",
   feat_title:"מה זה עושה",
-  feat_sub:"כל מה שאתם כבר עושים באתר BoostApp — אוטומטי, מסודר, וקצת קסום.",
-  f1t:"תופס מקום בדיוק בזמן", f1b:"התוסף נכנס לפעולה בדיוק ברגע שחלון ההרשמה של המועדון שלכם נפתח — כמה שעות מראש שהוא מגדיר. מגדירים ושוכחים.",
-  f2t:"משבצות שבועיות", f2b:"מסמנים את השיעורים הקבועים שלכם — והם מוזמנים עבורכם שוב ושוב, אוטומטית.",
-  f3t:"שלוש תצוגות", f3b:"רשימה, רשת שבועית, או לוח שנה מלא של תקופת המנוי — כולל הצצה לתקופה הבאה.",
-  f4t:"המנוי במבט אחד", f4b:"כניסות שנותרו, מגבלה יומית, תוקף — תמיד מסונכרן עם חשבון ה‑BoostApp שלכם.",
-  f5t:"לוח היסטוריה", f5b:"דשבורד במסך מלא של כל השיעורים שעברתם, עם סטטיסטיקות חודשיות, רצפים והישגים אישיים.",
-  f6t:"מדבר בשפה שלך", f6b:"עברית, אנגלית, רוסית, אוקראינית וערבית — עם תמיכה מלאה בימין־לשמאל וסיור מודרך למשתמשים חדשים.",
-  f7t:"מסונכרן ל‑Fitbit ול‑Health Connect", f7b:"שיעורים שהשתתפתם בהם נרשמים ל‑Fitbit אוטומטית דקות אחרי השיעור — עם דופק, אזורי דופק וקלוריות מהשעון — וממשיכים ל‑Health Connect לכל אפליקציות הבריאות שלכם.",
+  feat_sub:"אותם מסכים במחשב ובטלפון.",
+  f1t:"נרשם בזמן",
+  f1b:"יוצא לדרך בדיוק ברגע שההרשמה בסטודיו נפתחת, כמה שעות מראש שזה לא יהיה, וממשיך לנסות דקה וחצי. מגדירים ושוכחים.",
+  f2t:"השיעורים שלי",
+  f2b:"רשימה של השבועיים הקרובים ותצוגת חודש. כל שיעור מראה איפה הוא עומד: רשום, יירשם, פתוח או בדילוג.",
+  f3t:"הוספת שיעור",
+  f3b:"כל שיעורי היום עם מקומות פנויים, מי רשום, והירשם עכשיו. מסמנים שבועי והשיעור נרשם בשבילכם כל שבוע.",
+  f4t:"המנוי במבט אחד",
+  f4b:"כמה כניסות נשארו, מה רשום ומה מתוכנן, ומתי המנוי נגמר, מסונכרן עם חשבון ה‑BoostApp שלכם.",
+  f5t:"הזמנת חברים",
+  f5b:"שתפו שיעור, שבוע או חודש כהודעה. חברים עם Auto-Book מוסיפים את אותם שיעורים בנגיעה אחת.",
+  f6t:"שיעורים מתוכננים ביומן",
+  f6b:"אופציונלי: שיעורים מתוכננים מופיעים ב‑Google Calendar עד ש‑BoostApp מאשר את ההרשמה ומוסיף אירוע משלו.",
+  f7t:"היסטוריה ודופק",
+  f7b:"השיעורים שעברו עם סטטיסטיקה חודשית ורצפים. עם Fitbit: עקומת הדופק של כל שיעור באזורים שלכם, שנרשמת ב‑Fitbit וב‑Health Connect דקות אחרי השיעור.",
   fit_cap:"שיעורים אמיתיים שסונכרנו לאפליקציית Fitbit — נרשמו אוטומטית, עם אזורי דופק וקלוריות מהשעון.",
-  f8t:"דופק, שיעור אחר שיעור", f8b:"לשונית בריאות עם גרף הדופק של כל שיעור לפי אזורי ה‑Fitbit שלך — ותוכנית האימון מעליו, כך שרואים באיזה חלק (ובחלקים מתוזמנים — באיזה תרגיל) הייתם בכל דקה.",
-  f9t:"מפת שרירים", f9b:"רואים אילו שרירים כל שיעור מפעיל, חלק אחר חלק, על דמות גוף — לפני ההזמנה, אחרי השיעור ולכל השבוע. דמות גבר, אישה או ניטרלית.",
+  f8t:"מפת שרירים",
+  f8b:"אילו שרירים כל שיעור מפעיל, חלק אחר חלק, לפי התוכנית שהסטודיו מפרסם: השבוע, שבוע שעבר או חודש, על דמות שטוחה או תלת‑ממדית. בלי צורך בשעון.",
+  f9t:"יומן אחרי השיעור",
+  f9b:"30 שניות אחרי השיעור: כמה קשה היה, המשקלים בתרגילים העיקריים, ומה כאב.",
   hl_cap:"שיעור אמיתי בלשונית הבריאות: גרף הדופק עם חלקי התוכנית מעליו, והשרירים שכל חלק הפעיל.",
-  f10t:"בלי מד כושר", f10b:"לשונית הבריאות עובדת גם בלי מד כושר: כל שיעור שהייתם בו, עם השרירים שתוכנית האימון הפעילה — לפי סוג אימון ולפי שיעור. מחברים מד כושר בהמשך, ודופק, אזורים וצעדים מתווספים מעל.",
-  nt_cap:"אותה לשונית בלי מד כושר מחובר — שיעורים, שרירים שהופעלו ותוכנית האימון המלאה, הכול מהתוכנית שהסטודיו מפרסם.",
-  f11t:"מתעדכן כשהסטודיו משנה", f11b:"שיעורים משנים שם, עוברים שעה, נוספים ומתבטלים. התוסף משווה את לוח השיעורים לזה שראה קודם ומראה מה השתנה — ואם אחד מהשיעורים הקבועים שלכם מצביע על שיעור שעבר שעה, הוא מציע לעקוב אחריו.",
-  inst_title:"התקנה בשתי דקות", inst_sub:"בלי חשבון — תיקייה פשוטה שטוענים לכרום פעם אחת. מעדיפים את חנות האינטרנט של Chrome? הקישור נמצא מתחת לכפתור ההורדה.",
-  s1t:"הורדה וחילוץ", s1b:"לחצו על הכפתור הירוק למעלה, ואז חלצו את הקובץ לתיקייה שתישאר אצלכם (למשל מסמכים).",
-  s2t:"פתחו את דף התוספים", s2b:"בכרום, העתיקו <code>chrome://extensions</code> לשורת הכתובת ולחצו Enter.",
-  s3t:"הפעילו מצב מפתחים", s3b:"זה המתג הקטן בפינת הדף.",
-  s4t:"טעינת תוסף לא ארוז", s4b:"לחצו “Load unpacked”, בחרו את התיקייה שחילצתם, והצמידו את הסמל לסרגל. סיימתם!",
-  inst_tip:"💡 עכשיו רק פתחו את BoostApp והתחברו פעם אחת — התוסף ימשיך משם. סיור מודרך יראה לכם הכול, והוא בודק עדכונים מדי יום ומציג באנר כשיש גרסה חדשה.",
+  f10t:"מתעדכן עם הסטודיו",
+  f10b:"שיעורים מחליפים שם, שעה או נעלמים. Auto-Book מודיע כששיעור שלכם משתנה ומציע לעקוב אחריו.",
+  f11t:"עזרה בפנים",
+  f11b:"תשובות לשאלות נפוצות וטופס משוב שמקבל צילומי מסך, ישר באפליקציה.",
+  inst_title:"להתחיל עם Auto-Book",
+  inst_sub:"אחד מהם או שניהם: כל אחד בודק אם אתם כבר רשומים לפני שהוא מנסה.",
+  s1t:"הורדה וחילוץ",
+  s1b:"הורידו את ה‑zip בכפתור למטה, ואז חלצו אותו לתיקייה שתישאר אצלכם (למשל מסמכים).",
+  s2t:"פתחו את דף התוספים",
+  s2b:"בכרום, העתיקו <code>chrome://extensions</code> לשורת הכתובת ולחצו Enter.",
+  s3t:"הפעילו מצב מפתחים",
+  s3b:"זה המתג הקטן בפינת הדף.",
+  s4t:"טעינת תוסף לא ארוז",
+  s4b:"לחצו “Load unpacked”, בחרו את התיקייה שחילצתם, והצמידו את הסמל לסרגל. סיימתם!",
+  inst_tip:"💡 כרום צריך להיות פתוח והמחשב ער כשההרשמה נפתחת. סיור קצר יראה לכם הכול, ו׳מה חדש׳ יספר על כל עדכון.",
   nav_faq:"שאלות נפוצות",
   faq_title:"שאלות שחוזרות",
   faq_sub:"התשובות הקצרות. עדיין תקועים? כתבו לי בתיבה למטה — אני קורא הכול.",
   faq_q1:"השיעור לא נרשם — מה קרה?",
-  faq_a1:"תסתכלו בהתראה שהגיעה. «Class full at open» אומר שהתוסף פעל בזמן וכל המקומות נתפסו בשנייה הראשונה — אף אחד לא היה מהיר יותר, השיעור פשוט התמלא. «Snipe skipped — signed out» או «Signed out of BoostApp» אומר שההתחברות ל‑BoostApp פגה. «⏳ נרשמת לרשימת ההמתנה» אומר ש‑BoostApp רשם אותך לרשימת ההמתנה במקום לשיעור (ראו בהמשך). אם לא הגיעה שום התראה, בדרך כלל כרום לא רץ או שהמחשב היה במצב שינה ברגע שההרשמה נפתחה.",
+  faq_a1:"תסתכלו בהתראה שהגיעה. «Class full at open» אומר שהתוסף פעל בזמן וכל המקומות נתפסו בשנייה הראשונה — אף אחד לא היה מהיר יותר, השיעור פשוט התמלא. «Snipe skipped — signed out» או «Signed out of BoostApp» אומר שההתחברות ל‑BoostApp פגה. «⏳ נרשמת לרשימת ההמתנה» אומר ש‑BoostApp רשם אותך לרשימת ההמתנה במקום לשיעור (ראו בהמשך). אם לא הגיעה שום התראה, בדרך כלל כרום לא רץ או שהמחשב היה במצב שינה ברגע שההרשמה נפתחה. בטלפון, פתחו הגדרות › הגדרת הטלפון ותקנו כל מה שמסומן.",
   faq_q2:"אפשר לשנות הגדרות כדי להגדיל את הסיכוי?",
-  faq_a2:"לא ממש — ברירות המחדל הן כבר המהירות המרבית של התוסף: הזמנה אוטומטית פעילה, בדיקה כל דקה, ומרווח של 5 דקות לפני הפתיחה. הוא מתעורר 3 שניות לפני שחלון ההרשמה נפתח ומנסה כל שנייה וחצי במשך דקה וחצי. להגדיל את המספרים לא יזמין מוקדם יותר — מה שבאמת משנה זו השאלה הבאה.",
+  faq_a2:"לא ממש: ברירות המחדל כבר מהירות ככל ש‑Auto-Book יכול. בכרום הוא מתחיל לנסות 5 דקות לפני הפתיחה ומנסה שוב כל 1.5 שניות במשך דקה וחצי (הגדרות › הזמנה במחשב הזה). הטלפון מתעורר 20 שניות לפני וממשיך לנסות שתי דקות וחצי. מספרים גבוהים יותר לא ירשמו אתכם מהר יותר; מה שחשוב הוא השאלה הבאה.",
   faq_q3:"המחשב חייב להיות ער?",
-  faq_a3:"כן. כרום צריך לרוץ והמחשב צריך להיות ער בדיוק ברגע שההרשמה נפתחת — התוסף חי בדפדפן שלכם, לא בשרת. שני דברים שעוזרים: להשאיר טאב פתוח של BoostApp, ולהוציא את האתר מה‑Memory Saver של כרום כדי שהטאב לא יירדם.",
+  faq_a3:"בתוסף לכרום, כן: כרום צריך לרוץ והמחשב להיות ער בדיוק ברגע שההרשמה נפתחת. השאירו טאב של BoostApp פתוח והוציאו את האתר מחיסכון הזיכרון של כרום. האפליקציה לאנדרואיד לא צריכה את המחשב: היא מתעוררת לבד ונרשמת כשהמסך כבוי.",
   faq_q4:"מתי בדיוק נפתחת ההרשמה?",
-  faq_a4:"המועדון קובע, לכל שיעור בנפרד — לעיתים קרובות 72 שעות לפני תחילת השיעור, אבל זה משתנה ממועדון למועדון ומשיעור לשיעור. התוסף קורא את הערך האמיתי מלוח הזמנים: כל משבצת ממתינה מציגה את שעת הפתיחה שלה, ובהגדרות מופיע החלון הרגיל של המועדון שלכם.",
+  faq_a4:"הסטודיו מחליט, לכל שיעור: לרוב 72 שעות לפני תחילת השיעור, אבל זה משתנה בין סטודיו לסטודיו ובין שיעור לשיעור. Auto-Book קורא את הערך האמיתי מהמערכת, וכל שיעור שהוא יירשם אליו מראה את שעת הפתיחה שלו.",
   faq_q5:"הוא ירשום אותי לרשימת המתנה אם השיעור כבר מלא?",
   faq_a5:"לא בכוונה. הוא מנסה להירשם רק כשמופיע מקום פנוי בשיעור, ומפסיק כשהשיעור מלא. אבל אם מישהו מבטל ו-BoostApp שומר את המקום למי שכבר ממתין, ייתכן ש-BoostApp ירשום אותך לסוף רשימת ההמתנה במקום לתת לך את המקום. מגרסה 1.9.3 התוסף מזהה תשובה כזו: הוא שולח התראה «⏳ נרשמת לרשימת ההמתנה» ולא מסמן את התאריך כרשום. את המקום עצמו עדיין כדאי לאשר באפליקציית BoostApp. רישום מכוון לרשימת המתנה מתוכנן.",
   faq_q6:"למה תאריך מסומן כמדולג?",
-  faq_a6:"בדרך כלל בגלל המגבלה היומית של המנוי — אם המועדון דוחה את ההרשמה כי כבר נוצלה כניסה באותו יום, התוסף מסמן את התאריך כמדולג במקום לנסות שוב כל היום. הוא גם מסמן תאריך כמבוצע כשאתם כבר רשומים לשיעור, ידנית או דרך התוסף.",
+  faq_a6:"בדרך כלל המגבלה היומית של המנוי: אם הסטודיו מסרב להרשמה כי כבר ניצלתם את הכניסה של אותו יום, Auto-Book מסמן את התאריך כדילוג במקום לנסות כל היום. תאריך מדולג גם כשלחצתם דילוג עליו, ומסומן כבוצע כשאתם כבר רשומים.",
   disc_title:"גילוי נאות — חשוב לקרוא",
   disc_1:"Auto-Book הוא פרויקט עצמאי ולא־רשמי. הוא לא נוצר על ידי BoostApp, Training Harmony או הסטודיו שלכם, לא קשור אליהם ולא מאושר על ידם.",
-  disc_2:"שום דבר לא נפרץ ושום דבר חשוד לא קורה: התוסף משתמש רק באותם נתונים שאתר BoostApp עצמו מציג לכם אחרי התחברות, וכל פעולה שהוא מבצע — הרשמה, ביטול, צפייה בהיסטוריה — היא פעולה שיכולתם לעשות ידנית באתר. הוא פשוט עושה את זה מהר יותר, וגם כשאתם ישנים.",
-  disc_3:"היסטוריית השיעורים נמשכת מהפרופיל האישי שלכם ונשמרת רק במחשב שלכם. היא לעולם לא מועלית, משותפת או נשלחת לשום מקום.",
+  disc_2:"שום דבר לא נפרץ ואין כאן שום דבר מפוקפק: Auto-Book משתמש רק באותם נתונים שאתר BoostApp עצמו מציג לכם אחרי ההתחברות, וכל פעולה שהוא מבצע — הרשמה, ביטול, צפייה בהיסטוריה — היא משהו שהייתם יכולים לעשות ידנית באתר. הוא פשוט עושה את זה מהר יותר, וגם כשאתם ישנים.",
+  disc_3:"היסטוריית השיעורים נמשכת מהפרופיל האישי שלכם ונשמרת רק במחשב או בטלפון שלכם. היא לעולם לא מועלית לשרת שלנו.",
   priv_title:"הנתונים שלך נשארים שלך",
-  priv_1:"בלי שרתים, בלי אנליטיקס, בלי חשבונות. כל מה שהתוסף יודע נשמר באחסון המקומי של הדפדפן במחשב שלכם.",
-  priv_2:"אפשר לייצא, לייבא במחשב אחר, או למחוק את התוסף — והכול נעלם. הקוד פתוח, כך שכל אחד יכול לוודא זאת.",
-  foot_privacy:"פרטיות", foot_free:"חינמי וקוד פתוח", foot_latest:"גרסה אחרונה", foot_changelog:"יומן שינויים", foot_issue:"השאירו משוב",
+  priv_1:"בלי שרתים, בלי אנליטיקס, בלי חשבונות. כל מה ש‑Auto-Book יודע נשאר בדפדפן או בטלפון שלכם.",
+  priv_2:"אפשר לייצא, להעביר למכשיר אחר, או להסיר — והכול נעלם. התוספות האופציונליות (Fitbit,‏ Google Calendar, טופס המשוב) מפורטות במדיניות הפרטיות. הקוד פתוח, כך שכל אחד יכול לבדוק.",
+  foot_privacy:"פרטיות (כרום)",
+  foot_free:"חינמי וקוד פתוח",
+  foot_latest:"גרסה אחרונה",
+  foot_changelog:"יומן שינויים",
+  foot_issue:"השאירו משוב",
   foot_ghdev:"GitHub issues (למפתחים)",
   foot_unaff:"לא קשור ל‑BoostApp או ל‑Training Harmony.",
   nav_feedback:"משוב",
@@ -554,69 +675,149 @@ he: {
   fb_name:"שם (לא חובה)",
   fb_email:"אימייל — רק אם תרצו תשובה (לא חובה)",
   fb_msg:"מה תרצו לספר?",
-  fb_send:"שליחת משוב", fb_sending:"שולח…",
+  fb_send:"שליחת משוב",
+  fb_sending:"שולח…",
   fb_ok:"✅ נשלח — תודה!",
   fb_err:"⚠️ לא הצלחנו לשלוח כרגע. נסו שוב בעוד דקה.",
-  fb_empty:"כתבו הודעה קודם 🙂"
+  fb_empty:"כתבו הודעה קודם 🙂",
+  nav_app:"אפליקציה לטלפון",
+  btn_store:"הוספה לכרום",
+  btn_store_meta:"Chrome Web Store · חינם",
+  btn_android:"אפליקציה לאנדרואיד",
+  btn_android_meta:"בטא, בהזמנה",
+  badge_platforms:"📱 כרום + אנדרואיד",
+  f12t:"מדבר בשפה שלכם",
+  f12b:"אנגלית, עברית, רוסית, אוקראינית וערבית, מימין לשמאל כשצריך, בהיר וכהה.",
+  look_title:"הצצה פנימה",
+  look_sub:"המסכים האמיתיים, עם נתונים בדויים. אותו דבר בחלון של כרום ובטלפון.",
+  cap_agenda:"השיעורים שלי · רשימה",
+  cap_month:"חודש",
+  cap_add:"הוספת שיעור",
+  cap_sub:"מנוי",
+  cap_invite:"הזמנת חברים",
+  cap_health:"היסטוריה › בריאות",
+  cap_cal:"שיעורים מתוכננים ביומן",
+  cap_review:"יומן אחרי השיעור",
+  cap_help:"עזרה",
+  cap_settings:"הגדרות בכרום",
+  tab_chrome:"כרום",
+  tab_android:"אנדרואיד",
+  c1t:"מוסיפים מחנות האינטרנט של כרום",
+  c1b:"לחצו הוספה לכרום למעלה. התוסף מתעדכן לבד.",
+  c2t:"מצמידים את הסמל",
+  c2b:"לחצו על חתיכת הפאזל בסרגל של כרום והצמידו את Auto-Book.",
+  c3t:"מתחברים ל‑BoostApp פעם אחת",
+  c3b:"פתחו את BoostApp בכרום והתחברו. Auto-Book ימצא את הסטודיו והמנוי שלכם.",
+  c4t:"מוסיפים שיעורים",
+  c4b:"השיעורים שלי › הוספת שיעור. סמנו שבועי לשיעורים שאתם הולכים אליהם כל שבוע.",
+  zip_title:"מעדיפים קובץ zip? ארבעה שלבים",
+  zip_note:"התקנה מ‑zip לא מתעדכנת לבד: ההגדרות יראו כשיש גרסה חדשה.",
+  btn_zip:"⬇ הורדת ה‑zip",
+  a1t:"מבקשים להצטרף לבטא",
+  a1b:"כתבו בטופס המשוב למטה באיזה סטודיו אתם מתאמנים ואיזה טלפון יש לכם. תקבלו קישור להתקנה.",
+  a2t:"מתקינים את האפליקציה",
+  a2b:"בערך 5 דקות, אנדרואיד 8 ומעלה. היא לא בחנות Play, אז דף ההתקנה ילווה אתכם.",
+  a3t:"נכנסים עם מספר הטלפון",
+  a3b:"הקוד מהודעת ה‑SMS של BoostApp ממולא לבד.",
+  a4t:"מעבירים את השיעורים",
+  a4b:"בכרום: הגדרות › ייצוא. בטלפון: הגדרות › ייבוא מהתוסף. או פשוט מוסיפים אותם מחדש.",
+  and_note:"הטלפון נרשם כשהמסך כבוי, כך שאין צורך במחשב. עוד לא בבטא: Fitbit ו‑Google Calendar.",
+  and_cta:"בקשה להצטרף לבטא",
+  and_prefill:"אשמח להצטרף לבטא של האנדרואיד. הסטודיו שלי: … הטלפון שלי: …",
+  cmp_chrome:"תוסף לכרום",
+  cmp_c1:"נרשם כשכרום פתוח",
+  cmp_c2:"לוח היסטוריה בעמוד מלא",
+  cmp_c3:"Fitbit ו‑Google Calendar",
+  cmp_android:"אפליקציה לאנדרואיד",
+  cmp_a1:"נרשם כשהמסך כבוי",
+  cmp_a2:"ממלא את קוד הכניסה לבד",
+  cmp_a3:"מזכיר לתעד את השיעור",
+  faq_q7:"אפשר להשתמש בכרום ובטלפון ביחד?",
+  faq_a7:"כן. שניהם בודקים אם אתם כבר רשומים לפני שהם מנסים, ו‑BoostApp עצמו מסרב להרשמה שנייה לאותו שיעור, כך שכל שיעור נרשם פעם אחת.",
+  faq_q8:"איך מעבירים את השיעורים וההיסטוריה לטלפון?",
+  faq_a8:"בכרום: הגדרות › ייצוא שומר קובץ אחד עם השיעורים, ההגדרות, ההיסטוריה ותוכניות השיעורים (אף פעם לא את פרטי הכניסה). שלחו אותו לטלפון ופתחו הגדרות › ייבוא מהתוסף. אחר כך מחקו את הקובץ.",
+  faq_q9:"יש גרסה לאייפון?",
+  faq_a9:"לא, ולא מתוכננת: אייפון לא מאפשר לאפליקציה להתעורר ברקע בדיוק בשנייה הנכונה כדי להירשם.",
+  foot_privacy_app:"פרטיות (אנדרואיד)"
 },
 uk: {
-  nav_features:"Можливості", nav_install:"Встановлення", nav_disclaimer:"Застереження",
+  nav_features:"Можливості",
+  nav_install:"Встановлення",
+  nav_disclaimer:"Застереження",
   eyebrow:"Неофіційний помічник для студій на BoostApp",
   h1:"Ваші заняття бронюються <em>тієї ж миті</em>, коли відкривається запис",
-  sub:"Auto-Book — безкоштовне розширення Chrome, яке стежить за вашими улюбленими груповими заняттями в BoostApp і реєструє вас автоматично, щойно відкривається вікно реєстрації вашої студії. Більше жодних опівнічних оновлень сторінки.",
-  btn_download:"⬇ Завантажити для Chrome", btn_loading:"перевіряємо останню версію…", btn_meta:"v{v} · {s} · zip",
-  all_releases:"Усі версії та нотатки", store_link:"або встановіть із Chrome Web Store",
-  badge_free:"🆓 Безкоштовно, відкритий код", badge_langs:"🌍 5 мов · RTL", badge_theme:"🌗 Світла і темна", badge_local:"🔒 Дані лишаються у вас",
-  r_autobook:"Автозапис", r_signedin:"У системі · синхронізовано щойно", r_history:"Історія",
-  r_tab_up:"Найближчі", r_tab_slots:"Мої слоти", r_tab_sub:"Абонемент", r_tab_set:"Налаштування",
-  r_les1:"Пілатес — Реформер", r_les1m:"Понеділок · 18:00 · Студія 2", r_pill_booked:"Заброньовано ✓",
-  r_les2:"Йога Флоу", r_les2m:"Середа · 19:30 · відкриється за 2 д 3 год — забронюється автоматично", r_pill_sched:"Заплановано",
-  r_balance:"Баланс абонемента",
+  sub:"Auto-Book стежить за вашими постійними груповими заняттями в BoostApp і записує вас тієї ж миті, коли у студії відкривається запис. У Chrome на комп'ютері, а тепер і на телефоні Android, навіть із вимкненим екраном.",
+  btn_loading:"перевіряємо останню версію…",
+  btn_meta:"v{v} · {s} · zip",
+  all_releases:"Усі версії та нотатки",
+  badge_free:"🆓 Безкоштовно, відкритий код",
+  badge_langs:"🌍 5 мов · RTL",
+  badge_theme:"🌗 Світла і темна",
+  badge_local:"🔒 Дані лишаються у вас",
   feat_title:"Що воно вміє",
-  feat_sub:"Усе, що ви й так робите на сайті BoostApp, — автоматизовано, упорядковано й трошки магічно.",
-  f1t:"Снайперська точність", f1b:"Розширення спрацьовує рівно в мить відкриття вікна реєстрації вашої студії — за скільки б годин вона його не відкривала. Налаштували — і забули.",
-  f2t:"Щотижневі слоти", f2b:"Позначте заняття, на які ходите щотижня, — і вони бронюються для вас знову й знову, автоматично.",
-  f3t:"Три режими перегляду", f3b:"Список, тижнева сітка або повний календар періоду абонемента — з переглядом наступного.",
-  f4t:"Абонемент одним поглядом", f4b:"Залишок занять, денний ліміт, термін дії — завжди синхронізовано з вашим акаунтом BoostApp.",
-  f5t:"Панель історії", f5b:"Повноекранна панель усіх минулих занять зі щомісячною статистикою, серіями та особистими досягненнями.",
-  f6t:"Розмовляє вашою мовою", f6b:"Англійська, іврит, російська, українська й арабська — з повною підтримкою RTL і навчальним туром для новачків.",
-  f7t:"Синхронізація з Fitbit і Health Connect", f7b:"Відвідані заняття автоматично записуються у Fitbit за кілька хвилин після заняття — з пульсом, зонами й калоріями з трекера — і потрапляють у Health Connect для всіх ваших застосунків здоров'я.",
+  feat_sub:"Ті самі екрани на комп'ютері й на телефоні.",
+  f1t:"Записує вчасно",
+  f1b:"Спрацьовує точно в мить, коли у студії відкривається запис, хоч за скільки годин наперед, і пробує ще півтори хвилини. Налаштували й забули.",
+  f2t:"Мої заняття",
+  f2b:"Список на два тижні вперед і вигляд місяця. Кожне заняття показує свій стан: Записано, Запишемо, Відкрито чи Пропущено.",
+  f3t:"Додати заняття",
+  f3b:"Усі заняття дня з вільними місцями, хто вже записаний, і кнопка Записатися. Позначте «щотижня» — і вас записуватимуть щотижня.",
+  f4t:"Абонемент з першого погляду",
+  f4b:"Скільки входів лишилося, що записано й заплановано, і коли закінчується абонемент — синхронно з вашим акаунтом BoostApp.",
+  f5t:"Запросити друга",
+  f5b:"Поділіться заняттям, тижнем чи місяцем у повідомленні. Друзі з Auto-Book додають ті самі заняття одним дотиком.",
+  f6t:"Заняття в календарі",
+  f6b:"За бажанням: заплановані заняття видно в Google Calendar, доки BoostApp не підтвердить запис і не додасть свою подію.",
+  f7t:"Історія й пульс",
+  f7b:"Минулі заняття з місячною статистикою та серіями. З Fitbit: крива пульсу кожного заняття у ваших зонах, записана у Fitbit і Health Connect за кілька хвилин після заняття.",
   fit_cap:"Справжні синхронізовані заняття в застосунку Fitbit — записані автоматично, із зонами пульсу й калоріями з трекера.",
-  f8t:"Пульс, заняття за заняттям", f8b:"Вкладка «Здоров'я» з графіком пульсу кожного заняття у ваших зонах Fitbit — і планом тренування поверх нього, щоб бачити, яку частину (а в частинах за таймером — яку вправу) ви виконували щохвилини.",
-  f9t:"Карта м'язів", f9b:"Які м'язи працюють на кожному занятті, частина за частиною, на фігурі тіла — до бронювання, після заняття і за весь тиждень. Чоловіча, жіноча або нейтральна фігура.",
+  f8t:"Карта м'язів",
+  f8b:"Які м'язи працюють на кожному занятті, частина за частиною, за планом, який публікує студія: цей тиждень, минулий чи місяць, на пласкій або 3D-фігурі. Трекер не потрібен.",
+  f9t:"Журнал після заняття",
+  f9b:"30 секунд після заняття: наскільки було важко, ваги в ключових вправах, що боліло.",
   hl_cap:"Справжнє заняття у вкладці «Здоров'я»: графік пульсу з частинами плану поверх нього і м'язи, які працювали в кожній частині.",
-  f10t:"Трекер не потрібен", f10b:"Вкладка «Здоров'я» працює й без фітнес-трекера: усі відвідані заняття з м'язами, які навантажив план тренування — за типом і за кожним заняттям. Підключите трекер пізніше — пульс, зони та кроки додадуться зверху.",
-  nt_cap:"Та сама вкладка без трекера — заняття, навантажені м'язи і повний план тренування, усе з плану, який публікує студія.",
-  f11t:"Встигає за змінами студії", f11b:"Заняття перейменовують, переносять на іншу годину, додають і скасовують. Розширення порівнює розклад із попереднім і показує, що змінилося — а якщо ваш щотижневий слот указує на заняття, яке перенесли, воно запропонує перенести правило слідом.",
-  inst_title:"Встановлення за 2 хвилини", inst_sub:"Без акаунта — це проста тека, яку один раз завантажуєте в Chrome. Хочете через Chrome Web Store? Посилання під кнопкою завантаження.",
-  s1t:"Завантажте й розпакуйте", s1b:"Натисніть зелену кнопку вгорі, потім розпакуйте файл у теку, яку збережете (наприклад, Документи).",
-  s2t:"Відкрийте сторінку розширень", s2b:"У Chrome скопіюйте <code>chrome://extensions</code> в адресний рядок і натисніть Enter.",
-  s3t:"Увімкніть режим розробника", s3b:"Це маленький перемикач у куті тієї сторінки.",
-  s4t:"Load unpacked", s4b:"Натисніть “Load unpacked”, оберіть розпаковану теку й закріпіть іконку на панелі. Готово!",
-  inst_tip:"💡 Далі просто відкрийте BoostApp і ввійдіть один раз — розширення зробить решту. Навчальний тур усе покаже, а щоденна перевірка повідомить банером про нову версію.",
+  f10t:"Встигає за студією",
+  f10b:"Заняття перейменовують, переносять і скасовують. Auto-Book повідомляє, коли змінюється ваше заняття, і пропонує перейти за ним.",
+  f11t:"Допомога всередині",
+  f11b:"Відповіді на часті питання й форма відгуку зі скриншотами — просто в застосунку.",
+  inst_title:"Отримати Auto-Book",
+  inst_sub:"Одне з двох або обидва: кожне перевіряє, чи ви вже записані, перш ніж пробувати.",
+  s1t:"Завантажте й розпакуйте",
+  s1b:"Завантажте zip кнопкою нижче й розпакуйте його в папку, яку збережете (наприклад, Документи).",
+  s2t:"Відкрийте сторінку розширень",
+  s2b:"У Chrome скопіюйте <code>chrome://extensions</code> в адресний рядок і натисніть Enter.",
+  s3t:"Увімкніть режим розробника",
+  s3b:"Це маленький перемикач у куті тієї сторінки.",
+  s4t:"Load unpacked",
+  s4b:"Натисніть “Load unpacked”, оберіть розпаковану теку й закріпіть іконку на панелі. Готово!",
+  inst_tip:"💡 Chrome має бути відкритий, а комп'ютер не спати, коли відкривається запис. Коротка екскурсія все покаже, а «Що нового» розповість про кожне оновлення.",
   nav_faq:"Питання",
   faq_title:"Часті запитання",
   faq_sub:"Короткі відповіді. Щось не так? Напишіть мені у формі нижче — я читаю все.",
-  faq_q1:"Розширення не записало мене — що сталося?",
-  faq_a1:"Подивіться на сповіщення. «Class full at open» означає, що розширення спрацювало вчасно, але всі місця розібрали за першу секунду — ніхто не був швидшим, заняття просто заповнилося. «Snipe skipped — signed out» або «Signed out of BoostApp» означає, що сесія BoostApp завершилася. «⏳ Ви в списку очікування» означає, що BoostApp записав вас у список очікування замість заняття (див. нижче). Якщо сповіщення не було взагалі, зазвичай у момент відкриття запису Chrome не працював або комп’ютер спав.",
+  faq_q1:"Мене не записало на заняття — що сталося?",
+  faq_a1:"Подивіться на сповіщення. «Class full at open» означає, що розширення спрацювало вчасно, але всі місця розібрали за першу секунду — ніхто не був швидшим, заняття просто заповнилося. «Snipe skipped — signed out» або «Signed out of BoostApp» означає, що сесія BoostApp завершилася. «⏳ Ви в списку очікування» означає, що BoostApp записав вас у список очікування замість заняття (див. нижче). Якщо сповіщення не було взагалі, зазвичай у момент відкриття запису Chrome не працював або комп’ютер спав. На телефоні відкрийте Налаштування › Налаштування телефону й виправте все, що там позначено.",
   faq_q2:"Чи можна змінити налаштування, щоб підвищити шанси?",
-  faq_a2:"По суті ні — типові значення вже найшвидші: авто-запис увімкнено, перевірка щохвилини, запас 5 хвилин до відкриття. Розширення прокидається за 3 секунди до відкриття і повторює спробу кожні 1,5 секунди протягом півтори хвилини. Збільшення цих чисел не пришвидшить запис — важливіше наступне запитання.",
+  faq_a2:"Не дуже: стандартні налаштування вже найшвидші. У Chrome Auto-Book починає пробувати за 5 хвилин до відкриття й повторює кожні 1,5 секунди півтори хвилини (Налаштування › Запис на цьому комп'ютері). Телефон прокидається за 20 секунд і пробує дві з половиною хвилини. Більші числа не запишуть вас швидше; важливе наступне питання.",
   faq_q3:"Чи має комп’ютер не спати?",
-  faq_a3:"Так. У момент відкриття запису Chrome має бути запущений, а комп’ютер — не спати: розширення працює у вашому браузері, а не на сервері. Допомагають дві речі: тримати відкритою вкладку BoostApp і виключити сайт із Memory Saver у Chrome, щоб вкладка не «засинала».",
+  faq_a3:"Для розширення Chrome — так: Chrome має працювати, а комп'ютер не спати саме в мить, коли відкривається запис. Тримайте вкладку BoostApp відкритою й виключіть сайт з економії пам'яті Chrome. Застосунку для Android комп'ютер не потрібен: він прокидається сам і записує з вимкненим екраном.",
   faq_q4:"Коли саме відкривається запис?",
-  faq_a4:"Це вирішує студія, окремо для кожного заняття — часто за 72 години до початку, але це залежить від студії та заняття. Розширення бере справжнє значення з розкладу: кожен слот в очікуванні показує власний час відкриття, а в налаштуваннях — звичайне вікно вашої студії.",
+  faq_a4:"Вирішує студія, для кожного заняття: часто за 72 години до початку, але це залежить від студії й заняття. Auto-Book читає справжнє значення з розкладу, і кожне заняття, на яке він запише, показує свій час відкриття.",
   faq_q5:"Чи запише він мене до списку очікування, якщо місць уже немає?",
   faq_a5:"Не навмисно. Він пробує записатися лише тоді, коли на занятті видно вільне місце, і зупиняється, коли заняття заповнене. Але якщо хтось скасовує запис, а BoostApp притримує це місце для тих, хто вже чекає, BoostApp може записати вас у кінець списку очікування замість того, щоб дати місце. Починаючи з версії 1.9.3 розширення розпізнає таку відповідь: надсилає сповіщення «⏳ Ви в списку очікування» і не позначає дату як заброньовану. Підтвердити місце, як і раніше, варто в застосунку BoostApp. Навмисний запис до списку очікування в планах.",
   faq_q6:"Чому дата позначена як пропущена?",
-  faq_a6:"Зазвичай через денний ліміт абонемента: якщо студія відхиляє запис, бо вхід на цей день уже використано, розширення позначає дату пропущеною, замість того щоб цілий день повторювати спроби. Дата також позначається як виконана, якщо ви вже записані — вручну або через розширення.",
+  faq_a6:"Зазвичай денний ліміт абонемента: якщо студія відмовляє, бо ви вже використали вхід цього дня, Auto-Book позначає дату пропущеною, а не пробує весь день. Дата також пропущена, коли ви натиснули «Пропустити», і позначена виконаною, коли ви вже записані.",
   disc_title:"Чесно та відверто",
   disc_1:"Auto-Book — незалежний, неофіційний проєкт. Він не створений BoostApp, Training Harmony чи вашою студією, не пов'язаний із ними й не схвалений ними.",
-  disc_2:"Нічого не зламано й нічого підозрілого не відбувається: розширення використовує лише ті дані, які сайт BoostApp сам показує вам після входу, а кожна його дія — реєстрація, скасування, перегляд історії — це те, що ви могли б зробити вручну на сайті. Просто швидше, і навіть коли ви спите.",
-  disc_3:"Історія ваших занять береться з вашого власного профілю і зберігається лише на вашому комп'ютері. Вона ніколи нікуди не надсилається й не передається.",
+  disc_2:"Нічого не зламано й нічого підозрілого: Auto-Book використовує лише ті самі дані, які сайт BoostApp показує вам після входу, і кожна його дія — запис, скасування, перегляд історії — це те, що ви могли б зробити вручну на сайті. Він просто робить це швидше, і поки ви спите.",
+  disc_3:"Історія занять береться з вашого власного профілю й зберігається лише на вашому комп'ютері чи телефоні. Вона ніколи не вивантажується на наш сервер.",
   priv_title:"Ваші дані — ваші",
-  priv_1:"Жодних серверів, аналітики чи акаунтів. Усе, що знає розширення, живе в локальному сховищі браузера на вашому комп'ютері.",
-  priv_2:"Можна експортувати, імпортувати на іншому комп'ютері або видалити розширення — і все зникне. Код відкритий, тож будь-хто може це перевірити.",
-  foot_privacy:"Конфіденційність", foot_free:"безкоштовно, відкритий код", foot_latest:"Остання версія", foot_changelog:"Журнал змін", foot_issue:"Залишити відгук",
+  priv_1:"Без серверів, без аналітики, без акаунтів. Усе, що знає Auto-Book, лишається у вашому браузері або на телефоні.",
+  priv_2:"Можна експортувати, перенести на інший пристрій або видалити — і все зникне. Необов'язкові доповнення (Fitbit, Google Calendar, форма відгуку) описані в політиках конфіденційності. Код відкритий, тож кожен може перевірити.",
+  foot_privacy:"Конфіденційність (Chrome)",
+  foot_free:"безкоштовно, відкритий код",
+  foot_latest:"Остання версія",
+  foot_changelog:"Журнал змін",
+  foot_issue:"Залишити відгук",
   foot_ghdev:"GitHub issues (для розробників)",
   foot_unaff:"Не пов'язано з BoostApp чи Training Harmony.",
   nav_feedback:"Відгук",
@@ -625,69 +826,149 @@ uk: {
   fb_name:"Ваше ім'я (необов'язково)",
   fb_email:"Email — лише якщо хочете відповідь (необов'язково)",
   fb_msg:"Що у вас на думці?",
-  fb_send:"Надіслати відгук", fb_sending:"Надсилаю…",
+  fb_send:"Надіслати відгук",
+  fb_sending:"Надсилаю…",
   fb_ok:"✅ Надіслано — дякую!",
   fb_err:"⚠️ Зараз не вдалося надіслати. Спробуйте за хвилину.",
-  fb_empty:"Спершу напишіть повідомлення 🙂"
+  fb_empty:"Спершу напишіть повідомлення 🙂",
+  nav_app:"Застосунок",
+  btn_store:"Додати в Chrome",
+  btn_store_meta:"Chrome Web Store · безкоштовно",
+  btn_android:"Застосунок для Android",
+  btn_android_meta:"Бета, за запрошенням",
+  badge_platforms:"📱 Chrome + Android",
+  f12t:"Говорить вашою мовою",
+  f12b:"Англійська, іврит, російська, українська й арабська, справа наліво, де треба, світла й темна тема.",
+  look_title:"Зазирніть усередину",
+  look_sub:"Справжні екрани з вигаданими даними. Однаково у вікні Chrome і на телефоні.",
+  cap_agenda:"Мої заняття · Список",
+  cap_month:"Місяць",
+  cap_add:"Додати заняття",
+  cap_sub:"Абонемент",
+  cap_invite:"Запросити друга",
+  cap_health:"Історія › Здоров'я",
+  cap_cal:"Заняття в календарі",
+  cap_review:"Журнал після заняття",
+  cap_help:"Допомога",
+  cap_settings:"Налаштування в Chrome",
+  tab_chrome:"Chrome",
+  tab_android:"Android",
+  c1t:"Додайте з Chrome Web Store",
+  c1b:"Натисніть «Додати в Chrome» вгорі. Розширення оновлюється саме.",
+  c2t:"Закріпіть значок",
+  c2b:"Натисніть на пазл на панелі Chrome і закріпіть Auto-Book.",
+  c3t:"Увійдіть у BoostApp один раз",
+  c3b:"Відкрийте BoostApp у Chrome і увійдіть. Auto-Book сам знайде вашу студію й абонемент.",
+  c4t:"Додайте заняття",
+  c4b:"Мої заняття › Додати заняття. Позначте «щотижня» для тих, на які ходите щотижня.",
+  zip_title:"Хочете zip? Чотири кроки",
+  zip_note:"Встановлення із zip не оновлюється саме: Налаштування покажуть, коли вийде нова версія.",
+  btn_zip:"⬇ Завантажити zip",
+  a1t:"Попросіться в бету",
+  a1b:"Напишіть у формі відгуку нижче, у якій студії тренуєтеся і яка у вас модель телефона. Ви отримаєте посилання на встановлення.",
+  a2t:"Встановіть застосунок",
+  a2b:"Близько 5 хвилин, Android 8 або новіший. Його немає в Play Store, тож сторінка встановлення проведе вас крок за кроком.",
+  a3t:"Увійдіть за номером телефона",
+  a3b:"Код із SMS від BoostApp заповнюється сам.",
+  a4t:"Перенесіть заняття",
+  a4b:"У Chrome: Налаштування › Експорт. На телефоні: Налаштування › Імпорт із розширення. Або просто додайте їх знову.",
+  and_note:"Телефон записує з вимкненим екраном, тож комп'ютер йому не потрібен. У беті поки немає: Fitbit і Google Calendar.",
+  and_cta:"Попроситися в бету",
+  and_prefill:"Хочу в бету для Android. Моя студія: … Мій телефон: …",
+  cmp_chrome:"Розширення для Chrome",
+  cmp_c1:"Записує, поки відкритий Chrome",
+  cmp_c2:"Історія на всю сторінку",
+  cmp_c3:"Fitbit і Google Calendar",
+  cmp_android:"Застосунок для Android",
+  cmp_a1:"Записує з вимкненим екраном",
+  cmp_a2:"Сам вставляє код входу",
+  cmp_a3:"Нагадує записати заняття",
+  faq_q7:"Можна користуватися Chrome і телефоном разом?",
+  faq_a7:"Так. Обидва перевіряють, чи ви вже записані, перш ніж пробувати, а BoostApp сам не дає записатися двічі на те саме заняття, тож кожне заняття записується один раз.",
+  faq_q8:"Як перенести заняття й історію на телефон?",
+  faq_a8:"У Chrome: Налаштування › Експорт зберігає один файл із заняттями, налаштуваннями, історією й планами занять (ніколи не дані входу). Надішліть його на телефон і відкрийте Налаштування › Імпорт із розширення. Потім видаліть файл.",
+  faq_q9:"Чи є версія для iPhone?",
+  faq_a9:"Ні, і не планується: iPhone не дає застосунку прокинутися у фоні точно в потрібну секунду, щоб записати.",
+  foot_privacy_app:"Конфіденційність (Android)"
 },
 ar: {
-  nav_features:"المزايا", nav_install:"التثبيت", nav_disclaimer:"إخلاء مسؤولية",
+  nav_features:"المزايا",
+  nav_install:"التثبيت",
+  nav_disclaimer:"إخلاء مسؤولية",
   eyebrow:"رفيق غير رسمي لاستوديوهات BoostApp",
   h1:"حصصك تُحجز <em>في اللحظة</em> التي يُفتح فيها التسجيل",
-  sub:"Auto-Book إضافة كروم مجانية تراقب حصصك الجماعية المفضلة في BoostApp وتسجّلك تلقائيًا لحظة فتح نافذة التسجيل في الاستوديو الخاص بك — لا مزيد من تحديث الصفحة في منتصف الليل.",
-  btn_download:"⬇ تنزيل لكروم", btn_loading:"جارٍ فحص أحدث إصدار…", btn_meta:"الإصدار {v} · {s} · zip",
-  all_releases:"كل الإصدارات وملاحظاتها", store_link:"أو ثبّتها من سوق Chrome الإلكتروني",
-  badge_free:"🆓 مجاني ومفتوح المصدر", badge_langs:"🌍 5 لغات · RTL", badge_theme:"🌗 فاتح وداكن", badge_local:"🔒 بياناتك تبقى على جهازك",
-  r_autobook:"الحجز التلقائي", r_signedin:"مسجّل الدخول · تمت المزامنة للتو", r_history:"السجلّ",
-  r_tab_up:"القادمة", r_tab_slots:"مواعيدي", r_tab_sub:"الاشتراك", r_tab_set:"الإعدادات",
-  r_les1:"بيلاتس — ريفورمر", r_les1m:"الاثنين · 18:00 · استوديو 2", r_pill_booked:"محجوز ✓",
-  r_les2:"يوغا فلو", r_les2m:"الأربعاء · 19:30 · يُفتح بعد يومين و3 ساعات — سيُحجز تلقائيًا", r_pill_sched:"مجدوَل",
-  r_balance:"رصيد الاشتراك",
-  feat_title:"ماذا تفعل الإضافة",
-  feat_sub:"كل ما تفعله أصلًا على موقع BoostApp — لكن آليًا ومنظّمًا وبلمسة سحرية.",
-  f1t:"اقتناص دقيق", f1b:"تنطلق الإضافة في اللحظة الدقيقة لفتح نافذة التسجيل في الاستوديو الخاص بك — مهما كان عدد الساعات التي يحدّدها. اضبطها وانسَ الأمر.",
-  f2t:"مواعيد أسبوعية", f2b:"حدّد الحصص التي تحضرها كل أسبوع — وستُحجز لك مرة بعد مرة، تلقائيًا.",
-  f3t:"ثلاث طرق للعرض", f3b:"قائمة، أو شبكة أسبوعية، أو تقويم كامل لفترة الاشتراك — مع معاينة للفترة القادمة.",
-  f4t:"اشتراكك في لمحة", f4b:"الحصص المتبقية، الحد اليومي، تواريخ الصلاحية — دائمًا بالتزامن مع حسابك في BoostApp.",
-  f5t:"لوحة السجلّ", f5b:"لوحة بملء الصفحة لكل حصصك السابقة مع إحصاءات شهرية وسلاسل مواظبة وإنجازات شخصية.",
-  f6t:"تتحدث لغتك", f6b:"الإنجليزية والعبرية والروسية والأوكرانية والعربية — بدعم كامل للكتابة من اليمين إلى اليسار وجولة إرشادية للمستخدمين الجدد.",
-  f7t:"مزامنة مع Fitbit و‑Health Connect", f7b:"تُسجَّل الدروس التي حضرتها في Fitbit تلقائيًا بعد دقائق من الدرس — مع نبض القلب ومناطقه والسعرات من الساعة — وتصل إلى Health Connect لكل تطبيقات الصحة لديك.",
+  sub:"يتابع Auto-Book حصصك الجماعية الثابتة في BoostApp ويسجّلك في اللحظة التي يُفتح فيها التسجيل في الاستوديو. في كروم على حاسوبك، والآن على هاتف أندرويد أيضًا، حتى والشاشة مطفأة.",
+  btn_loading:"جارٍ فحص أحدث إصدار…",
+  btn_meta:"الإصدار {v} · {s} · zip",
+  all_releases:"كل الإصدارات وملاحظاتها",
+  badge_free:"🆓 مجاني ومفتوح المصدر",
+  badge_langs:"🌍 5 لغات · RTL",
+  badge_theme:"🌗 فاتح وداكن",
+  badge_local:"🔒 بياناتك تبقى على جهازك",
+  feat_title:"ماذا يفعل Auto-Book",
+  feat_sub:"الشاشات نفسها على الحاسوب وعلى الهاتف.",
+  f1t:"يحجز في الوقت",
+  f1b:"ينطلق في اللحظة نفسها التي يُفتح فيها التسجيل في الاستوديو، مهما كان عدد الساعات مسبقًا، ويواصل المحاولة دقيقة ونصفًا. اضبطه وانسَه.",
+  f2t:"حصصي",
+  f2b:"قائمة بالأسبوعين القادمين وعرض شهري. كل حصة تُظهر حالتها: محجوز، سيُحجز، مفتوح أو متخطّى.",
+  f3t:"إضافة حصة",
+  f3b:"كل حصص اليوم مع المقاعد الشاغرة ومن سجّل وزر احجز الآن. فعّل «أسبوعي» فتُحجز لك كل أسبوع.",
+  f4t:"الاشتراك بنظرة",
+  f4b:"كم دخولًا تبقّى، وما المحجوز والمخطط، ومتى ينتهي اشتراكك، متزامنًا مع حسابك في BoostApp.",
+  f5t:"ادعُ صديقًا",
+  f5b:"شارك حصة أو أسبوعًا أو شهرًا برسالة. الأصدقاء الذين يستخدمون Auto-Book يضيفون الحصص نفسها بلمسة واحدة.",
+  f6t:"الحصص في التقويم",
+  f6b:"اختياري: تظهر الحصص المخططة في Google Calendar إلى أن يؤكد BoostApp الحجز ويضيف حدثه الخاص.",
+  f7t:"السجلّ ونبض القلب",
+  f7b:"حصصك السابقة مع إحصاءات شهرية وسلاسل. مع Fitbit: منحنى النبض لكل حصة في مناطقك، يُسجَّل في Fitbit وHealth Connect بعد الحصة بدقائق.",
   fit_cap:"دروس حقيقية مزامنة في تطبيق Fitbit — سُجِّلت تلقائيًا مع مناطق نبض القلب والسعرات من الساعة.",
-  f8t:"النبض، درسًا بدرس", f8b:"تبويب صحة فيه منحنى نبض كل درس بحسب مناطق Fitbit لديك — وخطة التمرين فوقه، لترى أي جزء (وفي الأجزاء المؤقتة: أي تمرين) كنت تؤديه في كل دقيقة.",
-  f9t:"خريطة العضلات", f9b:"شاهد العضلات التي يعمل عليها كل درس، جزءًا جزءًا، على شكل جسم — قبل الحجز وبعد الدرس وللأسبوع كله. شكل ذكر أو أنثى أو محايد.",
+  f8t:"خريطة العضلات",
+  f8b:"أي العضلات تعمل في كل حصة، جزءًا بجزء، من الخطة التي ينشرها الاستوديو: هذا الأسبوع أو الماضي أو شهر، على مجسّم مسطح أو ثلاثي الأبعاد. لا حاجة إلى ساعة رياضية.",
+  f9t:"سجلّ ما بعد الحصة",
+  f9b:"30 ثانية بعد الحصة: كم كانت صعبة، والأوزان في التمارين الأساسية، وما الذي آلمك.",
   hl_cap:"درس حقيقي في تبويب الصحة: منحنى النبض وفوقه أجزاء الخطة، والعضلات التي عمل عليها كل جزء.",
-  f10t:"بدون جهاز تتبع", f10b:"تبويب الصحة يعمل بدون جهاز تتبع: كل درس حضرته مع العضلات التي عملت عليها خطة التمرين — حسب نوع الدرس ودرسًا درسًا. اربط جهازًا لاحقًا ليضاف النبض والمناطق والخطوات فوق ذلك.",
-  nt_cap:"التبويب نفسه دون جهاز تتبع — الدروس والعضلات التي عملت عليها وخطة التمرين كاملة، كلها من الخطة التي ينشرها النادي.",
-  f11t:"يواكب تغييرات النادي", f11b:"الدروس تتغيّر أسماؤها وتنتقل إلى أوقات أخرى وتُضاف وتُلغى. تقارن الإضافة الجدول الأسبوعي بالذي رأته سابقًا وتخبرك بما تغيّر — وإذا كان أحد مواعيدك الأسبوعية يشير إلى درس انتقل، تعرض نقل القاعدة معه.",
-  inst_title:"التثبيت في دقيقتين", inst_sub:"بلا حساب — مجرد مجلد بسيط تحمّله في كروم مرة واحدة. تفضّل سوق Chrome الإلكتروني؟ الرابط تحت زر التنزيل.",
-  s1t:"نزّل وفكّ الضغط", s1b:"اضغط الزر الأخضر أعلاه، ثم فكّ ضغط الملف في مجلد ستحتفظ به (مثل «المستندات»).",
-  s2t:"افتح صفحة الإضافات", s2b:"في كروم، انسخ <code>chrome://extensions</code> إلى شريط العناوين واضغط Enter.",
-  s3t:"فعّل وضع المطوّر", s3b:"إنه المفتاح الصغير في زاوية تلك الصفحة.",
-  s4t:"Load unpacked", s4b:"اضغط “Load unpacked”، واختر المجلد الذي فككت ضغطه، وثبّت الأيقونة في الشريط. انتهيت!",
-  inst_tip:"💡 بعدها افتح BoostApp وسجّل الدخول مرة واحدة — والإضافة تتولى الباقي. جولة إرشادية ستعرّفك على كل شيء، وتفحص الإضافة التحديثات يوميًا وتعرض شريطًا عند صدور إصدار جديد.",
+  f10t:"يواكب الاستوديو",
+  f10b:"تُغيَّر أسماء الحصص وتُنقل وتُلغى. يخبرك Auto-Book عندما تتغير إحدى حصصك ويعرض أن يتبعها.",
+  f11t:"مساعدة في الداخل",
+  f11b:"أجوبة عن الأسئلة الشائعة ونموذج ملاحظات يقبل لقطات الشاشة، داخل التطبيق نفسه.",
+  inst_title:"احصل على Auto-Book",
+  inst_sub:"استخدم أحدهما أو كليهما: كلٌّ منهما يتحقق إن كنت محجوزًا قبل أن يحاول.",
+  s1t:"نزّل وفكّ الضغط",
+  s1b:"نزّل ملف zip بالزر أدناه، ثم فكّ ضغطه في مجلد ستحتفظ به (مثل «المستندات»).",
+  s2t:"افتح صفحة الإضافات",
+  s2b:"في كروم، انسخ <code>chrome://extensions</code> إلى شريط العناوين واضغط Enter.",
+  s3t:"فعّل وضع المطوّر",
+  s3b:"إنه المفتاح الصغير في زاوية تلك الصفحة.",
+  s4t:"Load unpacked",
+  s4b:"اضغط “Load unpacked”، واختر المجلد الذي فككت ضغطه، وثبّت الأيقونة في الشريط. انتهيت!",
+  inst_tip:"💡 يجب أن يكون كروم مفتوحًا والحاسوب مستيقظًا عند فتح التسجيل. جولة قصيرة تعرّفك على كل شيء، و«ما الجديد» يخبرك بكل تحديث.",
   nav_faq:"أسئلة",
   faq_title:"أسئلة متكرّرة",
   faq_sub:"إجابات قصيرة. ما زال هناك إشكال؟ اكتب لي في النموذج أدناه — أقرأ كل الرسائل.",
-  faq_q1:"لم تسجّلني الإضافة في الحصة — ماذا حدث؟",
-  faq_a1:"انظر إلى الإشعار الذي وصلك. «Class full at open» يعني أنّ الإضافة عملت في وقتها لكن كل المقاعد حُجزت في الثانية الأولى — لم يسبقك أحد بالسرعة، الحصة امتلأت ببساطة. «Snipe skipped — signed out» أو «Signed out of BoostApp» يعني أنّ جلستك في BoostApp قد انتهت. «⏳ أُضفت إلى قائمة الانتظار» يعني أنّ BoostApp أضافك إلى قائمة الانتظار بدلًا من حجز مقعد لك (انظر أدناه). وإن لم يصلك أي إشعار، فغالبًا لم يكن كروم يعمل أو كان الحاسوب نائمًا لحظة فتح التسجيل.",
+  faq_q1:"لم أُسجَّل في الحصة — ماذا حدث؟",
+  faq_a1:"انظر إلى الإشعار الذي وصلك. «Class full at open» يعني أنّ الإضافة عملت في وقتها لكن كل المقاعد حُجزت في الثانية الأولى — لم يسبقك أحد بالسرعة، الحصة امتلأت ببساطة. «Snipe skipped — signed out» أو «Signed out of BoostApp» يعني أنّ جلستك في BoostApp قد انتهت. «⏳ أُضفت إلى قائمة الانتظار» يعني أنّ BoostApp أضافك إلى قائمة الانتظار بدلًا من حجز مقعد لك (انظر أدناه). وإن لم يصلك أي إشعار، فغالبًا لم يكن كروم يعمل أو كان الحاسوب نائمًا لحظة فتح التسجيل. على الهاتف، افتح الإعدادات › إعداد الهاتف وأصلح كل ما يشير إليه.",
   faq_q2:"هل يمكن تغيير الإعدادات لزيادة الفرص؟",
-  faq_a2:"ليس فعليًا — القيم الافتراضية هي الأسرع أصلًا: الحجز التلقائي مُفعّل، تحقّق كل دقيقة، وفارق 5 دقائق قبل الفتح. تستيقظ الإضافة قبل 3 ثوانٍ من الفتح وتعيد المحاولة كل ثانية ونصف لمدة دقيقة ونصف. رفع هذه الأرقام لا يجعل الحجز أسرع — المهم هو السؤال التالي.",
+  faq_a2:"ليس فعلًا: الإعدادات الافتراضية هي الأسرع أصلًا. في كروم يبدأ Auto-Book المحاولة قبل الفتح بـ5 دقائق ويعيدها كل 1.5 ثانية لمدة دقيقة ونصف (الإعدادات › الحجز على هذا الحاسوب). الهاتف يستيقظ قبلها بـ20 ثانية ويواصل المحاولة دقيقتين ونصفًا. الأرقام الأكبر لن تحجز لك أسرع؛ المهم هو السؤال التالي.",
   faq_q3:"هل يجب أن يكون الحاسوب مستيقظًا؟",
-  faq_a3:"نعم. يجب أن يكون كروم يعمل والحاسوب مستيقظًا في لحظة فتح التسجيل تمامًا — فالإضافة تعمل داخل متصفّحك لا على خادم. أمران يساعدان: أبقِ تبويب BoostApp مفتوحًا، واستثنِ الموقع من Memory Saver في كروم حتى لا «ينام» التبويب.",
+  faq_a3:"لإضافة كروم، نعم: يجب أن يعمل كروم وأن يكون الحاسوب مستيقظًا في لحظة فتح التسجيل بالضبط. أبقِ تبويب BoostApp مفتوحًا واستثنِ الموقع من توفير الذاكرة في كروم. تطبيق أندرويد لا يحتاج إلى حاسوبك: يستيقظ بنفسه ويحجز والشاشة مطفأة.",
   faq_q4:"متى يفتح التسجيل بالضبط؟",
-  faq_a4:"الاستوديو يقرّر ذلك لكل حصة على حدة — كثيرًا قبل 72 ساعة من بدء الحصة، لكنه يختلف من استوديو لآخر ومن حصة لأخرى. تقرأ الإضافة القيمة الحقيقية من الجدول: كل موعد في الانتظار يعرض وقت فتحه الخاص، والإعدادات تعرض النافذة المعتادة لاستوديوك.",
+  faq_a4:"الاستوديو يقرر، لكل حصة: غالبًا قبل بدء الحصة بـ72 ساعة، لكنه يختلف بين استوديو وآخر وبين حصة وأخرى. يقرأ Auto-Book القيمة الحقيقية من الجدول، وكل حصة سيحجزها تُظهر وقت فتحها.",
   faq_q5:"هل تسجّلني في قائمة الانتظار إذا امتلأت الحصة؟",
   faq_a5:"ليس عن قصد. تحاول التسجيل فقط عندما يظهر مقعد شاغر في الحصة، وتتوقف عندما تمتلئ. لكن إذا ألغى أحدهم حجزه واحتفظ BoostApp بذلك المقعد لمن ينتظرون بالفعل، فقد يضيفك BoostApp إلى آخر قائمة الانتظار بدلًا من منحك المقعد. منذ الإصدار 1.9.3 تتعرّف الإضافة على هذا الرد: ترسل إشعار «⏳ أُضفت إلى قائمة الانتظار» ولا تعلّم التاريخ كمحجوز. ويبقى تطبيق BoostApp المكان الذي تتأكد فيه من مقعدك. التسجيل المقصود في قائمة الانتظار مُخطَّط له.",
   faq_q6:"لماذا يظهر تاريخ على أنه مُتخطّى؟",
-  faq_a6:"عادةً بسبب الحدّ اليومي في اشتراكك: إذا رفض الاستوديو الحجز لأنك استخدمت دخولك لذلك اليوم، تضع الإضافة علامة «متخطّى» على التاريخ بدل إعادة المحاولة طوال اليوم. كما تضع علامة «تمّ» إذا كنت مسجّلًا بالفعل، يدويًا أو عبر الإضافة.",
+  faq_a6:"غالبًا الحدّ اليومي لاشتراكك: إذا رفض الاستوديو الحجز لأنك استخدمت دخول ذلك اليوم، يعلّم Auto-Book التاريخ متخطّى بدل المحاولة طوال اليوم. ويكون متخطّى أيضًا إذا ضغطت «تخطّ» لذلك التاريخ، ويُعلَّم منجزًا إذا كنت مسجّلًا بالفعل.",
   disc_title:"الكلام الصريح",
   disc_1:"Auto-Book مشروع مستقل وغير رسمي. لم تصنعه BoostApp ولا Training Harmony ولا الاستوديو الخاص بك، ولا يرتبط بأيٍّ منها ولا يحظى بموافقتها.",
-  disc_2:"لا اختراق ولا شيء مريب: تستخدم الإضافة فقط البيانات نفسها التي يعرضها لك موقع BoostApp بعد تسجيل الدخول، وكل ما تفعله — التسجيل، الإلغاء، عرض السجل — يمكنك فعله يدويًا على الموقع. هي فقط أسرع، وتعمل حتى وأنت نائم.",
-  disc_3:"يُجلب سجلّ حصصك من ملفك الشخصي أنت، ويُخزَّن على جهازك فقط. لا يُرفع ولا يُشارك ولا يُرسل إلى أي مكان أبدًا.",
+  disc_2:"لا شيء مُخترَق ولا شيء مريب: يستخدم Auto-Book البيانات نفسها التي يعرضها لك موقع BoostApp بعد تسجيل الدخول فقط، وكل ما يفعله — التسجيل والإلغاء وعرض السجلّ — يمكنك فعله يدويًا على الموقع. هو فقط يفعله أسرع، وأنت نائم.",
+  disc_3:"يُجلب سجلّ حصصك من ملفك الشخصي ويُحفظ على حاسوبك أو هاتفك فقط. لا يُرفع أبدًا إلى خادم لنا.",
   priv_title:"بياناتك تبقى لك",
-  priv_1:"لا خوادم، لا تحليلات، لا حسابات. كل ما تعرفه الإضافة يعيش في التخزين المحلي لمتصفحك على جهازك.",
-  priv_2:"يمكنك تصديرها، أو استيرادها على جهاز آخر، أو حذف الإضافة — فيختفي كل شيء. الكود مفتوح المصدر ليتحقق منه أي شخص.",
-  foot_privacy:"الخصوصية", foot_free:"مجاني ومفتوح المصدر", foot_latest:"أحدث إصدار", foot_changelog:"سجلّ التغييرات", foot_issue:"اترك ملاحظاتك",
+  priv_1:"بلا خوادم، بلا تحليلات، بلا حسابات. كل ما يعرفه Auto-Book يبقى في متصفحك أو على هاتفك.",
+  priv_2:"يمكنك تصديره أو نقله إلى جهاز آخر أو إزالة التطبيق، فيختفي كل شيء. الإضافات الاختيارية (Fitbit وGoogle Calendar ونموذج الملاحظات) مذكورة في سياسات الخصوصية. الشيفرة مفتوحة المصدر، فيمكن لأي أحد التحقق.",
+  foot_privacy:"الخصوصية (كروم)",
+  foot_free:"مجاني ومفتوح المصدر",
+  foot_latest:"أحدث إصدار",
+  foot_changelog:"سجلّ التغييرات",
+  foot_issue:"اترك ملاحظاتك",
   foot_ghdev:"GitHub issues (للمطوّرين)",
   foot_unaff:"لا صلة لنا بـ BoostApp أو Training Harmony.",
   nav_feedback:"ملاحظات",
@@ -696,69 +977,149 @@ ar: {
   fb_name:"اسمك (اختياري)",
   fb_email:"البريد الإلكتروني — فقط إن أردت ردًّا (اختياري)",
   fb_msg:"ما الذي يدور في ذهنك؟",
-  fb_send:"إرسال الملاحظات", fb_sending:"جارٍ الإرسال…",
+  fb_send:"إرسال الملاحظات",
+  fb_sending:"جارٍ الإرسال…",
   fb_ok:"✅ أُرسلت — شكرًا!",
   fb_err:"⚠️ تعذّر الإرسال الآن. حاول مجددًا بعد دقيقة.",
-  fb_empty:"اكتب رسالة أولًا 🙂"
+  fb_empty:"اكتب رسالة أولًا 🙂",
+  nav_app:"التطبيق",
+  btn_store:"أضِفه إلى كروم",
+  btn_store_meta:"سوق Chrome الإلكتروني · مجانًا",
+  btn_android:"تطبيق أندرويد",
+  btn_android_meta:"تجريبي، بدعوة",
+  badge_platforms:"📱 كروم + أندرويد",
+  f12t:"يتحدث لغتك",
+  f12b:"الإنجليزية والعبرية والروسية والأوكرانية والعربية، من اليمين إلى اليسار حيث يلزم، فاتح وداكن.",
+  look_title:"نظرة من الداخل",
+  look_sub:"الشاشات الحقيقية ببيانات مختلَقة. هي نفسها في نافذة كروم وعلى الهاتف.",
+  cap_agenda:"حصصي · قائمة",
+  cap_month:"شهر",
+  cap_add:"إضافة حصة",
+  cap_sub:"الاشتراك",
+  cap_invite:"ادعُ صديقًا",
+  cap_health:"السجلّ › الصحة",
+  cap_cal:"الحصص في التقويم",
+  cap_review:"سجلّ ما بعد الحصة",
+  cap_help:"مساعدة",
+  cap_settings:"الإعدادات في كروم",
+  tab_chrome:"كروم",
+  tab_android:"أندرويد",
+  c1t:"أضِفه من سوق Chrome الإلكتروني",
+  c1b:"اضغط «أضِفه إلى كروم» أعلاه. يتحدّث من تلقاء نفسه.",
+  c2t:"ثبّت الأيقونة",
+  c2b:"اضغط قطعة الأحجية في شريط كروم وثبّت Auto-Book.",
+  c3t:"سجّل الدخول إلى BoostApp مرة واحدة",
+  c3b:"افتح BoostApp في كروم وسجّل الدخول. يجد Auto-Book الاستوديو واشتراكك.",
+  c4t:"أضِف حصصك",
+  c4b:"حصصي › إضافة حصة. فعّل «أسبوعي» للحصص التي تحضرها كل أسبوع.",
+  zip_title:"تفضّل ملف zip؟ أربع خطوات",
+  zip_note:"التثبيت من zip لا يتحدّث تلقائيًا: تُظهر الإعدادات صدور إصدار جديد.",
+  btn_zip:"⬇ تنزيل ملف zip",
+  a1t:"اطلب الانضمام إلى النسخة التجريبية",
+  a1b:"اكتب في نموذج الملاحظات أدناه في أي استوديو تتدرّب وما طراز هاتفك. ستصلك وصلة التثبيت.",
+  a2t:"ثبّت التطبيق",
+  a2b:"نحو 5 دقائق، أندرويد 8 أو أحدث. ليس في متجر Play، لذا ترشدك صفحة التثبيت خطوة بخطوة.",
+  a3t:"سجّل الدخول برقم هاتفك",
+  a3b:"الرمز من رسالة BoostApp النصية يُملأ تلقائيًا.",
+  a4t:"انقل حصصك",
+  a4b:"في كروم: الإعدادات › التصدير. على الهاتف: الإعدادات › الاستيراد من الإضافة. أو أضِفها من جديد ببساطة.",
+  and_note:"الهاتف يحجز والشاشة مطفأة، فلا يحتاج إلى حاسوبك. ليس في النسخة التجريبية بعد: Fitbit وGoogle Calendar.",
+  and_cta:"اطلب الانضمام إلى النسخة التجريبية",
+  and_prefill:"أودّ الانضمام إلى نسخة أندرويد التجريبية. الاستوديو: … هاتفي: …",
+  cmp_chrome:"إضافة كروم",
+  cmp_c1:"تحجز ما دام كروم مفتوحًا",
+  cmp_c2:"لوحة السجلّ بصفحة كاملة",
+  cmp_c3:"Fitbit وGoogle Calendar",
+  cmp_android:"تطبيق أندرويد",
+  cmp_a1:"يحجز والشاشة مطفأة",
+  cmp_a2:"يملأ رمز الدخول بنفسه",
+  cmp_a3:"يذكّرك بتسجيل الحصة",
+  faq_q7:"هل يمكنني استخدام كروم والهاتف معًا؟",
+  faq_a7:"نعم. كلاهما يتحقق إن كنت محجوزًا قبل أن يحاول، وBoostApp نفسه يرفض تسجيلًا ثانيًا للحصة نفسها، فتُحجز كل حصة مرة واحدة.",
+  faq_q8:"كيف أنقل حصصي وسجلّي إلى الهاتف؟",
+  faq_a8:"في كروم: الإعدادات › التصدير يحفظ ملفًا واحدًا فيه حصصك وإعداداتك وسجلّك وخطط الحصص (لا بيانات الدخول أبدًا). أرسله إلى الهاتف وافتح الإعدادات › الاستيراد من الإضافة. ثم احذف الملف.",
+  faq_q9:"هل هناك نسخة للآيفون؟",
+  faq_a9:"لا، وليست مخططة: الآيفون لا يسمح لتطبيق بأن يستيقظ في الخلفية في الثانية المطلوبة بالضبط ليحجز.",
+  foot_privacy_app:"الخصوصية (أندرويد)"
 },
 ru: {
-  nav_features:"Возможности", nav_install:"Установка", nav_disclaimer:"Дисклеймер",
+  nav_features:"Возможности",
+  nav_install:"Установка",
+  nav_disclaimer:"Дисклеймер",
   eyebrow:"Неофициальный помощник для студий на BoostApp",
   h1:"Ваши занятия бронируются <em>в ту же секунду</em>, когда открывается запись",
-  sub:"Auto-Book — бесплатное расширение Chrome, которое следит за вашими любимыми групповыми занятиями в BoostApp и записывает вас автоматически в момент открытия окна регистрации вашей студии. Больше никаких полуночных обновлений страницы.",
-  btn_download:"⬇ Скачать для Chrome", btn_loading:"проверяем последнюю версию…", btn_meta:"v{v} · {s} · zip",
-  all_releases:"Все версии и примечания", store_link:"или установите из Chrome Web Store",
-  badge_free:"🆓 Бесплатно, открытый код", badge_langs:"🌍 5 языков · RTL", badge_theme:"🌗 Светлая и тёмная", badge_local:"🔒 Данные остаются у вас",
-  r_autobook:"Автозапись", r_signedin:"В системе · синхронизировано только что", r_history:"История",
-  r_tab_up:"Ближайшие", r_tab_slots:"Мои слоты", r_tab_sub:"Абонемент", r_tab_set:"Настройки",
-  r_les1:"Пилатес — Реформер", r_les1m:"Понедельник · 18:00 · Студия 2", r_pill_booked:"Забронировано ✓",
-  r_les2:"Йога Флоу", r_les2m:"Среда · 19:30 · откроется через 2 д 3 ч — забронируется автоматически", r_pill_sched:"Запланировано",
-  r_balance:"Баланс абонемента",
-  feat_title:"Что умеет расширение",
-  feat_sub:"Всё, что вы и так делаете на сайте BoostApp, — автоматизировано, упорядочено и немного волшебно.",
-  f1t:"Снайперская точность", f1b:"Расширение срабатывает ровно в момент открытия окна регистрации вашей студии — за сколько бы часов она его ни открывала. Настроили — и забыли.",
-  f2t:"Еженедельные слоты", f2b:"Отметьте занятия, на которые ходите каждую неделю, — и они бронируются для вас снова и снова, автоматически.",
-  f3t:"Три режима просмотра", f3b:"Список, недельная сетка или полный календарь периода абонемента — с превью следующего.",
-  f4t:"Абонемент одним взглядом", f4b:"Остаток занятий, дневной лимит, срок действия — всегда синхронизировано с вашим аккаунтом BoostApp.",
-  f5t:"Панель истории", f5b:"Полноэкранная панель всех прошедших занятий с месячной статистикой, сериями и личными достижениями.",
-  f6t:"Говорит на вашем языке", f6b:"Английский, иврит, русский, украинский и арабский — с полной поддержкой RTL и обучающим туром для новичков.",
-  f7t:"Синхронизация с Fitbit и Health Connect", f7b:"Посещённые занятия автоматически записываются в Fitbit через несколько минут после занятия — с пульсом, зонами и калориями с трекера — и попадают в Health Connect для всех ваших приложений здоровья.",
+  sub:"Auto-Book следит за вашими постоянными групповыми занятиями в BoostApp и записывает вас в ту же секунду, когда в студии открывается запись. В Chrome на компьютере, а теперь и на телефоне Android, даже с выключенным экраном.",
+  btn_loading:"проверяем последнюю версию…",
+  btn_meta:"v{v} · {s} · zip",
+  all_releases:"Все версии и примечания",
+  badge_free:"🆓 Бесплатно, открытый код",
+  badge_langs:"🌍 5 языков · RTL",
+  badge_theme:"🌗 Светлая и тёмная",
+  badge_local:"🔒 Данные остаются у вас",
+  feat_title:"Что умеет Auto-Book",
+  feat_sub:"Одни и те же экраны на компьютере и на телефоне.",
+  f1t:"Записывает вовремя",
+  f1b:"Срабатывает ровно в момент, когда в студии открывается запись, за сколько бы часов вперёд это ни было, и пробует ещё полторы минуты. Настроили и забыли.",
+  f2t:"Мои занятия",
+  f2b:"Список на две недели вперёд и вид месяца. У каждого занятия видно состояние: Записано, Запишем, Открыто или Пропуск.",
+  f3t:"Добавить занятие",
+  f3b:"Все занятия дня со свободными местами, кто уже записан, и кнопка Записаться. Отметьте «каждую неделю» — и вас будут записывать еженедельно.",
+  f4t:"Абонемент с первого взгляда",
+  f4b:"Сколько посещений осталось, что записано и запланировано, и когда заканчивается абонемент — синхронно с вашим аккаунтом BoostApp.",
+  f5t:"Пригласить друга",
+  f5b:"Поделитесь занятием, неделей или месяцем в сообщении. Друзья с Auto-Book добавляют те же занятия одним касанием.",
+  f6t:"Занятия в календаре",
+  f6b:"По желанию: запланированные занятия видны в Google Calendar, пока BoostApp не подтвердит запись и не добавит своё событие.",
+  f7t:"История и пульс",
+  f7b:"Прошедшие занятия с месячной статистикой и сериями. С Fitbit: кривая пульса каждого занятия в ваших зонах, записанная в Fitbit и Health Connect через несколько минут после занятия.",
   fit_cap:"Настоящие синхронизированные занятия в приложении Fitbit — записаны автоматически, с зонами пульса и калориями с трекера.",
-  f8t:"Пульс, занятие за занятием", f8b:"Вкладка «Здоровье» с графиком пульса каждого занятия в ваших зонах Fitbit — и планом тренировки поверх него, чтобы видеть, какую часть (а в частях по таймеру — какое упражнение) вы делали каждую минуту.",
-  f9t:"Карта мышц", f9b:"Какие мышцы работают на каждом занятии, часть за частью, на фигуре тела — до бронирования, после занятия и за всю неделю. Мужская, женская или нейтральная фигура.",
+  f8t:"Карта мышц",
+  f8b:"Какие мышцы работают на каждом занятии, часть за частью, по плану, который публикует студия: эта неделя, прошлая или месяц, на плоской или 3D-фигуре. Трекер не нужен.",
+  f9t:"Журнал после занятия",
+  f9b:"30 секунд после занятия: насколько было тяжело, веса в ключевых упражнениях, что болело.",
   hl_cap:"Настоящее занятие во вкладке «Здоровье»: график пульса с частями плана поверх него и мышцы, которые работали в каждой части.",
-  f10t:"Трекер не нужен", f10b:"Вкладка «Здоровье» работает и без фитнес-трекера: все посещённые занятия с мышцами, которые нагрузил план тренировки — по типу и по каждому занятию. Подключите трекер позже — пульс, зоны и шаги добавятся сверху.",
-  nt_cap:"Та же вкладка без трекера — занятия, нагруженные мышцы и полный план тренировки, всё из плана, который публикует студия.",
-  f11t:"Успевает за изменениями студии", f11b:"Занятия переименовывают, переносят на другой час, добавляют и отменяют. Расширение сравнивает расписание с предыдущим и показывает, что изменилось — а если ваш недельный слот указывает на перенесённое занятие, оно предложит перенести правило следом.",
-  inst_title:"Установка за 2 минуты", inst_sub:"Без аккаунта — это простая папка, которую вы один раз загружаете в Chrome. Удобнее через Chrome Web Store? Ссылка под кнопкой загрузки.",
-  s1t:"Скачайте и распакуйте", s1b:"Нажмите зелёную кнопку выше, затем распакуйте файл в папку, которую сохраните (например, «Документы»).",
-  s2t:"Откройте страницу расширений", s2b:"В Chrome скопируйте <code>chrome://extensions</code> в адресную строку и нажмите Enter.",
-  s3t:"Включите режим разработчика", s3b:"Это маленький переключатель в углу той страницы.",
-  s4t:"Load unpacked", s4b:"Нажмите “Load unpacked”, выберите распакованную папку и закрепите иконку на панели. Готово!",
-  inst_tip:"💡 Дальше просто откройте BoostApp и войдите один раз — расширение сделает остальное. Обучающий тур всё покажет, а ежедневная проверка сообщит баннером о новой версии.",
+  f10t:"Успевает за студией",
+  f10b:"Занятия переименовывают, переносят и отменяют. Auto-Book сообщает, когда меняется ваше занятие, и предлагает последовать за ним.",
+  f11t:"Помощь внутри",
+  f11b:"Ответы на частые вопросы и форма отзыва со скриншотами — прямо в приложении.",
+  inst_title:"Установить Auto-Book",
+  inst_sub:"Одно из двух или оба: каждое проверяет, не записаны ли вы уже, прежде чем пробовать.",
+  s1t:"Скачайте и распакуйте",
+  s1b:"Скачайте zip кнопкой ниже и распакуйте его в папку, которую сохраните (например, Документы).",
+  s2t:"Откройте страницу расширений",
+  s2b:"В Chrome скопируйте <code>chrome://extensions</code> в адресную строку и нажмите Enter.",
+  s3t:"Включите режим разработчика",
+  s3b:"Это маленький переключатель в углу той страницы.",
+  s4t:"Load unpacked",
+  s4b:"Нажмите “Load unpacked”, выберите распакованную папку и закрепите иконку на панели. Готово!",
+  inst_tip:"💡 Chrome должен быть открыт, а компьютер не спать, когда открывается запись. Короткая экскурсия всё покажет, а «Что нового» расскажет о каждом обновлении.",
   nav_faq:"Вопросы",
   faq_title:"Частые вопросы",
   faq_sub:"Короткие ответы. Что-то не так? Напишите мне в форме ниже — я читаю всё.",
-  faq_q1:"Расширение не записало меня — что случилось?",
-  faq_a1:"Посмотрите на уведомление. «Class full at open» значит, что расширение сработало вовремя, но все места разобрали в первую же секунду — никто не оказался быстрее, занятие просто заполнилось. «Snipe skipped — signed out» или «Signed out of BoostApp» значит, что сессия BoostApp истекла. «⏳ Вы в листе ожидания» значит, что BoostApp записал вас в лист ожидания вместо занятия (см. ниже). Если уведомления не было вовсе, обычно в момент открытия записи Chrome не был запущен или компьютер спал.",
+  faq_q1:"Меня не записало на занятие — что случилось?",
+  faq_a1:"Посмотрите на уведомление. «Class full at open» значит, что расширение сработало вовремя, но все места разобрали в первую же секунду — никто не оказался быстрее, занятие просто заполнилось. «Snipe skipped — signed out» или «Signed out of BoostApp» значит, что сессия BoostApp истекла. «⏳ Вы в листе ожидания» значит, что BoostApp записал вас в лист ожидания вместо занятия (см. ниже). Если уведомления не было вовсе, обычно в момент открытия записи Chrome не был запущен или компьютер спал. На телефоне откройте Настройки › Настройка телефона и исправьте всё, что там отмечено.",
   faq_q2:"Можно изменить настройки, чтобы повысить шансы?",
-  faq_a2:"По сути нет — значения по умолчанию уже самые быстрые: авто-запись включена, проверка раз в минуту, запас 5 минут до открытия. Расширение просыпается за 3 секунды до открытия и повторяет попытку каждые 1,5 секунды в течение полутора минут. Увеличение этих чисел не ускорит запись — важнее следующий вопрос.",
+  faq_a2:"Не особо: настройки по умолчанию уже самые быстрые. В Chrome Auto-Book начинает пробовать за 5 минут до открытия и повторяет каждые 1,5 секунды полторы минуты (Настройки › Запись на этом компьютере). Телефон просыпается за 20 секунд и пробует две с половиной минуты. Бо́льшие числа не запишут вас быстрее; важен следующий вопрос.",
   faq_q3:"Компьютер должен быть включён?",
-  faq_a3:"Да. В момент открытия записи Chrome должен быть запущен, а компьютер — не спать: расширение работает в вашем браузере, а не на сервере. Помогают две вещи: держать открытой вкладку BoostApp и исключить сайт из Memory Saver в Chrome, чтобы вкладка не «засыпала».",
+  faq_a3:"Для расширения Chrome — да: Chrome должен работать, а компьютер не спать именно в момент, когда открывается запись. Держите вкладку BoostApp открытой и исключите сайт из экономии памяти Chrome. Приложению для Android компьютер не нужен: оно просыпается само и записывает с выключенным экраном.",
   faq_q4:"Когда именно открывается запись?",
-  faq_a4:"Это решает студия, отдельно для каждого занятия — часто за 72 часа до начала, но это зависит от студии и занятия. Расширение берёт реальное значение из расписания: у каждого ожидающего слота показано своё время открытия, а в настройках — обычное окно вашей студии.",
+  faq_a4:"Решает студия, для каждого занятия: часто за 72 часа до начала, но это зависит от студии и занятия. Auto-Book читает настоящее значение из расписания, и каждое занятие, на которое он запишет, показывает своё время открытия.",
   faq_q5:"Запишет ли он меня в лист ожидания, если мест уже нет?",
   faq_a5:"Не намеренно. Он пытается записаться, только когда на занятии видно свободное место, и останавливается, когда занятие заполнено. Но если кто-то отменяет запись, а BoostApp придерживает это место для тех, кто уже ждёт, BoostApp может записать вас в конец листа ожидания вместо того, чтобы дать место. Начиная с версии 1.9.3 расширение распознаёт такой ответ: присылает уведомление «⏳ Вы в листе ожидания» и не отмечает дату как забронированную. Подтвердить место, как и прежде, стоит в приложении BoostApp. Намеренная запись в лист ожидания в планах.",
   faq_q6:"Почему дата отмечена как пропущенная?",
-  faq_a6:"Обычно из-за дневного лимита абонемента: если студия отклоняет запись, потому что вход на этот день уже использован, расширение помечает дату пропущенной, вместо того чтобы весь день повторять попытки. Дата также отмечается как выполненная, если вы уже записаны — вручную или через расширение.",
+  faq_a6:"Обычно дневной лимит абонемента: если студия отказывает, потому что вы уже использовали посещение в этот день, Auto-Book помечает дату пропущенной, а не пытается весь день. Дата также пропущена, если вы нажали «Пропустить», и помечена выполненной, если вы уже записаны.",
   disc_title:"Честно о главном",
   disc_1:"Auto-Book — независимый, неофициальный проект. Он не создан BoostApp, Training Harmony или вашей студией, не связан с ними и не одобрен ими.",
-  disc_2:"Ничего не взломано и ничего подозрительного не происходит: расширение использует только те данные, которые сайт BoostApp сам показывает вам после входа, а каждое его действие — запись, отмена, просмотр истории — это то, что вы могли бы сделать вручную на сайте. Просто быстрее, и даже пока вы спите.",
-  disc_3:"История ваших занятий берётся из вашего собственного профиля и хранится только на вашем компьютере. Она никогда никуда не отправляется и не передаётся.",
+  disc_2:"Ничего не взломано и ничего подозрительного: Auto-Book использует только те же данные, которые сайт BoostApp показывает вам после входа, и каждое его действие — запись, отмена, просмотр истории — это то, что вы могли бы сделать вручную на сайте. Он просто делает это быстрее, и пока вы спите.",
+  disc_3:"История занятий берётся из вашего собственного профиля и хранится только на вашем компьютере или телефоне. Она никогда не загружается на наш сервер.",
   priv_title:"Ваши данные — ваши",
-  priv_1:"Никаких серверов, аналитики и аккаунтов. Всё, что знает расширение, живёт в локальном хранилище браузера на вашем компьютере.",
-  priv_2:"Можно экспортировать, импортировать на другом компьютере или удалить расширение — и всё исчезнет. Код открыт, так что любой может это проверить.",
-  foot_privacy:"Конфиденциальность", foot_free:"бесплатно, открытый код", foot_latest:"Последняя версия", foot_changelog:"Журнал изменений", foot_issue:"Оставить отзыв",
+  priv_1:"Без серверов, без аналитики, без аккаунтов. Всё, что знает Auto-Book, остаётся в вашем браузере или на телефоне.",
+  priv_2:"Можно экспортировать, перенести на другое устройство или удалить — и всё исчезнет. Необязательные дополнения (Fitbit, Google Calendar, форма отзыва) описаны в политиках конфиденциальности. Код открыт, так что любой может проверить.",
+  foot_privacy:"Конфиденциальность (Chrome)",
+  foot_free:"бесплатно, открытый код",
+  foot_latest:"Последняя версия",
+  foot_changelog:"Журнал изменений",
+  foot_issue:"Оставить отзыв",
   foot_ghdev:"GitHub issues (для разработчиков)",
   foot_unaff:"Не связано с BoostApp или Training Harmony.",
   nav_feedback:"Отзыв",
@@ -767,10 +1128,70 @@ ru: {
   fb_name:"Ваше имя (необязательно)",
   fb_email:"Email — только если хотите ответ (необязательно)",
   fb_msg:"Что у вас на уме?",
-  fb_send:"Отправить отзыв", fb_sending:"Отправляю…",
+  fb_send:"Отправить отзыв",
+  fb_sending:"Отправляю…",
   fb_ok:"✅ Отправлено — спасибо!",
   fb_err:"⚠️ Сейчас не получилось отправить. Попробуйте через минуту.",
-  fb_empty:"Сначала напишите сообщение 🙂"
+  fb_empty:"Сначала напишите сообщение 🙂",
+  nav_app:"Приложение",
+  btn_store:"Добавить в Chrome",
+  btn_store_meta:"Chrome Web Store · бесплатно",
+  btn_android:"Приложение для Android",
+  btn_android_meta:"Бета, по приглашению",
+  badge_platforms:"📱 Chrome + Android",
+  f12t:"Говорит на вашем языке",
+  f12b:"Английский, иврит, русский, украинский и арабский, справа налево, где нужно, светлая и тёмная тема.",
+  look_title:"Загляните внутрь",
+  look_sub:"Настоящие экраны с вымышленными данными. Одинаково в окне Chrome и на телефоне.",
+  cap_agenda:"Мои занятия · Список",
+  cap_month:"Месяц",
+  cap_add:"Добавить занятие",
+  cap_sub:"Абонемент",
+  cap_invite:"Пригласить друга",
+  cap_health:"История › Здоровье",
+  cap_cal:"Занятия в календаре",
+  cap_review:"Журнал после занятия",
+  cap_help:"Помощь",
+  cap_settings:"Настройки в Chrome",
+  tab_chrome:"Chrome",
+  tab_android:"Android",
+  c1t:"Добавьте из Chrome Web Store",
+  c1b:"Нажмите «Добавить в Chrome» вверху. Расширение обновляется само.",
+  c2t:"Закрепите значок",
+  c2b:"Нажмите на пазл на панели Chrome и закрепите Auto-Book.",
+  c3t:"Войдите в BoostApp один раз",
+  c3b:"Откройте BoostApp в Chrome и войдите. Auto-Book сам найдёт вашу студию и абонемент.",
+  c4t:"Добавьте занятия",
+  c4b:"Мои занятия › Добавить занятие. Отметьте «каждую неделю» для тех, на которые ходите еженедельно.",
+  zip_title:"Хотите zip? Четыре шага",
+  zip_note:"Установка из zip не обновляется сама: Настройки покажут, когда выйдет новая версия.",
+  btn_zip:"⬇ Скачать zip",
+  a1t:"Попроситесь в бету",
+  a1b:"Напишите в форме отзыва ниже, в какой студии тренируетесь и какая у вас модель телефона. Вы получите ссылку на установку.",
+  a2t:"Установите приложение",
+  a2b:"Около 5 минут, Android 8 или новее. Его нет в Play Store, поэтому страница установки проведёт вас по шагам.",
+  a3t:"Войдите по номеру телефона",
+  a3b:"Код из SMS от BoostApp подставляется сам.",
+  a4t:"Перенесите занятия",
+  a4b:"В Chrome: Настройки › Экспорт. На телефоне: Настройки › Импорт из расширения. Или просто добавьте их заново.",
+  and_note:"Телефон записывает с выключенным экраном, поэтому компьютер ему не нужен. В бете пока нет: Fitbit и Google Calendar.",
+  and_cta:"Попроситься в бету",
+  and_prefill:"Хочу в бету для Android. Моя студия: … Мой телефон: …",
+  cmp_chrome:"Расширение для Chrome",
+  cmp_c1:"Записывает, пока открыт Chrome",
+  cmp_c2:"История на всю страницу",
+  cmp_c3:"Fitbit и Google Calendar",
+  cmp_android:"Приложение для Android",
+  cmp_a1:"Записывает с выключенным экраном",
+  cmp_a2:"Сам подставляет код входа",
+  cmp_a3:"Напоминает записать занятие",
+  faq_q7:"Можно пользоваться Chrome и телефоном вместе?",
+  faq_a7:"Да. Оба проверяют, не записаны ли вы уже, прежде чем пробовать, а BoostApp сам не даёт записаться дважды на одно занятие, так что каждое занятие записывается один раз.",
+  faq_q8:"Как перенести занятия и историю на телефон?",
+  faq_a8:"В Chrome: Настройки › Экспорт сохраняет один файл с занятиями, настройками, историей и планами занятий (никогда не данные входа). Отправьте его на телефон и откройте Настройки › Импорт из расширения. Потом удалите файл.",
+  faq_q9:"Есть ли версия для iPhone?",
+  faq_a9:"Нет, и не планируется: iPhone не позволяет приложению проснуться в фоне точно в нужную секунду, чтобы записать.",
+  foot_privacy_app:"Конфиденциальность (Android)"
 }
 };
 
@@ -792,6 +1213,11 @@ function applyLang(lang) {
   document.querySelectorAll("#langs button").forEach(b => b.classList.toggle("on", b.dataset.lang === LANG));
   const priv = document.getElementById("privLink");
   if (priv) priv.href = LANG === "he" ? "privacy-he.html" : "privacy.html";
+  const privApp = document.getElementById("privAppLink");
+  if (privApp) privApp.href = LANG === "he" ? "privacy-app-he.html" : "privacy-app.html";
+  // Rendered screens exist in English and Hebrew (scripts/screenshots/site.sh).
+  document.querySelectorAll("img[data-shot]").forEach(img => { img.src = "assets/v2/" + img.dataset.shot + (LANG === "he" ? "-he" : "") + ".webp"; });
+  if (typeof drawLook === "function") drawLook();
   try { localStorage.setItem("bsab_site_lang", LANG); } catch (e) {}
   if (releaseInfo) renderRelease();   // re-format the version chip in the new language
   else document.getElementById("dlMeta").textContent = t("btn_loading");
@@ -828,6 +1254,7 @@ function renderRelease() {
 fetch("https://api.github.com/repos/" + REPO + "/releases/latest")
   .then(r => r.ok ? r.json() : Promise.reject(r.status))
   .then(rel => {
+    if (!/^v\d/.test(rel.tag_name || "")) return Promise.reject("not an extension release");   // Android builds are tagged android-*
     const asset = (rel.assets || []).find(a => /\.zip$/i.test(a.name));
     releaseInfo = {
       tag: rel.tag_name || "",
@@ -884,6 +1311,40 @@ if (location.hash === "#feedback") {
   document.querySelectorAll("#feedback .rv").forEach(el => el.classList.add("in"));
   setTimeout(() => document.getElementById("feedback").scrollIntoView({ behavior: "smooth" }), 60);
 }
+
+// ── a look inside: the real screens (rendered, invented data) ─────────────
+var LOOK = [["popup-agenda","cap_agenda",1],["phone-month","cap_month"],["phone-add","cap_add"],["phone-subscription","cap_sub"],["phone-invite","cap_invite"],
+  ["phone-health","cap_health"],["phone-calendar","cap_cal"],["phone-review","cap_review"],["phone-help","cap_help"],["popup-settings","cap_settings",1]];
+function drawLook() {
+  const box = document.getElementById("look"); if (!box || !LOOK) return;
+  const sfx = LANG === "he" ? "-he" : "";
+  box.innerHTML = LOOK.map(([f, k, pop]) => `<figure><img class="${pop ? "pop" : ""}" src="assets/v2/${f}${sfx}.webp" alt="${t(k)}" loading="lazy" width="${pop ? 800 : 412}" height="${pop ? 1200 : 915}"><figcaption>${t(k)}</figcaption></figure>`).join("");
+}
+drawLook();
+{
+  const box = document.getElementById("look");
+  const step = d => box.scrollBy({ left: d * (RTL.includes(LANG) ? -228 : 228), behavior: "smooth" });
+  document.getElementById("lookPrev").addEventListener("click", () => step(-1));
+  document.getElementById("lookNext").addEventListener("click", () => step(1));
+  box.addEventListener("keydown", e => { if (e.key === "ArrowRight") step(RTL.includes(LANG) ? -1 : 1); if (e.key === "ArrowLeft") step(RTL.includes(LANG) ? 1 : -1); });
+}
+
+// ── install: Chrome | Android ──────────────────────────────────────────────
+function setPlat(p) {
+  document.querySelectorAll(".pf button").forEach(b => { const on = b.dataset.plat === p; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); });
+  document.getElementById("plat-chrome").hidden = p !== "chrome";
+  document.getElementById("plat-android").hidden = p !== "android";
+  document.querySelectorAll("#plat-" + p + " .rv").forEach(el => el.classList.add("in"));
+}
+document.querySelectorAll("[data-plat]").forEach(b => b.addEventListener("click", () => setPlat(b.dataset.plat)));
+if (location.hash === "#android") setPlat("android");
+window.addEventListener("hashchange", () => { if (location.hash === "#android") setPlat("android"); });
+document.getElementById("joinBeta").addEventListener("click", () => {
+  const msg = document.getElementById("fbMsg");
+  if (!msg.value.trim()) msg.value = t("and_prefill");
+  document.querySelectorAll("#feedback .rv").forEach(el => el.classList.add("in"));
+  setTimeout(() => msg.focus({ preventScroll: true }), 600);
+});
 
 // ── reveal on scroll ────────────────────────────────────────────────────────
 const io = new IntersectionObserver((entries) => {

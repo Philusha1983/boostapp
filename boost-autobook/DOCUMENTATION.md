@@ -1,13 +1,14 @@
 # Auto-Book — Documentation
 
-A Chrome extension (Manifest V3) that watches the **Training Harmony** studio on
-BoostApp and automatically registers you for group fitness lessons the instant
-your studio's registration window opens. It also mirrors your BoostApp
-home page inside a popup: upcoming registrations, active subscription and its
-monthly balance, participant lists, and lesson descriptions.
+A Chrome extension (Manifest V3) that watches your BoostApp studio and
+automatically registers you for group fitness lessons the instant your studio's
+registration window opens. Since 2.0 its popup runs the same screens as the
+Android app (`ui/`, see `android-app/README.md`): My lessons, Subscription,
+History and Settings, with your bookings, plan, participant lists and lesson
+plans. Built and tested against Training Harmony.
 
 - **Studio:** Training Harmony (`companyNum` 256826, `getUrl` 6284d298e4b18)
-- **Platform:** Chrome / Chromium, Manifest V3
+- **Platform:** Chrome / Chromium, Manifest V3 (the Android app runs the same engine and screens)
 - **Version:** see `manifest.json` — the single source of truth (SemVer)
 - **Languages:** English, Hebrew, Russian, Ukrainian, Arabic (RTL for Hebrew & Arabic)
 
@@ -22,10 +23,9 @@ its window opens, submits the booking on your behalf. It respects your
 subscription limits (monthly quota and the one-lesson-per-day rule, including
 plans that allow two per day) and never double-books.
 
-Beyond auto-booking, the popup is a compact read-only view of your BoostApp
-account so you rarely need to open the site: your upcoming booked lessons, your
-subscription and how many sessions remain this month, the participant roster for
-any class, and the lesson description.
+Beyond auto-booking, the popup is a compact view of your BoostApp account so
+you rarely need to open the site: your lessons ahead, your subscription and how
+many sessions remain, the participant roster for any class, and the lesson plan.
 
 ---
 
@@ -37,53 +37,34 @@ any class, and the lesson description.
 - Polls `getPurchaseOptions` and fires `registerToClassWithClientActivity` the
   instant your studio's window opens ("sniping").
 - A global **Auto-book** toggle in the header with a coloured **On/Off** label
-  and a toast explaining the effect. When off, the *My weekly slots* tab shows a
-  warning banner with a one-tap **Turn on**, and the scheduling buttons
-  (recurrence, Plan this month, Skip, Pause) are disabled — Remove and Book now
-  stay active.
-- Respects subscription monthly/daily caps; an optional daily-limit override in
-  Settings for plans that permit two lessons a day.
+  and a toast explaining the effect.
+- Respects subscription monthly/daily caps; the daily limit is read from your
+  plan and can be overridden in Settings › Booking on this computer.
 
-**Account mirror**
+**The screens (2.0, shared with the Android app)**
 
-- **Upcoming** — your booked lessons, soonest first. Each card has Cancel,
-  Participants, and Lesson info (the latter two expand inline).
-- **Subscription** — active membership, monthly usage (e.g. 11/13), renewal.
-- Header shows your BoostApp avatar, name and a green/red/amber sign-in dot.
-
-**My weekly slots**
-
-- Cards ordered by weekday (Sunday first) then time of day.
-- Per-slot actions grouped by context: *Make one-time / Plan this month*
-  (scheduling) and *Pause / Remove* (lifecycle).
-- **Plan this month** projects each occurrence for the current subscription
-  period with per-date status and skip/cancel controls, factoring in monthly and
-  daily caps across all rules.
-
-**List / Week / Period views**
-
-- Both Upcoming and My weekly slots can switch between a card **list** and a
-  7-column **week grid** (Sunday→Saturday, right-to-left in Hebrew/Arabic).
-  My weekly slots has a third **Period** view.
-- The toggle sits top-right on both tabs; the choice is remembered per tab.
-- Week cells show time, name, teacher, status/date and (for slots) the
-  month-plan rollup; empty days shrink so scheduled days get more room; today's
-  column is highlighted. Full actions are shown directly in each cell, pinned to
-  the bottom at a fixed size so they align across columns.
-- **Period view** (My weekly slots only) renders a full-weeks calendar spanning
-  the whole subscription period (`periodStart` → `periodEnd` from `getPlan`),
-  stacking every occurrence per day with the same booked/scheduled/limit/daily
-  status colors used elsewhere. A summary row shows the period range, lessons
-  left in your plan, and the last date currently locked in; a warning banner
-  appears if some monthly credits have no rule occurrence that will consume
-  them before the period closes (`plan.leftover`). Days before today are filled
-  from the History backfill (attended/late-cancel/cancelled/no-show), lazily
-  fetched via `getHistory` the first time Period view renders and cached in
-  `historyCache` (module-level in popup.js) so it isn't re-fetched on every
-  action — only on manual Refresh. Days with no history data yet (or truly no
-  activity) stay dimmed.
-- Switching views plays a staggered scale/slide animation (respects
-  `prefers-reduced-motion`).
+- **Header** — avatar, name, sync state, the Auto-book switch, and ⛶ to open the
+  same screens as a full page (`ui/index.html?full=1`, a centred phone column).
+- **My lessons** — two views. *Agenda*: the next 14 days as cards (time, class,
+  coach, state, how to cancel, the rule behind it) with Participants, Lesson info
+  and a ⋯ sheet (Book now, Cancel booking, Skip / Don't skip, Only this date,
+  Invite). *Month*: a calendar with a bar per lesson (booked, will book, skipped
+  striped, not posted gold), a count of lessons ahead, and a day list with the
+  studio's whole schedule for that day. **Add lesson** lists the timetable day
+  by day with free spots, participants and Book now for open lessons, Weekly or
+  Once for the rest. **Weekly** lists the rules; **Share** opens Invite a friend.
+- **Subscription** — plan, entries left as a strip of used / booked / planned
+  squares, a warning when later lessons would run past the plan, and the used,
+  booked and planned lessons with Skip.
+- **History** — *Health* (lessons with the muscles they worked, heart rate with
+  Fitbit, muscle map for this week / last week / 30 days, flat or 3D) and
+  *Stats*; ⋯ › Full dashboard opens `history.html`.
+- **Settings** — account, Auto-book, Booking on this computer (poll interval,
+  lead, daily limit, studio override), Ask how lessons went, Fitbit Air &
+  health, Calendar: planned lessons, language, theme, Export / Import, Help.
+- **Help** — FAQ (`CHROME_FAQ` plus the shared answers), Send feedback
+  (problem or idea, optional diagnostics and screenshots), What's new
+  (`CHROME_NEW`), a first-run tour.
 
 **Class history dashboard**
 
@@ -161,9 +142,9 @@ any class, and the lesson description.
 
 - Five-language UI with `t(key, params)`; full RTL layout for Hebrew and Arabic.
 - Light/dark/system themes with a selector in Settings.
-- Adaptive popup height that fits the active tab up to Chrome's ~600px cap.
-- Mobile-aware layout, a home-screen icon and web app manifest.
-- Export / import of your slot configuration (JSON) to move between browsers.
+- A fixed 400 × 600 popup (Chrome's cap); ⛶ opens the full page.
+- Export / import of everything except sign-in keys (JSON), shared with the
+  Android app.
 
 ---
 
@@ -184,9 +165,17 @@ registrations, then sends everything to the background to cache. It waits for th
 events widget to actually render before syncing so it never caches a premature
 empty list.
 
-**`popup.html` / `popup.js` — the UI.** Reads cached state from the background
-and renders the four tabs, both view modes, the month planner, and Settings. All
-i18n, theming, view switching, and animations live here.
+**`ui/` — the UI (2.0).** The Android app's screens (`app.js`, `i18n.js`,
+`help-tour.js`, `history-app.js`, `review.js`), loaded by `ui/index.html` as the
+popup. On the phone they talk to the engine through a Kotlin bridge
+(`window.AutoBookUi`); in Chrome `ui/platform-chrome.js` stands in for it with
+`chrome.runtime.sendMessage`, `chrome.storage.onChanged` and tabs. File pickers
+open the full page first, because a file dialog closes the popup. The engine
+side is `background.js` plus `ui-engine.js` (commands the screens need: day
+schedules, lesson plans, sign-out, update check, diagnostics) and
+`review-engine.js` (the after-lesson review); `background.js`'s listener
+(`bgOnMessage`) asks `self.UI_HANDLERS` first. `popup.html` / `popup.js` are the
+1.x UI, SUPERSEDED by `ui/` and kept unused.
 
 **`history.html` / `history.js` — the class history dashboard.** A separate
 full-tab page (opened via `chrome.tabs.create({url: chrome.runtime.getURL("history.html")})`
@@ -270,9 +259,12 @@ history.js ── getHistory ─▶ background ─▶ (in-tab, backward-walked) 
 | `manifest.json` | MV3 manifest — permissions, background worker, content-script match, icons, web-accessible resources. |
 | `background.js` | Service worker: config, alarms, API calls, month-plan/limit logic, booking/cancel, badge, message handlers, class-history backward sync. |
 | `content.js` | Runs on Home/index pages: reads client id, subscription and upcoming events; syncs to background. |
-| `popup.html` | Popup markup + all CSS (design tokens, themes, week grid, animations, RTL). |
-| `popup.js` | Popup logic: i18n dictionary, rendering, list/week views, month planner, Settings, view/animation wiring. |
-| `walkthrough.js` | Onboarding spotlight tour + per-version "What's new" card (5-language). Runs after `popup.js`; keeps the `WHATS_NEW` table and tour steps that MUST be updated each release (see the release checklist in the file header). |
+| `ui/index.html` + `ui/*.js`, `ui/*.css` | The popup since 2.0: the screens shared with the Android app (`app.js`, `i18n.js` with `I18N_CHROME` overrides, `help-tour.js` with `CHROME_NEW` / `CHROME_FAQ`, `history-app.js`, `review.js`) and `platform-chrome.js`, the Chrome stand-in for the app's bridge. |
+| `ui-engine.js` / `review-engine.js` | Engine commands for the shared screens, and the after-lesson review. Imported by the service worker. |
+| `calendar.js` | Google Calendar placeholders ("Auto-Book · planned"). |
+| `invite*.js`, `invite.html` | Invite a friend: compose, the link format, and the page that receives it. |
+| `workoutlog.js` | After-lesson log storage. |
+| `popup.html` / `popup.js` / `walkthrough.js` | SUPERSEDED in 2.0 by `ui/`: the 1.x popup, tour and `WHATS_NEW` table, kept unused. |
 | `history.html` | Class history dashboard markup + CSS (Dashboard/Story/Compare views, badges, heatmap, charts). |
 | `history.js` | Class history dashboard logic: requests/aggregates history from the background, filters, badges, highlights, share/export, i18n. |
 | `fitbit.js` | Fitbit / Google Health API: lesson sync, heart-rate repair, per-lesson health summary and 10-s trace, resting HR, max-HR calibration. Imported by the service worker. |
@@ -350,6 +342,12 @@ immediately.
 | `bsab_lesson_plans` | Captured workout plan per lesson (same key): text, header date, revisions, capture phase. |
 | `bsab_day_plans` / `bsab_plan_lookahead` | Plan per day and class type (`"<date>\|<type>"`), and a log of when each day's plan first appeared (pruned after 45 days). |
 | `bsab_lesson_parts` | User fixes of the part bands on the heart-rate chart: `{savedAt, guess, segs:[{key,t0,t1}], auto}` per lesson (`t0`/`t1` = seconds from lesson start). |
+| `bsab_studio_window` | The studio's usual registration window, read from the schedule: `{hours, mixed, min, max, samples, checkedAt}`. |
+| `bsab_mapStyle` | Muscle map look, `"classic"` or `"turn"` (3D). |
+| `bsab_gcal` | Calendar placeholders: connection, the "Auto-Book · planned" calendar id, look-ahead, and the events it created. |
+| `bsab_workout_log` / `bsab_review_queue` | After-lesson log per lesson, and lessons waiting for a "How did it go?" answer. |
+| `bsab_phone_plans` / `bsab_phone_sync` | Shared-screen caches (2.0): lesson plans for Lesson info (3 h), and the last sync's time and result. |
+| `bsab_update` | The latest release seen by the daily update check (zip installs). |
 | `bsab_body` | Body figure for the muscle map: `{pref: "auto"\|"male"\|"female"\|"neutral", detected, checkedAt}` — `detected` from the BoostApp profile (auto only). |
 
 **Schedule completeness note:** `getClassesData` returns only a rolling, capped
@@ -366,18 +364,22 @@ all seven weekdays are always available.
    `boost-autobook.zip` first).
 3. Sign in to BoostApp in a normal tab. The header dot turns green and your
    name/avatar appear; the account data syncs automatically.
-4. Open the popup, add weekly slots, and leave **Auto-book** on. The badge shows
-   how many lessons are queued (and "!" when you're signed out).
+4. Open the popup, add lessons in My lessons › Add lesson, and leave
+   **Auto-book** on. The badge shows how many lessons are queued (and "!" when
+   you're signed out).
 
-To move your setup to another browser, use **Export** in Settings and **Import**
-the JSON on the other machine.
+To move your setup to another browser or to the Android app, use **Export** in
+Settings and **Import** the file there.
 
 ---
 
 ## Known limitation — always-on booking
 
-The extension can only fire while Chrome is running. For truly unattended booking
-(phone or computer off) an always-on backend is needed. The blocker is
+The extension can only fire while Chrome is running. Since December 2026 the
+answer for unattended booking is the Android app (`android-app/`), which wakes
+on an exact alarm and books with the screen off; the analysis below is kept for
+the record. For booking with every device off, an always-on backend would be
+needed. The blocker is
 **authentication**: BoostApp login is **phone-OTP only**, which can't be
 automated, so a server can only *reuse a session cookie you captured manually*.
 Whether that's practical depends entirely on **how long a `BoostApp_session`
