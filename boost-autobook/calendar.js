@@ -253,20 +253,44 @@ function gcalError(status, data) {
 
 // Find the calendar (this device created it, the other device created it,
 // or nobody yet) and remember its id.
-async function gcalEnsureCalendar() {
+// One Auto-Book calendar per Google account. Earlier builds could end up
+// with several (a connect racing the first sync, a reinstall that lost the
+// saved id); a placeholder left in a spare calendar is never removed because
+// no device syncs it any more (14 Dec 2026: Tue FLEXIBILITY stayed "planned").
+// So every device keeps the same one (lowest id among the Auto-Book
+// calendars it can see) and deletes the other Auto-Book calendars.
+let _gcalEnsuring = null;
+function gcalEnsureCalendar() {
+  if (_gcalEnsuring) return _gcalEnsuring;
+  _gcalEnsuring = gcalEnsureCalendar0().finally(() => { _gcalEnsuring = null; });
+  return _gcalEnsuring;
+}
+async function gcalEnsureCalendar0() {
   const st = await getGcalState();
+  let hits = null;
+  // The app.created scope lists the calendars this Google client created,
+  // so the phone finds the one the laptop made (and the other way round).
+  try {
+    const list = await gcalJson("/users/me/calendarList?maxResults=250");
+    hits = (list.items || []).filter(c => String(c.description || "").includes(GCAL_MARK));
+  } catch (e) { if (e.code === "api_off") throw e; /* not listable with this scope */ }
+  if (hits && hits.length) {
+    hits.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+    const keep = hits[0].id;
+    for (const h of hits.slice(1)) {
+      try {
+        const r = await gcalFetch("/calendars/" + encodeURIComponent(h.id), { method: "DELETE" });
+        if (r.ok || r.status === 404 || r.status === 410) console.log("[Auto-Book] calendar: removed spare Auto-Book calendar");
+      } catch (e) { /* best effort; next sync tries again */ }
+    }
+    if (keep !== st.calendarId) await setGcalState({ calendarId: keep });
+    return keep;
+  }
   if (st.calendarId) {
     const res = await gcalFetch("/calendars/" + encodeURIComponent(st.calendarId));
     if (res.ok) return st.calendarId;
     if (res.status !== 404 && res.status !== 410) throw gcalError(res.status, await res.json().catch(() => ({})));
   }
-  // The app.created scope lists the calendars this Google client created,
-  // so the phone finds the one the laptop made (and the other way round).
-  try {
-    const list = await gcalJson("/users/me/calendarList?maxResults=250");
-    const hit = (list.items || []).find(c => String(c.description || "").includes(GCAL_MARK));
-    if (hit) { await setGcalState({ calendarId: hit.id }); return hit.id; }
-  } catch (e) { if (e.code === "api_off") throw e; /* not listable with this scope: create below */ }
   const cal = await gcalJson("/calendars", { method: "POST", body: JSON.stringify({
     summary: GCAL_NAME, timeZone: STUDIO_TZ,
     description: "Lessons Auto-Book plans to book. Each one disappears once BoostApp confirms the booking. Delete this calendar to remove them all. (" + GCAL_MARK + ")"
@@ -288,7 +312,6 @@ function gcalAddMin(date, time, min) {
   const p = studioParts(ms);
   return { date: p.date, time: p.time };
 }
-function gcalWait(r) { return /המתנה|waiting|wait ?list|ממתין/i.test(String((r && r.text) || "") + " " + String((r && r.cancellation) || "")); }
 
 // Per lesson this device knows about: { want: {kind,...} } or { want: null } (it has a reason for no placeholder).
 async function gcalDesired(st) {
@@ -324,12 +347,22 @@ async function gcalDesired(st) {
       const startMs = studioTimeMs(ds, t.time + ":00");
       const base = { date: ds, time: t.time, className: (t.classFilter || "").trim(), openAt: startMs - openHours * 3600e3 };
       const reg = regAt(ds, t.time);
-      const booked = (t.bookedDates || []).includes(ds) || (reg && !gcalWait(reg));
       const outcome = st.outcomes[id] || null;
       const lr = t.lastResult && t.lastResult.date === ds ? t.lastResult : null;
       // lastResult only keeps the latest attempt: remember waitlist / limit for this lesson.
       if (lr && (lr.kind === "waitlisted" || lr.kind === "limit") && !(outcome && outcome.kind === lr.kind)) st.outcomes[id] = { kind: lr.kind, at: lr.at || now };
-      const waitKnown = (reg && gcalWait(reg)) || (outcome && outcome.kind === "waitlisted") || (lr && lr.kind === "waitlisted");
+      // Booked = Auto-Book booked it, or BoostApp lists a registration at that
+      // slot (staff, by hand, the other device). A registration only counts as a
+      // waitlist spot when Auto-Book itself got a waitlist reply for that date,
+      // never from the page text alone:
+      // the page text of a booked lesson can mention the waiting list too
+      // (14 Dec 2026: a booked FLEXIBILITY kept its placeholder).
+      // Once Auto-Book was put on the waiting list, a registration that no
+      // longer reads like a waitlist entry means a spot came free.
+      const ownWait = (outcome && outcome.kind === "waitlisted") || (lr && lr.kind === "waitlisted");
+      const stillWaiting = ownWait && (!reg || /המתנה|waiting|wait ?list|ממתין/i.test(String(reg.text || "") + " " + String(reg.cancellation || "")));
+      const booked = (t.bookedDates || []).includes(ds) || (reg && !stillWaiting);
+      const waitKnown = stillWaiting;
       const limitKnown = (outcome && outcome.kind === "limit") || (lr && lr.kind === "limit");
       const fullKnown = outcome && outcome.kind === "full";
       // Booked, finished or out of reach: a reason for no placeholder.
@@ -403,29 +436,37 @@ async function gcalSync() {
       (listed.items || []).forEach(e => { have[e.id] = e; });
       const base = `/calendars/${encodeURIComponent(calId)}/events`;
 
+      // Each event on its own: one failing write must not stop the rest, and
+      // removals run first so a booked lesson's placeholder always goes.
+      const errs = [];
+      const one = async (fn) => { try { await fn(); } catch (x) { if (x && x.code === "api_off") throw x; errs.push(x); } };
+      const del = (id) => gcalJson(`${base}/${id}`, { method: "DELETE" }).catch(x => { if (x.status !== 404 && x.status !== 410) throw x; });
+      for (const id of Object.keys(desired)) {
+        const e = have[id];
+        if (!desired[id].want && e && e.status !== "cancelled") await one(async () => { await del(id); res.deleted++; });
+      }
       for (const id of Object.keys(desired)) {
         const d = desired[id], e = have[id];
         const live = e && e.status !== "cancelled";
-        if (!d.want) {
-          if (live) { await gcalJson(`${base}/${id}`, { method: "DELETE" }).catch(x => { if (x.status !== 404 && x.status !== 410) throw x; }); res.deleted++; }
-          continue;
-        }
+        if (!d.want) continue;
+        await one(async () => {
         const body = gcalBody(id, d, cfg.lang, st.deviceId);
         if (live) {
           if (e.summary === body.summary && e.description === body.description &&
-              String((e.start || {}).dateTime || "").slice(0, 16) === body.start.dateTime.slice(0, 16)) continue;
+              String((e.start || {}).dateTime || "").slice(0, 16) === body.start.dateTime.slice(0, 16)) return;
           await gcalJson(`${base}/${id}`, { method: "PATCH", body: JSON.stringify(body) }); res.updated++;
-          continue;
+          return;
         }
         // Deleted after registration opened: someone (the other device, or
         // the member by hand) had a reason. Leave it gone.
-        if (e && e.status === "cancelled" && now >= d.openAt) continue;
+        if (e && e.status === "cancelled" && now >= d.openAt) return;
         try { await gcalJson(base, { method: "POST", body: JSON.stringify(body) }); res.created++; }
         catch (x) {
           if (x.status !== 409) throw x;
           // Id taken: exists on another device's write, or deleted earlier (Google keeps the id). Restore/overwrite.
           await gcalJson(`${base}/${id}`, { method: "PUT", body: JSON.stringify(body) }); res.updated++;
         }
+        });
       }
       // Events for lessons this device knows nothing about: only its own leftovers go.
       for (const id of Object.keys(have)) {
@@ -433,11 +474,9 @@ async function gcalSync() {
         if (desired[id] || e.status === "cancelled") continue;
         const p = (e.extendedProperties && e.extendedProperties.private) || {};
         const endMs = Date.parse((e.end && e.end.dateTime) || "") || 0;
-        if ((p.dev && p.dev === st.deviceId) || (endMs && endMs <= now)) {
-          await gcalJson(`${base}/${id}`, { method: "DELETE" }).catch(x => { if (x.status !== 404 && x.status !== 410) throw x; });
-          res.deleted++;
-        }
+        if ((p.dev && p.dev === st.deviceId) || (endMs && endMs <= now)) await one(async () => { await del(id); res.deleted++; });
       }
+      if (errs.length) res.error = String(errs[0].message || errs[0]) + (errs.length > 1 ? ` (+${errs.length - 1} more)` : "");
       // Forget outcomes for lessons that are over.
       const outcomes = Object.assign({}, st.outcomes);
       Object.keys(outcomes).forEach(k => { if (now - (outcomes[k].at || 0) > 10 * 864e5) delete outcomes[k]; });
@@ -449,7 +488,11 @@ async function gcalSync() {
     }
     return res;
   })();
-  try { return await _gcalSyncing; } finally { _gcalSyncing = null; }
+  try {
+    const r = await _gcalSyncing;
+    if (r && !r.skipped) console.log("[Auto-Book] calendar sync:", `+${r.created} ~${r.updated} -${r.deleted}`, r.error ? "error: " + r.error : "ok");
+    return r;
+  } finally { _gcalSyncing = null; }
 }
 
 // Something changed (rule, skip, booking, sync): write soon. A timer for the

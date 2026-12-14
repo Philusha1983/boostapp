@@ -45,6 +45,7 @@ async function gFetch(url, o) {
     if (!id && m === "POST") { if (ev[body.id]) return gReply(409, { error: { message: "The requested identifier already exists." } }); ev[body.id] = Object.assign({}, body); return gReply(200, ev[body.id]); }
     if (!ev[id]) return gReply(404);
     if (m === "DELETE") { if (ev[id].status === "cancelled") return gReply(410); ev[id].status = "cancelled"; return gReply(204); }
+    if (m === "PATCH" && G.failPatch) return gReply(500, { error: { message: "backend error" } });
     if (m === "PATCH" || m === "PUT") { ev[id] = Object.assign(m === "PUT" ? {} : ev[id], body, { id }); return gReply(200, ev[id]); }
   }
   throw new Error("unexpected " + m + " " + url);
@@ -162,6 +163,33 @@ async function t(name, fn) { await fn(); n++; console.log("ok -", name); }
     assert(!live(cal).some(e => e.id === id));
   });
 
+  await t("booked elsewhere, page text mentions the waiting list → placeholder still goes (14 Dec bug)", async () => {
+    const d3 = tmp.studioParts(phone.studioTimeMs(dX, "19:00:00") + 14 * DAY).date;
+    await phone.setGcalState({ horizonDays: 28 }); await phone.gcalSync();
+    const id = phone.gcalEventId("256826", d3, "19:00");
+    assert(live(cal).some(e => e.id === id), "placeholder exists first");
+    phone.store.bsab_registrations.items.push({ className: "FLEXIBILITY", startAt: phone.studioTimeMs(d3, "19:00:00"),
+      text: "FLEXIBILITY שחף נאור 19:00 רשימת המתנה: 3" });
+    await phone.gcalSync();
+    assert(!live(cal).some(e => e.id === id), "placeholder removed");
+    await phone.setGcalState({ horizonDays: 14 }); await phone.gcalSync();
+  });
+
+  await t("one failing write doesn't block a removal", async () => {
+    const d2 = tmp.studioParts(phone.studioTimeMs(dX, "19:00:00") + 7 * DAY).date;
+    const id = phone.gcalEventId("256826", d2, "19:00");
+    assert(live(cal).some(e => e.id === id));
+    phone.store.bsab_config = { lang: "he" };          // every other placeholder now wants a PATCH…
+    G.failPatch = true;                                // …and every PATCH fails
+    phone.store.bsab_targets[1].bookedDates.push(d2);
+    const r = await phone.gcalSync();
+    assert(!live(cal).some(e => e.id === id), "booked placeholder removed anyway");
+    assert(r.error, "the failures are reported");
+    G.failPatch = false; phone.store.bsab_config = {};
+    phone.store.bsab_targets[1].bookedDates = phone.store.bsab_targets[1].bookedDates.filter(x => x !== d2);
+    await phone.gcalSync();
+  });
+
   await t("full at open → renamed ✗ until booked", async () => {
     // Move FUNCTIONAL's booking back off; mark the NEXT week's FUNCTIONAL full after its opening.
     const d2 = tmp.studioParts(phone.studioTimeMs(dF, "11:00:00") + 7 * DAY).date;
@@ -220,6 +248,27 @@ async function t(name, fn) { await fn(); n++; console.log("ok -", name); }
     assert.equal(Object.keys(G.calendars).length, 2);
     await third.gcalDisconnect();
     G.listable = true;
+  });
+
+  await t("spare Auto-Book calendars (14 Dec bug): devices settle on one, stale placeholders go with the spares", async () => {
+    // A spare calendar left by an earlier connect, holding an old placeholder nobody syncs.
+    const spare = "zzspare@group.calendar.google.com";
+    G.calendars[spare] = { id: spare, summary: "Auto-Book · planned", description: "x (autobook-placeholders)" };
+    G.events[spare] = { old: { id: "old", status: "confirmed", summary: "◌ FLEXIBILITY · planned" } };
+    // And one device pointing at a different spare that sorts first.
+    const first = "aaspare@group.calendar.google.com";
+    G.calendars[first] = { id: first, summary: "Auto-Book · planned", description: "x (autobook-placeholders)" };
+    G.events[first] = {};
+    await phone.gcalSync();
+    assert.equal(Object.keys(G.calendars).filter(k => /autobook-placeholders/.test(G.calendars[k].description || "")).length, 1);
+    assert.equal((await phone.getGcalState()).calendarId, first);
+    assert(!G.calendars[spare] && !G.calendars[cal]);
+    // The other device's saved calendar is gone: it moves to the same one.
+    await laptop.gcalSync();
+    assert.equal((await laptop.getGcalState()).calendarId, first);
+    const ids = live(first).map(e => e.id);
+    assert(ids.length > 0); assert.equal(ids.length, new Set(ids).size);
+    cal = first;
   });
 
   await t("Calendar API off → friendly code + the project's fix link (sign-in still kept)", async () => {

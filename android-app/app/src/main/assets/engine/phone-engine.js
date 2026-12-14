@@ -261,6 +261,7 @@
       try { await getSchedule(cfg); out.schedule = true; } catch (e) { out.schedule = String(e); }
       try { await pollAll(); } catch (e) {}
       try { await keepScheduledPlans(); } catch (e) {}
+      try { out.calendar = await gcalSync(); } catch (e) { out.calendar = String(e); }   // placeholders follow the fresh bookings
       await armSnipes();
       await chrome.storage.local.set({ bsab_phone_sync: out });
       return out;

@@ -24,6 +24,12 @@
 // ---------------------------------------------------------------------------- What's new
 // Keyed by app build number (the test build N in the release title). Newest first.
 const WHATS_NEW = [
+  { build: 62, items: {
+    en: ["Calendar: \"planned\" entries now always disappear once the lesson is booked. Earlier builds could leave extra copies of the Auto-Book · planned calendar that nothing updated; Auto-Book now keeps one and removes the spares."],
+    he: ["יומן: רשומות \"מתוכנן\" נעלמות עכשיו תמיד אחרי שהשיעור נרשם. גרסאות קודמות יכלו להשאיר עותקים נוספים של היומן Auto-Book · planned שאף אחד לא עדכן; עכשיו Auto-Book שומר יומן אחד ומוחק את העודפים."],
+    uk: ["Календар: записи «заплановано» тепер завжди зникають після запису на заняття. Попередні збірки могли залишати зайві копії календаря Auto-Book · planned, які ніхто не оновлював; тепер Auto-Book залишає один і видаляє зайві."],
+    ru: ["Календарь: записи «запланировано» теперь всегда исчезают после записи на занятие. Прежние сборки могли оставлять лишние копии календаря Auto-Book · planned, которые никто не обновлял; теперь Auto-Book оставляет один и удаляет лишние."],
+    ar: ["التقويم: إدخالات \"مخطط\" تختفي الآن دائمًا بعد حجز الدرس. كانت الإصدارات السابقة قد تترك نسخًا إضافية من تقويم Auto-Book · planned لا يحدّثها شيء؛ الآن يحتفظ Auto-Book بتقويم واحد ويحذف النسخ الزائدة."] } },
   { build: 60, items: {
     en: ["Fewer \"You're signed out\" alarms: when a sign-in check fails, Auto-Book first opens BoostApp quietly in the background, the same thing your Sign in tap did, and only tells you if BoostApp really asks for the SMS code."],
     he: ["פחות התראות \"התנתקת\": כשבדיקת החיבור נכשלת, Auto-Book קודם פותח את BoostApp ברקע בשקט, בדיוק מה שהקשה על התחברות עשתה, ומודיע לכם רק אם BoostApp באמת מבקשת קוד SMS."],

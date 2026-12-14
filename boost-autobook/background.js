@@ -1728,6 +1728,7 @@ async function attemptBook(cfg, target, info) {
     await updateTarget(target.id, patch);
     notify("✅ Booked!", `${info.className} · ${target.time} · ${info.resolvedDate}\n${res.msg || ""}`);
     try { await syncHome(); } catch (e) {}
+    try { await gcalSync(); } catch (e) {}   // drop the placeholder now, while the booking job is still awake
     return { ok: true, kind: "booked", msg: res.msg };
   }
 
