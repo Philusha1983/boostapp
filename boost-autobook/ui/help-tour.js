@@ -24,6 +24,12 @@
 // ---------------------------------------------------------------------------- What's new
 // Keyed by app build number (the test build N in the release title). Newest first.
 const WHATS_NEW = [
+  { build: 64, items: {
+    en: ["Month: swipe down from the top to refresh, the same as in Agenda."],
+    he: ["חודש: החליקו למטה מלמעלה כדי לרענן, בדיוק כמו ברשימה."],
+    uk: ["Місяць: потягніть донизу від верху, щоб оновити, так само як у Списку."],
+    ru: ["Месяц: потяните вниз от верха, чтобы обновить, так же как в Списке."],
+    ar: ["شهر: اسحب للأسفل من الأعلى للتحديث، تمامًا كما في القائمة."] } },
   { build: 60, items: {
     en: ["Fewer \"You're signed out\" alarms: when a sign-in check fails, Auto-Book first opens BoostApp quietly in the background, the same thing your Sign in tap did, and only tells you if BoostApp really asks for the SMS code."],
     he: ["פחות התראות \"התנתקת\": כשבדיקת החיבור נכשלת, Auto-Book קודם פותח את BoostApp ברקע בשקט, בדיוק מה שהקשה על התחברות עשתה, ומודיע לכם רק אם BoostApp באמת מבקשת קוד SMS."],

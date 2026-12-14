@@ -831,13 +831,17 @@ function planMuscles(L, p) {
 }
 const bodySex = () => (S.muscle && S.muscle.body && S.muscle.body.sex) || "neutral";
 
+// Agenda and Month both pull to refresh (14 Dec 2026). A sideways swipe on the
+// Month grid changes the month instead, so a gesture that starts sideways never pulls.
 function pullToRefresh(sc) {
   const ptr = $(".ptr", sc); if (!ptr) return;
-  let y0 = null, dy = 0;
-  sc.addEventListener("touchstart", e => { y0 = sc.scrollTop <= 0 ? e.touches[0].clientY : null; dy = 0; }, { passive: true });
+  let y0 = null, x0 = 0, dy = 0;
+  sc.addEventListener("touchstart", e => { y0 = sc.scrollTop <= 0 ? e.touches[0].clientY : null; x0 = e.touches[0].clientX; dy = 0; }, { passive: true });
   sc.addEventListener("touchmove", e => {
-    if (y0 == null || S.view !== "agenda") return;
-    dy = Math.max(0, e.touches[0].clientY - y0);
+    if (y0 == null) return;
+    const dx = Math.abs(e.touches[0].clientX - x0), ny = e.touches[0].clientY - y0;
+    if (!dy && dx > 6 && dx > ny) { y0 = null; ptr.style.height = "0"; return; }
+    dy = Math.max(0, ny);
     if (dy > 0) { ptr.classList.add("pulling"); ptr.style.height = Math.min(70, dy * 0.5) + "px"; ptr.textContent = dy * 0.5 > 56 ? t("releaseToRefresh") : t("pullToRefresh"); }
   }, { passive: true });
   sc.addEventListener("touchend", () => {
