@@ -212,7 +212,7 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
   await shot("01-agenda");
   if (SEASONS) {
     // Pretend dates (the screens' clock only; the engine keeps today's data).
-    const days = [["hanukkah", "2027-12-27T10:00:00+02:00"], ["winter", "2026-12-21T10:00:00+02:00"], ["newyear", "2027-01-02T10:00:00+02:00"],
+    const days = [["hanukkah", "2027-12-27T10:00:00+02:00"], ["winter", "2026-12-15T10:00:00+02:00"], ["newyear", "2027-01-02T10:00:00+02:00"],
       ["tubishvat", "2027-01-23T10:00:00+02:00"], ["purim", "2027-03-23T10:00:00+02:00"], ["erev-pesach", "2027-04-21T10:00:00+03:00"],
       ["passover", "2027-04-23T10:00:00+03:00"], ["memorial-day", "2027-05-11T10:00:00+03:00"], ["independence-eve", "2027-05-11T19:00:00+03:00"],
       ["shavuot", "2027-06-11T10:00:00+03:00"], ["summer", "2027-07-19T10:00:00+03:00"], ["october-plain", "2027-10-02T10:00:00+03:00"],

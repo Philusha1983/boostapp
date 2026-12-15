@@ -116,7 +116,7 @@
     const md = ymd.slice(5);
     if (md >= "10-01" && md <= "10-10") return { id: "october", kind: "plain" };
     if (md >= "01-01" && md <= "01-07") return { id: "newyear", theme: "newyear", kind: "holiday" };
-    if (md >= "12-20") return { id: "winter", theme: "winter", kind: "season" };
+    if (md >= "12-01") return { id: "winter", theme: "winter", kind: "season" };
     if (md >= "07-01" && md <= "08-31") return { id: "summer", theme: "summer", kind: "season" };
     if (md >= "10-23" && md <= "11-23") return { id: "rain", theme: "rain", kind: "season" };
     return null;
