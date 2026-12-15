@@ -423,6 +423,22 @@ const WHATS_NEW = [
 // table instead, keyed by beta number. RELEASE RULE: every promoted beta adds its
 // entry here (the workflow names the beta after the newest entry), in all five languages, written for testers (no work-in-progress notes).
 const BETA_NEW = [
+  { beta: 6, items: {
+    en: ["Log while you train: tap Start live lesson on the reminder 5 minutes before class, and the lesson follows you in the notification area, each part of the plan with a countdown to its end.",
+      "When a part with weights ends, the phone buzzes once. During a sip of water or a short rest, tap ✓ as planned (one tap) or Change to fix just that part. After class you're only asked about the rest.",
+      "Next part moves the card on when the coach is ahead or behind. Settings › Around each lesson can switch the card off or make it start by itself."],
+    he: ["תיעוד תוך כדי אימון: נוגעים ב'להתחיל שיעור חי' בתזכורת 5 דקות לפני השיעור, והשיעור מלווה אתכם באזור ההתראות, כל חלק בתוכנית עם ספירה לאחור עד סופו.",
+      "כשחלק עם משקלים מסתיים, הטלפון רוטט פעם אחת. בזמן לגימת מים או מנוחה קצרה, נגיעה ב-✓ לפי התוכנית (נגיעה אחת) או 'לשנות' כדי לתקן רק את החלק הזה. אחרי השיעור נשאלים רק על השאר.",
+      "'לחלק הבא' מקדם את הכרטיס כשהמאמן מקדים או מאחר. בהגדרות › סביב כל שיעור אפשר לכבות את הכרטיס או להפעיל אותו לבד."],
+    uk: ["Записуйте під час тренування: торкніться «Почати живе заняття» в нагадуванні за 5 хвилин до заняття, і воно супроводжуватиме вас у панелі сповіщень, кожна частина плану з відліком до її кінця.",
+      "Коли частина з вагами закінчується, телефон вібрує один раз. Під час ковтка води чи короткого відпочинку торкніться ✓ за планом (один дотик) або «Змінити», щоб виправити лише цю частину. Після заняття питають тільки про решту.",
+      "«Наступна частина» пересуває картку, коли тренер випереджає чи відстає. Налаштування › Навколо заняття можуть вимкнути картку або запускати її самостійно."],
+    ru: ["Записывайте во время тренировки: нажмите «Начать живое занятие» в напоминании за 5 минут до занятия, и оно будет с вами в панели уведомлений, каждая часть плана с отсчётом до её конца.",
+      "Когда часть с весами заканчивается, телефон вибрирует один раз. Во время глотка воды или короткого отдыха нажмите ✓ по плану (одно касание) или «Изменить», чтобы поправить только эту часть. После занятия спросят только об остальном.",
+      "«Следующая часть» сдвигает карточку, когда тренер опережает или отстаёт. Настройки › Вокруг занятия могут выключить карточку или запускать её самостоятельно."],
+    ar: ["سجّل أثناء التمرين: اضغط «ابدأ الدرس المباشر» في التذكير قبل الدرس بـ5 دقائق، فيرافقك الدرس في منطقة الإشعارات، كل جزء من الخطة مع عدّ تنازلي حتى نهايته.",
+      "عندما ينتهي جزء فيه أوزان، يهتز الهاتف مرة واحدة. أثناء رشفة ماء أو استراحة قصيرة، اضغط ✓ حسب الخطة (لمسة واحدة) أو «تغيير» لتعديل هذا الجزء فقط. بعد الدرس تُسأل عن الباقي فقط.",
+      "«الجزء التالي» يقدّم البطاقة عندما يسبق المدرّب أو يتأخر. الإعدادات › حول كل درس تتيح إيقاف البطاقة أو تشغيلها تلقائيًا."] } },
   { beta: 5, items: {
     en: ["Seasonal themes: holidays and seasons now dress the top of every screen and the moment a lesson is booked (right now Hanukkah, then winter until the new year). Holiday and eve days are labelled in My lessons, because studios often change hours. Settings › Seasonal themes turns it off or previews other themes.",
       "Weekly repeat: 5 minutes before a booked lesson, a reminder shows the weights you lifted last time and today's number from the plan. History › Workouts shows your progress per exercise.",
