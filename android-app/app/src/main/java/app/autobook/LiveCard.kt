@@ -31,7 +31,8 @@ import org.json.JSONObject
  *            segments:[{len,color}], points:[{pos,color}], actions:[{id,label}], key, alert }
  */
 object LiveCard {
-    const val CHANNEL = "live"
+    // "live" (build 79-80) had no vibration; channels can't be changed after creation.
+    const val CHANNEL = "lesson_live"
     private const val ID = 0x11FE
     private const val EXTRA_PROMOTE = "android.requestPromotedOngoing"
     private const val EXTRA_CHIP = "android.shortCriticalText"
@@ -42,7 +43,10 @@ object LiveCard {
             NotificationManager.IMPORTANCE_DEFAULT).apply {
             description = "The lesson's parts while you train, and logging a part in a break"
             setShowBadge(false)
+            enableVibration(true)
+            vibrationPattern = longArrayOf(0, 180, 120, 180)   // one short double buzz when a part ends
         })
+        runCatching { nm.deleteNotificationChannel("live") }
     }
 
     fun show(ctx: Context, json: String) {
@@ -54,13 +58,15 @@ object LiveCard {
             Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val text = p.optString("text")
+        // Lesson over: an ordinary card that goes away by itself before the after-lesson question.
+        val final = p.optBoolean("final")
         val b = Notification.Builder(ctx, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat)
             .setContentTitle(p.optString("title"))
             .setContentText(text.lineSequence().firstOrNull() ?: "")
             .setSubText(p.optString("sub").ifBlank { null })
             .setContentIntent(open)
-            .setOngoing(true)
+            .setOngoing(!final)
             .setOnlyAlertOnce(!p.optBoolean("alert"))
             .setCategory(Notification.CATEGORY_WORKOUT)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
@@ -71,13 +77,14 @@ object LiveCard {
             b.setWhen(to).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true)
         } else b.setShowWhen(false)
 
-        val extras = Bundle().apply { putBoolean(EXTRA_PROMOTE, true) }
+        if (final) b.setAutoCancel(true).setTimeoutAfter(15 * 60_000L)
+        val extras = Bundle().apply { if (!final) putBoolean(EXTRA_PROMOTE, true) }
         val chip = p.optString("chip")
-        val progressed = Build.VERSION.SDK_INT >= 36 && runCatching { progressStyle(ctx, b, p) }.getOrDefault(false)
+        val progressed = !final && Build.VERSION.SDK_INT >= 36 && runCatching { progressStyle(ctx, b, p) }.getOrDefault(false)
         if (!progressed) {
             b.setStyle(Notification.BigTextStyle().bigText(text))
             val max = p.optInt("max")
-            if (max > 0) b.setProgress(max, p.optInt("progress"), false)
+            if (max > 0 && !final) b.setProgress(max, p.optInt("progress"), false)
         }
         if (chip.isNotBlank()) {
             if (Build.VERSION.SDK_INT >= 36) {

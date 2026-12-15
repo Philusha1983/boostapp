@@ -33,19 +33,19 @@
 
   const WORDS = {
     en: { warm: "Warm-up", startsAt: "{cls} starts at {time}", next: "Next: {p}", nextPart: "Next part", stop: "Stop", change: "Change",
-      asPlanned: "✓ {p} as planned", ask: "{p} done? One tap logs it with today's targets.", done: "{cls} done", doneB: "{n} of {m} parts logged in class",
+      asPlanned: "✓ Log {p}", ask: "{p} done? One tap logs it with today's targets.", done: "{cls} done", doneB: "{n} of {m} parts logged in class",
       last: "Last part", saved: "{p} saved ✓" },
     he: { warm: "חימום", startsAt: "{cls} מתחיל ב-{time}", next: "הבא: {p}", nextPart: "לחלק הבא", stop: "לעצור", change: "לשנות",
-      asPlanned: "✓ {p} לפי התוכנית", ask: "סיימת את {p}? נגיעה אחת מתעדת לפי היעדים של היום.", done: "{cls} הסתיים", doneB: "{n} מתוך {m} חלקים תועדו בשיעור",
+      asPlanned: "✓ לתעד {p}", ask: "סיימת את {p}? נגיעה אחת מתעדת לפי היעדים של היום.", done: "{cls} הסתיים", doneB: "{n} מתוך {m} חלקים תועדו בשיעור",
       last: "החלק האחרון", saved: "{p} נשמר ✓" },
     uk: { warm: "Розминка", startsAt: "{cls} починається о {time}", next: "Далі: {p}", nextPart: "Наступна частина", stop: "Зупинити", change: "Змінити",
-      asPlanned: "✓ {p} за планом", ask: "{p} готово? Один дотик запише за сьогоднішніми цілями.", done: "{cls} завершено", doneB: "{n} з {m} частин записано на занятті",
+      asPlanned: "✓ Записати {p}", ask: "{p} готово? Один дотик запише за сьогоднішніми цілями.", done: "{cls} завершено", doneB: "{n} з {m} частин записано на занятті",
       last: "Остання частина", saved: "{p} збережено ✓" },
     ru: { warm: "Разминка", startsAt: "{cls} начинается в {time}", next: "Дальше: {p}", nextPart: "Следующая часть", stop: "Остановить", change: "Изменить",
-      asPlanned: "✓ {p} по плану", ask: "{p} готово? Одно касание запишет по сегодняшним целям.", done: "{cls} закончено", doneB: "{n} из {m} частей записано на занятии",
+      asPlanned: "✓ Записать {p}", ask: "{p} готово? Одно касание запишет по сегодняшним целям.", done: "{cls} закончено", doneB: "{n} из {m} частей записано на занятии",
       last: "Последняя часть", saved: "{p} сохранено ✓" },
     ar: { warm: "إحماء", startsAt: "{cls} يبدأ في {time}", next: "التالي: {p}", nextPart: "الجزء التالي", stop: "إيقاف", change: "تغيير",
-      asPlanned: "✓ {p} حسب الخطة", ask: "انتهى {p}؟ لمسة واحدة تسجّله بأهداف اليوم.", done: "انتهى {cls}", doneB: "سُجّل {n} من {m} أجزاء في الدرس",
+      asPlanned: "✓ سجّل {p}", ask: "انتهى {p}؟ لمسة واحدة تسجّله بأهداف اليوم.", done: "انتهى {cls}", doneB: "سُجّل {n} من {m} أجزاء في الدرس",
       last: "الجزء الأخير", saved: "تم حفظ {p} ✓" }
   };
   const fill = (s, p) => String(s).replace(/\{(\w+)\}/g, (m, k) => p[k] != null ? p[k] : m);
@@ -147,6 +147,17 @@
     if (K.notifyLive) K.notifyLive(JSON.stringify(payload));
   }
 
+  // Lesson over: a last, ordinary card (not pinned, gone after 15 minutes, before the
+  // after-lesson question) that says how much was logged and still offers the last part.
+  async function renderDone(st) {
+    const cfg = await getConfig(), w = WORDS[cfg.lang] || WORDS.en;
+    const keyParts = st.parts.filter(p => p.logs), n = keyParts.filter(p => st.logged[p.key]).length;
+    const pend = keyParts.filter(p => !st.logged[p.key]).pop();
+    const actions = pend ? [{ id: "live:planned:" + pend.key, label: fill(w.asPlanned, { p: pend.key }) }, { id: "live:change:" + pend.key, label: w.change }] : [];
+    K.notifyLive(JSON.stringify({ final: true, title: fill(w.done, { cls: st.className }), text: keyParts.length ? fill(w.doneB, { n, m: keyParts.length }) : "",
+      sub: st.className, chronoTo: 0, progress: 1, max: 1, segments: [], points: [], actions, key: st.key, alert: true, chip: "" }));
+  }
+
   // One exact alarm: the next part end (or the lesson's end).
   async function arm(st) {
     await chrome.alarms.clear(ALARM + "tick");
@@ -170,11 +181,12 @@
     return { ok: true };
   }
 
-  async function finish(st, why) {
+  async function finish(st, why, final) {
     st.ended = Date.now();
     remember(await put(st));
     await chrome.alarms.clear(ALARM + "tick");
-    if (K.notifyLiveClear) K.notifyLiveClear();
+    if (final && K.notifyLive) await renderDone(st);
+    else if (K.notifyLiveClear) K.notifyLiveClear();
     if (st.demo) await dropDemo(st); else await saveRealTimes(st);
     log("end", st.key, why || "");
   }
@@ -215,7 +227,8 @@
       return start(q, !!msg.auto);
     }
     const st = await get();
-    if (!st || st.ended) { if (K.notifyLiveClear) K.notifyLiveClear(); return { ok: false }; }
+    const lateLog = st && st.ended && !st.demo && a.startsWith("live:planned:") && Date.now() - st.ended < 20 * 60e3;
+    if (!st || (st.ended && !lateLog)) { if (K.notifyLiveClear) K.notifyLiveClear(); return { ok: false }; }
     remember(st);
     if (a === "live:stop") { await finish(st, "stopped"); return { ok: true }; }
     if (a === "live:next") {
@@ -235,7 +248,7 @@
       const part = a.slice(13);
       const r = await R.partSave({ date: st.date, time: st.time, className: st.className, startAt: st.startAt }, part, {});
       if (r.ok) { st.logged[part] = "planned"; remember(await put(st)); }
-      await render(st);
+      if (st.ended) await renderDone(st); else await render(st);
       return r;
     }
     return { ok: false };
@@ -243,9 +256,10 @@
   // The sheet saved a part (Change): the card drops that part's question.
   H.liveAfterSave = async (part) => {
     const st = await get();
-    if (!st || st.ended) return;
+    if (!st) return;
     st.logged[part] = "changed";
     remember(await put(st));
+    if (st.ended) { if (Date.now() - st.ended < 20 * 60e3) await renderDone(st); return; }
     await render(st);
   };
 
@@ -280,7 +294,7 @@
     if (!st || st.ended) return;
     remember(st);
     const now = Date.now(), lastEnd = st.parts[st.parts.length - 1].t1;
-    if (now >= lastEnd - 5e3 && now >= st.startAt + lenOf(st) - 5e3) { await finish(st, "lesson over"); return; }
+    if (now >= lastEnd - 5e3 && now >= st.startAt + lenOf(st) - 5e3) { await finish(st, "lesson over", true); return; }
     if (now > st.startAt + lenOf(st) + END_GRACE_MS) { await finish(st, "late"); return; }
     const i = curIndex(st, now);
     // A part with lifts just ended: one buzz, with the log question.
