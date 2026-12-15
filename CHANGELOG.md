@@ -6,7 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/) · Versioning: [SemVer](
 
 ## [Unreleased]
 
-## [2.0.0] — 2026-12-14 — Same screens as the phone app
+## [2.0.0] — 2026-12-15 — Same screens as the phone app
 
 ### Changed
 - **The popup is the Android app's screens.** Chrome and the phone app now
