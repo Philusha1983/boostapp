@@ -156,7 +156,9 @@ function ssNow() {
   // Test hooks: a moment to pretend (harness), or a theme being tried in Settings.
   const at = ls.get("seasonAt", null);
   const now = at ? new Date(at) : new Date();
-  const tr = ls.get("seasonTry", null);
+  let tr = ls.get("seasonTry", null);
+  // Off means off: a preview never outlives the switch.
+  if (tr && !ssOn()) { ls.set("seasonTry", null); tr = null; }
   if (tr && tr.until > Date.now()) return { theme: tr.theme, plain: false, trying: true, night: tr.theme === "hanukkah" ? 3 : 0, milestone: tr.theme === "milestone" ? { kind: "lessons", n: 100 } : null };
   const ms = cfg().seasonMilestones !== false ? ssMilestoneToday(now) : null;
   return AbSeasons.resolve(now, { milestone: ms });
@@ -166,7 +168,7 @@ function ssTodayYmd() { const at = ls.get("seasonAt", null); return window.AbSea
 // ---------------------------------------------------------------- apply
 function seasonApply() {
   const r = ssNow();
-  const show = r.theme && (ssOn() || r.trying);
+  const show = !!r.theme && ssOn();
   SSN.cur = show ? r : { theme: null, plain: r.plain };
   const html = document.documentElement;
   if (show) html.dataset.season = r.theme; else delete html.dataset.season;
@@ -377,7 +379,8 @@ function renderSeasonalSettings(slot, page) {
 }
 function openSeasonSettings(onDone) {
   const l = openPush(ss("row"), t("tab_settings"), (host) => ssRenderSettings(host));
-  l.onClose = () => { if (onDone) onDone(); };
+  // Leaving the page ends any preview, so only the real theme (or none) stays.
+  l.onClose = () => { ls.set("seasonTry", null); seasonApply(); if (onDone) onDone(); };
 }
 function ssRenderSettings(host) {
   const c = cfg(), r = SSN.cur || {};
@@ -392,7 +395,7 @@ function ssRenderSettings(host) {
     <div class="ssn-prev" data-season-prev="${esc(prevTheme || "")}"><div class="ssn-fx" aria-hidden="true">${ssParticles(look.parts)}</div>
       <div class="ssn-prev-tx"><span>${esc(ss("now"))}</span><b>${esc(nowLine)}</b>${prevTheme ? `<span>${esc(r.trying ? ss("trying", { x: AbSeasons.name(prevTheme, LANG) }) : ssBlurb(prevTheme))}</span>` : ""}</div>${ssHero(prevTheme, r.night || 0)}</div>
     <div class="sect" style="margin:2px 2px -4px">${esc(ss("tryT"))}</div>
-    <div class="ssn-chips">${tries.map(x => `<button class="chip${r.trying && prevTheme === x ? " on" : ""}" data-try="${x}">${esc(AbSeasons.name(x, LANG))}</button>`).join("")}</div>
+    <div class="ssn-chips">${tries.map(x => `<button class="chip${r.trying && prevTheme === x ? " on" : ""}" data-try="${x}"${on ? "" : " disabled"}>${esc(AbSeasons.name(x, LANG))}</button>`).join("")}</div>
     <p class="muted small" style="margin:-4px 2px 0">${esc(ss("tryWhy"))}</p>
     <div class="list">
       ${sw("ssnOn", "seasonal", ss("sw_on"), ss("sw_onWhy"), on)}
@@ -406,6 +409,7 @@ function ssRenderSettings(host) {
   const redraw = () => ssRenderSettings(host);
   host.querySelectorAll("button[data-k]").forEach(b => b.onclick = async () => {
     const k = b.dataset.k, cur = k === "seasonSound" ? c[k] === true : c[k] !== false;
+    if (k === "seasonal") ls.set("seasonTry", null);
     await send({ cmd: "updateConfig", config: { [k]: !cur } }); await reloadState();
     if (k === "seasonSound" && !cur) ssSound((SS_LOOK[(SSN.cur || {}).theme] || {}).sound || "chime");
     seasonApply(); redraw();

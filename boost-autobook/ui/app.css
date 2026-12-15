@@ -804,3 +804,4 @@ html[data-theme="dark"] .ssn-mark { background: #3a2f12; color: #ffe2a8; }
 @media (prefers-reduced-motion: reduce) { .st-fold, .st-hero { transition: none; } }
 .st-fold .chev, html[dir="rtl"] .st-fold .chev { transform: none; }
 .st-sethead .grow { flex: 1; min-width: 0; }
+.ssn-chips .chip:disabled { opacity: .45; }

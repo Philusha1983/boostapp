@@ -244,6 +244,16 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
     // Plain all year when switched off.
     await ui.evaluate(() => chrome.runtime.sendMessage({ cmd: "updateConfig", config: { seasonal: false } }).then(() => reloadState()).then(() => { seasonApply(); }));
     if (await ui.evaluate(() => !!document.documentElement.dataset.season)) errors.push("seasonal off: theme still shown");
+    await ui.evaluate(() => chrome.runtime.sendMessage({ cmd: "updateConfig", config: { seasonal: true } }).then(() => reloadState()));
+    // A running preview must stop at once when the switch goes off (Philip, 15 Dec).
+    await go("settings"); await ui.waitForTimeout(400); await click("#ssnRow"); await ui.waitForTimeout(400);
+    await click('[data-try="newyear"]'); await ui.waitForTimeout(400);
+    if (await ui.evaluate(() => document.documentElement.dataset.season) !== "newyear") errors.push("preview: newyear not shown");
+    await click("#ssnOn"); await ui.waitForTimeout(500);
+    if (await ui.evaluate(() => !!document.documentElement.dataset.season || !!document.querySelector("header.top .ssn-row"))) errors.push("off during preview: theme still shown");
+    await ui.evaluate(() => window.__abBack && window.__abBack()); await ui.waitForTimeout(400);
+    if (await ui.evaluate(() => !!document.documentElement.dataset.season || !!document.querySelector("header.top .ssn-row"))) errors.push("off during preview: theme back after leaving page");
+    await shot("s-off-after-preview");
     await ui.evaluate(() => chrome.runtime.sendMessage({ cmd: "updateConfig", config: { seasonal: true } }));
     console.log(errors.length ? "ERRORS:\n" + errors.join("\n") : "No errors.");
     await browser.close(); return;
