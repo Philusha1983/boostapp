@@ -698,7 +698,7 @@ html[data-season] { --head: var(--ssn-head); --head-text: var(--ssn-ink); --bar-
 html[data-season][data-theme="dark"] { --head: var(--ssn-head-d); --head-text: var(--ssn-ink-d); --bar-used: var(--ssn-acc); }
 html[data-season] header.top { position: relative; transition: background-color .4s; }
 html[data-season] header.top > :not(.ssn-fx):not(.hx-menu) { position: relative; }
-html[data-season] .avatar { background: rgba(255,255,255,.18); }
+html[data-season] header.top .avatar { background: rgba(255,255,255,.18); }
 html[data-season] .hst.old { color: #ffd27a; } html[data-season] .hst.bad { color: #ffb4a8; }
 html[data-season] .dot.ok { background: #3ce0a8; }
 html[data-season] nav.bar button.on .ic { box-shadow: inset 0 -3px 0 var(--ssn-acc); }
