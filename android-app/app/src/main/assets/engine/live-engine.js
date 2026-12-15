@@ -50,6 +50,7 @@
   };
   const fill = (s, p) => String(s).replace(/\{(\w+)\}/g, (m, k) => p[k] != null ? p[k] : m);
   const fmtKg = (v) => (Math.round(v * 100) / 100).toString();
+  const lenOf = (st) => st.lenMs || LESSON_MIN * 60e3;
   const get = async () => (await chrome.storage.local.get(KEY))[KEY] || null;
   const put = async (st) => { await chrome.storage.local.set({ [KEY]: st }); return st; };
   const log = (...a) => console.log("[Auto-Book] live", ...a);
@@ -63,7 +64,7 @@
   get().then(remember).catch(() => {});
 
   // ---- the lesson's parts, as times --------------------------------------------------
-  async function build(q) {
+  async function build(q, scale) {
     const plan = await R.planFor(q);
     let parsed = null;
     try { if (plan.text) parsed = P.parsePlan(plan.text, { date: q.date }); } catch (e) {}
@@ -78,10 +79,11 @@
       const pl = await R.planned(Object.assign({}, q, { items: null }), entries);
       lifts = pl.lifts.map(l => ({ key: l.key, part: l.part, name: l.name, target: l.target, unit: l.unit, equipment: l.equipment }));
     } catch (e) {}
+    const f = scale || 1;
     const parts = segs.map((s, i) => {
       // Parts sit back to back: a gap belongs to the part before it.
       const t1 = i < segs.length - 1 ? segs[i + 1].t0 : total;
-      return { key: s.key, label: s.key === "W" ? "" : (s.label || ""), t0: q.startAt + s.t0 * 1000, t1: q.startAt + t1 * 1000,
+      return { key: s.key, label: s.key === "W" ? "" : (s.label || ""), t0: q.startAt + s.t0 * 1000 * f, t1: q.startAt + t1 * 1000 * f,
         est0: s.t0, logs: lifts.some(l => l.part === s.key) };
     });
     return { parts, lifts };
@@ -153,11 +155,14 @@
     else chrome.alarms.create(ALARM + "tick", { when: now + 60e3 });
   }
 
-  async function start(q, auto) {
+  async function start(q, auto, demo) {
     const cur = await get();
     if (cur && cur.key === R.keyOf(q) && !cur.ended) { await render(cur); return { ok: true, already: true }; }
-    const b = await build(q);
+    if (cur && !cur.ended) await finish(cur, "another lesson started");
+    const f = demo ? demo.min / LESSON_MIN : 1;
+    const b = await build(q, f);
     const st = remember(await put({ key: R.keyOf(q), date: q.date, time: q.time, className: q.className, startAt: q.startAt,
+      lenMs: LESSON_MIN * 60e3 * f, demo: demo ? true : undefined,
       parts: b.parts, lifts: b.lifts, logged: {}, taps: {}, started: Date.now(), auto: !!auto, lastIndex: curIndex({ parts: b.parts }, Date.now()) }));
     log("start", st.key, b.parts.map(p => p.key).join(""), auto ? "(auto)" : "");
     await render(st);
@@ -170,7 +175,7 @@
     remember(await put(st));
     await chrome.alarms.clear(ALARM + "tick");
     if (K.notifyLiveClear) K.notifyLiveClear();
-    await saveRealTimes(st);
+    if (st.demo) await dropDemo(st); else await saveRealTimes(st);
     log("end", st.key, why || "");
   }
 
@@ -244,14 +249,39 @@
     await render(st);
   };
 
+  // ---- demo (QA phone over ADB: LiveDemoReceiver) ----------------------------------------
+  // A whole lesson squeezed into a few minutes, from the newest posted plan, so the
+  // card can be watched on a test phone. Its log entry, plan copy and part times
+  // are removed when it ends.
+  H.liveDemo = async (msg) => {
+    const min = Math.max(3, Math.min(60, Number(msg.min) || 8));
+    const plans = await getLessonPlans();
+    const pick = Object.values(plans).filter(e => e && e.text).sort((a, b) => String(b.date + b.time).localeCompare(String(a.date + a.time)))
+      .find(e => { try { return P.parsePlan(e.text, { date: e.date }).blocks.filter(x => x.items && x.items.length).length >= 2; } catch (x) { return false; } });
+    if (!pick) { log("demo: no posted plan with parts on this phone"); return { ok: false, why: "no plan" }; }
+    const now = Date.now(), startAt = now - (now % 60e3);
+    const time = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Jerusalem", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(startAt);
+    const q = { date: lpStudioDate(startAt), time, className: (pick.className || "LESSON") + " DEMO", startAt };
+    plans[R.keyOf(q)] = Object.assign({}, pick, { date: q.date, time, className: q.className, dateMatches: true, final: true, demo: true });
+    await chrome.storage.local.set({ [LP_KEY]: plans });
+    log("demo from", pick.date, pick.time, pick.className, min + " min");
+    return start(q, false, { min });
+  };
+  async function dropDemo(st) {
+    const o = await chrome.storage.local.get([LP_KEY, "bsab_workout_log"]);
+    const plans = o[LP_KEY] || {}, wl = o.bsab_workout_log || {};
+    delete plans[st.key]; delete wl[st.key];
+    await chrome.storage.local.set({ [LP_KEY]: plans, bsab_workout_log: wl });
+  }
+
   chrome.alarms.onAlarm.addListener(async (al) => {
     if (!al || al.name !== ALARM + "tick") return;
     const st = await get();
     if (!st || st.ended) return;
     remember(st);
     const now = Date.now(), lastEnd = st.parts[st.parts.length - 1].t1;
-    if (now >= lastEnd - 5e3 && now >= st.startAt + LESSON_MIN * 60e3 - 5e3) { await finish(st, "lesson over"); return; }
-    if (now > st.startAt + LESSON_MIN * 60e3 + END_GRACE_MS) { await finish(st, "late"); return; }
+    if (now >= lastEnd - 5e3 && now >= st.startAt + lenOf(st) - 5e3) { await finish(st, "lesson over"); return; }
+    if (now > st.startAt + lenOf(st) + END_GRACE_MS) { await finish(st, "late"); return; }
     const i = curIndex(st, now);
     // A part with lifts just ended: one buzz, with the log question.
     const alert = i !== st.lastIndex && !!toLog(st, i);
@@ -264,7 +294,7 @@
   // After a restart (phone or app update) the card comes back if the lesson is still on.
   get().then(async (st) => {
     if (!st || st.ended) return;
-    if (Date.now() > st.startAt + LESSON_MIN * 60e3 + END_GRACE_MS) { await finish(st, "found after the lesson"); return; }
+    if (Date.now() > st.startAt + lenOf(st) + END_GRACE_MS) { await finish(st, "found after the lesson"); return; }
     remember(st); await render(st); await arm(st);
   }).catch(() => {});
 })();

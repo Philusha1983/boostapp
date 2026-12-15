@@ -160,3 +160,21 @@ class LiveActionReceiver : BroadcastReceiver() {
         Engine.send(msg.toString()) { finish() }
     }
 }
+
+/**
+ * QA only: starts a squeezed demo lesson (live-engine.js liveDemo) from a computer:
+ *   adb shell am broadcast -n app.autobook.android/app.autobook.LiveDemoReceiver --ei min 8
+ * Guarded by android.permission.DUMP, which only the ADB shell and the system hold,
+ * so no app on the phone can trigger it.
+ */
+class LiveDemoReceiver : BroadcastReceiver() {
+    override fun onReceive(ctx: Context, intent: Intent) {
+        val pending = goAsync()
+        val main = android.os.Handler(android.os.Looper.getMainLooper())
+        var done = false
+        val finish = { if (!done) { done = true; runCatching { pending.finish() } } }
+        main.postDelayed({ finish() }, 9_000)
+        Engine.ensure(ctx)
+        Engine.send(JSONObject().put("cmd", "liveDemo").put("min", intent.getIntExtra("min", 8)).toString()) { finish() }
+    }
+}

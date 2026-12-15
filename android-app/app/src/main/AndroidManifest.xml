@@ -63,6 +63,8 @@
         <receiver android:name=".SnipeReceiver" android:exported="false" />
         <receiver android:name=".ReviewActionReceiver" android:exported="false" />
         <receiver android:name=".LiveActionReceiver" android:exported="false" />
+        <!-- QA phone only: adb starts a squeezed demo of the live lesson card. DUMP = ADB shell / system only. -->
+        <receiver android:name=".LiveDemoReceiver" android:exported="true" android:permission="android.permission.DUMP" />
 
         <receiver android:name=".SystemReceiver" android:exported="true">
             <intent-filter>

@@ -766,6 +766,14 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
     const parts = await engine.evaluate((k) => chrome.storage.local.get("bsab_lesson_parts").then(o => (o.bsab_lesson_parts || {})[k]), L.key);
     console.log("live stop:", JSON.stringify({ ended: !!ls.ended, cleared: await engine.evaluate(() => window.__liveCleared), healthParts: parts && parts.segs }));
     if (!ls.ended || !parts || parts.guess !== "live") errors.push("live stop: card not ended or real part times not saved for the Health chart");
+    // QA demo (adb broadcast): a squeezed lesson from the newest plan, cleaned up when stopped.
+    const demo = await engine.evaluate(() => new Promise(r => { const o = window.__h_reply; window.__h_reply = (id, j) => { if (id !== "dm") return o(id, j); window.__h_reply = o; r(JSON.parse(j)); }; window.__abDispatch("dm", JSON.stringify({ cmd: "liveDemo", min: 6 }), "{}"); }));
+    ls = await lst(); c = await card();
+    console.log("live demo:", JSON.stringify(demo), "|", ls && ls.className, "| parts", ls && ls.parts.map(p => p.key + ":" + Math.round((p.t1 - p.t0) / 1000) + "s").join(" "), "|", c && c.title);
+    if (!demo.ok || !ls.demo || ls.parts.length < 3) errors.push("live demo did not start with parts");
+    await lact("live:stop");
+    const left = await engine.evaluate((k) => chrome.storage.local.get(["bsab_lesson_plans", "bsab_workout_log"]).then(o => !!(o.bsab_lesson_plans || {})[k] || !!(o.bsab_workout_log || {})[k]), ls.key);
+    if (left) errors.push("live demo left its plan or log behind");
   }
   const t0 = Date.now();
   await ui.waitForFunction(() => !document.querySelector("#refreshBtn .spin"), null, { timeout: 120000 }).catch(() => errors.push("refresh still spinning after 120 s"));
