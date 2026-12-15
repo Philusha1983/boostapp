@@ -7,6 +7,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/) · Versioning: [SemVer](
 ## [Unreleased]
 
 ### Changed (branch feat/android-app, not released yet)
+- **Settings regrouped (Philip's design, 15 Dec 2026).** One shared screen for
+  the app and the extension: Auto-book card (registration window, daily limit),
+  an "Around each lesson" timeline (weights 5 min before, review ~75 min after),
+  In class (kettlebell colours), App (Calendar, Fitbit, Language | Theme,
+  Seasonal themes), Your data, a folding Setup group and Help tiles. On the
+  phone a "Phone setup needs a fix" card leads while a setup step is left.
 - **Seasonal themes (signed 15 Dec 2026).** Holidays and seasons change the
   header, a few accent colours and the moment a lesson is booked (2 seconds of
   confetti, sparks or snow, and a greeting in the toast and the booking

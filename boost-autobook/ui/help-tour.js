@@ -24,6 +24,17 @@
 // ---------------------------------------------------------------------------- What's new
 // Keyed by app build number (the test build N in the release title). Newest first.
 const WHATS_NEW = [
+  { build: 71, items: {
+    en: ["Settings is regrouped: Auto-book on top with when registration opens and your daily limit, then a small timeline of what happens around each lesson (weights 5 minutes before, \"how did it go\" about 75 minutes after), then App, Your data, Setup and Help.",
+      "If the phone's setup still needs a step, a yellow card at the top says so with a Fix button, because bookings can be missed until it's done."],
+    he: ["ההגדרות סודרו מחדש: רישום אוטומטי למעלה עם מתי ההרשמה נפתחת והמגבלה היומית, אחריו ציר קטן של מה שקורה סביב כל שיעור (משקלים 5 דקות לפני, \"איך היה\" כ-75 דקות אחרי), ואז אפליקציה, המידע שלך, הגדרה ראשונית ועזרה.",
+      "אם בהגדרת הטלפון נשאר צעד, כרטיס צהוב למעלה אומר זאת עם כפתור תיקון, כי הזמנות עלולות להתפספס עד שזה יסודר."],
+    uk: ["Налаштування впорядковано: угорі автозапис із тим, коли відкривається запис, і денним лімітом, далі коротка шкала того, що відбувається навколо заняття (ваги за 5 хвилин до, «як пройшло» приблизно за 75 хвилин після), потім Застосунок, Ваші дані, Налаштування й Допомога.",
+      "Якщо в налаштуванні телефона лишився крок, жовта картка вгорі каже про це й має кнопку виправлення, бо доти записи можуть пропасти."],
+    ru: ["Настройки упорядочены: наверху автозапись с тем, когда открывается запись, и дневным лимитом, дальше короткая шкала того, что происходит вокруг занятия (веса за 5 минут до, «как прошло» примерно через 75 минут после), затем Приложение, Ваши данные, Настройка и Помощь.",
+      "Если в настройке телефона остался шаг, жёлтая карточка наверху говорит об этом и даёт кнопку исправления, потому что до этого записи могут пропасть."],
+    ar: ["أعيد ترتيب الإعدادات: الحجز التلقائي في الأعلى مع موعد فتح التسجيل وحدّك اليومي، ثم خط زمني صغير لما يحدث حول كل درس (الأوزان قبل 5 دقائق، و\"كيف كان\" بعد نحو 75 دقيقة)، ثم التطبيق وبياناتك والإعداد والمساعدة.",
+      "إذا بقيت خطوة في إعداد الهاتف، تخبرك بطاقة صفراء في الأعلى مع زر إصلاح، لأن الحجوزات قد تفوت حتى يتم ذلك."] } },
   { build: 70, items: {
     en: ["Seasonal themes: holidays and seasons now change the header, a few colours and the moment a lesson is booked. Hanukkah lights one more candle each night, winter brings snow and lights, and every Hebrew-date holiday follows the real calendar.",
       "My lessons labels holiday and eve days (\"Erev Pesach · hours may change\"), because studios often run short hours. Memorial days, Tisha B'Av, Yom Kippur and 1–10 October always stay plain.",
