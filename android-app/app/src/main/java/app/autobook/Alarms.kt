@@ -106,10 +106,14 @@ object Alarms {
     }
 
     /** True when the next exact alarm is a reminder, not a booking (for the service's notice). */
-    fun nextExactIsReminder(ctx: Context): Boolean = synchronized(lock) {
+    fun nextExactIsReminder(ctx: Context): Boolean = nextExactName(ctx)?.startsWith("exact:") == true
+
+    /** The live lesson card's part change ("exact:live:"), for the service's notice. */
+    fun nextExactIsLive(ctx: Context): Boolean = nextExactName(ctx)?.startsWith("exact:live:") == true
+
+    private fun nextExactName(ctx: Context): String? = synchronized(lock) {
         val all = read(ctx)
-        val next = all.keys().asSequence().filter { isSnipe(it) }.minByOrNull { all.getJSONObject(it).optLong("scheduledTime") }
-        next?.startsWith("exact:") == true
+        all.keys().asSequence().filter { isSnipe(it) }.minByOrNull { all.getJSONObject(it).optLong("scheduledTime") }
     }
 
     fun nextDue(ctx: Context, snipes: Boolean): Long? = synchronized(lock) {
@@ -199,7 +203,10 @@ class BookingService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val n = Notification.Builder(this, Notifier.CHANNEL_WORK)
             .setSmallIcon(R.drawable.ic_stat)
-            .setContentTitle(getString(if (Alarms.nextExactIsReminder(this)) R.string.getting_ready else R.string.booking_now))
+            .setContentTitle(getString(when {
+                Alarms.nextExactIsLive(this) -> R.string.live_updating
+                Alarms.nextExactIsReminder(this) -> R.string.getting_ready
+                else -> R.string.booking_now }))
             .setOngoing(true)
             .build()
         if (Build.VERSION.SDK_INT >= 34) startForeground(7, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SHORT_SERVICE)

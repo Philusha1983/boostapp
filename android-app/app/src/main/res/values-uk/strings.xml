@@ -2,4 +2,5 @@
 <resources>
     <string name="booking_now">Записую на заняття…</string>
     <string name="getting_ready">Готую ваше заняття…</string>
+    <string name="live_updating">Оновлюю живе заняття…</string>
 </resources>

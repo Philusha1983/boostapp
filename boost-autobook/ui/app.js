@@ -1680,7 +1680,7 @@ function renderSettings(p) {
   const su = setupState(); const setupLeft = CHROME ? 0 : SETUP.filter(([k]) => !su[k]).length;
   const upd = S.update;
   const mine = S.app.build || 0;
-  const autoOn = c.autoBook !== false, revOn = reviewOn(), hasRp = typeof rp === "function";
+  const autoOn = c.autoBook !== false, revOn = reviewOn(), liveOn = !CHROME && revOn && c.liveLesson !== false, hasRp = typeof rp === "function";
   const needsFix = !CHROME && setupLeft > 0;
   const sw = (on) => `<span class="switch ${on ? "on" : ""}"><span class="track"></span></span>`;
   const w = st.studioWindow;
@@ -1709,7 +1709,9 @@ function renderSettings(p) {
     <section><h2 class="sect st-sect">${esc(t("st_around"))}</h2>
       <div class="list st-tl">
         ${hasRp ? `<button class="st-tli ${revOn ? "" : "off"}" id="repeatRow" role="switch" aria-checked="${revOn && c.repeatReminder !== false}" ${revOn ? "" : 'aria-disabled="true"'}><span class="st-when">${minsLabel("st_before", "−5")}</span><span class="st-rail"><i></i></span><div class="grow"><div class="lbl">${esc(t("st_weights"))}</div>${revOn ? "" : `<div class="why">${esc(t("st_weightsNeeds"))}</div>`}</div>${sw(revOn && c.repeatReminder !== false)}</button>` : ""}
-        <div class="st-tli st-lesson"><span class="st-when"></span><span class="st-rail"><i class="sq"></i></span><div class="grow"><div class="lbl">${esc(t("lesson"))}</div></div></div>
+        ${CHROME ? `<div class="st-tli st-lesson"><span class="st-when"></span><span class="st-rail"><i class="sq"></i></span><div class="grow"><div class="lbl">${esc(t("lesson"))}</div></div></div>`
+          : `<button class="st-tli st-lesson ${revOn ? "" : "off"}" id="liveRow" role="switch" aria-checked="${liveOn}" ${revOn ? "" : 'aria-disabled="true"'}><span class="st-when"></span><span class="st-rail"><i class="sq"></i></span><div class="grow"><div class="lbl">${esc(t("st_live"))}</div><div class="why">${esc(revOn ? t(liveOn ? (c.liveAuto === true ? "st_liveWhyAuto" : "st_liveWhyTap") : "st_liveOff") : t("st_weightsNeeds"))}</div></div>${sw(liveOn)}</button>
+        ${liveOn ? `<button class="st-tli st-lesson" id="liveAutoRow" role="switch" aria-checked="${c.liveAuto === true}"><span class="st-when"></span><span class="st-rail"><i></i></span><div class="grow"><div class="lbl">${esc(t("st_liveAuto"))}</div></div>${sw(c.liveAuto === true)}</button>` : ""}`}
         <button class="st-tli" id="reviewRow" role="switch" aria-checked="${revOn}"><span class="st-when">${minsLabel("st_after", "+75")}</span><span class="st-rail end"><i></i></span><div class="grow"><div class="lbl">${esc(t("st_ask"))}</div><div class="why">${esc(t(CHROME ? (revOn ? "st_askChromeOn" : "st_askChromeOff") : (revOn ? "st_askPhoneOn" : "st_askPhoneOff")))}</div></div>${sw(revOn)}</button>
       </div></section>
     ${hasRp ? `<section><h2 class="sect st-sect">${esc(t("st_inClass"))}</h2>
@@ -1751,6 +1753,9 @@ function renderSettings(p) {
   on(p, "[data-bk]", "click", () => openBooking(p));
   if ($p("#repeatRow")) $p("#repeatRow").onclick = () => { if (!revOn) { toast(t("st_weightsNeeds")); return; } flip({ repeatReminder: c.repeatReminder === false }); };
   if ($p("#kbRow")) $p("#kbRow").onclick = () => flip({ kbColors: c.kbColors === false });
+  // Live lesson card (signed 15 Dec 2026, phone): on unless switched off; Start by itself is opt-in.
+  if ($p("#liveRow")) $p("#liveRow").onclick = () => { if (!revOn) { toast(t("st_weightsNeeds")); return; } flip({ liveLesson: c.liveLesson === false }); };
+  if ($p("#liveAutoRow")) $p("#liveAutoRow").onclick = () => flip({ liveAuto: c.liveAuto !== true });
   $p("#reviewRow").onclick = () => { const next = !revOn; flip({ workoutReview: next }, t(next ? "rv_onToast" : "rv_offToast")); };
   if ($p("#setupRow")) $p("#setupRow").onclick = openSetup;
   if ($p("#fixBtn")) $p("#fixBtn").onclick = openSetup;

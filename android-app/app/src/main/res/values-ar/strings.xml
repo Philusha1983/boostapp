@@ -2,4 +2,5 @@
 <resources>
     <string name="booking_now">جارٍ حجز درسك…</string>
     <string name="getting_ready">جارٍ تجهيز درسك…</string>
+    <string name="live_updating">جارٍ تحديث الدرس المباشر…</string>
 </resources>

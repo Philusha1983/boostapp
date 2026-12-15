@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Kettlebell: the live lesson card's tracker (moves along the parts, like a courier). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M12,3C9.24,3 7,5.24 7,8c0,0.53 0.08,1.04 0.23,1.52C5.86,10.8 5,12.6 5,14.6 5,18.13 7.87,21 11.4,21h1.2c3.53,0 6.4,-2.87 6.4,-6.4 0,-2 -0.86,-3.8 -2.23,-5.08C16.92,9.04 17,8.53 17,8 17,5.24 14.76,3 12,3zM12,5c1.66,0 3,1.34 3,3 0,0.2 -0.02,0.39 -0.06,0.58C14.06,8.21 13.08,8 12,8s-2.06,0.21 -2.94,0.58C9.02,8.39 9,8.2 9,8 9,6.34 10.34,5 12,5z" />
+</vector>

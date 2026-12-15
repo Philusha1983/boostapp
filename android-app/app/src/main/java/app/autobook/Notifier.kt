@@ -27,6 +27,7 @@ object Notifier {
             NotificationManager.IMPORTANCE_DEFAULT).apply {
             description = "How did your lesson go? Asked about 75 minutes after a booked lesson starts"
         })
+        LiveCard.channel(ctx)
     }
 
     /** Shows one notification; the same [id] replaces the previous one. Returns the id used. */

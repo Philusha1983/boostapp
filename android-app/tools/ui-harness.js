@@ -162,6 +162,7 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
           .then(r => window.__abResolve(cb, JSON.stringify({ result: r === undefined ? null : r })), e => window.__abResolve(cb, JSON.stringify({ result: null, error: String(e) })));
       },
       notify: (id, t, b) => console.log("[notify]", t, b), notifyClear: (id) => { (window.__cleared = window.__cleared || []).push(id); },
+      notifyLive: (json) => { (window.__live = window.__live || []).push(JSON.parse(json)); }, notifyLiveClear: () => { window.__liveCleared = (window.__liveCleared || 0) + 1; },
       notifyReview: (id, t, b, key, actions) => { (window.__reviews = window.__reviews || []).push({ id, t, b, key, actions: JSON.parse(actions) }); console.log("[notify review]", t, "|", b); },
       cookieGet: () => "null", oauthRedirect: () => "http://127.0.0.1:53682/", authFlow: () => {},
     };
@@ -560,6 +561,7 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
     const told = (await engine.evaluate(() => window.__reviews || [])).filter(x => String(x.key).startsWith("plan:"));
     console.log("repeat notification:", JSON.stringify(told.map(x => [x.t, x.b])));
     if (!told.length || !/80 kg → 85 kg ▲/.test(told[0].b) || !/\S+ 16 → \S+ 20 ▲/.test(told[0].b)) errors.push("repeat notification missing or wrong");
+    if (told.length && !told[0].actions.some(a => a.id === "liveStart")) errors.push("5-minute reminder does not offer Start live lesson");
     await ui.evaluate(async () => { S.loading = false; renderCurrentTab(); }); await ui.waitForTimeout(1500); await shot("28-repeat-card");
     if (!(await click(".rp-line"))) errors.push("no weekly repeat line on today's card");
     await ui.waitForTimeout(1200); await shot("29-repeat-today-plan");
@@ -708,6 +710,62 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
     if (!(q.quickSum && q.quickSum.bests && q.quickSum.bests.length) || !(await ui.evaluate(() => !!document.querySelector(".pill")))) errors.push("quick sheet: new best not shown");
     await click('[data-a="edit"]');
     if (!(await ui.evaluate(() => window.__h_full))) errors.push("quick sheet: Open full review did not hand over");
+  }
+  { // Live lesson card (signed 15 Dec 2026): a FUNCTIONAL that started 12 minutes ago.
+    const LIVE_HTML = `<p><b>\${head} · FUNCTIONAL · WEEK 4: DELOAD</b></p>
+<p><b>A · STRENGTH</b> | 3 straight sets per exercise · rest 1:30</p>
+<p><b>A1.</b> Barbell Back Squat · 5–5–5, about 15% under Week 3</p><p><b>A2.</b> Dual KB Front-Rack Forward Lunges · 6/side</p>
+<p><b>B · ACCESSORY</b> | 3 paired rounds · rest 60 seconds</p><p><b>B1.</b> Dual DB Step-Ups · 8/side</p><p><b>B2.</b> Barbell Pendlay Row · 8</p>
+<p><b>C · CONDITIONING</b> | EMOM 12 · 3 stations</p><p><b>C1.</b> Rower · 10 cal</p><p><b>C2.</b> Burpees · 8</p><p><b>C3.</b> Sit-Ups · 12</p>`;
+    const L = await engine.evaluate(async (html) => {
+      window.__live = []; window.__liveCleared = 0;
+      const startAt = Date.now() - 12 * 60e3, date = lpStudioDate(startAt);
+      const time = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Jerusalem", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(startAt);
+      const plans = await getLessonPlans();
+      const head = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"][new Date(date + "T12:00:00Z").getUTCDay()] + " " + date.slice(8, 10) + "." + date.slice(5, 7);
+      html = html.replace("${head}", head);
+      plans[lpKey(date, time, "LIVE FUNCTIONAL")] = { date, time, className: "LIVE FUNCTIONAL", text: lpHtmlToText(html), links: [], final: false, dateMatches: true, headerDate: date, capturedAt: Date.now() };
+      await chrome.storage.local.set({ [LP_KEY]: plans });
+      const regs = (await chrome.storage.local.get("bsab_registrations")).bsab_registrations;
+      regs.items.push({ className: "LIVE FUNCTIONAL", date, time, startAt, bookingActId: 97 });
+      await chrome.storage.local.set({ bsab_registrations: regs });
+      return { key: lpKey(date, time, "LIVE FUNCTIONAL"), startAt };
+    }, LIVE_HTML);
+    const lact = (action, key) => engine.evaluate(([a, k]) => new Promise(r => { const o = window.__h_reply; window.__h_reply = (id, j) => { if (id !== "lv") return o(id, j); window.__h_reply = o; r(JSON.parse(j)); };
+      window.__abDispatch("lv", JSON.stringify({ cmd: "workoutAction", key: k || "", action: a }), "{}"); }), [action, key]);
+    const card = () => engine.evaluate(() => (window.__live || []).slice(-1)[0] || null);
+    const lst = () => engine.evaluate(() => chrome.storage.local.get("bsab_live_lesson").then(o => o.bsab_live_lesson));
+    const started = await lact("liveStart", "plan:" + L.key);
+    let c = await card();
+    console.log("live start:", JSON.stringify(started), "|", c && c.title, "|", c && c.text.replace(/\n/g, " / "), "|", c && c.actions.map(a => a.id).join(","), "| segs", c && c.segments.length, "chip", c && c.chip);
+    if (!c || c.segments.length < 4 || !c.actions.some(a => a.id === "live:next")) errors.push("live card not shown with parts and Next part");
+    await lact("live:next"); await lact("live:next"); c = await card(); let ls = await lst();
+    console.log("live next:", c && c.title, "|", c && c.actions.map(a => a.label).join(" / "), "| taps", JSON.stringify(ls.taps));
+    if (!c || !c.actions.some(a => a.id === "live:planned:A")) errors.push("live card: part A not offered for logging after Next part");
+    const pl = await lact("live:planned:A");
+    let e = await engine.evaluate((k) => chrome.storage.local.get("bsab_workout_log").then(o => o.bsab_workout_log[k]), L.key);
+    console.log("live A as planned:", JSON.stringify({ ok: pl.ok, status: e && e.status, parts: e && e.parts, A1: e && e.items && e.items.A1, liveParts: e && e.liveParts }));
+    if (!e || e.status !== "partial" || !e.items || !e.items.A1 || e.parts.A !== "done") errors.push("live card: A as planned not saved as a partial log");
+    c = await card(); if (c && c.actions.some(a => a.id === "live:planned:A")) errors.push("live card still asks about A after logging it");
+    // Change on part A: the sheet shows just A's lifts.
+    await ui.evaluate((d) => { document.documentElement.dataset.h_dark = d ? "1" : ""; }, DARK);
+    // The quick test left quick.html open: a hash change alone would not reload it.
+    await ui.goto("https://appassets.androidplatform.net/ui/quick.html#" + encodeURIComponent(L.key + "|part=A")); await ui.reload();
+    await ui.evaluate(() => { document.body.style.background = "repeating-linear-gradient(0deg,#dfe7ef 0 40px,#eef2f6 40px 80px)"; });
+    await ui.waitForTimeout(1200); await shot("40-live-part-sheet");
+    const rows = await ui.evaluate(() => [...document.querySelectorAll(".lift .nm")].map(x => x.textContent));
+    if (!rows.length || rows.some(n => !/Squat|Lunges/.test(n))) errors.push("live part sheet does not show only part A: " + rows.join(", "));
+    await click('.stp[data-d="1"]'); await click('.big'); await ui.waitForTimeout(800); await shot("41-live-part-saved");
+    e = await engine.evaluate((k) => chrome.storage.local.get("bsab_workout_log").then(o => o.bsab_workout_log[k]), L.key);
+    console.log("live A changed:", JSON.stringify({ status: e.status, liveParts: e.liveParts, A: Object.keys(e.items || {}).filter(k => k[0] === "A").map(k => [k, e.items[k].kg, e.items[k].st]) }));
+    if (!e.liveParts || e.liveParts.A !== "changed" || !Object.values(e.items).some(it => it.st === "changed")) errors.push("live part sheet did not save part A");
+    // Pending lessons with live parts wait for the after-lesson question (no banner mid-lesson).
+    const pend = await engine.evaluate(() => new Promise(r => { const o = window.__h_reply; window.__h_reply = (id, j) => { if (id !== "wp") return o(id, j); window.__h_reply = o; r(JSON.parse(j)); }; window.__abDispatch("wp", JSON.stringify({ cmd: "workoutPending" }), "{}"); }));
+    if (pend.some(x => x.key === L.key)) errors.push("live lesson shows the Log now banner during the lesson");
+    await lact("live:stop"); ls = await lst();
+    const parts = await engine.evaluate((k) => chrome.storage.local.get("bsab_lesson_parts").then(o => (o.bsab_lesson_parts || {})[k]), L.key);
+    console.log("live stop:", JSON.stringify({ ended: !!ls.ended, cleared: await engine.evaluate(() => window.__liveCleared), healthParts: parts && parts.segs }));
+    if (!ls.ended || !parts || parts.guess !== "live") errors.push("live stop: card not ended or real part times not saved for the Health chart");
   }
   const t0 = Date.now();
   await ui.waitForFunction(() => !document.querySelector("#refreshBtn .spin"), null, { timeout: 120000 }).catch(() => errors.push("refresh still spinning after 120 s"));

@@ -19,30 +19,35 @@
       howHard: "How hard was it?", easy: "Easy", solid: "Solid", brutal: "Brutal", ring: "this month", logged: "{cls} logged", ofMonth: "{n} of {m} lessons logged this month",
       best: "New best: {name}", level: "First time on {c}! Next: {next}", close: "Close", undo: "Undo", edit: "Edit in full review", already: "{cls} is already logged", today: "Today {time}", yday: "Yesterday {time}",
       fail: "Couldn't save. Try again.", absentDone: "OK, marked as not there",
+      partT: "Log part {p}", partS: "{cls} · today's targets filled in", savePart: "Save part {p}", partSaved: "Part {p} saved ✓",
       colors: { pink: "pink", blue: "blue", yellow: "yellow", purple: "purple", green: "green", orange: "orange", red: "red", grey: "grey" } },
     he: { noKg: "בלי משקל", title: "איך היה {cls}?", subT: "{day} · היעדים של היום מולאו", subL: "{day} · המשקלים מהפעם הקודמת מולאו", subN: "{day} · אין תוכנית, רק איך הרגיש",
       asPlanned: "עשיתי לפי התוכנית", saveCh: "לשמור שינויים", full: "לביקורת המלאה", absent: "לא הייתי", lighter: "קל יותר", heavier: "כבד יותר", asp: "לפי התוכנית",
       howHard: "כמה היה קשה?", easy: "קל", solid: "טוב", brutal: "קשוח", ring: "החודש", logged: "{cls} תועד", ofMonth: "{n} מתוך {m} שיעורים תועדו החודש",
       best: "שיא חדש: {name}", level: "פעם ראשונה על {c}! הבא: {next}", close: "סגירה", undo: "ביטול", edit: "לערוך בביקורת המלאה", already: "{cls} כבר תועד", today: "היום {time}", yday: "אתמול {time}",
       fail: "השמירה נכשלה. נסו שוב.", absentDone: "בסדר, סומן שלא היית",
+      partT: "תיעוד חלק {p}", partS: "{cls} · היעדים של היום מולאו", savePart: "לשמור את חלק {p}", partSaved: "חלק {p} נשמר ✓",
       colors: { pink: "ורוד", blue: "כחול", yellow: "צהוב", purple: "סגול", green: "ירוק", orange: "כתום", red: "אדום", grey: "אפור" } },
     uk: { noKg: "без ваги", title: "Як пройшло {cls}?", subT: "{day} · сьогоднішні цілі заповнено", subL: "{day} · ваги з минулого разу заповнено", subN: "{day} · без плану, лише відчуття",
       asPlanned: "Зробив за планом", saveCh: "Зберегти зміни", full: "Повний огляд", absent: "Мене не було", lighter: "Легше", heavier: "Важче", asp: "за планом",
       howHard: "Наскільки було важко?", easy: "Легко", solid: "Добре", brutal: "Жорстко", ring: "цього місяця", logged: "{cls} записано", ofMonth: "{n} з {m} занять записано цього місяця",
       best: "Новий рекорд: {name}", level: "Уперше {c}! Далі: {next}", close: "Закрити", undo: "Скасувати", edit: "Змінити в повному огляді", already: "{cls} вже записано", today: "Сьогодні {time}", yday: "Учора {time}",
       fail: "Не вдалося зберегти. Спробуйте ще.", absentDone: "Гаразд, позначено, що вас не було",
+      partT: "Записати частину {p}", partS: "{cls} · сьогоднішні цілі заповнено", savePart: "Зберегти частину {p}", partSaved: "Частину {p} збережено ✓",
       colors: { pink: "рожева", blue: "синя", yellow: "жовта", purple: "фіолетова", green: "зелена", orange: "помаранчева", red: "червона", grey: "сіра" } },
     ru: { noKg: "без веса", title: "Как прошло {cls}?", subT: "{day} · сегодняшние цели заполнены", subL: "{day} · веса с прошлого раза заполнены", subN: "{day} · без плана, только ощущения",
       asPlanned: "Сделал по плану", saveCh: "Сохранить изменения", full: "Полный обзор", absent: "Меня не было", lighter: "Легче", heavier: "Тяжелее", asp: "по плану",
       howHard: "Насколько было тяжело?", easy: "Легко", solid: "Нормально", brutal: "Жёстко", ring: "в этом месяце", logged: "{cls} записано", ofMonth: "{n} из {m} занятий записано в этом месяце",
       best: "Новый рекорд: {name}", level: "Впервые {c}! Дальше: {next}", close: "Закрыть", undo: "Отменить", edit: "Изменить в полном обзоре", already: "{cls} уже записано", today: "Сегодня {time}", yday: "Вчера {time}",
       fail: "Не удалось сохранить. Попробуйте ещё.", absentDone: "Хорошо, отмечено, что вас не было",
+      partT: "Записать часть {p}", partS: "{cls} · сегодняшние цели заполнены", savePart: "Сохранить часть {p}", partSaved: "Часть {p} сохранена ✓",
       colors: { pink: "розовая", blue: "синяя", yellow: "жёлтая", purple: "фиолетовая", green: "зелёная", orange: "оранжевая", red: "красная", grey: "серая" } },
     ar: { noKg: "بلا وزن", title: "كيف كان {cls}؟", subT: "{day} · أهداف اليوم معبّأة", subL: "{day} · أوزان المرة الماضية معبّأة", subN: "{day} · لا خطة، فقط كيف شعرت",
       asPlanned: "نفّذت حسب الخطة", saveCh: "حفظ التغييرات", full: "المراجعة الكاملة", absent: "لم أحضر", lighter: "أخف", heavier: "أثقل", asp: "حسب الخطة",
       howHard: "ما مدى الصعوبة؟", easy: "سهل", solid: "جيد", brutal: "قاسٍ", ring: "هذا الشهر", logged: "تم تسجيل {cls}", ofMonth: "سُجّل {n} من {m} دروس هذا الشهر",
       best: "رقم جديد: {name}", level: "أول مرة على {c}! التالي: {next}", close: "إغلاق", undo: "تراجع", edit: "تعديل في المراجعة الكاملة", already: "{cls} مسجّل بالفعل", today: "اليوم {time}", yday: "أمس {time}",
       fail: "تعذّر الحفظ. حاول مجددًا.", absentDone: "حسنًا، تم تسجيل عدم الحضور",
+      partT: "تسجيل الجزء {p}", partS: "{cls} · أهداف اليوم معبّأة", savePart: "حفظ الجزء {p}", partSaved: "تم حفظ الجزء {p} ✓",
       colors: { pink: "وردي", blue: "أزرق", yellow: "أصفر", purple: "بنفسجي", green: "أخضر", orange: "برتقالي", red: "أحمر", grey: "رمادي" } }
   };
   // Same colours as the review's kettlebell chips (repeat.js).
@@ -51,7 +56,7 @@
   const RACK = [4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48];
   const FACES = [["easy", "😌"], ["solid", "💪"], ["brutal", "🥵"]];
 
-  let W = QL.en, D = null, key = "", kg = {}, effort = null, busy = false;
+  let W = QL.en, D = null, key = "", part = "", kg = {}, effort = null, busy = false;
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const fill = (s, p) => String(s).replace(/\{(\w+)\}/g, (m, k) => p[k] != null ? p[k] : m);
   const fmt = (v) => (Math.round(v * 100) / 100).toString();
@@ -80,7 +85,21 @@
   };
   const changed = () => D.lifts.some(l => kg[l.key] !== l.target);
 
+  // Live lesson card › Change (signed 15 Dec 2026): just one part, no effort yet.
+  function renderPart() {
+    const pl = part + (D.partLabel ? " · " + D.partLabel : "");
+    body.innerHTML = `<div class="hd"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 7a4 4 0 0 1 8 0"/><circle cx="12" cy="14" r="6"/></svg></span>
+      <div><b>${esc(fill(W.partT, { p: pl }))}</b><small>${esc(fill(W.partS, { cls: D.className }))}</small></div></div>
+      ${D.lifts.map(l => {
+        const v = kg[l.key];
+        const right = l.unit ? `<button class="stp" data-k="${esc(l.key)}" data-d="-1" aria-label="${esc(W.lighter + " " + l.name)}"><span>−</span></button>${kgChip(l, v)}<button class="stp" data-k="${esc(l.key)}" data-d="1" aria-label="${esc(W.heavier + " " + l.name)}"><span>+</span></button>`
+          : `<span class="asp">${esc(W.asp)}</span>`;
+        return `<div class="lift"><span class="ok" aria-hidden="true">${!l.unit || v === l.target ? "✓" : ""}</span><div class="nm">${esc(l.name)}</div>${right}</div>`;
+      }).join("")}
+      <button class="big" data-a="savePart">${esc(fill(W.savePart, { p: part }))}</button>`;
+  }
   function renderForm() {
+    if (part) { renderPart(); return; }
     const sub = !D.hasPlan ? W.subN : D.lifts.some(l => l.kg != null) ? (D.lifts.some(l => l.target != null) ? W.subT : W.subL) : W.subT;
     body.innerHTML = `<div class="hd"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 7a4 4 0 0 1 8 0"/><circle cx="12" cy="14" r="6"/></svg></span>
       <div><b>${esc(fill(W.title, { cls: D.className }))}</b><small>${esc(fill(sub, { day: dayLabel() }))}</small></div></div>
@@ -118,8 +137,9 @@
   }
 
   async function load(k) {
-    key = k;
-    D = await send({ cmd: "workoutQuickGet", key });
+    const m = /^(.*)\|part=([A-Z])$/.exec(k);
+    key = m ? m[1] : k; part = m ? m[2] : "";
+    D = await send({ cmd: "workoutQuickGet", key, part: part || undefined });
     if (!D || !D.ok) { close(); return; }
     W = QL[D.lang] || QL.en;
     document.documentElement.lang = D.lang || "en";
@@ -131,7 +151,7 @@
     kg = {}; D.lifts.forEach(l => { kg[l.key] = l.kg; });
     const ids = Object.keys(D.efforts || {});
     effort = D.effort ? (ids.find(id => D.efforts[id] === D.effort) || null) : null;
-    if (D.status === "done" || D.status === "partial") renderDone(D.summary, !D.summary); else renderForm();
+    if (!part && (D.status === "done" || (D.status === "partial" && !D.live))) renderDone(D.summary, !D.summary); else renderForm();
     requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add("in")));
   }
   function close() {
@@ -144,6 +164,17 @@
   body.addEventListener("click", async (ev) => {
     const b = ev.target.closest("button"); if (!b || busy) return;
     if (b.dataset.d) { const l = D.lifts.find(x => x.key === b.dataset.k); if (l) { kg[l.key] = step(l, kg[l.key], Number(b.dataset.d)); renderForm(); } return; }
+    if (b.dataset.a === "savePart") {
+      busy = true;
+      const over = {}; D.lifts.forEach(l => { if (kg[l.key] != null && kg[l.key] !== l.target) over[l.key] = kg[l.key]; });
+      const r = await send({ cmd: "workoutPartSave", key, part, kg: over });
+      busy = false;
+      if (!r || !r.ok) { b.textContent = W.fail; return; }
+      body.innerHTML = `<div class="done" role="status"><b>${esc(fill(W.partSaved, { p: part }))}</b></div>`;
+      if (K && K.haptic) K.haptic();
+      setTimeout(close, 1200);
+      return;
+    }
     if (b.dataset.eff) { effort = effort === b.dataset.eff ? null : b.dataset.eff; renderForm(); return; }
     const a = b.dataset.a;
     if (a === "close") close();

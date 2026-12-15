@@ -270,6 +270,8 @@ object Engine {
         @JavascriptInterface fun notify(id: String, title: String, message: String): String =
             Notifier.show(app, id, title, message)
         @JavascriptInterface fun notifyClear(id: String) = Notifier.clear(app, id)
+        @JavascriptInterface fun notifyLive(json: String) = LiveCard.show(app, json)
+        @JavascriptInterface fun notifyLiveClear() = LiveCard.clear(app)
         @JavascriptInterface fun notifyReview(id: String, title: String, message: String, key: String, actionsJson: String): String =
             Notifier.showReview(app, id, title, message, key, actionsJson)
 
