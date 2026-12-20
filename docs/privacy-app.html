@@ -212,7 +212,9 @@ Each is governed by its own privacy policy, not this one:</p>
       video plays inside the app from youtube-nocookie.com, YouTube's privacy-enhanced
       mode. YouTube receives what any video view sends (your phone's internet address,
       device details and that the video was opened from Auto-Book). The app sends
-      YouTube nothing else.</li>
+      YouTube nothing else. The after-lesson screens also show a small preview
+      picture for exercises that have a video, loaded from YouTube's image server
+      (i.ytimg.com) without saying which page asked for it.</li>
   <li><strong>Google Play services</strong>, on your phone, while the studio's sign-in
       page is open: it watches for the text with your sign-in code and shows Android's
       "Allow Auto-Book to read this message?" prompt. The app receives only a message
@@ -229,6 +231,9 @@ Each is governed by its own privacy policy, not this one:</p>
       wait for a connection instead of failing when you are offline.</li>
   <li><strong>Notifications</strong>: tell you about bookings, a waiting list,
       a failed booking, being signed out, or a new app build.</li>
+  <li><strong>Live lesson card</strong> (promoted notifications, no prompt): during a
+      booked lesson, show its parts and the time left in the status bar and on the
+      lock screen, so you can log a part between sets.</li>
   <li><strong>Alarms and reminders</strong> (exact alarms): wake the app at the
       moment a registration window opens.</li>
   <li><strong>Foreground service</strong>: keep the app awake for up to a few
@@ -265,7 +270,8 @@ for the developer to delete and no request to file: removing the app is the dele
   <strong>One limitation worth stating plainly.</strong> The app's data is as
   private as your phone. Android keeps it out of reach of other apps, but anyone
   with your unlocked phone can open Auto-Book and see your bookings and history.
-  The app cannot protect against that, and does not claim to.
+  During a lesson, the live lesson card shows the lesson's name and parts on the
+  lock screen too. The app cannot protect against that, and does not claim to.
 </div>
 
 <h2>Children</h2>
