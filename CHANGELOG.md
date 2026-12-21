@@ -7,6 +7,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/) · Versioning: [SemVer](
 ## [Unreleased]
 
 ### Changed (branch feat/android-app, not released yet)
+- **More kettlebell weights in the lesson log (tester feedback, 21 Dec 2026).**
+  − / + in the review and the quick sheet now go through real sizes (1 kg apart
+  up to 12, plus 7.5; then 2 kg up to 32) instead of 4 kg jumps, so 7.5 no
+  longer goes straight to 3.5. Weight suggestions still move by the 4 kg rack.
 - **Settings regrouped (Philip's design, 15 Dec 2026).** One shared screen for
   the app and the extension: Auto-book card (registration window, daily limit),
   an "Around each lesson" timeline (weights 5 min before, review ~75 min after),

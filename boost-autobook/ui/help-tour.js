@@ -24,6 +24,12 @@
 // ---------------------------------------------------------------------------- What's new
 // Keyed by app build number (the test build N in the release title). Newest first.
 const WHATS_NEW = [
+  { build: 84, items: {
+    en: ["Lesson log: − and + on a kettlebell weight now go through many more sizes (6, 7, 7.5, 8, 9, 10, 12, 14…) instead of jumping 4 kg. You can still tap the number and type any weight."],
+    he: ["סיכום שיעור: − ו-+ במשקל של קטלבל עוברים עכשיו על הרבה יותר משקלים (6, 7, 7.5, 8, 9, 10, 12, 14…) במקום לקפוץ ב-4 ק״ג. אפשר גם לגעת במספר ולהקליד כל משקל."],
+    uk: ["Підсумок заняття: − та + для ваги гирі тепер проходять значно більше розмірів (6, 7, 7.5, 8, 9, 10, 12, 14…), а не стрибають по 4 кг. Можна також торкнутися числа й ввести будь-яку вагу."],
+    ru: ["Итоги занятия: − и + для веса гири теперь проходят гораздо больше размеров (6, 7, 7.5, 8, 9, 10, 12, 14…), а не прыгают по 4 кг. Можно также нажать на число и ввести любой вес."],
+    ar: ["ملخص الدرس: − و+ لوزن الكيتلبل يمرّان الآن على أوزان أكثر بكثير (6، 7، 7.5، 8، 9، 10، 12، 14…) بدل القفز 4 كغ. ويمكنك أيضًا لمس الرقم وكتابة أي وزن."] } },
   { build: 77, items: {
     en: ["Live lesson card: tap Start live lesson on the reminder 5 minutes before class, and the lesson follows you in the notification area like a delivery tracker: each part of the plan as a coloured segment, a countdown to the end of the part, and on Android 16 a chip in the status bar and a card on the lock screen.",
       "When a part with weights ends, the phone buzzes once and the card offers ✓ as planned (today's targets, one tap) or Change (a small sheet with just that part). The question after class then only asks for the rest.",

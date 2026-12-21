@@ -423,8 +423,7 @@ async function openReview(key) {
     const inp = $("input", row);
     const mark = () => { const st = row.closest(".rv-card"); const tag = st && $(".rv-st", st); if (tag && a.st === "changed") { tag.textContent = rt("changed"); tag.className = "rv-st changed"; } };
     on(row, "[data-d]", "click", (ev, b) => {
-      const base = a.kg != null ? a.kg : 0;
-      a.kg = Math.max(0, Math.round((base + Number(b.dataset.d) * q.kg.step) * 100) / 100);
+      a.kg = W.tapKg(q, a.kg, Number(b.dataset.d));
       inp.value = fmtKg(a.kg);
       // The plan never says the weight, so setting it is not a change from the plan.
       dirty = true;

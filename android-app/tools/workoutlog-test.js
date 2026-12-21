@@ -113,6 +113,17 @@ B2. Max Reps Strict Bar Pull Ups | RPE 8`);
   assert.equal(b1.kg.unit, "kg per hand"); assert.deepEqual(b1.lastWeek, { week: 3, note: "50 / 30", mark: "up" });
   assert.equal(b2.kind, "max"); assert.equal(b2.kg, undefined);
 });
+t("kettlebell − / + walks through real sizes", () => {
+  const q = { equipment: "kettlebell", kg: { step: 4 } }, up = (v) => W.tapKg(q, v, 1), dn = (v) => W.tapKg(q, v, -1);
+  assert.equal(dn(7.5), 7); assert.equal(up(7.5), 8); assert.equal(up(3.5), 4); assert.equal(dn(3.5), 3);
+  assert.equal(up(12), 14); assert.equal(dn(16), 14); assert.equal(up(48), 52); assert.equal(dn(2), 2);
+  assert.equal(up(null), 4); assert.equal(dn(null), null);
+  assert.equal(W.tapKg({ equipment: "barbell", kg: { step: 2.5 } }, 60, 1), 62.5);
+  assert.equal(W.tapKg({ equipment: "dumbbell", kg: { step: 2 } }, 1, -1), 0);
+  // The quick sheet keeps its own copy (it loads without workoutlog.js).
+  const src = require("fs").readFileSync(require("path").join(__dirname, "../app/src/main/assets/ui/quick.js"), "utf8");
+  assert.deepEqual(JSON.parse(/const RACK = (\[[^\]]+\])/.exec(src)[1]), W.KB_TAPS);
+});
 t("weight steps follow Settings (decision 4/9)", () => {
   const plan = P.parsePlan(DEC), r = W.buildReview(plan, null, { barbell: 5, dumbbell: 1 });
   assert.equal(r.parts[0].items[0].kg.step, 5);

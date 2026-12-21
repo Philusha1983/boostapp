@@ -203,6 +203,20 @@
     return s[eq && eq.kind] || (eq && eq.kind === "plate" ? 5 : 2.5);
   }
 
+  // One tap on − / +. Kettlebells walk through sizes people really hold (tester
+  // feedback 21 Dec 2026: 7.5 jumped straight to 3.5); the rest move by a step.
+  // Same list in android-app assets/ui/quick.js. Suggestions keep the 4 kg rack (nextBell).
+  const KB_TAPS = [2, 3, 4, 5, 6, 7, 7.5, 8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 36, 40, 44, 48];
+  function tapKg(q, kg, dir) {
+    const step = q.kg.step;
+    if (q.equipment === "kettlebell" && step === 4) {
+      if (kg == null) return dir > 0 ? 4 : null;                 // empty: start at a real bell
+      if (dir > 0) { const up = KB_TAPS.find((b) => b > kg + 1e-9); return up != null ? up : kg + 4; }
+      const dn = KB_TAPS.filter((b) => b < kg - 1e-9); return dn.length ? dn[dn.length - 1] : kg;
+    }
+    return Math.max(0, Math.round(((kg != null ? kg : 0) + dir * step) * 100) / 100);
+  }
+
   // How many boxes to show: sets for loaded / bw work, rounds for max effort.
   function countFor(block, p) {
     if (p.repsPerSet) return p.repsPerSet.length;
@@ -495,5 +509,5 @@
   }
   const kbColor = (kg) => KB_COLORS[Math.round(kg)] && Math.abs(Math.round(kg) - kg) < 1e-9 ? KB_COLORS[Math.round(kg)] : null;
 
-  return { cueOf, suggest, kbColor, KB_COLORS, BELL_KG, nextBell, readPrescription, prescriptionOf, cleanName, prescText, equipment, exKey, classify, buildReview, linksFromHtml, mapLinks, youtubeId, youtubeThumb, ALIASES };
+  return { cueOf, suggest, kbColor, KB_COLORS, BELL_KG, nextBell, KB_TAPS, tapKg, readPrescription, prescriptionOf, cleanName, prescText, equipment, exKey, classify, buildReview, linksFromHtml, mapLinks, youtubeId, youtubeThumb, ALIASES };
 });

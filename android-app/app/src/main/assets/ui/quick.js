@@ -53,7 +53,8 @@
   // Same colours as the review's kettlebell chips (repeat.js).
   const KB_HEX = { 8: ["#f2a5c0", "#3a0f1f"], 12: ["#2f6fd6", "#fff"], 16: ["#f5d32a", "#3a3000"], 20: ["#7b4fc4", "#fff"], 24: ["#2e9b4e", "#fff"], 28: ["#f08a24", "#2b1400"], 32: ["#d63a2f", "#fff"], 36: ["#8c9196", "#fff"] };
   const KB_NAME = { 8: "pink", 12: "blue", 16: "yellow", 20: "purple", 24: "green", 28: "orange", 32: "red", 36: "grey" };
-  const RACK = [4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48];
+  // Same sizes as − / + in the review (KB_TAPS in workoutlog.js).
+  const RACK = [2, 3, 4, 5, 6, 7, 7.5, 8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 36, 40, 44, 48];
   const FACES = [["easy", "😌"], ["solid", "💪"], ["brutal", "🥵"]];
 
   let W = QL.en, D = null, key = "", part = "", kg = {}, effort = null, busy = false;
