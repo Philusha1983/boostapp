@@ -481,12 +481,12 @@ const PLAN = [
       await q.A.back(800); await q.dump();
     } },
   { id: "D-31", area: "History", layer: "device", safety: "read-only", title: "History › Stats and the month story",
-    steps: ["History › Stats", "Tap the month story card", "Back", "Back to Health"], expect: ["Stats: lessons this month and the comparison", "Story opens and Back closes it"],
+    steps: ["History › Stats", "Tap the month story card", "Back", "Back to Health"], expect: ["Stats: story card, period buttons and tiles for the period", "Story opens and Back closes it"],
     async run(q) {
       await q.home(); await q.tab("tab_history");
       await q.toTop();
       await q.tap({ text: q.t("h_stats") }, { settle: 1800 }); q.shot("history-stats");
-      q.check(q.has({ text: q.tre("st_month") }) || q.has({ id: "hxStory" }), "Stats view shows this month");
+      q.check(q.has({ id: "hxStory" }), "Stats view shows the story card");
       if (q.has({ id: "hxStory" })) {
         await q.tap({ id: "hxStory" }, { settle: 3000 }); q.shot("story");
         await q.back(); q.check(q.has({ id: "hxStory" }) || q.has({ text: q.t("h_stats") }), "Back closes the story");

@@ -7,6 +7,18 @@ Format: [Keep a Changelog](https://keepachangelog.com/) · Versioning: [SemVer](
 ## [Unreleased]
 
 ### Changed (branch feat/android-app, not released yet)
+- **Training story (signed 23 Dec 2026).** The story in History › Stats covers
+  the chosen period only (a month, last 30 or 90 days); before, it retold the
+  whole history under the month's name. `story.js` picks up to 8 pages from the
+  history, workout log, heart rate and lesson plans: lessons and weeks in a row,
+  months, biggest lift, first heavier kettlebell, one hard exercise with a true
+  encouraging fact, more reps, effort, heart rate, hardest lesson, muscles, next
+  lesson. Deload weeks don't count as progress or loss; marked discomfort is
+  never used. `ui/story-ui.js` draws them (code-drawn athlete and equipment),
+  with period buttons and matching tiles in Stats, a card on My lessons on days
+  1–7 of a month (3+ lessons, after the lesson-log prompt), and "Save as a
+  picture" without weights or heart rate. App and extension's shared screens.
+  Tests: `story-test.js`, `ui-harness.js --story`.
 - **More kettlebell weights in the lesson log (tester feedback, 21 Dec 2026).**
   − / + in the review and the quick sheet now go through real sizes (1 kg apart
   up to 12, plus 7.5; then 2 kg up to 32) instead of 4 kg jumps, so 7.5 no

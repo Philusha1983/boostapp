@@ -376,9 +376,6 @@ header.top { position: relative; }
 .hx-menu button:last-child { border-bottom: 0; }
 #hxStats { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
 #hxStats[hidden] { display: none; }
-.hx-storycard { display: flex; align-items: center; gap: 12px; width: 100%; text-align: start; border-radius: 14px; padding: 14px; background: linear-gradient(135deg, var(--accent), var(--green-deep)); color: var(--accent-text); }
-.hx-storycard b { display: block; font-size: calc(16px * var(--fs)); }
-.hx-storycard .play { width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,.35); display: grid; place-items: center; flex: none; }
 .st-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 /* Stats tiles. Not ".st": that name is the status word in Subscription plan rows (.prow .st). */
 .st-tile { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px; min-width: 0; }
@@ -805,3 +802,50 @@ html[data-theme="dark"] .ssn-mark { background: #3a2f12; color: #ffe2a8; }
 .st-fold .chev, html[dir="rtl"] .st-fold .chev { transform: none; }
 .st-sethead .grow { flex: 1; min-width: 0; }
 .ssn-chips .chip:disabled { opacity: .45; }
+
+/* ---------- training story (story-ui.js, signed 23 Dec 2026) ---------- */
+.sty { position: fixed; inset: 0; z-index: 80; overflow: hidden; --up: 0px; outline: none; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+.sty.has-lk { --up: calc(72px + var(--safe-bottom)); } .sty.is-end { --up: calc(130px + var(--safe-bottom)); }
+.sty::after { content: ""; position: absolute; inset: auto 0 0; height: var(--up); background: var(--fl); }
+.sty-art { position: absolute; left: 0; bottom: calc(var(--up) - 1px); width: 100%; height: min(122vw, 60%); overflow: visible; }
+html.ab-full .sty-art { height: 60%; }
+.sty-prog { position: absolute; top: calc(var(--safe-top) + 12px); inset-inline: 16px; display: flex; gap: 4px; z-index: 2; }
+.sty-prog i { flex: 1; height: 4px; border-radius: 2px; background: color-mix(in srgb, currentColor 26%, transparent); overflow: hidden; }
+.sty-prog i::after { content: ""; display: block; height: 100%; width: 0; background: currentColor; }
+.sty-prog .d::after { width: 100%; } .sty-prog .n::after { width: 100%; animation: sty-run 7s linear; }
+.sty.hold .sty-prog .n::after { animation-play-state: paused; } .sty.still .sty-prog .n::after { animation: none; }
+@keyframes sty-run { from { width: 0; } }
+.sty-bar { position: absolute; top: calc(var(--safe-top) + 20px); inset-inline: 18px 6px; display: flex; align-items: center; z-index: 5; font-size: calc(11.5px * var(--fs)); font-weight: 600; }
+.sty-bar span { flex: 1; } .sty-bar button { width: 46px; height: 46px; display: grid; place-items: center; color: inherit; }
+.sty-bar svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.sty-cap { position: absolute; top: calc(var(--safe-top) + 72px); inset-inline: 22px; z-index: 2; pointer-events: none; }
+.sty-cap h2 { margin: 0 0 8px; font-size: calc(28px * var(--fs)); line-height: 1.06; font-weight: 800; text-wrap: balance; overflow-wrap: anywhere; color: inherit; }
+.sty-cap p { margin: 0; font-size: calc(13.5px * var(--fs)); line-height: 1.4; text-wrap: pretty; }
+.sty-z { position: absolute; top: calc(var(--safe-top) + 70px); bottom: 0; z-index: 3; }
+.sty-z.prev { inset-inline-start: 0; width: 32%; } .sty-z.next { inset-inline-end: 0; width: 68%; }
+.sty-lk { position: absolute; inset-inline: 18px; bottom: calc(16px + var(--safe-bottom)); z-index: 6; display: grid; gap: 8px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.sty-lk button { min-height: 48px; border-radius: 15px; padding: 4px 8px; font-weight: 700; font-size: calc(12px * var(--fs)); background: #0c1512; color: #fff; border: 1px solid #ffffff2e; }
+.sty-lk button:only-child, .sty-lk .w { grid-column: 1 / -1; } .sty-lk .w { background: #fff; color: #0c1512; }
+.sty button:focus-visible { outline: 3px solid currentColor; outline-offset: -4px; }
+.sty-in { animation: sty-in .45s var(--ease-out) both; } .sty-pop { animation: sty-in .4s var(--ease-out) both; }
+@keyframes sty-in { from { transform: translateY(22px); opacity: 0; } }
+.sty.still .sty-in, .sty.still .sty-pop { animation: none; }
+/* The card, period buttons and tiles in History > Stats. */
+.sty-card { position: relative; display: block; width: 100%; min-height: 132px; border-radius: 18px; overflow: hidden; background: #ff8a66; color: #2b0f06; text-align: start; padding: 16px; padding-inline-end: 132px; }
+.sty-card .sty-art { left: auto; inset-inline-end: 0; bottom: -10px; width: 132px; height: 148px; overflow: hidden; }
+.sty-ct { display: flex; flex-direction: column; gap: 3px; align-items: flex-start; font-size: calc(12px * var(--fs)); }
+.sty-ct b { font-size: calc(16.5px * var(--fs)); line-height: 1.15; text-wrap: balance; }
+.sty-play { display: inline-flex; align-items: center; gap: 6px; margin-top: 7px; min-height: 36px; padding: 0 14px; border-radius: 18px; background: #2b0f06; color: #fff; font-weight: 700; }
+.sty-play svg { width: 14px; height: 14px; fill: currentColor; }
+html[dir="rtl"] .sty-play svg { transform: scaleX(-1); }
+.sty-rng { display: flex; gap: 6px; overflow-x: auto; margin: 10px -16px; padding: 0 16px; scrollbar-width: none; }
+.sty-rng::-webkit-scrollbar { display: none; }
+.sty-rng button { flex: none; min-height: 44px; padding: 0 14px; border-radius: 22px; border: 1px solid var(--line); background: var(--card); color: var(--text2); font-size: calc(12px * var(--fs)); }
+.sty-rng button[aria-pressed="true"] { background: var(--chip-on); color: var(--chip-on-text); border-color: var(--chip-on-bd); font-weight: 700; }
+.sty-tiles .st-tile { display: block; font-weight: 400; } .sty-tiles .wide { grid-column: 1 / -1; }
+.sty-tiles .fav .st-v1 { font-size: calc(14px * var(--fs)); overflow-wrap: normal; hyphens: auto; }
+/* The balloon: the lesson-log prompt's shape in the story's own coral. */
+.rvf-story { background: #ff8a66; color: #2b0f06; min-height: 92px; padding-inline-start: 104px; box-shadow: 0 12px 32px rgba(60,20,5,.35); }
+.rvf-story .sty-art { left: auto; inset-inline-start: 0; bottom: 0; width: 104px; height: 126px; pointer-events: none; }
+.rvf-story .rvf-s { color: #5a2413; } .rvf-story .rvf-go { background: #2b0f06; color: #fff; } .rvf-story .rvf-x span { background: #2b0f06; }
+@media (prefers-reduced-motion: reduce) { .sty *, .sty *::after { animation: none !important; } }

@@ -31,7 +31,7 @@
   st.textContent = FULL
     ? `html.ab-full body{background:var(--page-bg,var(--bg))}
        html.ab-full #app{left:50%;right:auto;width:min(480px,100vw);transform:translateX(-50%);border-inline:1px solid var(--line);box-shadow:0 0 40px rgba(0,0,0,.08)}
-       html.ab-full .sheet,html.ab-full .scrim{left:50%;right:auto;width:min(480px,100vw);transform:translateX(-50%)}
+       html.ab-full .sheet,html.ab-full .sty,html.ab-full .scrim{left:50%;right:auto;width:min(480px,100vw);transform:translateX(-50%)}
        html.ab-full .sheet{animation:none}`
     : `html.ab-popup,html.ab-popup body{width:400px;height:600px}`;
   document.head.appendChild(st);

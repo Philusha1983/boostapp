@@ -46,7 +46,7 @@
     fetch(a.href).then(r => r.blob()).then(b => new Promise((res) => {
       const fr = new FileReader(); fr.onload = () => res([(b.type || "").split(";")[0], String(fr.result).split(",")[1] || ""]); fr.readAsDataURL(b);
     })).then(([type, b64]) => {
-      if (host.toast && host.t) host.__abExported = (ok) => host.toast(ok ? host.t("exportedToast") : host.t("exportCancelled"));
+      if (host.toast && host.t) host.__abExported = (ok) => host.toast(ok ? a.dataset.done || host.t("exportedToast") : host.t("exportCancelled"));
       host.AutoBookUi.saveFile(name, type || "", b64);
     }).catch(() => {});
     return true;

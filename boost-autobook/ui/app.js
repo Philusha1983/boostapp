@@ -618,6 +618,7 @@ async function startMain() {
     // After-lesson review (review.js): open the one the notification asked for, list the rest.
     if (typeof loadReviews === "function") { checkOpenReview(); loadReviews().then(renderCurrentTab); }
     checkInvite();
+    if (typeof storyStart === "function") storyStart();
     // A lesson that ends while the app is open leaves the Agenda without a refresh.
     let endedNow = endedToday();
     // The same minute tick brings back a review whose "Remind me later" time has passed.
@@ -722,6 +723,7 @@ function wireHeader(p) {
   const ok = $("#chgOk", p); if (ok) ok.onclick = async () => { await send({ cmd: "dismissScheduleChanges" }); S.changes = []; renderLessons(p); };
   const st = $("#stageOk", p); if (st) st.onclick = () => { ls.set("stage1Seen", true); renderLessons(p); };
   if (typeof wireReviewBanners === "function") wireReviewBanners(p);
+  if (typeof wireStoryFloat === "function") wireStoryFloat(p);
 }
 
 // ---- My lessons ------------------------------------------------------------------------
@@ -732,7 +734,7 @@ function renderLessons(p) {
       <span class="tb-acts"><button class="btn soft small" id="slotsBtn" aria-label="${esc(t("weeklySlotsN", { n: weeklyRules().length }))}">${ICON.repeat.replace('class="i"', 'class="i" style="width:16px;height:16px"')}<span>${esc(t("slotsShort"))}</span><span class="cnt">${weeklyRules().length}</span></button>
       <button class="btn soft small icon" id="inviteBtn" aria-label="${esc(ivT("sendTitle"))}">${ICON.share}</button></span></div>
     <div class="scroll" id="lessonsScroll"><div class="ptr"></div><div class="pad" id="lessonsBody"></div></div>
-    <button class="fab" id="fab">${ICON.plus.replace('class="i"', 'class="i" style="width:16px;height:16px;stroke-width:2.5"')}${esc(t("addLesson"))}</button>${typeof reviewFloatHtml === "function" ? reviewFloatHtml() : ""}`;
+    <button class="fab" id="fab">${ICON.plus.replace('class="i"', 'class="i" style="width:16px;height:16px;stroke-width:2.5"')}${esc(t("addLesson"))}</button>${typeof reviewFloatHtml === "function" ? reviewFloatHtml() || storyFloatHtml() : ""}`;   // one balloon at a time, the log first
   wireHeader(p);
   // A new view starts at its top (Month's title and arrows), not at the old view's scroll.
   on(p, ".seg [data-v]", "click", (e, b) => { if (S.view === b.dataset.v) return; S.view = b.dataset.v; ls.set("view", S.view); $(".scroll", p).scrollTop = 0; renderLessons(p); });

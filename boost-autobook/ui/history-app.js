@@ -6,9 +6,9 @@
  *  - Health (first): the extension's Health view, in a frame that is as tall as
  *    its content, so only the app's own list scrolls (no page-inside-a-page
  *    scrolling, which is where the scroll used to stick).
- *  - Stats: drawn here from the same saved history. Compare is folded in as a
- *    "vs last month" line on each card; Story is a card that opens the
- *    extension's story full screen.
+ *  - Stats: drawn here from the same saved history. The training story card, its
+ *    period buttons and the tiles that follow the period are in story-ui.js
+ *    (signed 23 Dec 2026); the charts below them keep their own fixed spans.
  * Share image, Export CSV, Refresh and Resync sit in one ⋯ menu.
  */
 /* global S, LANG, LOCALE, t, esc, $, h, send, toast, logo, stack, syncBack, openSheet, ICON, busy, unbusy, K */
@@ -151,7 +151,7 @@ async function hxAction(p, k) {
   }
 }
 
-// ---- Story (the extension's, full screen) ---------------------------------------------
+// ---- The extension's own dashboard, full screen --------------------------------------
 function openStoryLayer(view) {
   view = view === "dashboard" ? "dashboard" : "story";
   const el = h(`<div class="hx-story"><iframe title="${esc(t(view === "story" ? "h_story" : "h_dash"))}" src="${EXT_BASE}history.html?phone=1&view=${view}&lang=${LANG}"></iframe></div>`);
@@ -171,54 +171,24 @@ function openStoryLayer(view) {
 
 // ---- Stats ---------------------------------------------------------------------------
 function ymd(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
-function weekStartOf(ds) { const d = new Date(ds + "T12:00:00"); d.setDate(d.getDate() - d.getDay()); return ymd(d); }
 function monthName(ym, opts) { const [y, m] = ym.split("-").map(Number); return new Date(y, m - 1, 15).toLocaleDateString(LOCALE(), opts || { month: "long" }); }
 function typeName(n) { try { return (window.ClassTypes && ClassTypes.canonical(n)) || n; } catch (e) { return n; } }
 
 function statsData(records) {
   const now = new Date(), today = ymd(now);
-  const ym = today.slice(0, 7);
-  const prev = new Date(now.getFullYear(), now.getMonth() - 1, 15), pym = ymd(prev).slice(0, 7);
-  const dayOfMonth = now.getDate();
   const att = records.filter(r => r.status === "attended" && r.date <= today);
-  const missedSt = (r) => r.status === "lateCancel" || r.status === "noShow";
   const inM = (r, m) => (r.date || "").slice(0, 7) === m;
-  // "vs last month" compares the same number of days, so an early-month view isn't always "down".
-  const samePart = (r) => inM(r, pym) && Number(r.date.slice(8, 10)) <= dayOfMonth;
-  const thisM = att.filter(r => inM(r, ym)), lastPart = att.filter(samePart), lastFull = att.filter(r => inM(r, pym));
-  const missThis = records.filter(r => missedSt(r) && inM(r, ym)).length;
-  const missLast = records.filter(r => missedSt(r) && samePart(r)).length;
-  // Weekly streak (Sunday weeks). The current week doesn't break it before it's over.
-  const weeks = new Set(att.map(r => weekStartOf(r.date)));
-  let streak = 0; const c = new Date(weekStartOf(today) + "T12:00:00");
-  if (!weeks.has(ymd(c))) c.setDate(c.getDate() - 7);
-  while (weeks.has(ymd(c))) { streak++; c.setDate(c.getDate() - 7); }
-  let best = 0, run = 0;
-  if (weeks.size) {
-    const ws = [...weeks].sort(); const d = new Date(ws[0] + "T12:00:00"), end = new Date(ws[ws.length - 1] + "T12:00:00");
-    for (; d <= end; d.setDate(d.getDate() + 7)) { if (weeks.has(ymd(d))) { run++; best = Math.max(best, run); } else run = 0; }
-  }
   const count = (arr, key) => { const o = {}; arr.forEach(r => { const k = key(r); if (k) o[k] = (o[k] || 0) + 1; }); return Object.entries(o).sort((a, b) => b[1] - a[1]); };
   const recent = att.filter(r => r.date >= ymd(new Date(now.getFullYear(), now.getMonth() - 2, 1)));   // this month + 2 before
-  const favThis = count(thisM.length ? thisM : recent, r => typeName(r.className))[0] || null;
-  const favLast = count(lastFull, r => typeName(r.className))[0] || null;
   const teachers = count(recent, r => r.teacher);
   const tod = [0, 0, 0];
   recent.forEach(r => { const hh = Number(String(r.time || "").slice(0, 2)); if (isNaN(hh)) return; tod[hh < 11 ? 0 : hh < 16 ? 1 : 2]++; });
   const wd = [0, 0, 0, 0, 0, 0, 0]; recent.forEach(r => { const d = new Date(r.date + "T12:00:00"); wd[d.getDay()]++; });
   const months = [];
   for (let i = 5; i >= 0; i--) { const d = new Date(now.getFullYear(), now.getMonth() - i, 15); const m = ymd(d).slice(0, 7); months.push([m, att.filter(r => inM(r, m)).length]); }
-  return { ym, pym, thisN: thisM.length, lastPartN: lastPart.length, lastFullN: lastFull.length, missThis, missLast, streak, best: Math.max(best, streak),
-    favThis, favLast, teachers, tod, wd, months, total: att.length };
+  return { teachers, tod, wd, months };
 }
 
-function deltaLine(cur, prev, pym, higherIsBetter) {
-  if (prev == null) return "";
-  const d = cur - prev, m = monthName(pym);
-  if (!d) return `<div class="st-d same">${esc(t("st_same", { m }))}</div>`;
-  const good = higherIsBetter ? d > 0 : d < 0;
-  return `<div class="st-d ${good ? "up" : "down"}">${esc(t("st_vs", { d: (d > 0 ? "+" : "−") + Math.abs(d), m }))}</div>`;
-}
 function barRows(rows, max) {
   return rows.map(([n, v]) => `<div class="st-row"><span class="st-n">${esc(n)}</span><span class="st-bar"><i style="width:${max ? Math.round(v / max * 100) : 0}%"></i></span><span class="st-v">${v}</span></div>`).join("");
 }
@@ -228,21 +198,15 @@ async function renderStats(p) {
   if (!S.history) { box.innerHTML = `<div class="box2 muted">${esc(t("loading"))}</div>`; await loadHistory(); if (S.hview !== "stats") return; }
   const recs = S.history || [];
   if (!recs.some(r => r.status === "attended")) { box.innerHTML = `<div class="box2"><div class="lbl">${esc(t("st_emptyT"))}</div><div class="muted small">${esc(t("st_emptyB"))}</div></div>`; return; }
+  const seq = ++STY.seq, top = await storyStatsHtml();
+  if (seq !== STY.seq) return;                       // a newer tap on a period button draws instead
   const D = statsData(recs);
-  const story = D.thisN ? D.ym : D.pym, storyN = D.thisN || D.lastFullN;
   const wdNames = Array.from({ length: 7 }, (_, i) => new Date(2026, 0, 4 + i).toLocaleDateString(LOCALE(), { weekday: "short" }));
   const maxM = Math.max(1, ...D.months.map(m => m[1]));
-  box.innerHTML = `
-    <button class="hx-storycard" id="hxStory"><span class="grow"><b>${esc(t("st_story", { m: monthName(story) }))}</b><span class="small">${esc(t(storyN === 1 ? "st_lessons1" : "st_lessonsN", { n: storyN }))}</span></span><span class="play" aria-hidden="true">▶</span></button>
-    <div class="st-grid">
-      <div class="st-tile"><div class="st-l">${esc(t("st_month"))}</div><div class="st-v1">${D.thisN}</div>${deltaLine(D.thisN, D.lastPartN, D.pym, true)}</div>
-      <div class="st-tile"><div class="st-l">${esc(t("st_streak"))}</div><div class="st-v1">${esc(t("st_wk", { n: D.streak }))}</div><div class="st-d ${D.streak && D.streak >= D.best ? "up" : "same"}">${esc(D.streak && D.streak >= D.best ? t("st_bestEver") : t("st_best", { n: D.best }))}</div></div>
-      <div class="st-tile"><div class="st-l">${esc(t("st_fav"))}</div><div class="st-v1 st-txt">${esc(D.favThis ? D.favThis[0] : "—")}</div>${D.favLast ? `<div class="st-d same">${esc(t("st_favLast", { m: monthName(D.pym), x: D.favLast[0] }))}</div>` : ""}</div>
-      <div class="st-tile"><div class="st-l">${esc(t("st_missed"))}</div><div class="st-v1">${D.missThis}</div>${deltaLine(D.missThis, D.missLast, D.pym, false)}</div>
-    </div>
+  box.innerHTML = `${top}
     <div class="box2"><div class="lbl st-h">${esc(t("st_months"))}</div><div class="st-cols">${D.months.map(([m, v]) => `<div class="st-col"><span class="st-cv">${v}</span><i style="height:${Math.round(v / maxM * 100)}%"></i><span class="st-cl">${esc(monthName(m, { month: "short" }))}</span></div>`).join("")}</div></div>
     ${D.teachers.length ? `<div class="box2"><div class="lbl st-h">${esc(t("st_teachers"))}</div><div class="muted small st-sub">${esc(t("st_last3"))}</div>${barRows(D.teachers.slice(0, 6), D.teachers[0][1])}</div>` : ""}
     <div class="box2"><div class="lbl st-h">${esc(t("st_times"))}</div><div class="muted small st-sub">${esc(t("st_last3"))}</div>${barRows([[t("st_morning"), D.tod[0]], [t("st_midday"), D.tod[1]], [t("st_evening"), D.tod[2]]], Math.max(1, ...D.tod))}</div>
     <div class="box2"><div class="lbl st-h">${esc(t("st_days"))}</div><div class="muted small st-sub">${esc(t("st_last3"))}</div>${barRows(wdNames.map((n, i) => [n, D.wd[i]]), Math.max(1, ...D.wd))}</div>`;
-  $("#hxStory", box).addEventListener("click", openStoryLayer);
+  wireStoryStats(p, box);
 }

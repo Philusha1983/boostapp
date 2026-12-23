@@ -26,6 +26,7 @@ const SIGNOUT = args.includes("--signout"); // Sign out, sign back in, check the
 const HISTNEW = args.includes("--histnew"); // History: saved list at once, slow BoostApp check brings one new lesson (build 39)
 let HIST_OPENED = false; // the new lesson "happens" once History is opened
 const SEASONS = args.includes("--seasons"); // seasonal themes (15 Dec 2026): one screen per theme at a pretend date, then stop
+const STORY = args.includes("--story"); // training story (23 Dec 2026): balloon, every page, Stats periods, picture, then stop
 const DUMP = args.includes("--dump"); // also save each screen's DOM, for drafts // first run: welcome, then phone setup
 fs.mkdirSync(OUT, { recursive: true });
 
@@ -76,6 +77,24 @@ const SEED = {
     (months[ym] = months[ym] || { rows: [], fetchedAt: NOW }).rows.push({ date: ds, weekday: wd, time: "19:00", className: cn, teacher: tch, studio: "Demo", status: i % 11 ? "attended" : "lateCancel", statusRaw: "", month: ym });
   }
   SEED.bsab_history = { months, backfillComplete: true, clientId: "demo" };
+}
+// --story: last month gets weights, effort, heart rate and plans; "today" is the 2nd of this month.
+const STORY_AT = studioDate(NOW).slice(0, 8) + "02";
+if (STORY) {
+  const W = require(path.join(EXT, "workoutlog.js"));
+  const ym = studioDate(new Date(STORY_AT + "T12:00:00Z").getTime() - 5 * DAY).slice(0, 7), log = {}, health = {}, plans = {};
+  const all = Object.values(SEED.bsab_history.months).flatMap(m => m.rows).filter(r => r.status === "attended").sort((x, y) => x.date.localeCompare(y.date));
+  const key = (r) => `${r.date} ${r.time} ${r.className}`, it = (name, kg, reps, planned) => ({ ex: W.exKey(name), name, st: "done", kg, reps, planned: planned || reps });
+  all.forEach((r, i) => {
+    health[key(r)] = { avg: 150 - Math.round(i / 6), max: 164 + (i * 7) % 13, at: NOW, tries: 1, final: true };
+    plans[key(r)] = { text: "MONDAY 01.12 · FUNCTIONAL · WEEK 3: STRONG\nA · STRENGTH | 3 straight sets per exercise · rest 1:30\nA1. Back Squat · 5–5–5\nA2. Romanian Deadlift · 8–8–8" + (i % 3 ? "" : "\nA3. Pull-Ups · 5–5–5") };
+  });
+  all.filter(r => r.date.startsWith(ym)).forEach((r, i) => {
+    log[key(r)] = { date: r.date, time: r.time, className: r.className, status: "done", week: 1 + i % 3, phase: "Strong", effort: Math.max(6, 9 - (i >> 2)), items: {
+      A1: it("Back Squat", 60 + 2.5 * Math.min(2, i >> 1), [5, 5, 5]), A2: it("Pull-Ups", null, i < 3 ? [4, 3, 2] : [5, 4, 3], [5, 5, 5]),
+      B1: it("KB Front-Rack Lunge", i < 4 ? 12 : 16, [6, 6]), B2: it("Dips", null, [5 + Math.min(i, 5), 5]) } };
+  });
+  Object.assign(SEED, { bsab_workout_log: log, bsab_lesson_health: health, bsab_lesson_plans: plans });
 }
 if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab_registrations; delete SEED.bsab_subscription; }
 (async () => {
@@ -174,7 +193,9 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
   await engine.goto("https://app.boostapp.co.il/__autobook/engine/engine.html");
   await engine.waitForFunction(() => window.__ready, null, { timeout: 15000 });
 
-  await ui.addInitScript(([FRESH, BETA, SAMSUNG]) => {
+  await ui.addInitScript(([FRESH, BETA, SAMSUNG, STORY_AT]) => {
+    // The month's story balloon would sit where the lesson-log checks look on days 1-7: only --story shows it.
+    if (STORY_AT) localStorage.setItem("ab_storyAt", JSON.stringify(STORY_AT)); else localStorage.setItem("ab_storySeen", '"9999-12"');
     if (!FRESH && !localStorage.getItem("ab_setupDone")) { localStorage.setItem("ab_setupDone", "1"); }   // a phone set up before the tour: gets What's new
     window.AutoBookUi = {
       send: (id, json) => window.__h_toEngine(id, json),
@@ -191,7 +212,7 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
       close() { window.__h_closed = true; }, openFull(k) { window.__h_full = k; }, night: () => document.documentElement.dataset.h_dark === "1", bottomInset: () => 24, clearNote() {},
     };
     window.__h_forminit = true;   // show screenshots even before the Forminit form ID is filled in
-  }, [FRESH, BETA, SAMSUNG]);
+  }, [FRESH, BETA, SAMSUNG, STORY ? STORY_AT : ""]);
   await ui.bringToFront();
   await ui.goto("https://appassets.androidplatform.net/ui/index.html");
   await ui.waitForTimeout(2500);
@@ -211,6 +232,52 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
     await ui.evaluate(() => window.__abBack && window.__abBack()); await ui.waitForTimeout(400);
   }
   await shot("01-agenda");
+  if (STORY) {
+    const has = (sel) => ui.evaluate((q) => !!document.querySelector(q), sel), back = async () => { await ui.evaluate(() => window.__abBack && window.__abBack()); await ui.waitForTimeout(400); };
+    const must = (ok, what) => { console.log(what, ok ? "PASS" : "FAIL"); if (!ok) errors.push("story: " + what); };
+    must(await has(".rvf-story"), "balloon on My lessons in the first week of a month");
+    // Text of a page must not run off the screen or under its buttons.
+    const fits = () => ui.evaluate(() => { const c = document.querySelector(".sty-cap"), r = c.getBoundingClientRect(); return c.scrollWidth <= c.clientWidth + 1 && r.bottom < innerHeight * .62 && !/[{}]|undefined|null|NaN/.test(c.textContent); });
+    const walk = async (tag) => {
+      const n = await ui.locator(".sty-prog i").count(), seen = [];
+      for (let i = 0; i < n; i++) {
+        await ui.evaluate(() => document.querySelector(".sty").classList.add("hold"));
+        await shot(`st-${tag}-${i + 1}`); seen.push(await ui.evaluate(() => document.querySelector(".sty-cap h2").textContent));
+        if (!await fits()) errors.push(`story ${tag} page ${i + 1}: text does not fit or has a hole`);
+        if (i < n - 1) await ui.locator(".sty-z.next").click();
+      }
+      console.log(`${tag}:`, seen.join(" | ")); return seen;
+    };
+    await click("[data-stplay]"); await ui.waitForTimeout(600);
+    const month = await walk("month");
+    await ui.locator(".sty-z.prev").click(); await ui.waitForTimeout(200);
+    must((await ui.evaluate(() => document.querySelector(".sty-cap h2").textContent)) === month[month.length - 2], "tap at the start side goes back a page");
+    await back(); must(!await has(".sty") && !await has(".rvf-story"), "Back closes the story; the balloon is gone once played");
+    await click('[data-tab="history"]'); await ui.waitForTimeout(800); await click('[data-hv="stats"]'); await ui.waitForTimeout(700); await shot("st-stats-month");
+    const tiles = () => ui.evaluate(() => document.querySelector(".sty-tiles").textContent), t1 = await tiles();
+    await click('[data-srng="d90"]'); await ui.waitForTimeout(500); await shot("st-stats-d90");
+    must(await tiles() !== t1, "tiles follow the period button");
+    must(await ui.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "no sideways scroll in Stats");
+    await click("#hxStory"); await ui.waitForTimeout(600);
+    const d90 = await walk("d90"); must(d90.join() !== month.join(), "the 90-day story is not the month's story");
+    await ui.evaluate(() => { window.__h_saved = null; window.AutoBookUi.saveFile = (n, ty, b64) => { window.__h_saved = { n, ty, b64 }; }; });
+    await click("[data-save]"); await ui.waitForFunction(() => window.__h_saved, null, { timeout: 8000 }).catch(() => {});
+    const pic = await ui.evaluate(() => window.__h_saved);
+    must(!!pic && pic.ty === "image/png", "picture is handed to the phone's save screen");
+    if (pic) fs.writeFileSync(path.join(OUT, `${LANG}-st-picture.png`), Buffer.from(pic.b64, "base64"));
+    await click('.sty [data-go="workouts"]'); await ui.waitForTimeout(700);
+    must(!await has(".sty") && await ui.evaluate(() => S.hview === "workouts" && S.tab === "history"), "story leads into Workouts"); await shot("st-workouts");
+    // Runs by itself, stops while held, and every period button works.
+    await click('[data-hv="stats"]'); await ui.waitForTimeout(500);
+    for (const b of await ui.evaluate(() => [...document.querySelectorAll("[data-srng]")].map(x => x.dataset.srng))) { await click(`[data-srng="${b}"]`); await ui.waitForTimeout(300); must(await ui.evaluate((x) => STY.range === x && !!document.querySelector("#hxStory"), b), "period " + b); }
+    await click("#hxStory"); await ui.waitForTimeout(500);
+    const now = () => ui.evaluate(() => document.querySelectorAll(".sty-prog .d").length);
+    await click("[data-sp]"); await ui.waitForTimeout(7600); must(await now() === 0, "pause keeps the page");
+    await click("[data-sp]"); await ui.waitForTimeout(7600); must(await now() === 1, "pages turn by themselves");
+    await back();
+    console.log(errors.length ? "ERRORS:\n" + errors.join("\n") : "No errors.");
+    await browser.close(); return;
+  }
   if (SEASONS) {
     // Pretend dates (the screens' clock only; the engine keeps today's data).
     const days = [["hanukkah", "2027-12-27T10:00:00+02:00"], ["winter", "2026-12-15T10:00:00+02:00"], ["newyear", "2027-01-02T10:00:00+02:00"],
