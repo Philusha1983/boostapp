@@ -1158,12 +1158,22 @@ async function openParticipants(L, sheet, o = {}) {
   $(".right", el).textContent = t("registeredN", { r: reg, m: max != null ? max : "?" });
   const COLORS = ["#c9f3df", "#fde7c2", "#dbe9fb", "#f6d6e4", "#e6e0fa", "#d8f0f0"];
   c.innerHTML = `<div class="meter"><i style="width:${max ? Math.min(100, reg / max * 100) : 0}%"></i></div>
-    ${parts.length ? `<div class="names">${parts.map((p, i) => `<div><span class="ini" style="background:${COLORS[i % COLORS.length]}">${esc(initials(p.name))}</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.name)}</span></div>`).join("")}</div>`
+    ${parts.length ? `<div class="names">${parts.map((p, i) => `<div><span class="ini" style="background:${COLORS[i % COLORS.length]}">${esc(initials(p.name))}${photoUrl(p.image) ? `<img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(photoUrl(p.image))}">` : ""}</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.name)}</span></div>`).join("")}</div>`
       : `<p class="muted">${esc(t("noNames"))}</p>`}
     ${(info.waitings || []).length ? `<div class="sect">${esc(t("waitlistN", { n: info.waitings.length }))}</div><div style="color:var(--text2)">${info.waitings.map((w, i) => esc((i + 1) + ". " + w.name)).join(" · ")}</div>` : ""}
     ${o.book && !(max != null && reg >= max) ? `<button class="btn primary big pbook" style="margin-top:14px">${esc(t("bookNow"))}</button>` : ""}
     <p class="muted small" style="margin:12px 0 0">${esc(t("namesNote"))}</p>`;
   if ($(".pbook", c)) $(".pbook", c).onclick = (e) => o.book(e.currentTarget);
+  // A photo that fails to load leaves the initials underneath.
+  c.querySelectorAll(".names .ini img").forEach(im => im.addEventListener("error", () => im.remove(), { once: true }));
+}
+// Participant photos (21 Dec 2026): getClassInfo's registered_list carries an
+// `image` for members who uploaded one in BoostApp (about 1 in 10), e.g.
+// https://app.boostapp.co.il/camera/uploads/small/<id>.jpg, 200×200, no sign-in
+// needed. Only BoostApp's own https URLs are shown; anyone else keeps initials.
+function photoUrl(u) {
+  try { const x = new URL(String(u || "")); return x.protocol === "https:" && /(^|\.)boostapp\.co\.il$/.test(x.hostname) ? x.href : ""; }
+  catch (e) { return ""; }
 }
 function sanitizeHtml(html) {
   const doc = document.implementation.createHTMLDocument("");

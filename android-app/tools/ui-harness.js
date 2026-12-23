@@ -10,6 +10,13 @@
  */
 const fs = require("fs"), path = require("path");
 const { chromium } = require("playwright");
+const MOCK_PPL = [
+  { id: 1, name: "Dana Cohen", image: "https://app.boostapp.co.il/camera/uploads/small/p1.jpg" },
+  { id: 2, name: "Avi Levi", image: null },
+  { id: 3, name: "Noa Mizrahi", image: "https://app.boostapp.co.il/camera/uploads/small/p2.jpg" },
+  { id: 4, name: "Yossi Peretz", image: "https://app.boostapp.co.il/camera/uploads/small/missing.jpg" },
+  { id: 5, name: "Maya Friedman", image: null }
+];
 const ROOT = path.resolve(__dirname, "../..");
 const UI = path.join(ROOT, "android-app/app/src/main/assets/ui");
 const ENG = path.join(ROOT, "android-app/app/src/main/assets/engine");
@@ -98,7 +105,7 @@ if (STORY) {
 }
 if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab_registrations; delete SEED.bsab_subscription; }
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
   const ctx = await browser.newContext({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, colorScheme: DARK ? "dark" : "light", locale: LANG === "en" ? "en-GB" : LANG, timezoneId: TZ });
   await ctx.route("**/*", async (route) => {
     const u = new URL(route.request().url());
@@ -114,6 +121,12 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
       const base = top === "engine" ? ENG : top === "ext" ? EXT : null;
       const r = base && file(path.join(base, ...rest));
       return r ? route.fulfill(r) : route.fulfill({ status: 404, body: "" });
+    }
+    // Participant photos (getClassInfo registered_list[].image): two load, one 404s and must fall back to initials.
+    if (u.host === "app.boostapp.co.il" && u.pathname.startsWith("/camera/uploads/")) {
+      if (u.pathname.includes("missing")) return route.fulfill({ status: 404, body: "" });
+      const hue = u.pathname.includes("p1") ? 200 : 20;
+      return route.fulfill({ status: 200, contentType: "image/svg+xml", body: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" fill="hsl(${hue},45%,62%)"/><circle cx="100" cy="78" r="40" fill="hsl(${hue},40%,88%)"/><ellipse cx="100" cy="190" rx="70" ry="62" fill="hsl(${hue},40%,88%)"/></svg>` });
     }
     if (u.host === "api.github.com") return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ name: "Auto-Book for Android (test build 3)", body: "", assets: [{ name: "auto-book-android.apk", browser_download_url: "https://example.invalid/a.apk" }] }) });
     requests.push(route.request().method() + " " + u.host + u.pathname);
@@ -148,7 +161,7 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
     }
     if (q.action === "getClassInfo" && !HIDE_PLANS) {
       const today = studioDate(NOW), [y, m, d] = (Number(q.classId) % 2 ? studioDate(NOW - DAY) : today).split("-");
-      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ success: true, data: { name: "Lesson", description: `<p>${["SUNDAY","MONDAY","TUESDAY","WEDNESDAY","THURSDAY","FRIDAY","SATURDAY"][new Date(Date.UTC(+y, +m - 1, +d)).getUTCDay()]} ${String(d).padStart(2, "0")}.${String(m).padStart(2, "0")} · FUNCTIONAL · WEEK 4: DELOAD</p><p>Week 4: the deload. Same exercises, lighter.</p><p>A · STRENGTH | 3 straight sets per exercise · rest 1:30</p><p>A1. Barbell Deficit Deadlift · 5–5–5, about 15% under Week 3</p><p><a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=12s">https://www.youtube.com/watch?v=dQw4w9WgXcQ&amp;t=12s</a></p><p>A2. Weighted Ring Dips · 6–8</p><p>B · ACCESSORY | 3 paired rounds · rest 60 seconds</p><p>B1. Dual DB Step-Ups · 8/side</p><p>B2. Tempo Pull-Ups · 4–6, 3-second lowering</p><p>C · CONDITIONING | 4 stations × 2:30 · 12 minutes</p><p>C1. Bike · 2:30, easy pace</p><p>C2. Sit-Ups · 2:30, slow</p><p>FLEXIBILITY | 5 minutes · hold each stretch</p><p>Pectoralis Stretch 45 s · Hamstring Stretch 45 s</p>`, registered: 5, registered_max: 16, registered_list: [], registered_list_waitings: [] } }) });
+      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ success: true, data: { name: "Lesson", description: `<p>${["SUNDAY","MONDAY","TUESDAY","WEDNESDAY","THURSDAY","FRIDAY","SATURDAY"][new Date(Date.UTC(+y, +m - 1, +d)).getUTCDay()]} ${String(d).padStart(2, "0")}.${String(m).padStart(2, "0")} · FUNCTIONAL · WEEK 4: DELOAD</p><p>Week 4: the deload. Same exercises, lighter.</p><p>A · STRENGTH | 3 straight sets per exercise · rest 1:30</p><p>A1. Barbell Deficit Deadlift · 5–5–5, about 15% under Week 3</p><p><a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=12s">https://www.youtube.com/watch?v=dQw4w9WgXcQ&amp;t=12s</a></p><p>A2. Weighted Ring Dips · 6–8</p><p>B · ACCESSORY | 3 paired rounds · rest 60 seconds</p><p>B1. Dual DB Step-Ups · 8/side</p><p>B2. Tempo Pull-Ups · 4–6, 3-second lowering</p><p>C · CONDITIONING | 4 stations × 2:30 · 12 minutes</p><p>C1. Bike · 2:30, easy pace</p><p>C2. Sit-Ups · 2:30, slow</p><p>FLEXIBILITY | 5 minutes · hold each stretch</p><p>Pectoralis Stretch 45 s · Hamstring Stretch 45 s</p>`, registered: 5, registered_max: 16, registered_list: MOCK_PPL, registered_list_waitings: [] } }) });
     }
     return route.fulfill({ status: 200, contentType: "application/json", body: "{}" });
   });
@@ -433,6 +446,8 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
     if (!chips) throw new Error("Add lesson: no count chips on open lessons");
     await click(".sheet .addcnt >> nth=0"); await ui.waitForTimeout(800); await shot("05b-add-participants");
     if (!(await ui.locator(".sheet .names, .sheet .muted").count())) throw new Error("Add lesson: participants did not open");
+    const ph = await ui.evaluate(() => [...document.querySelectorAll(".sheet .names .ini")].map(i => { const im = i.querySelector("img"); return im ? (im.complete && im.naturalWidth ? "photo" : "pending") : "ini"; }).join(","));
+    if (ph !== "photo,ini,photo,ini,ini") throw new Error("Participants: photos/initials wrong: " + ph);
     await click(".sheet .back"); await ui.waitForTimeout(800);
     if (!(await ui.locator(".sheet .addcnt").count())) throw new Error("Add lesson: back did not return to the list");
   }

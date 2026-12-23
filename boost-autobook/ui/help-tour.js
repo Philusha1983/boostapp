@@ -24,6 +24,12 @@
 // ---------------------------------------------------------------------------- What's new
 // Keyed by app build number (the test build N in the release title). Newest first.
 const WHATS_NEW = [
+  { build: 86, items: {
+    en: ["Participants now show members' profile photos from BoostApp, for everyone who has uploaded one. The rest keep their coloured initials."],
+    he: ["ברשימת המשתתפים מופיעות עכשיו תמונות הפרופיל מ-BoostApp, לכל מי שהעלה תמונה. כל השאר נשארים עם ראשי התיבות הצבעוניים."],
+    uk: ["У списку учасників тепер видно фото профілю з BoostApp у всіх, хто його завантажив. Решта, як і раніше, з кольоровими ініціалами."],
+    ru: ["В списке участников теперь видны фото профиля из BoostApp у всех, кто его загрузил. У остальных, как и раньше, цветные инициалы."],
+    ar: ["تظهر الآن في قائمة المشاركين صور الملف الشخصي من BoostApp لكل من رفع صورة. ويبقى للباقين الأحرف الأولى الملوّنة."] } },
   { build: 85, items: {
     en: ["Your training story is new, and it now tells exactly the period you pick: a month, the last 30 days or the last 90 days. It uses what you log: which weights went up, a heavier kettlebell, what fought back and how you answered it, your hardest lesson and the muscles that worked most.",
       "Each page has its own drawing. Tap to turn the page, hold to pause, and use the buttons to jump to Workouts, Health or Stats. The last page can be saved as a picture, without weights or heart rate.",
