@@ -149,7 +149,12 @@ const PLAN = [
       const W = ctx.__WHATS_NEW || [], F = ctx.__FAQ || {};
       const top = W[0] || {};
       q.note("newest What's new entry: build " + top.build);
-      for (const l of ["en", "he", "uk", "ar", "ru"]) q.check(top.items && (top.items[l] || []).length, `What's new build ${top.build} has ${l}`);
+      for (const l of ["en", "he", "uk", "ar", "ru"]) q.check((top.cards || []).length || (top.items && (top.items[l] || []).length), `What's new build ${top.build} has ${l}`);
+      { // The cards (whatsnew.js): words in five languages and a drawing for every id used in a table.
+        const src = fs.readFileSync(path.join(UI, "whatsnew.js"), "utf8"), words = vm.runInNewContext("(" + /const WN_CARDS = (\{[\s\S]*?\n\});/.exec(src)[1] + ")"), art = src.slice(src.indexOf("const WN_ART"));
+        const ids = [...fs.readFileSync(path.join(UI, "help-tour.js"), "utf8").matchAll(/cards: (\[[^\]]*\])/g)].flatMap(m => JSON.parse(m[1]));
+        for (const id of ids) q.check(words[id] && ["en", "he", "uk", "ar", "ru"].every(l => (words[id][l] || []).length === 2) && new RegExp("\\n    " + id + ": c =>").test(art), `card ${id}: five languages and a drawing`);
+      }
       const builds = W.map(e => e.build); q.check(builds.every((b, i) => i === 0 || b < builds[i - 1]), "What's new is newest first, no duplicates");
       const n = (F.en || []).length;
       for (const l of ["he", "uk", "ar", "ru"]) q.check((F[l] || []).length === n, `FAQ ${l} has ${n} questions`, "fail", (F[l] || []).length);
@@ -658,15 +663,22 @@ const PLAN = [
       q.check(q.has({ text: q.t("rp_send") }) || (await q.scrollDown(500), await q.dump(), q.has({ text: q.t("rp_send") })), "Send report button (never tapped)");
       await q.home();
     } },
-  { id: "D-46", area: "Help", layer: "device", safety: "read-only", since: 15, title: "What's new",
-    steps: ["Settings › What's new"], expect: ["Sheet lists Build n sections, newest first, with the installed build's entry", "If an update is waiting, its notes show under \"Latest build\""],
+  { id: "D-46", area: "Help", layer: "device", safety: "read-only", since: 87, title: "What's new cards",
+    steps: ["Settings › What's new", "Tap Next to the last card", "Earlier updates", "Close"],
+    expect: ["Cards with a drawing, a 1/N counter and ×", "Next turns the card and the counter follows", "Earlier updates lists older builds, newest first"],
     async run(q) {
       await q.home(); await q.tab("tab_settings");
-      await q.tap({ id: "newRow" }, { settle: 1800 }); q.shot("whats-new");
-      const secs = q.all({ text: new RegExp("^" + q.t("buildN").replace("{n}", "(\\d+)") + "$", "i") }).map(n => +/(\d+)/.exec(n.text)[1]);
-      q.note("sections: " + secs.join(", "));
-      q.check(secs.length && secs.every((b, i) => i === 0 || b < secs[i - 1]), "newest first");
-      q.check(secs.includes(q.ctxInfo.build) || secs[0] < q.ctxInfo.build, `has build ${q.ctxInfo.build}`, "warn");
+      await q.tap({ id: "newRow" }, { settle: 1800 }); q.shot("whats-new-1");
+      const cnt = () => { const x = q.all({ text: /^\d\/\d$/ })[0]; return x ? x.text : ""; };
+      const n = Number(cnt().split("/")[1]) || 0;
+      q.check(n >= 1 && cnt() === "1/" + n, `counter starts at 1/${n}`);
+      q.check(q.has({ text: q.t("close") }), "close button");
+      for (let i = 2; i <= n; i++) { await q.tap({ text: q.t("next") }, { settle: 900 }); q.check(cnt() === i + "/" + n, `Next: counter ${i}/${n}`); }
+      q.shot("whats-new-last");
+      await q.tap({ text: q.t("wn_older") }, { settle: 1200 }); q.shot("whats-new-older");
+      const secs = q.all({ text: new RegExp("^" + q.t("buildN").replace("{n}", "(\\d+)") + "$", "i") }).map(x => +/(\d+)/.exec(x.text)[1]);
+      q.note("older sections: " + secs.join(", "));
+      q.check(secs.length && secs.every((b, i) => i === 0 || b < secs[i - 1]), "older updates newest first");
       await q.home();
     } },
   { id: "D-47", area: "Onboarding", layer: "device", safety: "read-only", since: 15, title: "Show the tour again",

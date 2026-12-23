@@ -7,9 +7,9 @@
  *  - Onboarding: three cards on the first run (what the app does, sign in,
  *    phone setup), then three spotlights on the real screen. Replay from
  *    Settings › Help › Tour.
- *  - What's new: a card on the first open after an update, listing the builds
- *    since the one last seen. RELEASE RULE: every app build adds its entry to
- *    WHATS_NEW below, in all five languages.
+ *  - What's new: cards to swipe on the first open after an update (whatsnew.js).
+ *    RELEASE RULE: every app build adds its entry to WHATS_NEW below: card ids,
+ *    each with words in all five languages and a drawing in whatsnew.js.
  *  - Send feedback (was Report a problem; option B signed 8 Dec 2026): one form,
  *    Something's wrong / I have an idea. Posted to Web3Forms (the service the
  *    site's feedback form uses). Diagnostic info is on by default for problems,
@@ -24,35 +24,10 @@
 // ---------------------------------------------------------------------------- What's new
 // Keyed by app build number (the test build N in the release title). Newest first.
 const WHATS_NEW = [
-  { build: 86, items: {
-    en: ["Participants now show members' profile photos from BoostApp, for everyone who has uploaded one. The rest keep their coloured initials."],
-    he: ["ברשימת המשתתפים מופיעות עכשיו תמונות הפרופיל מ-BoostApp, לכל מי שהעלה תמונה. כל השאר נשארים עם ראשי התיבות הצבעוניים."],
-    uk: ["У списку учасників тепер видно фото профілю з BoostApp у всіх, хто його завантажив. Решта, як і раніше, з кольоровими ініціалами."],
-    ru: ["В списке участников теперь видны фото профиля из BoostApp у всех, кто его загрузил. У остальных, как и раньше, цветные инициалы."],
-    ar: ["تظهر الآن في قائمة المشاركين صور الملف الشخصي من BoostApp لكل من رفع صورة. ويبقى للباقين الأحرف الأولى الملوّنة."] } },
-  { build: 85, items: {
-    en: ["Your training story is new, and it now tells exactly the period you pick: a month, the last 30 days or the last 90 days. It uses what you log: which weights went up, a heavier kettlebell, what fought back and how you answered it, your hardest lesson and the muscles that worked most.",
-      "Each page has its own drawing. Tap to turn the page, hold to pause, and use the buttons to jump to Workouts, Health or Stats. The last page can be saved as a picture, without weights or heart rate.",
-      "In the first week of a month, a coral card on My lessons offers last month's story. In History › Stats, buttons switch the period and the numbers follow."],
-    he: ["סיפור האימונים חדש, והוא מספר בדיוק על התקופה שבחרתם: חודש, 30 הימים האחרונים או 90 הימים האחרונים. הוא נבנה ממה שאתם רושמים: אילו משקלים עלו, קטלבל כבד יותר, מה היה קשה ואיך התמודדתם, השיעור הכי קשה והשרירים שעבדו הכי הרבה.",
-      "לכל עמוד יש איור משלו. נגיעה מעבירה עמוד, לחיצה ארוכה עוצרת, והכפתורים מובילים לאימונים, לבריאות או לסטטיסטיקה. את העמוד האחרון אפשר לשמור כתמונה, בלי משקלים ובלי דופק.",
-      "בשבוע הראשון של כל חודש, כרטיס בצבע אלמוג ב'השיעורים שלי' מציע את הסיפור של החודש שעבר. בהיסטוריה › סטטיסטיקה הכפתורים מחליפים תקופה והמספרים מתעדכנים בהתאם."],
-    uk: ["Історія тренувань тепер нова й розповідає саме про той період, який ви обрали: місяць, останні 30 або 90 днів. Вона будується з ваших записів: які ваги зросли, важча гиря, що було непросто і як ви впоралися, найважче заняття та м'язи, що працювали найбільше.",
-      "Кожна сторінка має свій малюнок. Торкніться, щоб перегорнути, утримуйте для паузи, а кнопки ведуть у «Тренування», «Здоров'я» чи «Статистику». Наприкінці можна зберегти картинку, без ваг і пульсу.",
-      "У перший тиждень місяця коралова картка в «Мої заняття» пропонує історію минулого місяця. В «Історія › Статистика» кнопки змінюють період, і цифри змінюються разом із ним."],
-    ru: ["История тренировок теперь новая и рассказывает именно о том периоде, который вы выбрали: месяц, последние 30 или 90 дней. Она строится из ваших записей: какие веса выросли, гиря тяжелее, что было непросто и как вы справились, самое трудное занятие и мышцы, которые работали больше всего.",
-      "У каждой страницы свой рисунок. Коснитесь, чтобы перелистнуть, удерживайте для паузы, а кнопки ведут в «Тренировки», «Здоровье» или «Статистику». В конце можно сохранить картинку, без весов и пульса.",
-      "В первую неделю месяца коралловая карточка в «Мои занятия» предлагает историю прошлого месяца. В «История › Статистика» кнопки меняют период, и цифры меняются вместе с ним."],
-    ar: ["قصة التدريب جديدة، وتحكي الآن عن الفترة التي تختارونها بالضبط: شهر، أو آخر 30 يومًا، أو آخر 90 يومًا. تُبنى مما تسجّلونه: الأوزان التي ارتفعت، وكيتلبل أثقل، وما كان صعبًا وكيف تجاوزتموه، وأصعب درس، والعضلات التي عملت أكثر.",
-      "لكل صفحة رسمها الخاص. المسوا للانتقال، واضغطوا مطولًا للإيقاف المؤقت، والأزرار تنقلكم إلى التمارين أو الصحة أو الإحصاءات. ويمكن حفظ صورة في النهاية، بلا أوزان ولا نبض.",
-      "في الأسبوع الأول من الشهر تعرض بطاقة مرجانية في «دروسي» قصة الشهر الماضي. وفي السجلّ › الإحصاءات تغيّر الأزرار الفترة وتتبعها الأرقام."]
-  } },
-  { build: 84, items: {
-    en: ["Lesson log: − and + on a kettlebell weight now go through many more sizes (6, 7, 7.5, 8, 9, 10, 12, 14…) instead of jumping 4 kg. You can still tap the number and type any weight."],
-    he: ["סיכום שיעור: − ו-+ במשקל של קטלבל עוברים עכשיו על הרבה יותר משקלים (6, 7, 7.5, 8, 9, 10, 12, 14…) במקום לקפוץ ב-4 ק״ג. אפשר גם לגעת במספר ולהקליד כל משקל."],
-    uk: ["Підсумок заняття: − та + для ваги гирі тепер проходять значно більше розмірів (6, 7, 7.5, 8, 9, 10, 12, 14…), а не стрибають по 4 кг. Можна також торкнутися числа й ввести будь-яку вагу."],
-    ru: ["Итоги занятия: − и + для веса гири теперь проходят гораздо больше размеров (6, 7, 7.5, 8, 9, 10, 12, 14…), а не прыгают по 4 кг. Можно также нажать на число и ввести любой вес."],
-    ar: ["ملخص الدرس: − و+ لوزن الكيتلبل يمرّان الآن على أوزان أكثر بكثير (6، 7، 7.5، 8، 9، 10، 12، 14…) بدل القفز 4 كغ. ويمكنك أيضًا لمس الرقم وكتابة أي وزن."] } },
+  { build: 87, cards: ["cards"] },
+  { build: 86, cards: ["faces"] },
+  { build: 85, cards: ["story", "home"] },
+  { build: 84, cards: ["bell"] },
   { build: 77, items: {
     en: ["Live lesson card: tap Start live lesson on the reminder 5 minutes before class, and the lesson follows you in the notification area like a delivery tracker: each part of the plan as a coloured segment, a countdown to the end of the part, and on Android 16 a chip in the status bar and a card on the lock screen.",
       "When a part with weights ends, the phone buzzes once and the card offers ✓ as planned (today's targets, one tap) or Change (a small sheet with just that part). The question after class then only asks for the rest.",
@@ -452,22 +427,7 @@ const WHATS_NEW = [
 // table instead, keyed by beta number. RELEASE RULE: every promoted beta adds its
 // entry here (the workflow names the beta after the newest entry), in all five languages, written for testers (no work-in-progress notes).
 const BETA_NEW = [
-  { beta: 6, items: {
-    en: ["Log while you train: tap Start live lesson on the reminder 5 minutes before class, and the lesson follows you in the notification area, each part of the plan with a countdown to its end.",
-      "When a part with weights ends, the phone buzzes once. During a sip of water or a short rest, tap ✓ as planned (one tap) or Change to fix just that part. After class you're only asked about the rest.",
-      "Next part moves the card on when the coach is ahead or behind. Settings › Around each lesson can switch the card off or make it start by itself."],
-    he: ["תיעוד תוך כדי אימון: נוגעים ב'להתחיל שיעור חי' בתזכורת 5 דקות לפני השיעור, והשיעור מלווה אתכם באזור ההתראות, כל חלק בתוכנית עם ספירה לאחור עד סופו.",
-      "כשחלק עם משקלים מסתיים, הטלפון רוטט פעם אחת. בזמן לגימת מים או מנוחה קצרה, נגיעה ב-✓ לפי התוכנית (נגיעה אחת) או 'לשנות' כדי לתקן רק את החלק הזה. אחרי השיעור נשאלים רק על השאר.",
-      "'לחלק הבא' מקדם את הכרטיס כשהמאמן מקדים או מאחר. בהגדרות › סביב כל שיעור אפשר לכבות את הכרטיס או להפעיל אותו לבד."],
-    uk: ["Записуйте під час тренування: торкніться «Почати живе заняття» в нагадуванні за 5 хвилин до заняття, і воно супроводжуватиме вас у панелі сповіщень, кожна частина плану з відліком до її кінця.",
-      "Коли частина з вагами закінчується, телефон вібрує один раз. Під час ковтка води чи короткого відпочинку торкніться ✓ за планом (один дотик) або «Змінити», щоб виправити лише цю частину. Після заняття питають тільки про решту.",
-      "«Наступна частина» пересуває картку, коли тренер випереджає чи відстає. Налаштування › Навколо заняття можуть вимкнути картку або запускати її самостійно."],
-    ru: ["Записывайте во время тренировки: нажмите «Начать живое занятие» в напоминании за 5 минут до занятия, и оно будет с вами в панели уведомлений, каждая часть плана с отсчётом до её конца.",
-      "Когда часть с весами заканчивается, телефон вибрирует один раз. Во время глотка воды или короткого отдыха нажмите ✓ по плану (одно касание) или «Изменить», чтобы поправить только эту часть. После занятия спросят только об остальном.",
-      "«Следующая часть» сдвигает карточку, когда тренер опережает или отстаёт. Настройки › Вокруг занятия могут выключить карточку или запускать её самостоятельно."],
-    ar: ["سجّل أثناء التمرين: اضغط «ابدأ الدرس المباشر» في التذكير قبل الدرس بـ5 دقائق، فيرافقك الدرس في منطقة الإشعارات، كل جزء من الخطة مع عدّ تنازلي حتى نهايته.",
-      "عندما ينتهي جزء فيه أوزان، يهتز الهاتف مرة واحدة. أثناء رشفة ماء أو استراحة قصيرة، اضغط ✓ حسب الخطة (لمسة واحدة) أو «تغيير» لتعديل هذا الجزء فقط. بعد الدرس تُسأل عن الباقي فقط.",
-      "«الجزء التالي» يقدّم البطاقة عندما يسبق المدرّب أو يتأخر. الإعدادات › حول كل درس تتيح إيقاف البطاقة أو تشغيلها تلقائيًا."] } },
+  { beta: 6, cards: ["live", "tick", "skip"] },
   { beta: 5, items: {
     en: ["Seasonal themes: holidays and seasons now dress the top of every screen and the moment a lesson is booked (right now Hanukkah, then winter until the new year). Holiday and eve days are labelled in My lessons, because studios often change hours. Settings › Seasonal themes turns it off or previews other themes.",
       "Weekly repeat: 5 minutes before a booked lesson, a reminder shows the weights you lifted last time and today's number from the plan. History › Workouts shows your progress per exercise.",
@@ -522,12 +482,7 @@ const BETA_NEW = [
 
 // ---- Chrome (extension 2.0): its own What's new and the FAQ answers that differ ----------
 const CHROME_NEW = [
-  { ver: "2.0.0", items: {
-    en: ["Auto-Book in Chrome now has the same screens as the phone app: My lessons with Agenda and Month, Subscription, History and Settings at the bottom.", "Add lesson shows every day's classes with free spots, who's in and Book now. Weekly slots and Share sit next to it.", "New here: Calendar placeholders, Invite a friend, the muscle map's week ranges and 3D style, in-popup Help with screenshots.", "Your old settings moved to Settings › Booking on this computer. ⛶ opens Auto-Book as a full page.", "After-lesson review: your phone asks by default. Switch it on here in Settings if you log workouts on this computer."],
-    he: ["ל-Auto-Book ב-Chrome יש עכשיו אותם מסכים כמו באפליקציה לטלפון: השיעורים שלי עם סדר יום וחודש, מנוי, היסטוריה והגדרות בתחתית.", "הוספת שיעור מציגה את השיעורים של כל יום עם מקומות פנויים, מי רשום והזמנה מיידית. משבצות שבועיות ושיתוף לידה.", "חדש כאן: שיעורים מתוכננים ביומן, הזמנת חבר, טווחי שבוע ותצוגת תלת-ממד במפת השרירים, ועזרה עם צילומי מסך בתוך החלון.", "ההגדרות הישנות עברו להגדרות › הזמנה במחשב הזה. ⛶ פותח את Auto-Book כעמוד מלא.", "סיכום אחרי שיעור: כברירת מחדל הטלפון שואל. אפשר להפעיל כאן בהגדרות אם מתעדים אימונים במחשב הזה."],
-    uk: ["Auto-Book у Chrome тепер має ті самі екрани, що й застосунок на телефоні: Мої заняття з Розкладом і Місяцем, Абонемент, Історія та Налаштування внизу.", "Додати заняття показує заняття кожного дня з вільними місцями, хто записаний і Записатися зараз. Поруч Щотижневі слоти й Поділитися.", "Нове тут: заплановані заняття в календарі, Запросити друга, тижневі діапазони й 3D у карті м'язів, Допомога зі знімками екрана у вікні.", "Старі налаштування тепер у Налаштування › Запис на цьому комп'ютері. ⛶ відкриває Auto-Book на всю сторінку.", "Підсумок після заняття: за замовчуванням питає телефон. Увімкніть тут у Налаштуваннях, якщо записуєте тренування на цьому комп'ютері."],
-    ru: ["Auto-Book в Chrome теперь с теми же экранами, что и приложение на телефоне: Мои занятия с Расписанием и Месяцем, Абонемент, История и Настройки внизу.", "Добавить занятие показывает занятия каждого дня со свободными местами, кто записан и Записаться сейчас. Рядом Еженедельные слоты и Поделиться.", "Новое здесь: запланированные занятия в календаре, Пригласить друга, недельные диапазоны и 3D в карте мышц, Помощь со снимками экрана в окне.", "Старые настройки теперь в Настройки › Запись на этом компьютере. ⛶ открывает Auto-Book на всю страницу.", "Итог после занятия: по умолчанию спрашивает телефон. Включите здесь в Настройках, если записываете тренировки на этом компьютере."],
-    ar: ["صار لـ Auto-Book في Chrome نفس شاشات تطبيق الهاتف: حصصي مع الجدول والشهر، والاشتراك، والسجل، والإعدادات في الأسفل.", "إضافة درس تعرض حصص كل يوم مع الأماكن الشاغرة ومن سجّل واحجز الآن. وبجانبها المواعيد الأسبوعية والمشاركة.", "جديد هنا: الدروس المخططة في التقويم، ودعوة صديق، ونطاقات الأسبوع والعرض ثلاثي الأبعاد في خريطة العضلات، والمساعدة مع لقطات الشاشة داخل النافذة.", "انتقلت إعداداتك القديمة إلى الإعدادات › الحجز على هذا الحاسوب. ⛶ يفتح Auto-Book كصفحة كاملة.", "مراجعة ما بعد الدرس: الهاتف يسأل افتراضيًا. فعّلها هنا في الإعدادات إذا كنت تسجل التمارين على هذا الحاسوب."] } }
+  { ver: "2.0.0", cards: ["chrome", "add", "invite", "moved", "logpc"] }
 ];
 const CHROME_FAQ = {
   en: [["Does Chrome book my lessons?", "Yes, while Chrome is open and the computer is awake. Auto-Book checks BoostApp regularly and starts trying a few minutes before registration opens (Settings › Booking on this computer). To book with the screen off, use the phone app as well."],
@@ -552,30 +507,6 @@ function faqList() {
   if (window.AB_PLATFORM !== "chrome") return ph;
   const c = CHROME_FAQ[LANG] || CHROME_FAQ.en;
   return [c[0], ph[1], c[1], ph[5], c[2], ph[9]].filter(Boolean);
-}
-function newsItems(e) { return e.items ? (e.items[LANG] || e.items.en) : t("whatsNewStage1").split("\n").map(x => x.replace(/^•\s*/, "")).filter(Boolean); }
-
-function openWhatsNew(sinceBuild) {
-  if (typeof whatsNewKey === "function") ls.set("wnOpened", whatsNewKey());   // Settings' What's new dot
-  const mine = (S.app && S.app.build) || 0;
-  const beta = isBeta(), myBeta = (S.app && S.app.beta) || 0;
-  // On a beta, sinceBuild is the last beta number seen.
-  const chrome = window.AB_PLATFORM === "chrome";
-  const list = chrome ? CHROME_NEW.filter(e => sinceBuild == null || e.ver !== sinceBuild)
-    : beta ? BETA_NEW.filter(e => e.beta <= myBeta && (sinceBuild == null || e.beta > sinceBuild)).map(e => ({ ...e, build: e.beta }))
-    : WHATS_NEW.filter(e => sinceBuild == null ? true : e.build > sinceBuild && (!mine || e.build <= mine));
-  const head = (e) => chrome ? "Auto-Book " + e.ver : beta ? t("betaN", { n: e.beta }) : t("buildN", { n: e.build });
-  if (!list.length) return null;
-  const u = S.update;
-  const go = sinceBuild != null ? (list.find(e => e.go) || {}).go : null;
-  const el = h(`<div><div class="sh-t"><b>${esc(t("whatsNew"))}</b></div>
-    ${sinceBuild != null && !chrome ? `<div class="sh-sub">${esc(beta ? t("betaN", { n: myBeta }) : t("wn_updated", { n: mine }))}</div>` : ""}
-    ${list.map(e => `${sinceBuild == null || list.length > 1 ? `<div class="sect">${esc(head(e))}</div>` : ""}<ul class="wn-list">${newsItems(e).map(x => `<li>${esc(x)}</li>`).join("")}</ul>`).join("")}
-    ${sinceBuild == null && u && u.notes && u.build > mine ? `<div class="sect">${esc(t("latestBuild", { n: u.build }))}</div><div class="note" style="white-space:pre-line">${esc(u.notes)}</div>` : ""}
-    ${sinceBuild != null ? `<div class="wn-btns"><button class="btn big soft" data-a="ok">${esc(t("wn_gotIt"))}</button>${go ? `<button class="btn big primary" data-a="show">${esc(t("wn_show"))}</button>` : ""}</div>` : ""}</div>`);
-  const sh = openSheet(el);
-  on(el, "[data-a]", "click", (e, b) => { sh.close(); if (b.dataset.a === "show" && go) { if (go === "help") openHelp("faq"); else showTab(go); } });
-  return sh;
 }
 // After an update: show what's new once. A fresh install starts at its own build.
 function maybeWhatsNew() {
