@@ -209,13 +209,13 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
   await engine.waitForFunction(() => window.__ready, null, { timeout: 15000 });
 
   await ui.addInitScript(([FRESH, BETA, SAMSUNG, STORY_AT, NEWS]) => {
-    if (NEWS && !localStorage.getItem("ab_seenBuild")) { localStorage.setItem("ab_seenBuild", "83"); localStorage.setItem("ab_seenBeta", "5"); localStorage.setItem("ab_tourDone", "1"); }
+    if (NEWS && !localStorage.getItem("ab_seenBuild")) { localStorage.setItem("ab_seenBuild", "83"); localStorage.setItem("ab_seenBeta", "6"); localStorage.setItem("ab_tourDone", "1"); }
     // The month's story balloon would sit where the lesson-log checks look on days 1-7: only --story shows it.
     if (STORY_AT) localStorage.setItem("ab_storyAt", JSON.stringify(STORY_AT)); else localStorage.setItem("ab_storySeen", '"9999-12"');
     if (!FRESH && !localStorage.getItem("ab_setupDone")) { localStorage.setItem("ab_setupDone", "1"); }   // a phone set up before the tour: gets What's new
     window.AutoBookUi = {
       send: (id, json) => window.__h_toEngine(id, json),
-      appInfo: () => JSON.stringify({ build: NEWS || 5, version: "0.1.5", channel: BETA ? "beta" : "test", beta: BETA ? (NEWS ? 6 : 1) : 0, device: SAMSUNG ? "samsung SM-S911B" : "Pixel 10a", android: 17, animationsOff: false, fontScale: 1, signedInAt: Date.now() - 864e5 }),
+      appInfo: () => JSON.stringify({ build: NEWS || 5, version: "0.1.5", channel: BETA ? "beta" : "test", beta: BETA ? (NEWS ? 7 : 1) : 0, device: SAMSUNG ? "samsung SM-S911B" : "Pixel 10a", android: 17, animationsOff: false, fontScale: 1, signedInAt: Date.now() - 864e5 }),
       phoneSetup: () => JSON.stringify({ notifications: true, alarms: false, battery: true }),
       fix() {}, signIn() {}, openUrl(u) { console.log("[openUrl]", u); }, importFile() {}, exportFile() {}, saveFile() {},
       reloadEngineStorage() {}, installUpdate() {}, shareText(t) { console.log("[share]", t.length); }, copyText() {}, takeInvite: () => window.__h_invite ? (window.__h_invite = "", "") || "" : "", canGoBack: () => false, haptic() {}, theme() {}, statusBarLight() {},
@@ -248,7 +248,7 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
     // No text cut off, no holes, nothing wider than the phone.
     const fits = () => ui.evaluate(() => { const x = document.querySelector(".wn-sl.on .wn-tx"), b = document.querySelector(".wnc").getBoundingClientRect();
       return x.scrollHeight <= x.clientHeight + 1 && x.scrollWidth <= x.clientWidth + 1 && b.left >= 0 && b.right <= innerWidth && b.bottom <= innerHeight && b.top > 0 && !/[{}]|undefined|null|NaN/.test(x.textContent); });
-    const n = BETA ? 3 : 5, toNews = async () => { await click('[data-tab="settings"]'); await click("#newRow"); await ui.waitForTimeout(500); };
+    const n = 5, toNews = async () => { await click('[data-tab="settings"]'); await click("#newRow"); await ui.waitForTimeout(500); };
     must(await cnt() === "1/" + n, "opens by itself after an update, counter 1/" + n);
     for (let i = 1; i <= n; i++) { await shot("news-" + i); must(await fits() && await cnt() === i + "/" + n, `card ${i} fits`); if (i < n) await swipe(rtl ? 260 : -260, 6); }
     await swipe(rtl ? -260 : 260, 20); must(await cnt() === (n - 1) + "/" + n && await has(".wnc"), "swipe back goes one card back");
@@ -256,7 +256,7 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
     await click(".wn-old"); await ui.waitForTimeout(600); must(!await has(".wnc") && await has(".wn-list"), "Earlier updates list"); await shot("news-list");
     await click(".wn-lx"); await ui.waitForTimeout(400); must(!await has(".sheet"), "list closes with ×");
     await ui.reload(); await ui.waitForTimeout(2500); must(!await has(".wnc"), "does not pop up again");
-    await toNews(); must(await cnt() === "1/" + (BETA ? 3 : 5), "opens from Settings"); await click(".wn-x"); await ui.waitForTimeout(400); must(!await has(".sheet") && !await has(".scrim"), "× closes at once");
+    await toNews(); must(await cnt() === "1/" + (BETA ? 6 : n), "opens from Settings (up to 6, older betas included)"); await click(".wn-x"); await ui.waitForTimeout(400); must(!await has(".sheet") && !await has(".scrim"), "× closes at once");
     await toNews(); await back(); must(!await has(".sheet"), "Back closes");
     await toNews(); await swipe(0, 260); must(!await has(".sheet"), "a pull down closes");
     await toNews(); await ui.touchscreen.tap(200, 8); await ui.waitForTimeout(400); must(!await has(".sheet"), "a tap outside closes");

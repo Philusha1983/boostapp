@@ -427,6 +427,7 @@ const WHATS_NEW = [
 // table instead, keyed by beta number. RELEASE RULE: every promoted beta adds its
 // entry here (the workflow names the beta after the newest entry), in all five languages, written for testers (no work-in-progress notes).
 const BETA_NEW = [
+  { beta: 7, cards: ["story", "faces", "home", "bell", "cards"] },
   { beta: 6, cards: ["live", "tick", "skip"] },
   { beta: 5, items: {
     en: ["Seasonal themes: holidays and seasons now dress the top of every screen and the moment a lesson is booked (right now Hanukkah, then winter until the new year). Holiday and eve days are labelled in My lessons, because studios often change hours. Settings › Seasonal themes turns it off or previews other themes.",
