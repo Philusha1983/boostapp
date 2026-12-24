@@ -155,6 +155,12 @@ const PLAN = [
         const ids = [...fs.readFileSync(path.join(UI, "help-tour.js"), "utf8").matchAll(/cards: (\[[^\]]*\])/g)].flatMap(m => JSON.parse(m[1]));
         for (const id of ids) q.check(words[id] && ["en", "he", "uk", "ar", "ru"].every(l => (words[id][l] || []).length === 2) && new RegExp("\\n    " + id + ": c =>").test(art), `card ${id}: five languages and a drawing`);
       }
+      { // The workflow names a beta after the newest BETA_NEW entry: its pattern must find that entry.
+        const yml = fs.readFileSync(path.resolve(__dirname, "../../.github/workflows/android-app.yml"), "utf8"), re = /BETA=\$\(grep -hoE '([^']+)'/.exec(yml)[1];
+        const src = fs.readFileSync(path.join(UI, "help-tour.js"), "utf8"), nums = r => [...src.matchAll(r)].map(m => +/\d+/.exec(m[0])[0]);
+        const found = Math.max(...nums(new RegExp(re, "g"))), top = Math.max(...nums(/\{ beta: \d+/g));
+        q.check(found === top, `the workflow would name the next beta ${found}, newest entry is ${top}`);
+      }
       const builds = W.map(e => e.build); q.check(builds.every((b, i) => i === 0 || b < builds[i - 1]), "What's new is newest first, no duplicates");
       const n = (F.en || []).length;
       for (const l of ["he", "uk", "ar", "ru"]) q.check((F[l] || []).length === n, `FAQ ${l} has ${n} questions`, "fail", (F[l] || []).length);
