@@ -97,7 +97,7 @@ t("December review: key lifts only (decision 1/9)", () => {
   assert.deepEqual(a1.reps, [5, 5, 5]); assert.ok(/youtube/.test(a1.video));
   assert.equal(a2.kind, "bw"); assert.equal(a2.kg.unit, "added kg"); assert.deepEqual(a2.range, [6, 8]);
   assert.equal(b1.kind, "load"); assert.equal(b1.kg.unit, "kg per hand"); assert.equal(b1.kg.step, 2); assert.equal(b1.perSide, true);
-  assert.equal(b2.kind, "reps"); assert.equal(b2.kg, undefined); assert.equal(b2.sets, 3);
+  assert.equal(b2.kind, "reps"); assert.deepEqual(b2.kg, { unit: "added kg", step: 2.5, optional: true }); assert.equal(b2.sets, 3);
   assert.equal(by.C.items[0].kind, "machine"); assert.equal(by.C.items[0].kg, undefined);   // non-key part: no numbers asked
   assert.ok(by.F.items.every((q) => q.kind === "stretch"));
   assert.equal(r.keyLifts, 4);
@@ -111,7 +111,26 @@ B2. Max Reps Strict Bar Pull Ups | RPE 8`);
   const [b1, b2] = W.buildReview(plan).parts[0].items;
   assert.equal(b1.kind, "max"); assert.equal(b1.rounds, 3); assert.deepEqual(b1.reps, [null, null, null]);
   assert.equal(b1.kg.unit, "kg per hand"); assert.deepEqual(b1.lastWeek, { week: 3, note: "50 / 30", mark: "up" });
-  assert.equal(b2.kind, "max"); assert.equal(b2.kg, undefined);
+  assert.equal(b2.kind, "max"); assert.equal(b2.kg.optional, true);
+});
+t("bodyweight lifts: optional added weight, reps range counts as written (tester feedback 25 Dec 2026)", () => {
+  const r = W.buildReview(P.parsePlan(`FRIDAY 25.12 · FUNCTIONAL · WEEK 3: STRONG
+A · STRENGTH | 3 paired rounds · A1 → A2 → rest 2:00
+A1. Wide Grip Bar Pull-Ups · 5–7, same level; strong trainees add weight
+A2. Deficit Dual DB Reverse Lunge · 6/side, the front foot on a plate, DBs as heavy as Week 1's KBs
+A3. Banded Pull-Ups · 5
+A4. Push-Ups · 10
+A5. Push-Ups · 10, add weight if easy`));
+  const [a1, a2, a3, a4, a5] = r.parts[0].items;
+  assert.deepEqual(a1.kg, { unit: "added kg", step: 2.5, optional: true }); assert.deepEqual(a1.range, [5, 7]);
+  assert.equal(a2.kg.unit, "kg per hand"); assert.equal(a2.kg.optional, undefined);
+  assert.equal(a3.kg, undefined); assert.equal(a4.kg, undefined); assert.equal(a5.kg.optional, true);
+  assert.equal(W.tapKg(a1, null, 1), 2.5); assert.equal(W.tapKg(a1, 2.5, -1), null); assert.equal(W.tapKg(a1, null, -1), null);
+  assert.equal(W.repsAsPlanned(a1, [7, 6, 5]), true); assert.equal(W.repsAsPlanned(a1, [7, 7, 8]), false); assert.equal(W.repsAsPlanned(a1, [7, null, 6]), false);
+  assert.equal(W.repsAsPlanned(a2, [6, 6, 6]), true); assert.equal(W.repsAsPlanned(a2, [6, 6, 5]), false);
+  // "same level": last week's added weight comes back, no automatic step up.
+  const s = W.suggest(a1, W.cueOf(a1, r), [{ date: "2026-12-18", kg: 5, reps: [6, 6, 6], effort: 6 }]);
+  assert.equal(s.dir, "same"); assert.equal(s.to, 5);
 });
 t("kettlebell − / + walks through real sizes", () => {
   const q = { equipment: "kettlebell", kg: { step: 4 } }, up = (v) => W.tapKg(q, v, 1), dn = (v) => W.tapKg(q, v, -1);

@@ -256,7 +256,7 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
     await click(".wn-old"); await ui.waitForTimeout(600); must(!await has(".wnc") && await has(".wn-list"), "Earlier updates list"); await shot("news-list");
     await click(".wn-lx"); await ui.waitForTimeout(400); must(!await has(".sheet"), "list closes with ×");
     await ui.reload(); await ui.waitForTimeout(2500); must(!await has(".wnc"), "does not pop up again");
-    await toNews(); must(await cnt() === "1/" + (BETA ? 6 : n), "opens from Settings (up to 6, older betas included)"); await click(".wn-x"); await ui.waitForTimeout(400); must(!await has(".sheet") && !await has(".scrim"), "× closes at once");
+    await toNews(); must(await cnt() === "1/6", "opens from Settings (up to 6, older ones included)"); await click(".wn-x"); await ui.waitForTimeout(400); must(!await has(".sheet") && !await has(".scrim"), "× closes at once");
     await toNews(); await back(); must(!await has(".sheet"), "Back closes");
     await toNews(); await swipe(0, 260); must(!await has(".sheet"), "a pull down closes");
     await toNews(); await ui.touchscreen.tap(200, 8); await ui.waitForTimeout(400); must(!await has(".sheet"), "a tap outside closes");

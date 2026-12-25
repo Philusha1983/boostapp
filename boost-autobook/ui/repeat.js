@@ -300,7 +300,7 @@ async function renderWorkouts(box) {
     const best = Math.max(0, ...cur.pts.map(p => val(p) || 0));
     const bestPt = cur.pts.slice().reverse().find(p => val(p) === best);
     let est = "";
-    if (useKg && cur.eq !== "kettlebell" && bestPt && bestPt.rep && bestPt.rep > 1 && bestPt.rep <= 12) est = `<div class="muted">${esc(rp("h_1rm", { v: Math.round(bestPt.kg * (1 + bestPt.rep / 30)) }))}</div>`;
+    if (useKg && cur.eq !== "kettlebell" && !/\b(?:pull|chin)-up\b|\bdips?\b/.test(cur.ex) && bestPt && bestPt.rep && bestPt.rep > 1 && bestPt.rep <= 12) est = `<div class="muted">${esc(rp("h_1rm", { v: Math.round(bestPt.kg * (1 + bestPt.rep / 30)) }))}</div>`;
     prog = `<div class="rp-card">
       <div class="wx-chips" role="tablist">${lifts.slice(0, 12).map(e => `<button class="rp-chip ${e.ex === WX.ex ? "on" : ""}" data-wxex="${esc(e.ex)}">${esc(shortName(e.name))}</button>`).join("")}</div>
       <div class="muted">${esc(rp(useKg ? "h_kg" : "h_reps"))}</div>

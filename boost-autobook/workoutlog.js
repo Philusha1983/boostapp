@@ -197,6 +197,22 @@
     if (c.eq.kind === "free") return "kg";
     return "kg";
   }
+  // Bodyweight lifts people hang a plate or a dumbbell on: asked as an optional
+  // "added kg" (tester feedback 25 Dec 2026: "strong trainees add weight" had no
+  // field for it). Empty means bodyweight only.
+  const ADDABLE_RE = /\b(?:pull[\s-]?ups?|chin[\s-]?ups?|dips?)\b/i;
+  const ADD_CUE_RE = /\badd(?:ed|ing)?\s+(?:some\s+|a\s+)?(?:weight|load|plate|kg)\b|\bweight(?:ed)?\s+vest\b/i;
+  function addable(item, c) {
+    if ((c.kind !== "reps" && c.kind !== "max") || c.loaded || !c.eq || (c.eq.kind !== "bodyweight" && c.eq.kind !== "rings")) return false;
+    const name = String(item.name || "");
+    if (/\b(?:assisted|band(?:ed)?|jumping)\b/i.test(name)) return false;
+    return ADDABLE_RE.test(name) || ADD_CUE_RE.test([item.lead, item.detail, item.raw].filter(Boolean).join(" "));
+  }
+  // Every set inside the plan's range ("5–7": 5, 6 or 7) is still as written.
+  function repsAsPlanned(q, reps) {
+    return (reps || []).every((v, i) => v != null && (q.range ? v >= q.range[0] && v <= q.range[1] : v === q.reps[i]));
+  }
+
   // Weight step for − / + (decision 4/9: bar 2.5, DB 2, KB 4, editable in Settings).
   function stepFor(eq, steps) {
     const s = Object.assign({ barbell: 2.5, dumbbell: 2, kettlebell: 4 }, steps || {});
@@ -214,7 +230,8 @@
       if (dir > 0) { const up = KB_TAPS.find((b) => b > kg + 1e-9); return up != null ? up : kg + 4; }
       const dn = KB_TAPS.filter((b) => b < kg - 1e-9); return dn.length ? dn[dn.length - 1] : kg;
     }
-    return Math.max(0, Math.round(((kg != null ? kg : 0) + dir * step) * 100) / 100);
+    const v = Math.max(0, Math.round(((kg != null ? kg : 0) + dir * step) * 100) / 100);
+    return q.kg.optional && !v ? null : v;                       // no added weight = bodyweight
   }
 
   // How many boxes to show: sets for loaded / bw work, rounds for max effort.
@@ -241,6 +258,8 @@
     };
     if (c.kind === "load" || c.kind === "bw" || (c.kind === "max" && c.loaded) || c.kind === "station-load") {
       q.kg = { unit: unitLabel(c), step: stepFor(c.eq, steps) };
+    } else if (addable(item, c)) {
+      q.kg = { unit: "added kg", step: 2.5, optional: true };
     }
     const total = item.unit === "total_reps" || /accumulate|for completion/i.test(block.modeRaw || "") || block.mode === "CHIPPER" || (p.reps >= 30 && !p.repsPerSet);
     if ((c.kind === "load" || c.kind === "bw" || c.kind === "reps") && total && p.reps != null) {
@@ -408,7 +427,7 @@
       return { dir: /up|heavier/i.test(m[1]) ? "up" : "down", size: /up|heavier/i.test(m[1]) ? 1 : -1, m: m[0] };
     if ((m = /\bWeek\s*(\d)[’']s\s+(?:KBs?|DBs?|bells?|load|weights?|numbers|reps and load|bar|dumbbells?|kettlebells?)\b/i.exec(t)) && !/\bdeload\b/i.test(m[0]))
       return { dir: "ref", refWeek: Number(m[1]), m: m[0] };
-    if ((m = /\b(?:same load|same weight|at last week[’']s load|load can stay the same|keep the load|load stays)\b/i.exec(t))) return { dir: "same", m: m[0] };
+    if ((m = /\b(?:same level|same load|same weight|at last week[’']s load|load can stay the same|keep the load|load stays)\b/i.exec(t))) return { dir: "same", m: m[0] };
     return null;
   }
   // The week's own note, for items that say nothing themselves (December deloads).
@@ -509,5 +528,5 @@
   }
   const kbColor = (kg) => KB_COLORS[Math.round(kg)] && Math.abs(Math.round(kg) - kg) < 1e-9 ? KB_COLORS[Math.round(kg)] : null;
 
-  return { cueOf, suggest, kbColor, KB_COLORS, BELL_KG, nextBell, KB_TAPS, tapKg, readPrescription, prescriptionOf, cleanName, prescText, equipment, exKey, classify, buildReview, linksFromHtml, mapLinks, youtubeId, youtubeThumb, ALIASES };
+  return { cueOf, suggest, kbColor, KB_COLORS, BELL_KG, nextBell, KB_TAPS, tapKg, repsAsPlanned, readPrescription, prescriptionOf, cleanName, prescText, equipment, exKey, classify, buildReview, linksFromHtml, mapLinks, youtubeId, youtubeThumb, ALIASES };
 });

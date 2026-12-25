@@ -43,7 +43,7 @@ const RV = {
     skipT: "Skip this lesson", skipSub: "Don't log it and stop asking", absentT: "I wasn't there", absentSub: "Removes it from the list",
     confT: "Skip logging {cls}?", confB: "{day} won't be logged, and you won't be asked about it again.", skipOk: "Skip", keep: "Keep it",
     tLater: "We'll ask again at {time}", tSkip: "Skipped. This lesson won't be logged.", tAbsent: "Marked: you weren't there", undo: "Undo",
-    units: { "kg on the bar": "kg on the bar", "kg per hand": "kg per hand", "added kg": "added kg", "kg (dumbbell)": "kg (dumbbell)", "kg (kettlebell)": "kg (kettlebell)", "kg (plate)": "kg (plate)", kg: "kg" }
+    opt: "optional", units: { "kg on the bar": "kg on the bar", "kg per hand": "kg per hand", "added kg": "added kg", "kg (dumbbell)": "kg (dumbbell)", "kg (kettlebell)": "kg (kettlebell)", "kg (plate)": "kg (plate)", kg: "kg" }
   },
   he: {
     title: "סיכום שיעור", saveClose: "שמירה וסגירה", finish: "סיום", partN: "חלק {k}", other: "שאר החלקים", otherSub: "אין כאן תרגילי מפתח, לחיצה אחת מספיקה.",
@@ -69,7 +69,7 @@ const RV = {
     skipT: "לדלג על השיעור הזה", skipSub: "לא לתעד ולא לשאול עליו שוב", absentT: "לא הייתי בשיעור", absentSub: "מוריד אותו מהרשימה",
     confT: "לדלג על תיעוד {cls}?", confB: "{day} לא יתועד, ולא נשאל עליו שוב.", skipOk: "לדלג", keep: "להשאיר",
     tLater: "נזכיר שוב ב-{time}", tSkip: "דילגנו. השיעור הזה לא יתועד.", tAbsent: "סומן: לא היית בשיעור", undo: "ביטול",
-    units: { "kg on the bar": "ק״ג על המוט", "kg per hand": "ק״ג לכל יד", "added kg": "ק״ג תוספת", "kg (dumbbell)": "ק״ג (משקולת יד)", "kg (kettlebell)": "ק״ג (קטלבל)", "kg (plate)": "ק״ג (צלחת)", kg: "ק״ג" }
+    opt: "לא חובה", units: { "kg on the bar": "ק״ג על המוט", "kg per hand": "ק״ג לכל יד", "added kg": "ק״ג תוספת", "kg (dumbbell)": "ק״ג (משקולת יד)", "kg (kettlebell)": "ק״ג (קטלבל)", "kg (plate)": "ק״ג (צלחת)", kg: "ק״ג" }
   },
   uk: {
     title: "Підсумок заняття", saveClose: "Зберегти й закрити", finish: "Кінець", partN: "Частина {k}", other: "Інші частини", otherSub: "Тут немає ключових вправ, достатньо одного дотику.",
@@ -95,7 +95,7 @@ const RV = {
     skipT: "Пропустити це заняття", skipSub: "Не записувати й більше не питати", absentT: "Мене не було", absentSub: "Прибирає його зі списку",
     confT: "Не записувати {cls}?", confB: "{day} не буде записано, і про нього більше не питатимемо.", skipOk: "Пропустити", keep: "Залишити",
     tLater: "Нагадаємо о {time}", tSkip: "Пропущено. Це заняття не буде записано.", tAbsent: "Позначено: вас не було", undo: "Скасувати",
-    units: { "kg on the bar": "кг на штанзі", "kg per hand": "кг у кожній руці", "added kg": "кг додатково", "kg (dumbbell)": "кг (гантель)", "kg (kettlebell)": "кг (гиря)", "kg (plate)": "кг (диск)", kg: "кг" }
+    opt: "необов'язково", units: { "kg on the bar": "кг на штанзі", "kg per hand": "кг у кожній руці", "added kg": "кг додатково", "kg (dumbbell)": "кг (гантель)", "kg (kettlebell)": "кг (гиря)", "kg (plate)": "кг (диск)", kg: "кг" }
   },
   ru: {
     title: "Итог занятия", saveClose: "Сохранить и закрыть", finish: "Конец", partN: "Часть {k}", other: "Другие части", otherSub: "Здесь нет ключевых упражнений, достаточно одного касания.",
@@ -121,7 +121,7 @@ const RV = {
     skipT: "Пропустить это занятие", skipSub: "Не записывать и больше не спрашивать", absentT: "Меня не было", absentSub: "Убирает его из списка",
     confT: "Не записывать {cls}?", confB: "{day} не будет записано, и мы больше не спросим о нём.", skipOk: "Пропустить", keep: "Оставить",
     tLater: "Напомним в {time}", tSkip: "Пропущено. Это занятие не будет записано.", tAbsent: "Отмечено: вас не было", undo: "Отменить",
-    units: { "kg on the bar": "кг на штанге", "kg per hand": "кг в каждой руке", "added kg": "кг дополнительно", "kg (dumbbell)": "кг (гантель)", "kg (kettlebell)": "кг (гиря)", "kg (plate)": "кг (блин)", kg: "кг" }
+    opt: "необязательно", units: { "kg on the bar": "кг на штанге", "kg per hand": "кг в каждой руке", "added kg": "кг дополнительно", "kg (dumbbell)": "кг (гантель)", "kg (kettlebell)": "кг (гиря)", "kg (plate)": "кг (блин)", kg: "кг" }
   },
   ar: {
     title: "مراجعة الدرس", saveClose: "حفظ وإغلاق", finish: "النهاية", partN: "الجزء {k}", other: "الأجزاء الأخرى", otherSub: "لا توجد هنا تمارين أساسية، تكفي لمسة واحدة.",
@@ -147,7 +147,7 @@ const RV = {
     skipT: "تخطَّ هذا الدرس", skipSub: "لا تسجّله ولا تسأل عنه مجددًا", absentT: "لم أحضر", absentSub: "يزيله من القائمة",
     confT: "تخطّي تسجيل {cls}؟", confB: "لن يُسجَّل {day}، ولن نسأل عنه مجددًا.", skipOk: "تخطَّ", keep: "أبقِه",
     tLater: "سنذكّرك الساعة {time}", tSkip: "تم التخطي. لن يُسجَّل هذا الدرس.", tAbsent: "تم التحديد: لم تحضر", undo: "تراجع",
-    units: { "kg on the bar": "كغ على البار", "kg per hand": "كغ لكل يد", "added kg": "كغ إضافية", "kg (dumbbell)": "كغ (دمبل)", "kg (kettlebell)": "كغ (كيتلبل)", "kg (plate)": "كغ (قرص)", kg: "كغ" }
+    opt: "اختياري", units: { "kg on the bar": "كغ على البار", "kg per hand": "كغ لكل يد", "added kg": "كغ إضافية", "kg (dumbbell)": "كغ (دمبل)", "kg (kettlebell)": "كغ (كيتلبل)", "kg (plate)": "كغ (قرص)", kg: "كغ" }
   }
 };
 function rt(key, p) {
@@ -388,7 +388,9 @@ async function openReview(key) {
       const v = b.dataset.st;
       if (v === "skipped") { skipSheet(q, a, () => refresh()); return; }
       // Back to the plan's sets and reps; the weight stays (the plan never gives it).
-      if (v === "done") { const fresh = defaultsFor(q); Object.assign(a, fresh, { kg: a.kg !== undefined ? a.kg : fresh.kg, st: "done", sub: null, reason: null }); }
+      // Reps already inside the plan's range stay too.
+      autoCh.delete(q.key);
+      if (v === "done") { const fresh = defaultsFor(q); if (a.reps && q.kind !== "max" && q.reps && W.repsAsPlanned(q, a.reps)) fresh.reps = a.reps; Object.assign(a, fresh, { kg: a.kg !== undefined ? a.kg : fresh.kg, st: "done", sub: null, reason: null }); }
       else { a.st = "changed"; a.sub = null; a.reason = null; }
       dirty = true; refresh();
     });
@@ -412,10 +414,12 @@ async function openReview(key) {
     }));
     return wrap;
   }
+  // Items marked Changed by their reps alone go back to as written once the reps fit the plan again.
+  const autoCh = new Set();
   const changed = (a) => { if (a.st === "done") a.st = "changed"; dirty = true; };
   const fmtKg = (v) => v == null ? "" : (Math.round(v * 100) / 100).toString();
   function kgRow(q, a) {
-    const unit = (rt("units") || {})[q.kg.unit] || q.kg.unit;
+    const unit = ((rt("units") || {})[q.kg.unit] || q.kg.unit) + (q.kg.optional ? " (" + rt("opt") + ")" : "");
     const row = h(`<div class="rv-kg"><span>${esc(unit)}</span><div class="rv-step">
       <button class="rv-pm" data-d="-1" aria-label="${esc(rt("lessW"))}">−</button>
       <input type="number" inputmode="decimal" min="0" step="any" placeholder="${esc(rt("kgPh"))}" value="${esc(fmtKg(a.kg))}" aria-label="${esc(q.name + " " + unit)}">
@@ -428,7 +432,7 @@ async function openReview(key) {
       // The plan never says the weight, so setting it is not a change from the plan.
       dirty = true;
     });
-    inp.addEventListener("change", () => { const v = parseFloat(String(inp.value).replace(",", ".")); a.kg = isFinite(v) && v >= 0 ? v : null; dirty = true; mark(); });
+    inp.addEventListener("change", () => { const v = parseFloat(String(inp.value).replace(",", ".")); a.kg = isFinite(v) && v >= 0 && (v > 0 || !q.kg.optional) ? v : null; dirty = true; mark(); });
     return row;
   }
   function repsRow(q, a) {
@@ -438,7 +442,11 @@ async function openReview(key) {
     row.querySelectorAll("input").forEach((inp, i) => inp.addEventListener("change", () => {
       const v = parseInt(inp.value, 10); a.reps[i] = isFinite(v) && v >= 0 ? v : null;
       // Max effort has no "as written": filling it in is the answer.
-      if (!isMax) { changed(a); const tag = $(".rv-st", row.closest(".rv-card")); if (tag) { tag.textContent = rt("changed"); tag.className = "rv-st changed"; } }
+      if (!isMax) {
+        if (W.repsAsPlanned(q, a.reps)) { if (autoCh.delete(q.key)) a.st = "done"; dirty = true; }
+        else { if (a.st === "done") autoCh.add(q.key); changed(a); }
+        const tag = $(".rv-st", row.closest(".rv-card")); if (tag) { tag.textContent = rt(a.st === "changed" ? "changed" : "done"); tag.className = "rv-st " + a.st; }
+      }
       else dirty = true;
       const c = row.closest(".rv-card"); if (c) c.querySelectorAll(".rv-c").forEach(x => x.classList.toggle("on", x.dataset.st === a.st));
     }));

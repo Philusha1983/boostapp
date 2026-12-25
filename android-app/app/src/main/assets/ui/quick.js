@@ -66,24 +66,28 @@
   const bell = (l) => D && D.kbColors && l.equipment === "kettlebell";
   const colorName = (v) => KB_NAME[v] ? (W.colors[KB_NAME[v]] || KB_NAME[v]) : null;
   function kgChip(l, v) {
+    if (v == null && l.optional) return `<span class="kg">+0 kg</span>`;
     if (v == null) return `<span class="kg nil">${esc(W.noKg)}</span>`;
     const hex = bell(l) && KB_HEX[v];
-    return hex ? `<span class="kg" style="background:${hex[0]};color:${hex[1]}">${esc(fmt(v))} · ${esc(colorName(v))}</span>` : `<span class="kg">${esc(fmt(v))} kg</span>`;
+    return hex ? `<span class="kg" style="background:${hex[0]};color:${hex[1]}">${esc(fmt(v))} · ${esc(colorName(v))}</span>` : `<span class="kg">${l.optional ? "+" : ""}${esc(fmt(v))} kg</span>`;
   }
   function step(l, v, dir) {
-    if (v == null) v = l.target != null ? l.target : 0;
+    if (v == null) v = l.target != null && !l.optional ? l.target : 0;
     if (bell(l) || l.equipment === "kettlebell") {
       if (dir > 0) { const up = RACK.find(b => b > v + 1e-9); return up != null ? up : v + 4; }
       const dn = RACK.filter(b => b < v - 1e-9); return dn.length ? dn[dn.length - 1] : v;
     }
     const s = l.step || 2.5;
-    return Math.max(0, Math.round((v + dir * s) * 100) / 100);
+    const n = Math.max(0, Math.round((v + dir * s) * 100) / 100);
+    return l.optional && !n ? null : n;   // no added weight = bodyweight
   }
   const dayLabel = () => {
     const now = new Date(), iso = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
     const y = new Date(now); y.setDate(now.getDate() - 1);
     return D.date === iso(now) ? fill(W.today, { time: D.time }) : D.date === iso(y) ? fill(W.yday, { time: D.time }) : D.date.slice(8) + "/" + D.date.slice(5, 7) + " " + D.time;
   };
+  // Changed weights only; an added weight taken back to none is sent as 0.
+  const overs = () => { const o = {}; D.lifts.forEach(l => { const v = kg[l.key] == null && l.optional ? 0 : kg[l.key]; if (v != null && v !== (l.target == null && l.optional ? 0 : l.target)) o[l.key] = v; }); return o; };
   const changed = () => D.lifts.some(l => kg[l.key] !== l.target);
 
   // Live lesson card › Change (signed 15 Dec 2026): just one part, no effort yet.
@@ -167,7 +171,7 @@
     if (b.dataset.d) { const l = D.lifts.find(x => x.key === b.dataset.k); if (l) { kg[l.key] = step(l, kg[l.key], Number(b.dataset.d)); renderForm(); } return; }
     if (b.dataset.a === "savePart") {
       busy = true;
-      const over = {}; D.lifts.forEach(l => { if (kg[l.key] != null && kg[l.key] !== l.target) over[l.key] = kg[l.key]; });
+      const over = overs();
       const r = await send({ cmd: "workoutPartSave", key, part, kg: over });
       busy = false;
       if (!r || !r.ok) { b.textContent = W.fail; return; }
@@ -182,7 +186,7 @@
     else if (a === "full" || a === "edit") { if (K && K.openFull) K.openFull(key); }
     else if (a === "save") {
       busy = true;
-      const over = {}; D.lifts.forEach(l => { if (kg[l.key] != null && kg[l.key] !== l.target) over[l.key] = kg[l.key]; });
+      const over = overs();
       const r = await send({ cmd: "workoutQuickSave", key, kg: over, effort: effort ? D.efforts[effort] : null });
       busy = false;
       if (!r || !r.ok) { b.textContent = W.fail; return; }

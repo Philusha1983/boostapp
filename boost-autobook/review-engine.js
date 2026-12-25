@@ -342,7 +342,7 @@
           cal: q.cal, holdSec: q.holdSec, totalReps: q.totalReps };
         const prev = hist.filter(x => x.kg != null).map(x => x.kg);
         lifts.push({ key: q.key, part: p.key, name: q.name, ex: q.ex, equipment: q.equipment || null, kind: q.kind,
-          unit: q.kg ? q.kg.unit : null, step: q.kg ? q.kg.step : null, target: kg != null ? kg : null,
+          unit: q.kg ? q.kg.unit : null, step: q.kg ? q.kg.step : null, optional: !!(q.kg && q.kg.optional), target: kg != null ? kg : null,
           prevBest: prev.length ? Math.max.apply(null, prev) : null });
       });
     });
@@ -365,6 +365,8 @@
     });
     return { logged, of: Math.max(logged, inMonth.length), bests };
   }
+  // 0 added kg on a pull-up is a bodyweight pull-up: no weight logged.
+  const overKg = (l, v) => { const n = Math.max(0, Number(v)); return l && l.optional && !n ? null : n; };
   async function quickSave(key, opts) {
     const log = await fillWeeks(await getLog()), e = log[key];
     if (!e) return { ok: false };
@@ -372,7 +374,7 @@
     const pl = await planned(e, log);
     // Parts logged during the lesson (live card) keep their answers.
     const items = e.live && e.items ? Object.assign(pl.items, e.items) : pl.items, kg = (opts && opts.kg) || {};
-    Object.keys(kg).forEach(k => { if (items[k] && kg[k] != null && isFinite(kg[k])) items[k].kg = Math.max(0, Number(kg[k])); });
+    Object.keys(kg).forEach(k => { if (items[k] && kg[k] != null && isFinite(kg[k])) items[k].kg = overKg(pl.lifts.find(l => l.key === k), kg[k]); });
     const patch = { status: "done", savedAt: Date.now(), quick: true, laterAt: null,
       quickPrev: { status: e.status || "pending", items: e.items || null, parts: e.parts || null, effort: e.effort || null },
       items, parts: Object.assign({}, pl.parts, e.parts || {}) };
@@ -447,7 +449,7 @@
     const items = Object.assign({}, e.items || {}), kg = kgOver || {};
     pl.lifts.filter(l => l.part === part).forEach(l => {
       const it = Object.assign({}, pl.items[l.key]);
-      if (kg[l.key] != null && isFinite(kg[l.key])) { it.kg = Math.max(0, Number(kg[l.key])); it.st = "changed"; }
+      if (kg[l.key] != null && isFinite(kg[l.key])) { it.kg = overKg(l, kg[l.key]); it.st = "changed"; }
       items[l.key] = it;
     });
     const parts = Object.assign({}, e.parts || {}, { [part]: "done" });
