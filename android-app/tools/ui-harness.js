@@ -35,6 +35,7 @@ let HIST_OPENED = false; // the new lesson "happens" once History is opened
 const CANCELLED = args.includes("--cancelled"); // a one-off lesson cancelled after it was booked, 0 lessons left (25 Dec 2026), then stop
 const SEASONS = args.includes("--seasons"); // seasonal themes (15 Dec 2026): one screen per theme at a pretend date, then stop
 const STORY = args.includes("--story"); // training story (23 Dec 2026): balloon, every page, Stats periods, picture, then stop
+const CARD = args.includes("--card"); // participant card (25 Dec 2026): photo, lessons together, nobody shared, you, Back, then stop
 const NEWS = args.includes("--news"); // What's new cards (23 Dec 2026): after an update, every card, swipe, ×, Back, Show me, Earlier updates, then stop
 const VIEW = (([w, h]) => ({ width: +w, height: +h }))(((args.find(a => a.startsWith("--view=")) || "--view=412x915").slice(7)).split("x")); // e.g. --view=400x600, the Chrome popup
 const DUMP = args.includes("--dump"); // also save each screen's DOM, for drafts // first run: welcome, then phone setup
@@ -89,6 +90,18 @@ const SEED = {
   SEED.bsab_history = { months, backfillComplete: true, clientId: "demo" };
 }
 // --story: last month gets weights, effort, heart rate and plans; "today" is the 2nd of this month.
+// --card: past lessons with a saved class id (one of them the other coach's group), two more bookings, and who was in each.
+const ROSTERS = {}, CARD_ASKED = [];
+if (CARD) {
+  const plans = {}, past = Object.values(SEED.bsab_history.months).flatMap(m => m.rows).sort((x, y) => y.date.localeCompare(x.date)).slice(0, 13);
+  past.forEach((r, i) => { const id = 500 + i; plans[`${r.date} ${r.time} ${r.className}`] = { date: r.date, time: r.time, className: r.className, classId: id, text: "x" };
+    ROSTERS[id] = i === 2 ? [1, 2] : [99, ...(i < 8 ? [1] : []), ...(i === 5 ? [4] : [])]; });
+  SEED.bsab_lesson_plans = plans;
+  Object.assign(SEED.bsab_registrations.items[0], { classId: 700 });
+  SEED.bsab_registrations.items.push({ className: "FUNCTIONAL", date: b.ds, time: "11:00", startAt: b.ms, classId: 701 }, { className: "STRENGTH", date: c.ds, time: "08:30", startAt: c.ms, classId: 702 });
+  Object.assign(ROSTERS, { 700: [1, 2, 3, 4, 5, 99], 701: [1, 2, 3, 4, 5, 99], 702: [99, 1] });
+  MOCK_PPL.push({ id: 99, name: "Demo Member", image: null });
+}
 const STORY_AT = studioDate(NOW).slice(0, 8) + "02";
 if (STORY) {
   const W = require(path.join(EXT, "workoutlog.js"));
@@ -167,6 +180,10 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
       }
       return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ success: true, data: { classes: cls } }) });
     }
+    if (CARD && q.action === "getClassInfo" && ROSTERS[q.classId]) {
+      CARD_ASKED.push(Number(q.classId));
+      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ success: true, data: { registered_list: ROSTERS[q.classId].map(id => MOCK_PPL.find(p => p.id === id)) } }) });
+    }
     if (q.action === "getClassInfo" && !HIDE_PLANS) {
       const today = studioDate(NOW), [y, m, d] = (Number(q.classId) % 2 ? studioDate(NOW - DAY) : today).split("-");
       return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ success: true, data: { name: "Lesson", description: `<p>${["SUNDAY","MONDAY","TUESDAY","WEDNESDAY","THURSDAY","FRIDAY","SATURDAY"][new Date(Date.UTC(+y, +m - 1, +d)).getUTCDay()]} ${String(d).padStart(2, "0")}.${String(m).padStart(2, "0")} · FUNCTIONAL · WEEK 4: DELOAD</p><p>Week 4: the deload. Same exercises, lighter.</p><p>A · STRENGTH | 3 straight sets per exercise · rest 1:30</p><p>A1. Barbell Deficit Deadlift · 5–5–5, about 15% under Week 3</p><p><a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=12s">https://www.youtube.com/watch?v=dQw4w9WgXcQ&amp;t=12s</a></p><p>A2. Weighted Ring Dips · 6–8</p><p>B · ACCESSORY | 3 paired rounds · rest 60 seconds</p><p>B1. Dual DB Step-Ups · 8/side</p><p>B2. Tempo Pull-Ups · 4–6, 3-second lowering</p><p>C · CONDITIONING | 4 stations × 2:30 · 12 minutes</p><p>C1. Bike · 2:30, easy pace</p><p>C2. Sit-Ups · 2:30, slow</p><p>FLEXIBILITY | 5 minutes · hold each stretch</p><p>Pectoralis Stretch 45 s · Hamstring Stretch 45 s</p>`, registered: 5, registered_max: 16, registered_list: MOCK_PPL, registered_list_waitings: [] } }) });
@@ -241,6 +258,33 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
   const shot = async (name) => { await ui.waitForTimeout(700); await ui.screenshot({ path: path.join(OUT, `${LANG}${DARK ? "-dark" : ""}-${name}.png`) });
     if (DUMP) fs.writeFileSync(path.join(OUT, `${LANG}-${name}.html`), await ui.evaluate(() => document.body.innerHTML)); };
   const click = async (sel) => { const el = ui.locator(sel).first(); if (await el.count()) { await el.click(); return true; } errors.push("missing " + sel); return false; };
+  if (CARD) {
+    const must = (ok, what) => { console.log(what, ok ? "PASS" : "FAIL"); if (!ok) errors.push("card: " + what); };
+    const back = async () => { await ui.evaluate(() => window.__abBack && window.__abBack()); await ui.waitForTimeout(400); };
+    const attended = SEED.bsab_history, rows = Object.values(attended.months).flatMap(m => m.rows).sort((x, y) => y.date.localeCompare(x.date)).slice(0, 13);
+    const want = rows.filter((r, i) => r.status === "attended" && ROSTERS[500 + i].includes(99) && ROSTERS[500 + i].includes(1)).length;
+    const card = () => ui.evaluate(() => { const c = document.querySelector(".pcard"); if (!c) return null; const b = c.getBoundingClientRect(), im = c.querySelector(".pc-pic img");
+      return { text: c.innerText, sub: c.querySelector(".pc-sub").textContent, n: (c.querySelector(".pc-n > b") || {}).textContent, sum: [...c.querySelectorAll(".pc-ty > b")].reduce((a, x) => a + Number(x.textContent), 0), rows: [...c.querySelectorAll(".pc-row b")].map(x => x.textContent), img: im && im.naturalWidth ? im.src : "",
+        ok: b.left >= 0 && b.right <= innerWidth && b.top >= 0 && b.bottom <= innerHeight && c.scrollWidth <= c.clientWidth + 1 && Math.abs((b.left + b.right) / 2 - innerWidth / 2) < 2 && !/[{}]|undefined|null|NaN|pc_/.test(c.innerText) }; });
+    for (let i = 0; i < 3 && await ui.locator(".sheet").count(); i++) await back();   // What's new opened by itself
+    await click(".ppl >> nth=0"); await ui.waitForTimeout(1200); await shot("card-0-list");
+    const open = async (i, name) => { await click(`.names [data-p="${i}"]`); await ui.waitForTimeout(900); await shot("card-" + name); const c = await card(); must(c && c.ok, name + ": fits the screen, no broken words"); return c || { rows: [], text: "" }; };
+    let k = await open(0, "1-shared");
+    must(Number(k.n) === want && k.sum === (want > 1 ? want : 0), `counts attended lessons with you on the list: ${k.n} of ${want}`);
+    must(k.img.includes("/uploads/large/"), "the larger photo replaces the small one");
+    must(k.rows.length === 2 && k.rows[1].includes(/FLEXIBILITY/.test(k.sub) ? "FUNCTIONAL" : "STRENGTH"), "last together, and the next booking they are in: " + k.rows.join(" | "));
+    await back(); must(!(await card()) && await ui.locator(".names").count() === 1, "Back closes the card, the list stays");
+    k = await open(1, "2-none"); must(!k.n && !k.img, "nobody shared: no number, big initials");
+    await ui.touchscreen.tap(8, 8); await ui.waitForTimeout(400); must(!(await card()) && await ui.locator(".names").count() === 1, "a tap outside closes only the card");
+    k = await open(3, "3-photo-missing"); must(!k.img && k.n === "1", "a missing photo leaves initials");
+    await click(".pc-x"); await ui.waitForTimeout(400); must(!(await card()), "× closes");
+    k = await open(5, "4-you"); must(!k.n && !k.rows.length, "your own card has no count"); await back();
+    must(CARD_ASKED.filter(x => x < 600).length === new Set(CARD_ASKED.filter(x => x < 600)).size, "each finished lesson is read once: " + CARD_ASKED.join(","));
+    const st = await engine.evaluate(() => new Promise(r => chrome.storage.local.get("bsab_rosters", r)));
+    must(st.bsab_rosters && !/[a-z]/i.test(JSON.stringify(Object.values(st.bsab_rosters))), "only numbers are saved, no names");
+    const bad = errors.filter(x => !/missing\.jpg/.test(x));   // the photo that is meant to be missing
+    console.log(bad.length ? "errors:\n" + bad.join("\n") : "card: all PASS"); await browser.close(); process.exit(bad.length ? 1 : 0);
+  }
   if (NEWS) {
     const must = (ok, what) => { console.log(what, ok ? "PASS" : "FAIL"); if (!ok) errors.push("news: " + what); };
     const has = (sel) => ui.evaluate((q) => !!document.querySelector(q), sel), cnt = () => ui.evaluate(() => (document.querySelector(".wn-cnt") || {}).textContent || "");
@@ -262,7 +306,7 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
     await click(".wn-old"); await ui.waitForTimeout(600); must(!await has(".wnc") && await has(".wn-list"), "Earlier updates list"); await shot("news-list");
     await click(".wn-lx"); await ui.waitForTimeout(400); must(!await has(".sheet"), "list closes with ×");
     await ui.reload(); await ui.waitForTimeout(2500); must(!await has(".wnc"), "does not pop up again");
-    await toNews(); must(await cnt() === "1/6", "opens from Settings (up to 6, older ones included)"); await click(".wn-x"); await ui.waitForTimeout(400); must(!await has(".sheet") && !await has(".scrim"), "× closes at once");
+    await toNews(); must(await cnt() === "1/6", "opens from Settings (up to 6, older betas included)"); await click(".wn-x"); await ui.waitForTimeout(400); must(!await has(".sheet") && !await has(".scrim"), "× closes at once");
     await toNews(); await back(); must(!await has(".sheet"), "Back closes");
     await toNews(); await swipe(0, 260); must(!await has(".sheet"), "a pull down closes");
     await toNews(); await ui.touchscreen.tap(200, 8); await ui.waitForTimeout(400); must(!await has(".sheet"), "a tap outside closes");

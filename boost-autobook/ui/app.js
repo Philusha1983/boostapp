@@ -1158,12 +1158,14 @@ async function openParticipants(L, sheet, o = {}) {
   $(".right", el).textContent = t("registeredN", { r: reg, m: max != null ? max : "?" });
   const COLORS = ["#c9f3df", "#fde7c2", "#dbe9fb", "#f6d6e4", "#e6e0fa", "#d8f0f0"];
   c.innerHTML = `<div class="meter"><i style="width:${max ? Math.min(100, reg / max * 100) : 0}%"></i></div>
-    ${parts.length ? `<div class="names">${parts.map((p, i) => `<div><span class="ini" style="background:${COLORS[i % COLORS.length]}">${esc(initials(p.name))}${photoUrl(p.image) ? `<img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(photoUrl(p.image))}">` : ""}</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.name)}</span></div>`).join("")}</div>`
+    ${parts.length ? `<div class="names">${parts.map((p, i) => `<button type="button" data-p="${i}"><span class="ini" style="background:${COLORS[i % COLORS.length]}">${esc(initials(p.name))}${photoUrl(p.image) ? `<img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(photoUrl(p.image))}">` : ""}</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.name)}</span></button>`).join("")}</div>`
       : `<p class="muted">${esc(t("noNames"))}</p>`}
     ${(info.waitings || []).length ? `<div class="sect">${esc(t("waitlistN", { n: info.waitings.length }))}</div><div style="color:var(--text2)">${info.waitings.map((w, i) => esc((i + 1) + ". " + w.name)).join(" · ")}</div>` : ""}
     ${o.book && !(max != null && reg >= max) ? `<button class="btn primary big pbook" style="margin-top:14px">${esc(t("bookNow"))}</button>` : ""}
     <p class="muted small" style="margin:12px 0 0">${esc(t("namesNote"))}</p>`;
   if ($(".pbook", c)) $(".pbook", c).onclick = (e) => o.book(e.currentTarget);
+  c.querySelectorAll(".names [data-p]").forEach(b => { b.onclick = () => openPerson(L, parts[+b.dataset.p], COLORS[+b.dataset.p % COLORS.length]); });
+  if (parts.length) send({ cmd: "together" });   // read ahead, so a tapped card has its numbers sooner
   // A photo that fails to load leaves the initials underneath.
   c.querySelectorAll(".names .ini img").forEach(im => im.addEventListener("error", () => im.remove(), { once: true }));
 }
@@ -1174,6 +1176,45 @@ async function openParticipants(L, sheet, o = {}) {
 function photoUrl(u) {
   try { const x = new URL(String(u || "")); return x.protocol === "https:" && /(^|\.)boostapp\.co\.il$/.test(x.hostname) ? x.href : ""; }
   catch (e) { return ""; }
+}
+// Participant card (25 Dec 2026): tap a name for the bigger photo and the lessons
+// you were both in. BoostApp keeps the same photo at 500×500 under /large/; the
+// list's small one shows first and stays if there is no large one.
+function openPerson(L, p, color) {
+  const small = photoUrl(p.image), big = small.replace("/uploads/small/", "/uploads/large/");
+  const mine = p.name && p.name === ((S.st && S.st.client) || {}).name;
+  const day = (x) => `${wdShort(x.date)} ${dm(x.date)} · ${x.time} ${x.className}`;
+  const el = h(`<div><div class="pc-pic" style="background:${color}"><span>${esc(initials(p.name))}</span>${small ? `<img alt="" referrerpolicy="no-referrer" src="${esc(small)}">` : ""}
+      <button class="pc-x" aria-label="${esc(t("close"))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+    <div class="pc-b"><h2><bdi>${esc(p.name)}</bdi></h2><div class="pc-sub">${esc(day(L))}</div><div class="pc-tg" role="status"></div></div></div>`);
+  const back = document.activeElement;
+  const layer = openSheet(el, { onClose: () => { if (back && back.isConnected) back.focus({ preventScroll: true }); } });
+  layer.el.classList.add("pcard"); layer.el.setAttribute("aria-label", p.name || t("participants")); layer.el.tabIndex = -1;
+  layer.el.previousElementSibling.classList.add("pcard-scrim");
+  layer.el.focus({ preventScroll: true });
+  $(".pc-x", el).onclick = () => layer.close();
+  const im = $(".pc-pic img", el);
+  if (im) {
+    im.addEventListener("error", () => im.remove(), { once: true });
+    if (big !== small) { const hi = new Image(); hi.referrerPolicy = "no-referrer"; hi.onload = () => { im.src = big; }; hi.src = big; }
+  }
+  const box = $(".pc-tg", el);
+  if (mine) { box.innerHTML = `<p class="pc-note">${esc(t("pc_you"))}</p>`; return layer; }
+  if (p.id == null) return layer;
+  box.innerHTML = `<div class="skel" style="height:56px"></div>`;
+  send({ cmd: "together", memberId: p.id, date: L.date, time: L.time }).then(r => {
+    if (!el.isConnected) return;
+    const note = (k, v) => `<p class="pc-note">${esc(t(k, v))}</p>`;
+    if (!r || !r.ok || (!r.checked && r.failed)) { box.innerHTML = note("couldNotLoad"); return; }
+    const row = (k, x) => x ? `<div class="pc-row"><span>${esc(t(k))}</span><b>${esc(day(x))}</b></div>` : "";
+    const rows = row("pc_last", r.last) + row("pc_next", r.next), top = r.types.length ? r.types[0].n : 1;
+    box.innerHTML = (r.n ? `<div class="pc-n"><b>${r.n}</b><span>${esc(t(r.n === 1 ? "pc_one" : "pc_many"))}<small>${esc(t("pc_since", { date: dm(r.since) + "/" + r.since.slice(2, 4) }))}</small></span></div>
+        ${r.n > 1 ? `<div class="pc-ty">${r.types.slice(0, 4).map(x => `<span dir="auto">${esc(x.name)}</span><i><u style="width:${Math.round(x.n / top * 100)}%"></u></i><b>${x.n}</b>`).join("")}</div>` : ""}`
+      : r.checked ? note("pc_none", { date: dm(r.since) + "/" + r.since.slice(2, 4) }) : note("pc_empty"))
+      + (rows ? `<div class="pc-rows">${rows}</div>` : "")
+      + (r.failed ? note("pc_part") : "") + `<p class="pc-why">${esc(t("pc_why"))}</p>`;
+  });
+  return layer;
 }
 function sanitizeHtml(html) {
   const doc = document.implementation.createHTMLDocument("");

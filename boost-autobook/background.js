@@ -2298,6 +2298,7 @@ function bgOnMessage(msg, sender, sendResponse) {
           if (p.eventsReady && p.events) {
             await chrome.storage.local.set({ bsab_registrations: { items: p.events.items || [], empty: !!p.events.empty, syncedAt: p.syncedAt, source: "page" } });
             await dropCancelledBookings(p);
+            if (self.AB_TOGETHER) await self.AB_TOGETHER.remember(p.events.items || []); // lesson ids, for the participant card
             scheduleFitbitLessonAlarms(); // fresh bookings → (re)plan post-lesson syncs
             schedulePlanAlarms().then(planCaptureTick); // and plan captures
             gcalKick();                   // booked elsewhere (staff, by hand) → drop its placeholder
@@ -2328,7 +2329,7 @@ function bgOnMessage(msg, sender, sendResponse) {
           if (!msg.classId) { sendResponse({ ok: false, msg: "no class id" }); break; }
           const r = await api({ sessionRequire: false, action: "getClassInfo", classId: Number(msg.classId), companyNum: Number(cfg.companyNum) });
           const d = (r && r.data) || {};
-          const names = (arr) => Array.isArray(arr) ? arr.map(p => ({ name: p.name, image: p.image || null })) : [];
+          const names = (arr) => Array.isArray(arr) ? arr.map(p => ({ id: p.id != null ? p.id : null, name: p.name, image: p.image || null })) : [];
           sendResponse({
             ok: !!(r && r.success),
             info: {

@@ -115,6 +115,106 @@
     } catch (e) {}
   }
 
+  // Participant card (25 Dec 2026): how many of YOUR past lessons a member of the
+  // list was also registered for. BoostApp can't list past classes, but it still
+  // answers getClassInfo for a class id we kept, so only lessons whose id was
+  // saved can be counted: with a captured plan, or from your bookings page.
+  // Lessons you weren't in are never read. Kept on the device: class id →
+  // member numbers, no names or photos; never exported, removed on sign-out.
+  const LIDS_KEY = "bsab_lesson_ids", ROSTER_KEY = "bsab_rosters", TG_MAX = 250, NEXT_TTL = 5 * 60e3;
+  const upcoming = new Map();   // class id → { at, ids }, memory only
+  let warming = null;
+
+  // Your bookings page: past ids stay, future ones follow the page (a cancelled booking leaves).
+  async function remember(items) {
+    try {
+      const now = Date.now(), old = (await chrome.storage.local.get(LIDS_KEY))[LIDS_KEY] || {}, map = {};
+      for (const k in old) if (old[k].at <= now) map[k] = old[k];
+      for (const r of items || []) if (r && r.classId && r.startAt) {
+        const p = studioParts(r.startAt);
+        map[p.date + " " + p.time] = { id: Number(r.classId), at: r.startAt, name: r.className || "" };
+      }
+      const keep = Object.entries(map).sort((a, b) => b[1].at - a[1].at).slice(0, TG_MAX);
+      await chrome.storage.local.set({ [LIDS_KEY]: Object.fromEntries(keep) });
+    } catch (e) {}
+  }
+  // Your past lessons with a known class id, newest first.
+  async function myPast() {
+    const o = await chrome.storage.local.get([LP_KEY, LIDS_KEY, "bsab_history"]), now = Date.now();
+    const plans = o[LP_KEY] || {}, ids = o[LIDS_KEY] || {}, out = [], known = new Set();
+    for (const m of Object.values((o.bsab_history || {}).months || {})) for (const r of m.rows || []) {
+      const time = String(r.time || "").slice(0, 5), slot = r.date + " " + time;
+      known.add(slot);
+      if (r.status !== "attended" || studioTimeMs(r.date, time) > now) continue;
+      const pl = lpPick(plans, r.date, time, r.className), id = (ids[slot] && ids[slot].id) || (pl && pl.classId);
+      if (id) out.push({ id: Number(id), date: r.date, time, className: r.className });
+    }
+    // Finished, but not in the saved history yet.
+    for (const slot in ids) if (!known.has(slot) && ids[slot].at <= now) out.push({ id: ids[slot].id, date: slot.slice(0, 10), time: slot.slice(11), className: ids[slot].name });
+    const seen = new Set();
+    return out.sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time)).filter(x => !seen.has(x.id) && seen.add(x.id)).slice(0, TG_MAX);
+  }
+  // The member numbers on one lesson's list. [] when you aren't on it: several
+  // coaches can run the same class at the same hour, and a saved plan may hold
+  // the other group's id.
+  const plain = (n) => String(n || "").trim().replace(/\s+/g, " ");
+  async function memberIds(id, cfg, myName) {
+    try {
+      const r = await api({ sessionRequire: false, action: "getClassInfo", classId: Number(id), companyNum: Number(cfg.companyNum) });
+      const l = r && r.success && r.data && r.data.registered_list;
+      if (!Array.isArray(l)) return null;
+      return myName && !l.some(p => plain(p.name) === myName) ? [] : l.map(p => Number(p.id)).filter(Boolean);
+    } catch (e) { return null; }
+  }
+  const fourAtATime = async (list, fn) => { let i = 0; await Promise.all([0, 1, 2, 3].map(async () => { while (i < list.length) await fn(list[i++]); })); };
+  // Who was in each of your past lessons. A finished lesson is read once.
+  async function rosters() {
+    const cfg = await getConfig(), past = await myPast();
+    const myName = plain(((await chrome.storage.local.get("bsab_client")).bsab_client || {}).name);
+    const old = (await chrome.storage.local.get(ROSTER_KEY))[ROSTER_KEY] || {}, map = {};
+    past.forEach(x => { if (old[x.id]) map[x.id] = old[x.id]; });
+    const todo = past.filter(x => !map[x.id]);
+    let failed = 0, streak = 0;
+    await fourAtATime(todo, async (x) => {
+      if (streak >= 8) { failed++; return; }   // BoostApp isn't answering: stop asking, try again next time
+      const ids = await memberIds(x.id, cfg, myName);
+      if (ids) { streak = 0; map[x.id] = ids; } else { streak++; failed++; }
+    });
+    if (todo.length > failed) await chrome.storage.local.set({ [ROSTER_KEY]: map });
+    return { past, map, failed };
+  }
+  const warm = () => warming || (warming = rosters().finally(() => { warming = null; }));
+
+  // msg: { memberId, date, time } = the person and the lesson on screen. Without a memberId: just read ahead.
+  H.together = async (msg) => {
+    const { past, map, failed } = await warm();
+    const me = Number(msg.memberId);
+    if (!me) return { ok: true };
+    const here = msg.date + " " + String(msg.time || "").slice(0, 5), slot = (x) => x.date + " " + x.time;
+    const read = past.filter(x => map[x.id] && map[x.id].length), both = read.filter(x => map[x.id].includes(me)), types = {};
+    both.forEach(x => { const n = ClassTypes.canonical(x.className) || x.className; types[n] = (types[n] || 0) + 1; });
+    const pick = (x) => x ? { date: x.date, time: x.time, className: x.className } : null;
+    // Your next booked lesson after the one on screen that they are in too.
+    const cfg = await getConfig(), regs = ((await chrome.storage.local.get("bsab_registrations")).bsab_registrations || {}).items || [];
+    const next = regs.filter(r => r.classId && r.startAt > Date.now())
+      .map(r => Object.assign({ id: Number(r.classId), className: r.className || "" }, studioParts(r.startAt)))
+      .filter(x => slot(x) > here).sort((a, b) => slot(a).localeCompare(slot(b))).slice(0, 8);
+    await fourAtATime(next, async (x) => {
+      const c = upcoming.get(x.id);
+      if (c && Date.now() - c.at < NEXT_TTL) return;
+      const ids = await memberIds(x.id, cfg);
+      if (ids) upcoming.set(x.id, { at: Date.now(), ids });
+    });
+    return {
+      ok: true, n: both.length, checked: read.length, failed,
+      since: read.length ? read[read.length - 1].date : null,
+      types: Object.entries(types).sort((a, b) => b[1] - a[1]).map(([name, n]) => ({ name, n })),
+      last: pick(both.find(x => slot(x) !== here)),
+      next: pick(next.find(x => (upcoming.get(x.id) || { ids: [] }).ids.includes(me)))
+    };
+  };
+  G.AB_TOGETHER = { remember };
+
   if (PHONE) return;   // the rest is Chrome's own way of doing what phone-engine.js does on the phone
 
   // "Checked BoostApp n min ago" and Refresh: in Chrome the hourly poll and
@@ -131,7 +231,7 @@
 
   // Sign out of BoostApp in this Chrome profile too, so Sign in really asks again.
   H.signOut = async () => {
-    await chrome.storage.local.remove(["bsab_client", "bsab_registrations", "bsab_subscription", "bsab_history"]);
+    await chrome.storage.local.remove(["bsab_client", "bsab_registrations", "bsab_subscription", "bsab_history", "bsab_lesson_ids", "bsab_rosters"]);
     await chrome.storage.local.set({ bsab_auth: { loggedIn: false, checkedAt: Date.now(), reason: "signed out in Chrome" } });
     let cleared = 0;
     try {

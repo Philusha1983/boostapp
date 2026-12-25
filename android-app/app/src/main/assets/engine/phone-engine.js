@@ -356,7 +356,7 @@
   // Sign-out keeps your slots and settings (they are yours, not the session's),
   // and ends the BoostApp session on this phone (its cookies).
   H.signOut = async () => {
-    await chrome.storage.local.remove(["bsab_client", "bsab_registrations", "bsab_subscription", "bsab_history"]);
+    await chrome.storage.local.remove(["bsab_client", "bsab_registrations", "bsab_subscription", "bsab_history", "bsab_lesson_ids", "bsab_rosters"]);
     await chrome.storage.local.set({ bsab_auth: { loggedIn: false, checkedAt: Date.now(), reason: "signed out on the phone" } });
     // End BoostApp's session too: without this, Sign in reused the old cookie and skipped the SMS code.
     let cleared = null;

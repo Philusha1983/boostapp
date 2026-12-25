@@ -16,6 +16,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/) · Versioning: [SemVer](
   Auto-book doesn't take it back. App and extension.
   Tests: `cancel-test.js`, `ui-harness.js --cancelled`.
 
+### Added (branch feat/android-app, not released yet)
+- **Participant card (25 Dec 2026).** Tap a name in Participants for a bigger
+  photo and the lessons you were both registered for: how many, which classes,
+  the last one and the next one. Only your own lessons with a saved class id are
+  read; member numbers stay on the device, names don't. App and extension.
+  Test: `ui-harness.js --card`.
+
 ### Changed (branch feat/android-app, not released yet)
 - **Training story (signed 23 Dec 2026).** The story in History › Stats covers
   the chosen period only (a month, last 30 or 90 days); before, it retold the
