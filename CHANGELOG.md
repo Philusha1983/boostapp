@@ -6,6 +6,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/) · Versioning: [SemVer](
 
 ## [Unreleased]
 
+### Fixed (branch feat/android-app, not released yet)
+- **A cancelled lesson no longer stays Booked (25 Dec 2026).** Rules keep the
+  dates they booked, and nothing took a date out again after a cancel, so the
+  lesson showed "You're booked" until its day passed and couldn't be booked
+  again. Now a cancel in Auto-Book clears it at once, and a lesson cancelled
+  elsewhere is cleared on the next complete read of BoostApp's Home page. A
+  one-off lesson disappears; a weekly one shows as Skipped for that date, so
+  Auto-book doesn't take it back. App and extension.
+  Tests: `cancel-test.js`, `ui-harness.js --cancelled`.
+
 ### Changed (branch feat/android-app, not released yet)
 - **Training story (signed 23 Dec 2026).** The story in History › Stats covers
   the chosen period only (a month, last 30 or 90 days); before, it retold the

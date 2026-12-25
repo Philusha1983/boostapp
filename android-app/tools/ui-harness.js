@@ -32,6 +32,7 @@ const HIDE_PLANS = args.includes("--noplans");
 const SIGNOUT = args.includes("--signout"); // Sign out, sign back in, check the tabs are drawn (build 37), then stop
 const HISTNEW = args.includes("--histnew"); // History: saved list at once, slow BoostApp check brings one new lesson (build 39)
 let HIST_OPENED = false; // the new lesson "happens" once History is opened
+const CANCELLED = args.includes("--cancelled"); // a one-off lesson cancelled after it was booked, 0 lessons left (25 Dec 2026), then stop
 const SEASONS = args.includes("--seasons"); // seasonal themes (15 Dec 2026): one screen per theme at a pretend date, then stop
 const STORY = args.includes("--story"); // training story (23 Dec 2026): balloon, every page, Stats periods, picture, then stop
 const NEWS = args.includes("--news"); // What's new cards (23 Dec 2026): after an update, every card, swipe, ×, Back, Show me, Earlier updates, then stop
@@ -104,6 +105,11 @@ if (STORY) {
       B1: it("KB Front-Rack Lunge", i < 4 ? 12 : 16, [6, 6]), B2: it("Dips", null, [5 + Math.min(i, 5), 5]) } };
   });
   Object.assign(SEED, { bsab_workout_log: log, bsab_lesson_health: health, bsab_lesson_plans: plans });
+}
+if (CANCELLED) {
+  SEED.bsab_targets.push(target({ id: "one", mode: "date", date: b.ds, recurrence: "once", enabled: false, classFilter: "YOGA", time: "20:00", bookedDates: [b.ds],
+    lastResult: { date: b.ds, kind: "booked", at: NOW - 3600e3 }, info: { className: "YOGA", resolvedDate: b.ds, status: "booked" } }));
+  SEED.bsab_subscription.items[0].monthly = { remaining: 0, max: 13 };
 }
 if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab_registrations; delete SEED.bsab_subscription; }
 (async () => {
@@ -399,6 +405,18 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
     console.log("background booking:", JSON.stringify(r), "before:", pick, "-> state after, no refresh:", after);
     if (r && r.time && after !== "booked") errors.push("background booking did not flip the card to Booked (" + after + ")");
     await shot("01b-agenda-after-background-booking");
+  }
+  if (CANCELLED) {
+    const yoga = () => ui.evaluate((d) => { const l = (buildLessons(d, d)[d] || []).find(x => x.className === "YOGA"); return l ? l.state : "gone"; }, b.ds);
+    const before = await yoga(); await shot("cx-1-before");
+    // BoostApp's Home page, read again: only the other lesson is listed.
+    await engine.evaluate((items) => new Promise(r => bgOnMessage({ cmd: "syncFromPage", payload: { loggedIn: true, eventsReady: true, events: { items, empty: false, sure: true }, syncedAt: Date.now() } }, {}, r)), SEED.bsab_registrations.items);
+    await ui.waitForTimeout(4000); await shot("cx-2-after");
+    const after = await yoga();
+    console.log("one-off lesson:", before, "->", after);
+    if (before !== "booked" || after !== "gone") errors.push("cancelled one-off lesson: " + before + " -> " + after);
+    console.log(errors.length ? "ERRORS:\n" + errors.join("\n") : "No errors.");
+    await browser.close(); return;
   }
   if (SIGNOUT) {
     await click('nav.bar [data-tab="settings"]'); await ui.waitForTimeout(600);

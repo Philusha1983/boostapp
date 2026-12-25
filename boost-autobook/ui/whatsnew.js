@@ -19,6 +19,12 @@ const WN_MAX = 6;
 // ---------------------------------------------------------------- words: [title, sentence]
 // pal: colour field (STY_PAL). go: what "Show me" opens; without it there is only Next.
 const WN_CARDS = {
+  freed: { pal: "mint", go: "lessons",
+    en: ["Cancelled means cancelled", "A lesson you cancel, here or in BoostApp, no longer stays marked Booked."],
+    he: ["ביטלתם? זה מבוטל", "שיעור שביטלתם, כאן או ב-BoostApp, כבר לא נשאר מסומן כרשום."],
+    uk: ["Скасовано означає скасовано", "Заняття, яке ви скасували тут або в BoostApp, більше не лишається записаним."],
+    ru: ["Отменено значит отменено", "Занятие, которое вы отменили здесь или в BoostApp, больше не остаётся записанным."],
+    ar: ["ما ألغيتموه أُلغي", "الدرس الذي تلغونه هنا أو في BoostApp لا يبقى ظاهرًا كمحجوز."] },
   cards: { pal: "sun",
     en: ["News you can swipe", "Each new thing is one card. Tap × whenever you've seen enough."],
     he: ["חדשות שמחליקים", "כל חידוש הוא כרטיס אחד. נגיעה ב-× סוגרת הכול בכל רגע."],
@@ -123,6 +129,8 @@ const WN_ART = (() => {
   // The live lesson card: parts of the plan as segments, `on` is the running one.
   const parts = (y, on) => [["#7b4fc4", 58], ["#e2504a", 92], ["#2f6fd6", 50], ["#e9ac2c", 40]].reduce((a, [c, w], i) => { a.s += B(a.x, y, w, 14, 7, i <= on ? c : "#d5dfd9"); a.x += w + 6; return a; }, { x: 52, s: "" }).s;
   return {
+    freed: c => sun(c) + flip(pop(0, B(46, 78, 268, 84, 22, "#fff") + B(46, 78, 12, 84, 6, "#00a87a") + B(78, 100, 120, 12, 6, INK) + B(78, 124, 78, 9, 4, "#b7c6be") + B(232, 104, 62, 32, 16, "#00a87a") + unflip(263, tick(263, 120, 8, "#fff", 5)))
+      + pop(.15, B(46, 180, 268, 84, 22, "#e4ebe7") + B(78, 202, 120, 12, 6, "#9fb2a8") + B(78, 226, 78, 9, 4, "#c5d1cb") + P([[70, 208], [206, 208]], 4, INK) + O(263, 222, 17, "#e2504a") + P([[256, 215], [270, 229]], 5, "#fff") + P([[270, 215], [256, 229]], 5, "#fff"))),
     cards: c => sun(c) + flip(`<g transform="rotate(-9 150 180)">${B(74, 82, 150, 186, 22, "#ff8a66")}</g><g transform="rotate(7 220 180)">${B(140, 82, 150, 186, 22, "#a7d8ff")}</g>` + pop(.05, B(104, 74, 152, 200, 24, "#fff") + B(104, 74, 152, 110, 24, "#6ae0a8") + B(104, 150, 152, 34, 0, "#6ae0a8") + `<path d="M188 90l-26 44h20l-8 34 32-46h-20l10-32Z" fill="${INK}"/>` + B(120, 200, 104, 12, 6, INK) + B(120, 222, 78, 9, 4, "#b7c6be"))
       + pop(.25, O(256, 80, 22, INK) + P([[248, 72], [264, 88]], 5, "#fff") + P([[264, 72], [248, 88]], 5, "#fff"))),
     faces: c => { const row = (y, av, w, d) => pop(d, B(46, y, 268, 66, 20, "#fff") + av + B(126, y + 20, w, 11, 5, INK) + B(126, y + 39, w * .6, 8, 4, "#b7c6be"));

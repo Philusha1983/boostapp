@@ -93,7 +93,7 @@
   function readEvents() {
     const c = document.querySelector(".client-booked__events__container");
     if (!c) return { empty: true, items: [] };
-    if (c.classList.contains("client-booked__events__empty-container")) return { empty: true, items: [] };
+    if (c.classList.contains("client-booked__events__empty-container")) return { empty: true, items: [], sure: true };
     const items = [...document.querySelectorAll(".client-booked__event__item")].map(el => {
       const cancelBtn = el.querySelector(".js--class-cancel-with-new-model, .event__item--buttons-content button, .event__item--buttons-content .theme--btn");
       const dateText = TEXT(el.querySelector(".item--date"));
@@ -122,7 +122,9 @@
         text: TEXT(el).slice(0, 200)
       };
     });
-    return { empty: items.length === 0, items };
+    // sure: rows were there, or BoostApp itself said "none". A container that is
+    // still empty may just be filling, so nothing may be dropped because of it.
+    return { empty: items.length === 0, items, sure: items.length > 0 };
   }
 
   // Body figure for the muscle map (v1.7.0): read the gender on the user's own

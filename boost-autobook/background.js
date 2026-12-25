@@ -1040,7 +1040,8 @@ async function computePlan(cfg) {
   let nextRemaining = (monthlyMax == null) ? Infinity : monthlyMax; // best-guess renewal amount, unconfirmed until next period syncs
   const dayCount = {};
   occ.forEach(o => {
-    if (o.skipped) { o.status = "skipped"; return; }
+    // A skipped date booked again by hand is a booked lesson.
+    if (o.skipped && !regFor(o.date, o.time)) { o.status = "skipped"; return; }
     // Registered counts as booked even if the rule hasn't recorded the date yet (booked by
     // hand or from another device): otherwise the lesson takes a second credit in the projection.
     if (o.booked || regFor(o.date, o.time)) {
@@ -1680,6 +1681,75 @@ function cancelInPage(companyNum, classStudioActId) {
 }
 
 // ---------------------------------------------------------------------------
+// Lessons that were booked and then cancelled (25 Dec 2026).
+// A rule remembers the dates it booked (bookedDates), and the screens show such
+// a date as Booked even without a BoostApp registration, so a fresh booking
+// shows at once. A cancelled lesson has to leave that memory, or it stays
+// Booked until its day passes and can't be booked again.
+// ---------------------------------------------------------------------------
+/** The booking of target `t` on `ds` is over. Returns the updated target, or
+ *  null when it was a one-date rule, which has nothing left to do. A weekly rule
+ *  skips the date: the member gave it up, so Auto-book must not take it again. */
+function releaseBooking(t, ds) {
+  if (t.mode === "date") return null;
+  const out = Object.assign({}, t, {
+    bookedDates: (t.bookedDates || []).filter(d => d !== ds),
+    skipDates: [...new Set((t.skipDates || []).concat(ds))]
+  });
+  if (t.lastBookedDate === ds) { out.lastBookedDate = null; out.lastBookedActId = null; }
+  if (t.lastResult && t.lastResult.date === ds) out.lastResult = { date: ds, kind: "cancelled", msg: "", at: Date.now() };
+  if (t.info && t.info.resolvedDate === ds) out.info = null;   // worked out again on the next check
+  return out;
+}
+
+// Cancelled from Auto-Book: BoostApp said yes, so don't wait for the Home page.
+async function bookingCancelled(actId) {
+  const { bsab_registrations: regs } = await chrome.storage.local.get("bsab_registrations");
+  const items = (regs && regs.items) || [];
+  const reg = items.find(r => r.bookingActId != null && String(r.bookingActId) === String(actId));
+  if (!reg) return;
+  const left = items.filter(r => r !== reg);
+  await chrome.storage.local.set({ bsab_registrations: Object.assign({}, regs, { items: left, empty: !left.length }) });
+  if (!reg.startAt) return;
+  const p = studioParts(reg.startAt), wd = new Date(p.date + "T12:00:00Z").getUTCDay();
+  const name = String(reg.className || "").toLowerCase();
+  const targets = await getTargets();
+  const next = targets.map(t => {
+    if (t.time !== p.time) return t;
+    if ((t.bookedDates || []).includes(p.date)) return releaseBooking(t, p.date);
+    // Booked by hand in a weekly slot: Auto-book would take the free spot right back.
+    const mine = t.mode === "date" ? t.date === p.date : Number(t.weekday) === wd;
+    return mine && name.includes(String(t.classFilter || "").toLowerCase()) ? releaseBooking(t, p.date) : t;
+  });
+  if (next.some((t, i) => t !== targets[i])) await setTargets(next.filter(Boolean));
+}
+
+// Cancelled elsewhere (BoostApp's own app, the studio, another device): a booked
+// lesson still ahead that BoostApp's Home no longer lists. Only on a list that is
+// sure to be complete, and never for a booking made while that page was loading.
+const BOOKING_SETTLE_MS = 2 * 60e3;
+async function dropCancelledBookings(p) {
+  const ev = p.events;
+  if (!p.loggedIn || !p.eventsReady || !ev || !ev.sure) return;
+  const items = ev.items || [];
+  if (items.some(r => !r.startAt)) return;
+  const listed = new Set(items.map(r => { const s = studioParts(r.startAt); return s.date + " " + s.time; }));
+  const at = p.syncedAt || Date.now();
+  const targets = await getTargets();
+  const next = targets.map(t => {
+    let out = t;
+    (t.bookedDates || []).forEach(ds => {
+      if (!out || !t.time || studioTimeMs(ds, t.time + ":00") <= at || listed.has(ds + " " + t.time)) return;
+      const lr = t.lastResult;
+      if (lr && lr.date === ds && lr.at > at - BOOKING_SETTLE_MS) return;
+      out = releaseBooking(out, ds);
+    });
+    return out;
+  });
+  if (next.some((t, i) => t !== targets[i])) await setTargets(next.filter(Boolean));
+}
+
+// ---------------------------------------------------------------------------
 // Booking attempt for one target (executes in a BoostApp tab).
 // ---------------------------------------------------------------------------
 function classifyFail(reason) {
@@ -2227,6 +2297,7 @@ function bgOnMessage(msg, sender, sendResponse) {
           // This prevents a premature/throttled read from wiping the cached list.
           if (p.eventsReady && p.events) {
             await chrome.storage.local.set({ bsab_registrations: { items: p.events.items || [], empty: !!p.events.empty, syncedAt: p.syncedAt, source: "page" } });
+            await dropCancelledBookings(p);
             scheduleFitbitLessonAlarms(); // fresh bookings → (re)plan post-lesson syncs
             schedulePlanAlarms().then(planCaptureTick); // and plan captures
             gcalKick();                   // booked elsewhere (staff, by hand) → drop its placeholder
@@ -2247,7 +2318,7 @@ function bgOnMessage(msg, sender, sendResponse) {
           const cfg = await getConfig();
           if (!msg.actId) { sendResponse({ ok: false, msg: "no booking id on this item" }); break; }
           const r = await runInBoostTab(cancelInPage, [cfg.companyNum, msg.actId]);
-          if (r && r.ok) { try { await syncHome(); } catch (e) {} }
+          if (r && r.ok) { await bookingCancelled(msg.actId); try { await syncHome(); } catch (e) {} }
           const store = await chrome.storage.local.get(["bsab_subscription", "bsab_registrations"]);
           sendResponse({ ok: !!(r && r.ok), msg: (r && r.msg) || (r && r.reason) || "", subscription: store.bsab_subscription, registrations: store.bsab_registrations });
           break;
