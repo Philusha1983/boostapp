@@ -430,6 +430,7 @@ const WHATS_NEW = [
 // table instead, keyed by beta number. RELEASE RULE: every promoted beta adds its
 // entry here (the workflow names the beta after the newest entry), in all five languages, written for testers (no work-in-progress notes).
 const BETA_NEW = [
+  { beta: 8, cards: ["person", "freed", "pullkg"] },
   { beta: 7, cards: ["story", "faces", "home", "bell", "cards"] },
   { beta: 6, cards: ["live", "tick", "skip"] },
   { beta: 5, items: {
