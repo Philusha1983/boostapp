@@ -305,11 +305,11 @@ async function openReview(key) {
       if (dirty && !finished) save(false, true);
       const cur = el.style.transform.match(/translateX\(([-\d.]+)px\)/);
       el.style.setProperty("--back", (cur ? cur[1] : 0) + "px"); el.style.transform = "";
-      if (reduced()) el.remove(); else { el.classList.remove("dragging"); el.classList.add("closing"); setTimeout(() => el.remove(), 250); }
+      if (reduced()) { Motion.show(layer); el.remove(); } else { el.classList.remove("dragging"); const ms = Motion.layerOut(layer, true, 250); el.classList.add("closing"); setTimeout(() => el.remove(), ms); }
       rvOpen = null;
     }
   };
-  stack.push(layer); syncBack(); rvOpen = layer;
+  stack.push(layer); syncBack(); rvOpen = layer; Motion.layerIn(layer, true);
   const pad = $(".rv-pad", el), sc = $(".rv-body", el);
   $(".rv-sub", el).textContent = [e.className, wdName(e.date) + " " + dm(e.date), e.time].concat(planOk ? [] : [rt("noPlan")]).join(" · ");
 

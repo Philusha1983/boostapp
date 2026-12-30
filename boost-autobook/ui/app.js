@@ -228,15 +228,21 @@ function openSheet(html, opts = {}) {
       const cur = el.style.transform.match(/translateY\(([-\d.]+)px\)/);
       el.style.setProperty("--drag", (cur ? cur[1] : 0) + "px");
       el.style.transform = "";
-      if (instant || reduced()) { scrim.remove(); el.remove(); }
-      else { el.classList.remove("dragging"); el.classList.add("closing"); scrim.classList.add("closing"); setTimeout(() => { scrim.remove(); el.remove(); }, 230); }
+      if (instant || reduced()) { Motion.show(layer); scrim.remove(); el.remove(); }
+      else { el.classList.remove("dragging"); const ms = Motion.layerOut(layer, false, 230); el.classList.add("closing"); scrim.classList.add("closing"); setTimeout(() => { scrim.remove(); el.remove(); }, ms); }
       if (opts.onClose) opts.onClose();
     },
-    set(content) { body.innerHTML = ""; if (typeof content === "string") body.innerHTML = content; else body.appendChild(content); el.scrollTop = 0; body.classList.remove("anim-x"); void body.offsetWidth; body.classList.add("anim-x"); }
+    set(content) {
+      const slide = Motion.pageOut(layer);
+      body.innerHTML = ""; if (typeof content === "string") body.innerHTML = content; else body.appendChild(content); el.scrollTop = 0;
+      if (Motion.on()) { if (slide) slide(); return; }
+      body.classList.remove("anim-x"); void body.offsetWidth; body.classList.add("anim-x");
+    }
   };
   scrim.addEventListener("click", () => layer.close());
   dragToDismiss(el, layer);
   stack.push(layer); syncBack();
+  Motion.layerIn(layer);
   return layer;
 }
 function dragToDismiss(el, layer) {
@@ -250,7 +256,7 @@ function dragToDismiss(el, layer) {
   el.addEventListener("touchend", () => {
     if (y0 == null) return;
     const v = dy / Math.max(1, Date.now() - t0);
-    if (dy > 110 || (dy > 30 && v > 0.6)) layer.close();
+    if (dy > 110 || (dy > 30 && v > 0.6)) { layer.flung = true; layer.close(); }
     else if (dy > 0) { el.classList.remove("dragging"); el.style.transition = "transform .2s var(--ease-out)"; el.style.transform = ""; setTimeout(() => { el.style.transition = ""; }, 220); }
     y0 = null;
   });
@@ -267,14 +273,15 @@ function openPush(title, backLabel, build) {
       const i = stack.indexOf(layer); if (i >= 0) stack.splice(i, 1); syncBack();
       const cur = el.style.transform.match(/translateX\(([-\d.]+)px\)/);
       el.style.setProperty("--back", (cur ? cur[1] : 0) + "px"); el.style.transform = "";
-      if (reduced()) el.remove();
-      else { el.classList.remove("dragging"); el.classList.add("closing"); setTimeout(() => el.remove(), 250); }
+      if (reduced()) { Motion.show(layer); el.remove(); }
+      else { el.classList.remove("dragging"); const ms = Motion.layerOut(layer, true, 250); el.classList.add("closing"); setTimeout(() => el.remove(), ms); }
       if (layer.onClose) layer.onClose();
     }
   };
   $(".back", el).onclick = () => layer.close();
   stack.push(layer); syncBack();
   build($(".pad", el), layer);
+  Motion.layerIn(layer, true);
   return layer;
 }
 const reduced = () => document.documentElement.classList.contains("no-motion") || matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -630,7 +637,8 @@ async function startMain() {
 }
 const pages = {};
 function showTab(tab, first) {
-  const prev = S.tab;
+  const prev = S.tab, order = ["lessons", "sub", "history", "settings"];
+  const pillFrom = !first && prev !== tab && Motion.rectOf($("nav.bar button.on .ic"));
   S.tab = tab;
   document.querySelectorAll("nav.bar [data-tab]").forEach(b => { b.classList.toggle("on", b.dataset.tab === tab); b.setAttribute("aria-selected", b.dataset.tab === tab); });
   const host = $("#pages");
@@ -638,7 +646,11 @@ function showTab(tab, first) {
   if (!pages[tab]) { pages[tab] = h(`<div class="tabpage"></div>`); host.appendChild(pages[tab]); renderTab(tab); }
   else if (tab !== "history") renderTab(tab);
   else if (prev !== tab && typeof historyShown === "function") historyShown(pages[tab]);
-  if (!first && prev !== tab) { const p = pages[tab]; p.classList.remove("enter"); void p.offsetWidth; p.classList.add("enter"); }
+  if (!first && prev !== tab) {
+    const p = pages[tab];
+    if (Motion.on()) { Motion.pill(pillFrom, $("nav.bar button.on .ic")); Motion.tab(pages[prev], p, order.indexOf(tab) - order.indexOf(prev) > 0 ? 1 : -1); }
+    else { p.classList.remove("enter"); void p.offsetWidth; p.classList.add("enter"); }
+  }
   if (K && K.statusBarLight) K.statusBarLight(document.documentElement.dataset.theme !== "dark");
   syncBack();
 }
@@ -729,6 +741,8 @@ function wireHeader(p) {
 // ---- My lessons ------------------------------------------------------------------------
 function renderLessons(p) {
   const keepScroll = $(".scroll", p) ? $(".scroll", p).scrollTop : 0;
+  const wasView = renderLessons.view, flip = wasView === S.view && S.view === "agenda" ? Motion.keep(p, ".card, .dayh") : null, segFrom = wasView && wasView !== S.view && Motion.rectOf($(".seg button.on", p));
+  renderLessons.view = S.view;
   p.innerHTML = headerHtml() + bannersHtml() + `
     <div class="row-ctl"><div class="seg" role="tablist"><button data-v="agenda" class="${S.view === "agenda" ? "on" : ""}">${esc(t("agenda"))}</button><button data-v="month" class="${S.view === "month" ? "on" : ""}">${esc(t("month"))}</button></div>
       <span class="tb-acts"><button class="btn soft small" id="slotsBtn" aria-label="${esc(t("weeklySlotsN", { n: weeklyRules().length }))}">${ICON.repeat.replace('class="i"', 'class="i" style="width:16px;height:16px"')}<span>${esc(t("slotsShort"))}</span><span class="cnt">${weeklyRules().length}</span></button>
@@ -743,8 +757,10 @@ function renderLessons(p) {
   $("#fab", p).onclick = () => openAdd();
   const body = $("#lessonsBody", p);
   if (S.view === "agenda") renderAgenda(body); else renderMonth(body);
-  body.firstElementChild && body.firstElementChild.classList.add("anim-lift");
+  if (!Motion.on()) body.firstElementChild && body.firstElementChild.classList.add("anim-lift");
   $(".scroll", p).scrollTop = keepScroll;
+  if (flip) flip(p);
+  else if (segFrom) { Motion.pill(segFrom, $(".seg button.on", p)); Motion.shared([], [body], S.view === "month" ? 1 : -1); }
   pullToRefresh($(".scroll", p));
 }
 // Repaints only the header status (refresh start/end, and once a minute for "n min ago").
@@ -781,7 +797,7 @@ function renderAgenda(body) {
 // Lesson info; Cancel, Skip, Make weekly and the rest live behind ⋯.
 function cardEl(L) {
   const s = STYLE[L.state] || STYLE.will;
-  const el = h(`<div class="card${L.state === "skipped" ? " skr" : ""}" style="--edge:${s.edge}">
+  const el = h(`<div class="card${L.state === "skipped" ? " skr" : ""}" data-k="${esc(L.date + " " + L.time + " " + L.className)}" style="--edge:${s.edge}">
     <button class="cbody">
       <span class="t"><span>${esc(L.time + " " + String(L.className).toUpperCase())}</span><span class="pill" style="background:${s.bg};color:${s.fg}">${esc(t("st_" + L.state))}</span></span>
       ${L.teacher ? `<span class="meta">${ICON.user}<bdi>${esc(L.teacher)}</bdi></span>` : ""}
@@ -937,9 +953,10 @@ function renderMonth(body) {
   on(wrap, "[data-mv]", "click", (e, b) => moveMonth(+b.dataset.mv));
   on(wrap, ".cell", "click", (e, c) => {
     if (c.dataset.d === S.mSel) { openDay(c.dataset.d); return; }
+    const later = c.dataset.d > S.mSel ? 1 : -1;
     S.mSel = c.dataset.d;
     grid.querySelectorAll(".cell.sel").forEach(x => x.classList.remove("sel")); c.classList.add("sel");
-    drawDay();
+    drawDay(); Motion.rowsIn($(".dayl", wrap), later);
   });
   swipeMonths($(".mgrid-wrap", wrap), grid);
 }
@@ -1375,7 +1392,7 @@ async function openDay(date) {
       ${many ? `<div class="lsub" hidden>${g.items.map(x => `<div><span>${esc(x.teacher || "")}</span><span>${x.registered != null && x.capacity ? esc(t("regShort", { r: x.registered, c: x.capacity })) : ""}</span></div>`).join("")}</div>` : ""}</div>`);
     if (many) {
       const tb = $(".lgrp-t", r), sub = $(".lsub", r);
-      tb.onclick = () => { const o = sub.hidden; sub.hidden = !o; r.classList.toggle("open", o); tb.setAttribute("aria-expanded", String(o)); };
+      tb.onclick = () => { const o = tb.getAttribute("aria-expanded") !== "true"; Motion.fold(sub, o); r.classList.toggle("open", o); tb.setAttribute("aria-expanded", String(o)); };
     }
     if (L) $(".mine", r).onclick = () => openLesson(L, sheet);
     else if (date >= todayStr()) {
@@ -1694,7 +1711,12 @@ function renderSubscription(p) {
     p.onclick = async (e) => {
       const x = (sel) => { const el = e.target.closest(sel); return el && p.contains(el) ? el : null; };
       let b;
-      if (x("#ladPast")) { S.subPastOpen = !S.subPastOpen; renderTab("sub"); return; }
+      if (x("#ladPast")) {
+        S.subPastOpen = !S.subPastOpen;
+        const past = () => p.querySelectorAll(".ldr.ld-past");
+        if (S.subPastOpen) { renderTab("sub"); Motion.rows(past(), true); } else Motion.rows(past(), false, () => renderTab("sub"));
+        return;
+      }
       if ((b = x("[data-cell]"))) {
         const k = +b.dataset.cell;
         S.subSel = S.subSel === k ? null : k;
@@ -1812,7 +1834,10 @@ function renderSettings(p) {
   $p("#reviewRow").onclick = () => { const next = !revOn; flip({ workoutReview: next }, t(next ? "rv_onToast" : "rv_offToast")); };
   if ($p("#setupRow")) $p("#setupRow").onclick = openSetup;
   if ($p("#fixBtn")) $p("#fixBtn").onclick = openSetup;
-  $p("#setupToggle").onclick = () => { S.setupOpen = !setupOpen; renderSettings(p); };
+  $p("#setupToggle").onclick = (e) => {
+    const b = e.currentTarget, o = b.getAttribute("aria-expanded") !== "true"; S.setupOpen = o;
+    b.setAttribute("aria-expanded", String(o)); $(".st-fold", b).classList.toggle("open", o); Motion.fold($p("#setupBody"), o);
+  };
   $p("#fbRow").onclick = openFitbit;
   if ($p("#calRow")) $p("#calRow").onclick = openCalendar;
   $p("#langRow").onclick = () => pickSheet(t("language"), ["en", "he", "uk", "ar", "ru"].map(l => [l, LANGNAME[l]]), LANG, async (v) => { await send({ cmd: "updateConfig", config: { lang: v } }); await reloadState(); startMain(); showTab("settings"); });

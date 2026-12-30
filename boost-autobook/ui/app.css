@@ -426,7 +426,7 @@ header.top { position: relative; }
 .st-col:last-child i { background: var(--green-deep); }
 .st-cv { font-size: calc(12px * var(--fs)); font-weight: 600; font-variant-numeric: tabular-nums; }
 .st-cl { font-size: calc(11.5px * var(--fs)); color: var(--muted); }
-.hx-story { position: fixed; inset: 0; z-index: 80; background: #000; }
+.hx-story { position: fixed; inset: 0; z-index: 80; background: var(--bg); }
 .hx-story iframe { border: 0; width: 100%; height: 100%; display: block; }
 
 /* welcome / setup */

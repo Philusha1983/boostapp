@@ -36,6 +36,7 @@ const CANCELLED = args.includes("--cancelled"); // a one-off lesson cancelled af
 const SEASONS = args.includes("--seasons"); // seasonal themes (15 Dec 2026): one screen per theme at a pretend date, then stop
 const STORY = args.includes("--story"); // training story (23 Dec 2026): balloon, every page, Stats periods, picture, then stop
 const CARD = args.includes("--card"); // participant card (25 Dec 2026): photo, lessons together, nobody shared, you, Back, then stop
+const MOTION = args.includes("--motion"); // screen motion (30 Dec 2026): hurried taps, Back mid-way, groups opened and closed; nothing may be left behind, then stop
 const NEWS = args.includes("--news"); // What's new cards (23 Dec 2026): after an update, every card, swipe, ×, Back, Show me, Earlier updates, then stop
 const VIEW = (([w, h]) => ({ width: +w, height: +h }))(((args.find(a => a.startsWith("--view=")) || "--view=412x915").slice(7)).split("x")); // e.g. --view=400x600, the Chrome popup
 const DUMP = args.includes("--dump"); // also save each screen's DOM, for drafts // first run: welcome, then phone setup
@@ -284,6 +285,31 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
     must(st.bsab_rosters && !/[a-z]/i.test(JSON.stringify(Object.values(st.bsab_rosters))), "only numbers are saved, no names");
     const bad = errors.filter(x => !/missing\.jpg/.test(x));   // the photo that is meant to be missing
     console.log(bad.length ? "errors:\n" + bad.join("\n") : "card: all PASS"); await browser.close(); process.exit(bad.length ? 1 : 0);
+  }
+  if (MOTION) {
+    const must = (ok, what) => { console.log(what, ok ? "PASS" : "FAIL"); if (!ok) errors.push("motion: " + what); };
+    const clean = async (what) => { await ui.waitForTimeout(700); const r = await ui.evaluate(() => ({ layers: document.querySelectorAll(".sheet, .scrim, .push").length + stack.length, ghosts: document.querySelectorAll(".mo-ghost, .seg > i, nav > i").length,
+      pages: [...document.querySelectorAll(".tabpage")].filter(x => !x.hidden).length, gone: [...document.querySelectorAll(".tabpage:not([hidden]) *")].filter(e => e.style.opacity === "0").length, clipped: [...document.querySelectorAll("*")].filter(e => e.style.overflow === "hidden").length }));
+      must(!r.layers && !r.ghosts && r.pages === 1 && !r.gone && !r.clipped, what + " leaves nothing behind " + JSON.stringify(r)); };
+    for (let i = 0; i < 3 && await ui.locator(".sheet").count(); i++) { await ui.evaluate(() => __abBack()); await ui.waitForTimeout(400); }
+    for (const still of [false, true]) {
+      const s = still ? " (animations off)" : ""; await ui.evaluate((x) => document.documentElement.classList.toggle("no-motion", x), still);
+      const seq = (list) => ui.evaluate(async (l) => { for (const [q, wait] of l) { if (q === "back") __abBack(); else { const e = document.querySelector(q); if (!e) throw new Error("missing " + q); e.click(); } await new Promise(r => setTimeout(r, wait)); } }, list);
+      await click(".card .cbody"); const mid = await ui.evaluate(() => document.querySelectorAll(".mo-ghost").length); must(still ? mid === 0 : mid === 1, "lesson grows out of its card" + s);
+      await ui.waitForTimeout(500); must(await ui.evaluate(() => { const b = document.querySelector(".sheet").getBoundingClientRect(); return Math.abs(b.bottom - innerHeight) < 2 && b.width === innerWidth; }), "lesson page ends in place" + s);
+      await seq([["back", 0]]); await clean("Back" + s);
+      await seq([[".card .cbody", 60], ["back", 50], [".card .cbody", 120], ["back", 90], [".card .cbody", 30], ["back", 200]]); await clean("open and close in a hurry" + s);
+      await seq([[".card .ppl", 700], [".sheet .back", 90], ["back", 60]]); await clean("participants, back to the lesson, out" + s);
+      await seq([['[data-tab="sub"]', 50], ['[data-tab="history"]', 50], ['[data-tab="settings"]', 50], ['[data-tab="lessons"]', 50], ['[data-tab="settings"]', 300]]); await clean("tab hopping" + s);
+      for (const w of [0, 40, 90]) { await seq([['[data-tab="lessons"]', w], ['[data-tab="settings"]', 0]]); await clean(`there and back after ${w} ms` + s); must(await ui.locator("#autoRow").isVisible(), "Settings is showing" + s); }
+      const open0 = await ui.evaluate(() => document.querySelector("#setupBody").hidden);
+      await seq([["#setupToggle", 60], ["#setupToggle", 60], ["#setupToggle", 500]]); must(await ui.evaluate(() => document.querySelector("#setupBody").hidden) === !open0, "Setup ends the way it was last tapped" + s);
+      await seq([["#setupToggle", 400], ['[data-tab="lessons"]', 200], ['[data-v="month"]', 60], ['[data-v="agenda"]', 60], ['[data-v="month"]', 400], [".cell.sel", 900]]);
+      if (await ui.locator(".lgrp-t").count()) { await seq([[".lgrp-t", 400]]); must(await ui.evaluate(() => !document.querySelector(".lsub").hidden && document.querySelector(".lsub").offsetHeight > 20), "same-hour group opens" + s); await seq([[".lgrp-t", 400]]); must(await ui.evaluate(() => document.querySelector(".lsub").hidden), "and closes" + s); }
+      await seq([["back", 300], ['[data-v="agenda"]', 200]]); await clean("Month and a day" + s);
+    }
+    const bad = errors.filter(x => !/missing\.jpg/.test(x));   // the photo that is meant to be missing
+    console.log(bad.length ? "ERRORS:\n" + bad.join("\n") : "motion: all PASS"); await browser.close(); process.exit(bad.length ? 1 : 0);
   }
   if (NEWS) {
     const must = (ok, what) => { console.log(what, ok ? "PASS" : "FAIL"); if (!ok) errors.push("news: " + what); };

@@ -246,8 +246,8 @@ async function openGym(p) {
   try { if (navigator.wakeLock) lock = await navigator.wakeLock.request("screen"); } catch (e) { lock = null; }
   const el = h(`<div class="rp-gym" role="dialog" aria-label="${esc(rp("gym"))}"></div>`);
   document.body.appendChild(el);
-  const layer = { kind: "push", el, close() { const k = stack.indexOf(layer); if (k >= 0) stack.splice(k, 1); syncBack(); try { lock && lock.release(); } catch (e) {} el.remove(); } };
-  stack.push(layer); syncBack();
+  const layer = { kind: "push", el, close() { const k = stack.indexOf(layer); if (k >= 0) stack.splice(k, 1); syncBack(); try { lock && lock.release(); } catch (e) {} Motion.leave(layer); } };
+  stack.push(layer); syncBack(); Motion.layerIn(layer, true);
   const draw = () => {
     const l = lifts[i], h0 = l.hist[l.hist.length - 1];
     el.innerHTML = `<div class="rp-gtop"><button class="rp-gx">${esc(rp("close"))}</button><span>${esc(rp("nOfM", { n: i + 1, m: lifts.length }))}${lock ? " · " + esc(rp("screenOn")) : ""}</span></div>
@@ -257,9 +257,10 @@ async function openGym(p) {
       <div class="rp-gw">${esc(whyText(l, p.kbColors))}</div>
       <div class="rp-gnav"><button class="rp-gprev"${i ? "" : " disabled"}>${esc(rp("prevLift"))}</button><button class="rp-gnext">${esc(i === lifts.length - 1 ? rp("doneG") : rp("nextLift"))}</button></div>`;
     $(".rp-gx", el).onclick = () => layer.close();
-    $(".rp-gprev", el).onclick = () => { if (i) { i--; draw(); } };
-    $(".rp-gnext", el).onclick = () => { if (i === lifts.length - 1) layer.close(); else { i++; draw(); } };
+    $(".rp-gprev", el).onclick = () => { if (i) { i--; draw(); turn(-1); } };
+    $(".rp-gnext", el).onclick = () => { if (i === lifts.length - 1) layer.close(); else { i++; draw(); turn(1); } };
   };
+  const turn = (d) => Motion.shared([], [...el.children].slice(1, -1), d);
   draw();
 }
 

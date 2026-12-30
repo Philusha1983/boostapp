@@ -66,6 +66,7 @@ function syncStatsFromFrame() {
 
 function setHView(p, v) {
   if (S.hview === v) return;
+  const hv = ["health", "stats", "workouts"], dir = hv.indexOf(v) > hv.indexOf(S.hview) ? 1 : -1, from = Motion.rectOf($(".hx-seg button.on", p));
   S.hview = v;
   p.querySelectorAll("[data-hv]").forEach(b => b.classList.toggle("on", b.dataset.hv === v));
   $("#hxHealth", p).hidden = v !== "health";
@@ -73,6 +74,7 @@ function setHView(p, v) {
   if ($("#hxWorkouts", p)) $("#hxWorkouts", p).hidden = v !== "workouts";
   $("#hxScroll", p).scrollTop = 0;
   if (v === "stats") renderStats(p); else if (v === "workouts") renderWorkouts($("#hxWorkouts", p)); else if (HX.frame) fitFrame(HX.frame);
+  Motion.pill(from, $(".hx-seg button.on", p)); Motion.shared([], [$("#hx" + v[0].toUpperCase() + v.slice(1), p)], dir);
 }
 
 // The frame takes the height of its page, so the app's list does the scrolling.
@@ -157,8 +159,8 @@ function openStoryLayer(view) {
   const el = h(`<div class="hx-story"><iframe title="${esc(t(view === "story" ? "h_story" : "h_dash"))}" src="${EXT_BASE}history.html?phone=1&view=${view}&lang=${LANG}"></iframe></div>`);
   document.body.appendChild(el);
   let closed = false;
-  const layer = { kind: "story", el, close() { if (closed) return; closed = true; const i = stack.indexOf(layer); if (i >= 0) stack.splice(i, 1); syncBack(); el.remove(); } };
-  stack.push(layer); syncBack();
+  const layer = { kind: "story", el, close() { if (closed) return; closed = true; const i = stack.indexOf(layer); if (i >= 0) stack.splice(i, 1); syncBack(); Motion.leave(layer); } };
+  stack.push(layer); syncBack(); Motion.layerIn(layer, true);
   const f = $("iframe", el);
   f.addEventListener("load", () => {
     try {

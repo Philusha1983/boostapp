@@ -1486,23 +1486,23 @@ function wireWeekCard() {
 
 async function toggleTrace(row) {
   const det = row.querySelector(".lh-detail");
-  const open = det.hidden;
-  det.hidden = !open;
+  const open = row.getAttribute("aria-expanded") !== "true";
   row.setAttribute("aria-expanded", String(open));
-  if (!open || det.dataset.loaded) return;
+  if (!open || det.dataset.loaded) { Motion.fold(det, open); return; }
 
   // No tracker: the plan is already in hand from getMuscleLessons, and asking
   // for a trace would only hit a bridge that is not connected. Draw the
   // muscle map straight away.
   if (!HEALTH || !HEALTH.connected) {
     const L = lessonPlan({ date: row.dataset.date, time: row.dataset.time, className: row.dataset.cls });
-    if (!L) { det.innerHTML = `<div class="subnote">${esc(t("health_noPlan"))}</div>`; return; }
-    det.dataset.loaded = "1";
-    renderPlanOnly(det, L);
+    if (!L) det.innerHTML = `<div class="subnote">${esc(t("health_noPlan"))}</div>`;
+    else { det.dataset.loaded = "1"; renderPlanOnly(det, L); }
+    Motion.fold(det, true);
     return;
   }
 
   det.innerHTML = `<div class="subnote">${esc(t("health_traceLoading"))}</div>`;
+  Motion.fold(det, true);
   const res = await send({ cmd: "getLessonTrace", date: row.dataset.date, time: row.dataset.time, className: row.dataset.cls });
   if (!res || !res.ok) { det.innerHTML = `<div class="subnote">${esc(t("health_traceErr", { e: (res && res.error) || "?" }))}</div>`; return; }
   // Connected, but this lesson has no heart rate (watch left at home, sync
@@ -1511,11 +1511,11 @@ async function toggleTrace(row) {
     const L = self.MusclePanel && res.planText ? MusclePanel.parse(res.planText, res.planDate) : lessonPlan({ date: row.dataset.date, time: row.dataset.time, className: row.dataset.cls });
     if (!L) { det.innerHTML = `<div class="subnote">${esc(t("health_traceNone"))}</div>`; return; }
     det.dataset.loaded = "1";
-    renderPlanOnly(det, L, t("health_traceNone"));
+    Motion.grow(det, () => renderPlanOnly(det, L, t("health_traceNone")));
     return;
   }
   det.dataset.loaded = "1";
-  renderTrace(det, res, row.dataset.time, (HEALTH.health || {})[row.dataset.key], row.dataset.key);
+  Motion.grow(det, () => renderTrace(det, res, row.dataset.time, (HEALTH.health || {})[row.dataset.key], row.dataset.key));
 }
 
 // The expanded row without a heart-rate curve: just the lesson's muscle map.

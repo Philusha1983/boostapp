@@ -339,7 +339,7 @@ async function openTrainingStory(id) {
     const k = stack.indexOf(layer); if (k >= 0) stack.splice(k, 1); syncBack();
     document.removeEventListener("visibilitychange", onHide); document.removeEventListener("keydown", onKey);
     if (K && K.statusBarLight) K.statusBarLight(document.documentElement.dataset.theme !== "dark");
-    el.remove(); if (back && back.isConnected) back.focus({ preventScroll: true });
+    Motion.leave(layer); if (back && back.isConnected) back.focus({ preventScroll: true });
   } };
   const step = (d) => { const n = i + d; if (n >= list.length) return; i = Math.max(0, n); draw(); };
   const onKey = (e) => { if (stack[stack.length - 1] !== layer) return; const rtl = document.documentElement.dir === "rtl"; if (e.key === "ArrowRight") step(rtl ? -1 : 1); else if (e.key === "ArrowLeft") step(rtl ? 1 : -1); };
@@ -374,7 +374,7 @@ async function openTrainingStory(id) {
     else if (b.dataset.go) { layer.close(); styGo(b.dataset.go, b.dataset.ex, id); }
   });
   document.addEventListener("visibilitychange", onHide); document.addEventListener("keydown", onKey);
-  document.body.appendChild(el); stack.push(layer); syncBack(); draw(); el.focus({ preventScroll: true });
+  document.body.appendChild(el); stack.push(layer); syncBack(); draw(); Motion.layerIn(layer, true); el.focus({ preventScroll: true });
 }
 const styIcon = (paused) => `<svg viewBox="0 0 24 24">${paused ? '<path d="M8 5l11 7-11 7Z" fill="currentColor"/>' : '<path d="M9 6v12M15 6v12"/>'}</svg>`;
 // From a page into History: the same exercise, the same period.

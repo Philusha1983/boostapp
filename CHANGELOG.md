@@ -24,6 +24,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/) · Versioning: [SemVer](
   Test: `ui-harness.js --card`.
 
 ### Changed (branch feat/android-app, not released yet)
+- **Motion between screens (picked 30 Dec 2026, "Connected").** What you tap
+  grows into its page and folds back into place on Back: lesson cards, month
+  days, buttons, the lesson log; a participant's face becomes the card's photo.
+  Tabs and Agenda / Month slide the way you go, groups and lists open and close
+  smoothly, sheets follow their content's height. Off when the phone's
+  animations are off. New `ui/motion.js`. App and extension.
+  Test: `ui-harness.js --motion`.
 - **Training story (signed 23 Dec 2026).** The story in History › Stats covers
   the chosen period only (a month, last 30 or 90 days); before, it retold the
   whole history under the month's name. `story.js` picks up to 8 pages from the

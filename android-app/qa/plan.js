@@ -720,6 +720,9 @@ const PLAN = [
       await q.home(); await q.tab("tab_sub"); await q.back();
       q.check(q.A.focused().includes(q.A.PKG) && q.has({ id: "autoSw" }), "Back → My lessons");
     } },
+  { id: "D-61", area: "Navigation", layer: "manual", safety: "read-only", since: 96, title: "Screens open from what you tap and fold back",
+    steps: ["Tap a lesson card, then Back", "Open Participants, tap a face, then Back", "Drag a lesson page down", "Switch tabs both ways; Agenda and Month", "Turn on Remove animations in Android and repeat"],
+    expect: ["The card grows into its page and returns to its place, no flicker or stutter", "The face becomes the photo and returns", "A dragged page slides down", "Pages move the way you go", "With animations removed everything changes at once and nothing is missing"] },
   { id: "D-51", area: "Navigation", layer: "device", safety: "local", since: 32, title: "Turning the phone doesn't flip the app",
     steps: ["Turn auto-rotate on", "Turn the phone sideways on My lessons"], expect: ["The app stays upright in portrait", "Auto-rotate is put back as it was"],
     async run(q) {
