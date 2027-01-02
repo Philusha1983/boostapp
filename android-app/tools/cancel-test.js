@@ -119,6 +119,44 @@ async function t(name, fn) { n++; try { await fn(); console.log("ok -", name); }
     const e = engine(seed([Object.assign({}, weekly, { bookedDates: [], skipDates: [B] })], [reg(B, "20:00", "FUNCTIONAL", 78)]));
     assert.equal((await e.api.computePlan()).byRule.wk[0].status, "booked");
   });
+  // 1 Jan 2027, Philip: the lesson he was in showed as Skipped. BoostApp's Home stops
+  // listing a lesson around its start, and then only the rule's own memory is left.
+  const soon = tmp.studioParts(NOW + 5 * 60e3), S = soon.date, STIME = soon.time, startMs = tmp.studioTimeMs(S, STIME + ":00");
+  const slot = (o) => T(Object.assign({ id: "now", classFilter: "FUNCTIONAL", time: STIME, weekday: wd(S) }, o));
+  const shown = async (e) => (await e.api.computePlan()).byRule.now.find(o => o.date === S).status;
+  for (const kind of ["limit", "waitlisted"]) await t("under way: a date skipped after a '" + kind + "' reply, but booked after all, stays booked", async () => {
+    const e = engine(seed([slot({ skipDates: [S], lastResult: { date: S, kind, at: NOW - 2 * DAY } })], []));
+    await e.send(home([reg(S, STIME, "FUNCTIONAL", 9)]));
+    assert.equal(await shown(e), "booked");
+    await e.send(home([], { syncedAt: startMs + 18 * 60e3 }));
+    assert.equal(await shown(e), "booked"); assert.deepEqual(rule(e, "now").skipDates, []);
+  });
+  await t("under way: a weekly lesson booked by hand stays booked", async () => {
+    const e = engine(seed([slot()], []));
+    await e.send(home([reg(S, STIME, "FUNCTIONAL", 9)]));
+    await e.send(home([], { syncedAt: startMs + 18 * 60e3 }));
+    assert.equal(await shown(e), "booked");
+  });
+  await t("Home drops the lesson minutes before it starts: not a cancellation", async () => {
+    const e = engine(seed([slot({ bookedDates: [S], lastResult: { date: S, kind: "booked", at: NOW - 2 * DAY } })], []));
+    await e.send(home([]));
+    assert.equal(await shown(e), "booked"); assert.deepEqual(rule(e, "now").skipDates, []);
+  });
+  await t("one incomplete Home read is put right by the next one", async () => {
+    const e = engine(seed([flex, weekly], []));
+    await e.send(home([reg(A, "11:00", "FLEXIBILITY", 5)]));
+    assert.deepEqual(rule(e, "wk").skipDates, [B]);
+    await e.send(home([reg(A, "11:00", "FLEXIBILITY", 5), reg(B, "20:00", "FUNCTIONAL", 77)]));
+    assert.deepEqual([rule(e, "wk").bookedDates, rule(e, "wk").skipDates], [[B], []]);
+  });
+  await t("still on the waiting list, or another class at that hour: not taken as this rule's booking", async () => {
+    let e = engine(seed([slot({ skipDates: [S], lastResult: { date: S, kind: "waitlisted", at: NOW - DAY } })], []));
+    await e.send(home([Object.assign(reg(S, STIME, "FUNCTIONAL", 9), { text: "FUNCTIONAL רשימת המתנה" })]));
+    assert.deepEqual([rule(e, "now").bookedDates, rule(e, "now").skipDates], [[], [S]]);
+    e = engine(seed([slot({ skipDates: [S] })], []));
+    await e.send(home([reg(S, STIME, "YOGA", 9)]));
+    assert.deepEqual([rule(e, "now").bookedDates, rule(e, "now").skipDates], [[], [S]]);
+  });
   console.log((n - bad) + " of " + n + " passed");
   process.exit(bad ? 1 : 0);
 })().catch(e => { console.error("FAILED", e); process.exit(1); });

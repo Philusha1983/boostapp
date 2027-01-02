@@ -1724,10 +1724,40 @@ async function bookingCancelled(actId) {
   if (next.some((t, i) => t !== targets[i])) await setTargets(next.filter(Boolean));
 }
 
+// The other way round: BoostApp lists a booking the rule doesn't know (booked by
+// hand, by the studio, or after a "limit" / waiting-list reply had skipped the date).
+// The rule has to remember it: once the lesson starts, Home drops it, and a date still
+// in skipDates showed the lesson the member was in as Skipped (1 Jan 2027).
+async function rememberListedBookings(items) {
+  const regs = (items || []).filter(r => r.startAt).map(r => Object.assign({ r }, studioParts(r.startAt)));
+  const targets = await getTargets();
+  const next = targets.map(t => {
+    if (!t.time || (t.mode !== "date" && t.recurrence === "once")) return t;   // "only once" has its own path: attemptBook
+    const want = String(t.classFilter || "").toLowerCase(), lr = t.lastResult || {};
+    const add = regs.filter(x => x.time === t.time &&
+      (t.mode === "date" ? x.date === t.date : new Date(x.date + "T12:00:00Z").getUTCDay() === Number(t.weekday)) &&
+      String(x.r.className || "").toLowerCase().includes(want) &&
+      !((t.bookedDates || []).includes(x.date) && !(t.skipDates || []).includes(x.date)) &&
+      // Queued by Auto-Book and the row still reads like a queue: not a seat yet.
+      !(lr.date === x.date && lr.kind === "waitlisted" && /המתנה|ממתין|waiting|wait ?list/i.test(`${x.r.text || ""} ${x.r.cancellation || ""}`))
+    ).map(x => x.date);
+    if (!add.length) return t;
+    console.log("[Auto-Book] booking found on Home, remembered:", add.join(" "), t.time, t.classFilter || "", (t.skipDates || []).some(d => add.includes(d)) ? "(was skipped: " + (lr.kind || "-") + ")" : "");
+    return Object.assign({}, t, {
+      bookedDates: [...new Set((t.bookedDates || []).concat(add))],
+      skipDates: (t.skipDates || []).filter(d => !add.includes(d))
+    });
+  });
+  if (next.some((t, i) => t !== targets[i])) await setTargets(next);
+}
+
 // Cancelled elsewhere (BoostApp's own app, the studio, another device): a booked
 // lesson still ahead that BoostApp's Home no longer lists. Only on a list that is
 // sure to be complete, and never for a booking made while that page was loading.
 const BOOKING_SETTLE_MS = 2 * 60e3;
+// Home also stops listing a lesson around its start. Too close to call it a
+// cancellation: the lesson keeps Booked, and History tells what happened after.
+const START_GRACE_MS = 60 * 60e3;
 async function dropCancelledBookings(p) {
   const ev = p.events;
   if (!p.loggedIn || !p.eventsReady || !ev || !ev.sure) return;
@@ -1739,9 +1769,10 @@ async function dropCancelledBookings(p) {
   const next = targets.map(t => {
     let out = t;
     (t.bookedDates || []).forEach(ds => {
-      if (!out || !t.time || studioTimeMs(ds, t.time + ":00") <= at || listed.has(ds + " " + t.time)) return;
+      if (!out || !t.time || studioTimeMs(ds, t.time + ":00") - START_GRACE_MS <= at || listed.has(ds + " " + t.time)) return;
       const lr = t.lastResult;
       if (lr && lr.date === ds && lr.at > at - BOOKING_SETTLE_MS) return;
+      console.log("[Auto-Book] booking no longer on Home, released:", ds, t.time, t.classFilter || "");
       out = releaseBooking(out, ds);
     });
     return out;
@@ -2297,6 +2328,7 @@ function bgOnMessage(msg, sender, sendResponse) {
           // This prevents a premature/throttled read from wiping the cached list.
           if (p.eventsReady && p.events) {
             await chrome.storage.local.set({ bsab_registrations: { items: p.events.items || [], empty: !!p.events.empty, syncedAt: p.syncedAt, source: "page" } });
+            if (p.loggedIn) await rememberListedBookings(p.events.items);
             await dropCancelledBookings(p);
             if (self.AB_TOGETHER) await self.AB_TOGETHER.remember(p.events.items || []); // lesson ids, for the participant card
             scheduleFitbitLessonAlarms(); // fresh bookings → (re)plan post-lesson syncs

@@ -37,6 +37,7 @@ const SEASONS = args.includes("--seasons"); // seasonal themes (15 Dec 2026): on
 const STORY = args.includes("--story"); // training story (23 Dec 2026): balloon, every page, Stats periods, picture, then stop
 const CARD = args.includes("--card"); // participant card (25 Dec 2026): photo, lessons together, nobody shared, you, Back, then stop
 const MOTION = args.includes("--motion"); // screen motion (30 Dec 2026): hurried taps, Back mid-way, groups opened and closed; nothing may be left behind, then stop
+const UNDERWAY = args.includes("--underway"); // the lesson you are in, after Home stopped listing it (1 Jan 2027), then stop
 const NEWS = args.includes("--news"); // What's new cards (23 Dec 2026): after an update, every card, swipe, ×, Back, Show me, Earlier updates, then stop
 const VIEW = (([w, h]) => ({ width: +w, height: +h }))(((args.find(a => a.startsWith("--view=")) || "--view=412x915").slice(7)).split("x")); // e.g. --view=400x600, the Chrome popup
 const DUMP = args.includes("--dump"); // also save each screen's DOM, for drafts // first run: welcome, then phone setup
@@ -125,6 +126,10 @@ if (CANCELLED) {
     lastResult: { date: b.ds, kind: "booked", at: NOW - 3600e3 }, info: { className: "YOGA", resolvedDate: b.ds, status: "booked" } }));
   SEED.bsab_subscription.items[0].monthly = { remaining: 0, max: 13 };
 }
+const now18 = (() => { const time = new Date(NOW - 18 * 60e3).toLocaleTimeString("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit" }), ds = studioDate(NOW - 18 * 60e3);
+  return { time, ds, ms: Math.floor((NOW - 18 * 60e3) / 60e3) * 60e3 }; })();
+if (UNDERWAY) SEED.bsab_targets.push(target({ id: "now", classFilter: "YOGA", time: now18.time, weekday: new Date(now18.ds + "T12:00:00Z").getUTCDay(), skipDates: [now18.ds],
+  lastResult: { date: now18.ds, kind: "limit", at: NOW - 3 * DAY } }));
 if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab_registrations; delete SEED.bsab_subscription; }
 (async () => {
   const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
@@ -475,6 +480,21 @@ if (FRESH) { delete SEED.bsab_client; delete SEED.bsab_targets; delete SEED.bsab
     console.log("background booking:", JSON.stringify(r), "before:", pick, "-> state after, no refresh:", after);
     if (r && r.time && after !== "booked") errors.push("background booking did not flip the card to Booked (" + after + ")");
     await shot("01b-agenda-after-background-booking");
+  }
+  if (UNDERWAY) {
+    const sync = (items) => engine.evaluate((x) => new Promise(r => bgOnMessage({ cmd: "syncFromPage", payload: { loggedIn: true, eventsReady: true, events: { items: x, empty: false, sure: true }, syncedAt: Date.now() } }, {}, r)), items);
+    const state = () => ui.evaluate((d) => { const l = (buildLessons(d, d)[d] || []).find(x => x.className === "YOGA"); return l ? l.state : "gone"; }, now18.ds);
+    const before = await state(); await shot("uw-1-before");
+    await sync(SEED.bsab_registrations.items.concat({ className: "YOGA", time: now18.time, startAt: now18.ms, bookingActId: 5 }));   // the last list with it
+    await sync(SEED.bsab_registrations.items);                                                                                        // Home dropped it
+    await ui.waitForTimeout(4000); await shot("uw-2-agenda");
+    const after = await state();
+    await ui.evaluate(() => showTab("sub")); await ui.waitForTimeout(1500); await shot("uw-3-subscription");
+    const skippedRow = await ui.evaluate(() => [...document.querySelectorAll(".ldr.skr")].some(x => /YOGA/.test(x.textContent)));
+    console.log("lesson under way:", before, "->", after, "| skipped on Subscription:", skippedRow);
+    if (before !== "skipped" || after !== "booked" || skippedRow) errors.push("lesson under way: " + before + " -> " + after);
+    console.log(errors.length ? "ERRORS:\n" + errors.join("\n") : "No errors.");
+    await browser.close(); return;
   }
   if (CANCELLED) {
     const yoga = () => ui.evaluate((d) => { const l = (buildLessons(d, d)[d] || []).find(x => x.className === "YOGA"); return l ? l.state : "gone"; }, b.ds);

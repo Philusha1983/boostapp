@@ -24,6 +24,7 @@
 // ---------------------------------------------------------------------------- What's new
 // Keyed by app build number (the test build N in the release title). Newest first.
 const WHATS_NEW = [
+  { build: 97, cards: ["inclass"] },
   { build: 96, cards: ["motion"] },
   { build: 94, cards: ["person"] },
   { build: 93, cards: ["freed"] },
